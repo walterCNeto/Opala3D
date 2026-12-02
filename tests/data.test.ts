@@ -3,7 +3,7 @@ import { pecas, rawParts, rawCatalogo, problemasGeo, validar, expandirEspelhos, 
 
 // ref_fig que o parts.json cita mas o catálogo ainda não tem (lacuna conhecida dos dados;
 // remover da lista quando corrigido — o teste falha para qualquer outro caso).
-const REF_FIG_PENDENTES = new Set(['filtro_ar', 'bomba_combustivel', 'coletor_admissao', 'coletor_escape'])
+const REF_FIG_PENDENTES = new Set<string>([])
 
 describe('dados', () => {
   it('ids únicos depois do espelhamento', () => {
