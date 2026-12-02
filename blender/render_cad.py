@@ -22,7 +22,11 @@ LARGURA, ALTURA = 1100, 800
 # direção da peça até a câmera, no referencial do carro (x frente, y cima, z direita);
 # a "figura" imita o ponto de vista do desenho do manual
 VISTAS = {
-    "caixa_direcao": {"figura": (0.55, 0.5, -1), "lado": (0, 0, -1), "frente": (1, 0.0, 0)},
+    "alternador": {"figura": (0.6, 0.45, -1), "lado": (0, 0, -1), "traseira": (-1, 0.25, -0.45)},
+    "bomba_agua": {"figura": (1, 0.45, 0.65), "frente": (1, 0, 0), "lado": (0, 0, 1)},
+    "caixa_direcao": {"figura": (0.85, 0.5, -0.75), "lado": (0, 0, -1), "frente": (1, 0.0, 0)},
+    "motor_partida": {"figura": (-0.7, 0.45, 1), "lado": (0, 0, -1), "acionamento": (-1, 0.35, -0.55)},
+    "pinca_e": {"figura": (0.35, 0.3, 1), "lado": (0, 0, 1), "radial": (-0.77, 0.63, 0.12)},
     "carcaca_eixo": {"figura": (-1, 0.55, 0.65), "traseira": (-1, 0, 0), "topo": (0, 1, 0)},
     "cambio": {"figura": (0.45, 0.45, -1), "lado": (0, 0, -1), "topo": (0, 1, 0)},
 }

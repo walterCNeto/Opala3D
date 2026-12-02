@@ -825,7 +825,8 @@ def braco_pitman(m, geo, mat, ctx):
     p0 = chapa_longitudinal(m, geo, ctx, mat)
     meia = geo["dim"][1] / 2
     caixa = ctx["pecas"]["caixa_direcao"]["geo"]
-    fundo = caixa["pos"][1] - caixa["dim"][1] / 2 - geo["pos"][1]
+    dim, centro = envelope_de(caixa)
+    fundo = caixa["pos"][1] + centro.y - dim.y / 2 - geo["pos"][1]
     m.cilindro(15, meia, fundo + 6, "aco_zincado", "y", p0, 20)  # eixo do setor, entra na caixa
     m.cilindro(17, -meia - 14, -meia, "aco_zincado", "y", p0, 6)  # porca
 

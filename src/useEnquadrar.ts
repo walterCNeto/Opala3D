@@ -3,14 +3,24 @@ import { useFrame } from '@react-three/fiber'
 import { Box3, Sphere, Vector3, type PerspectiveCamera } from 'three'
 import type { OrbitControls } from 'three-stdlib'
 import { planoDeCorte } from './corte'
-import { DURACAO_CAMERA, ID_CASCA, distanciaEnquadrar, gruposDePecas, ocultaPelaCasca } from './enquadrar'
+import {
+  DURACAO_CAMERA,
+  ID_CASCA,
+  distanciaEnquadrar,
+  escolherVista,
+  gruposDePecas,
+  ocultaPelaCasca,
+  partesDoElevador,
+} from './enquadrar'
 import { useStore } from './store'
 
 type Animacao = { inicio: number; de: Vector3; para: Vector3; alvoDe: Vector3; alvoPara: Vector3 }
 
 /**
- * A cada pedido de destaque, tira o plano de corte da frente das peças, leva a câmera (mantendo a direção do olhar) até as peças e liga o
- * raio-X se, dali, a carroceria esconder alguma. Devolve a função que cancela a animação.
+ * A cada pedido de destaque, tira o plano de corte da frente das peças, leva a câmera até elas (na
+ * direção atual do olhar ou num giro dela sem o elevador na frente; sem giro livre, o elevador é
+ * esmaecido com o foco) e liga o raio-X se, dali, a carroceria esconder alguma. Devolve a função que
+ * cancela a animação.
  */
 export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
   const atendido = useRef(0)
@@ -32,8 +42,9 @@ export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
       const esfera = uniao.getBoundingSphere(new Sphere())
       const { fov } = camera as PerspectiveCamera
       const dir = camera.position.clone().sub(c.target).normalize()
-      const para = esfera.center.clone().addScaledVector(dir, distanciaEnquadrar(esfera.radius, fov, size.width / size.height))
-      para.y = Math.max(para.y, 0.15) // acima do piso
+      const dist = distanciaEnquadrar(esfera.radius, fov, size.width / size.height)
+      const { para, livre } = escolherVista(dir, dist, caixas, partesDoElevador(scene))
+      useStore.getState().setElevadorNaFrente(!livre)
       animacao.current = {
         inicio: performance.now(),
         de: camera.position.clone(),

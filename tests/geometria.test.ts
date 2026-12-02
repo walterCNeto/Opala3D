@@ -58,12 +58,25 @@ describe('coluna de direção', () => {
     expect(volantePonta.distanceTo(new Vector3(...volante.pos))).toBeLessThan(1)
     expect(volante.pos).toEqual([350, 940, -400])
     expect(volante.rot).toEqual(peca('coluna_direcao').geo.rot)
-    const { pos, dim } = peca('caixa_direcao').geo
-    const traseira = pos[0] - dim![0] / 2
+    const { pos, envelope } = peca('caixa_direcao').geo
+    const { dim, centro = [0, 0, 0] } = envelope!
+    const traseira = pos[0] + centro[0] - dim[0] / 2
     expect(caixaPonta.x).toBeGreaterThan(traseira)
     expect(caixaPonta.x).toBeLessThan(traseira + 40)
-    expect(Math.abs(caixaPonta.y - pos[1])).toBeLessThan(dim![1] / 2 - 25)
-    expect(Math.abs(caixaPonta.z - pos[2])).toBeLessThanOrEqual(dim![2] / 2 - 25)
+    for (const i of [1, 2])
+      expect(Math.abs(caixaPonta.getComponent(i) - pos[i] - centro[i])).toBeLessThanOrEqual(dim[i] / 2 - 25)
+  })
+
+  it('passa por dentro da bucha traseira da bandeja superior, sem encostar', () => {
+    // bucha de dentro, de trás: eixo em x, a 83 mm do centro da bandeja e junto da borda de dentro
+    const { pos, dim } = peca('bandeja_sup_e').geo
+    const raio = dim![1] * 0.45 * 1.12
+    const eixo = { y: pos[1], z: pos[2] + dim![2] / 2 - raio }
+    const [a, b] = extremos('coluna_direcao')
+    for (const x of [pos[0] - 113, pos[0] - 53]) {
+      const p = a.clone().lerp(b, (x - a.x) / (b.x - a.x))
+      expect(Math.hypot(p.y - eixo.y, p.z - eixo.z)).toBeGreaterThan(raio + peca('coluna_direcao').geo.r!)
+    }
   })
 })
 

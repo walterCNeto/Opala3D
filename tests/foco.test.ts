@@ -1,6 +1,6 @@
-import { Box3, Vector3 } from 'three'
+import { Box3, BoxGeometry, Mesh, MeshStandardMaterial, Vector3 } from 'three'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { DURACAO_PULSO } from '../src/enquadrar'
+import { DURACAO_PULSO, GIROS_CANDIDATOS, escolherVista } from '../src/enquadrar'
 import { OPACIDADE_ESMAECIDA, idsEmFoco, passoFoco } from '../src/foco'
 import { useStore } from '../src/store'
 
@@ -59,5 +59,51 @@ describe('modo foco', () => {
     estado().mostrarNoCorte(caixa)
     expect(estado().corteX).toBe(1.05)
     expect(estado().avisoCorte).toBeGreaterThan(0)
+  })
+})
+
+describe('enquadramento sem o elevador na frente', () => {
+  beforeEach(() => useStore.setState(inicial, true))
+
+  const poste = (x: number, z: number) => {
+    const m = new Mesh(new BoxGeometry(0.3, 4, 0.3), new MeshStandardMaterial())
+    m.position.set(x, 0, z)
+    m.updateMatrixWorld(true)
+    return m
+  }
+  const peca = new Box3(new Vector3(-0.1, 0.9, -0.1), new Vector3(0.1, 1.1, 0.1))
+  const olhar = new Vector3(0, 0, 1)
+
+  it('mantém a direção atual quando está livre', () => {
+    const { para, livre } = escolherVista(olhar, 3, [peca], [poste(2, 0)])
+    expect(livre).toBe(true)
+    expect(para.distanceTo(new Vector3(0, 1, 3))).toBeLessThan(1e-6)
+  })
+
+  it('gira até o primeiro candidato sem obstrução', () => {
+    const { para, livre } = escolherVista(olhar, 3, [peca], [poste(0, 1.5)])
+    expect(livre).toBe(true)
+    expect(para.x).toBeCloseTo(3 * Math.sin((GIROS_CANDIDATOS[1] * Math.PI) / 180))
+  })
+
+  it('câmera colada na coluna também não serve', () => {
+    const { para } = escolherVista(olhar, 3, [peca], [poste(0.35, 3)])
+    expect(para.x).not.toBeCloseTo(0)
+  })
+
+  it('sem candidato livre, fica a direção atual e avisa', () => {
+    const cerca = Array.from({ length: 72 }, (_, i) => {
+      const a = (2 * Math.PI * i) / 72
+      return poste(1.5 * Math.sin(a), 1.5 * Math.cos(a))
+    })
+    const { para, livre } = escolherVista(olhar, 3, [peca], cerca)
+    expect(livre).toBe(false)
+    expect(para.x).toBeCloseTo(0)
+  })
+
+  it('um novo destaque zera o pedido de esmaecer o elevador', () => {
+    estado().setElevadorNaFrente(true)
+    estado().verNo3D(['volante'])
+    expect(estado().elevadorNaFrente).toBe(false)
   })
 })

@@ -60,13 +60,14 @@ blender -b -P blender/render_cad.py                           # 3 vistas de cada
 O build123d fica num venv próprio porque no Anaconda base ele trocaria o numpy 1.x pelo 2.x,
 quebrando pandas, numba e outros. O `gerar_todas.py` acha o venv sozinho.
 
-- Um script por peça (`caixa_direcao`, `carcaca_eixo`, `cambio`), com os parâmetros no topo e a figura
+- Um script por peça (`alternador`, `bomba_agua`, `caixa_direcao`, `cambio`, `carcaca_eixo`,
+  `motor_partida`, `pinca_e`), com os parâmetros no topo e a figura
   e os itens do catálogo na docstring; utilitários em `pecas_cad/_comum.py`.
 - Os STL saem em mm no referencial local de `geo`, um sólido manifold por peça (o export falha se não
   for). `pecas_cad/out/` fica fora do git: **rode o `gerar_todas.py` antes do `gerar_pecas.py`**, senão
   essas peças voltam ao gerador procedural ou ao primitivo.
 - O envelope é a forma de `geo`, ou `geo.envelope` (`dim` e `centro` locais) quando a peça passa muito
-  dela, como a carcaça do eixo. Se um lado da malha diferir mais de 5% do envelope, o `gerar_pecas.py`
+  dela, como a carcaça do eixo ou a caixa de direção. Se um lado da malha diferir mais de 5% do envelope, o `gerar_pecas.py`
   escala aquele eixo.
 
 ## Carroceria
@@ -113,6 +114,8 @@ Os dois arquivos ficam **fora do git** até a licença do modelo ser confirmada.
 - Painel esquerdo: sistemas visíveis, **explodir** (0–1), **raio-X** (monobloco/assoalho), **plano de corte em x** (-2,7 a +2,2 m; mexer no slider já liga o corte e as peças mostram o interior), **ver por baixo**.
 - No **ver no 3D** de um item, se o plano de corte ativo corta a peça, o plano vai para logo além dela
   e o painel avisa "corte ajustado para mostrar a peça". O clique direto no 3D não mexe no corte.
+- A câmera do **ver no 3D** mantém a direção do olhar; se o elevador ficar entre ela e a peça, gira em
+  torno da vertical até o primeiro ângulo livre. Sem nenhum, o elevador esmaece junto no foco.
 - **Foco**: durante o pulso, as demais peças caem para 8% de opacidade e não recebem clique. **Isolar** (painel da
   peça) mantém o foco até **Mostrar tudo** ou Esc.
 - Em raio-X a casca fica transparente e não bloqueia o clique nas peças internas.

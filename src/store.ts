@@ -14,6 +14,9 @@ type State = {
   /** Último pedido de "ver no 3D": n distingue pedidos repetidos; inicio em ms (performance.now). */
   destaque: { ids: string[]; n: number; inicio: number } | null
   verNo3D: (ids: string[]) => void
+  /** Nenhum ângulo livre no último enquadramento: o elevador esmaece junto com o resto durante o foco. */
+  elevadorNaFrente: boolean
+  setElevadorNaFrente: (v: boolean) => void
   /** Peças mantidas em foco pelo "Isolar" até "Mostrar tudo". */
   isolado: string[] | null
   isolar: () => void
@@ -40,6 +43,8 @@ export const useStore = create<State>((set) => ({
   corteX: 0,
   porBaixo: 0,
   destaque: null,
+  elevadorNaFrente: false,
+  setElevadorNaFrente: (elevadorNaFrente) => set({ elevadorNaFrente }),
   isolado: null,
   avisoCorte: 0,
   // isola o grupo do destaque a que a selecionada pertence (par _e/_d) ou só ela
@@ -69,6 +74,7 @@ export const useStore = create<State>((set) => ({
         // com o isolamento ligado, o foco passa para o novo pedido
         isolado: s.isolado && ids,
         avisoCorte: 0,
+        elevadorNaFrente: false,
       }
     }),
   selecionar: (id) => set({ selecionada: id, avisoCorte: 0 }),
