@@ -99,6 +99,18 @@ MATERIAL_PECA = {
     "bomba_combustivel": "aluminio",
     "bomba_agua": "aluminio",
     "alternador": "aluminio",
+    "pistao": "aluminio",
+    "biela": "aco_zincado",
+    "arvore_comando": "aco_zincado",
+    "engrenagem_virabrequim": "aco_zincado",
+    "engrenagem_comando": "aluminio",
+    "valvulas_adm": "cromado",
+    "valvulas_esc": "aco_zincado",
+    "molas_valvulas": "aco_pintado_preto",
+    "balancins": "aco_zincado",
+    "tuchos": "cromado",
+    "varetas": "cromado",
+    "velas": "aluminio",
     "motor_partida": "aco_pintado_preto",
     "bateria": "borracha",
     "alavanca_cambio": "cromado",
@@ -1035,7 +1047,8 @@ def cad(caminho):
     """Gerador que importa a malha paramétrica (pecas_cad), já no referencial local de geo."""
     def gerar(m, geo, mat, ctx):
         verts, faces = ler_stl(caminho)
-        m.add(ajustar_ao_envelope(verts, geo), faces, mat)
+        # com instâncias o envelope é o do grupo todo: a malha de um elemento não é ajustada
+        m.add(verts if ctx.get("instancias") else ajustar_ao_envelope(verts, geo), faces, mat)
 
     gerar.__name__ = f"pecas_cad/{caminho.name}"
     return gerar
@@ -1058,9 +1071,10 @@ def malha_manual(pid):
     return me
 
 
-def escolher_gerador(pid):
-    """Precedência (depois de blender/manual): pecas_cad > gerador procedural > primitivo."""
-    stl = CAD / f"{pid}.stl"
+def escolher_gerador(pid, malha=None):
+    """Precedência (depois de blender/manual): pecas_cad > gerador procedural > primitivo.
+    `malha`: nome do STL quando várias peças compartilham o mesmo (campo "malha" do parts.json)."""
+    stl = CAD / f"{malha or pid}.stl"
     if stl.is_file():
         return cad(stl)
     return next((g for padrao, g in GERADORES if re.search(padrao, pid)), primitivo)
@@ -1183,19 +1197,26 @@ def main():
             print(f"[pular] {pid}: usa modelo externo {p['glb']}")
             continue
         base = re.sub(r"_[ed]$", "", pid)
-        mat = MATERIAL_PECA.get(pid) or MATERIAL_PECA.get(base) or MATERIAL_SISTEMA[sistema]
+        mat = MATERIAL_PECA.get(pid) or MATERIAL_PECA.get(p.get("malha", base)) or MATERIAL_SISTEMA[sistema]
+        instancias = p.get("instancias")
         me = malha_manual(pid)
         if me:
             origem = f"manual/{pid}.blend"
         else:
-            gerador = escolher_gerador(pid)
+            gerador = escolher_gerador(pid, p.get("malha"))
             malha = Malha()
-            gerador(malha, geo, mat, ctx)
+            gerador(malha, geo, mat, {**ctx, "instancias": instancias})
             me = criar_malha(pid, malha, materiais)
             origem = gerador.__name__
         pos_b = (C @ Vector(geo["pos"])) / 1000.0
         rot_b = C @ rot_app(geo) @ C.transposed()
-        criar_objeto(pid, me, pos_b, rot_b)
+        if instancias:  # um vazio com um objeto por cópia, todos com a mesma malha: o app anima cada um
+            pai = criar_objeto(pid, None, pos_b, rot_b)
+            for k, inst in enumerate(instancias):
+                filho = criar_objeto(f"{pid}__{k}", me, (C @ Vector(inst["pos"])) / 1000.0, Matrix.Identity(3))
+                filho.parent = pai
+        else:
+            criar_objeto(pid, me, pos_b, rot_b)
         feitos = [pid]
         if p.get("espelhar") is not False and pid.endswith("_e"):
             outro = pid[:-2] + "_d"

@@ -60,17 +60,33 @@ blender -b -P blender/render_cad.py                           # 3 vistas de cada
 O build123d fica num venv próprio porque no Anaconda base ele trocaria o numpy 1.x pelo 2.x,
 quebrando pandas, numba e outros. O `gerar_todas.py` acha o venv sozinho.
 
-- Um script por peça (`alternador`, `bloco`, `bomba_agua`, `cabecote`, `caixa_direcao`, `cambio`,
-  `carcaca_eixo`, `carter`, `coletor_admissao`, `coletor_escape`, `correia`, `motor_partida`,
-  `pinca_e`, `polia_virabrequim`, `tampa_valvulas`), com os parâmetros no topo e a figura e os itens
-  do catálogo na docstring; utilitários em `pecas_cad/_comum.py` e cotas do motor (cilindros,
-  válvulas, dutos, plano da correia) em `pecas_cad/_motor.py`.
+- Um script por malha (os arquivos sem `_` de `pecas_cad/`), com os parâmetros no topo e a figura e
+  os itens do catálogo na docstring; utilitários em `pecas_cad/_comum.py` e cotas do motor (cilindros,
+  válvulas, distribuição, dutos, plano da correia) em `pecas_cad/_motor.py`.
+- `"malha": "pistao"` no `parts.json` faz várias peças usarem o mesmo STL (pistões e bielas).
+  `"instancias"` é uma peça só com várias cópias (válvulas, molas, balancins, tuchos, varetas, velas):
+  o STL é de um elemento, o `.glb` tem um filho por cópia e o app anima cada um.
 - Os STL saem em mm no referencial local de `geo`, um sólido manifold por peça (o export falha se não
   for). `pecas_cad/out/` fica fora do git: **rode o `gerar_todas.py` antes do `gerar_pecas.py`**, senão
   essas peças voltam ao gerador procedural ou ao primitivo.
 - O envelope é a forma de `geo`, ou `geo.envelope` (`dim` e `centro` locais) quando a peça passa muito
   dela, como a carcaça do eixo ou a caixa de direção. Se um lado da malha diferir mais de 5% do envelope, o `gerar_pecas.py`
   escala aquele eixo.
+
+## Motor: interior e animação
+
+"Girar motor" (10 a 300 rpm de demonstração) ou o slider do virabrequim movem o conjunto: pistões e
+bielas pela cinemática biela-manivela, comando a meia rotação, válvulas pelos ressaltos, com o tempo
+de cada cilindro na ordem 1-5-3-6-2-4 e o clarão na vela que explodiu. As funções puras estão em
+`src/motor.ts` (testes em `tests/motor.test.ts`).
+
+Para ver por dentro, use o corte **longitudinal (z)** em 0. Por padrão o corte poupa as peças móveis,
+que aparecem inteiras.
+
+O manual não dá o comprimento da biela, o diagrama de válvulas, o levante nem a posição do comando:
+os valores em `veiculo.motor` do `parts.json` são estimativas para o modelo. As peças do lote são
+criadas por `python tools/lote4.py` (rodar antes e depois do `gerar_todas.py`, que acerta os
+envelopes pelas malhas).
 
 ## Carroceria
 

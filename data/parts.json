@@ -27,7 +27,27 @@
    "moentes_mm": "50,77–50,80",
    "valv_adm_cabeca_mm": "43,56–43,81",
    "valv_esc_cabeca_mm": "37,97–38,23",
-   "haste_valv_mm": "8,66–8,68"
+   "haste_valv_mm": "8,66–8,68",
+   "biela_mm": 144.8,
+   "levante_valvula_mm": 9.5,
+   "abertura_adm_graus": [
+    345,
+    580
+   ],
+   "abertura_esc_graus": [
+    140,
+    375
+   ],
+   "comando_eixo_mm": [
+    95.0,
+    78.0
+   ],
+   "comando_base_mm": 16.0,
+   "balancim_pivo_z_mm": 24.0,
+   "vareta_z_mm": 40.0,
+   "valvula_topo_y_mm": 750.0,
+   "mola_base_y_mm": 711.4,
+   "mola_altura_mm": 30.6
   },
   "cambio": {
    "manual_4m": [
@@ -1062,14 +1082,14 @@
       ],
       "envelope": {
        "dim": [
-        708,
-        113,
-        250
+        708.0,
+        125.6,
+        223.0
        ],
        "centro": [
-        4,
-        11.5,
-        0
+        4.0,
+        17.8,
+        -13.5
        ]
       }
      },
@@ -1198,7 +1218,19 @@
        0,
        0,
        90
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        136.85,
+        760.0,
+        137.68
+       ],
+       "centro": [
+        6.42,
+        0.0,
+        0.0
+       ]
+      }
      },
      "ref_fig": "326",
      "espelhar": false,
@@ -1599,6 +1631,1438 @@
      },
      "espelhar": false,
      "glb": "opala.glb#bateria",
+     "glb_transform": "node"
+    },
+    {
+     "id": "pistao_1",
+     "nome": "Pistão 1 com anéis",
+     "geo": {
+      "tipo": "cyl",
+      "r": 49.2,
+      "h": 80.35,
+      "pos": [
+       1429.4,
+       593.05,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        98.25,
+        80.35,
+        98.21
+       ],
+       "centro": [
+        0.0,
+        6.18,
+        0.05
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:8",
+      "325A:7"
+     ],
+     "malha": "pistao",
+     "glb": "opala.glb#pistao_1",
+     "glb_transform": "node"
+    },
+    {
+     "id": "biela_1",
+     "nome": "Biela 1",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       26.0,
+       193.78,
+       70.0
+      ],
+      "pos": [
+       1429.4,
+       448.25,
+       -0.0
+      ],
+      "rot": [
+       0.0,
+       0,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        26.0,
+        193.78,
+        70.0
+       ],
+       "centro": [
+        0.0,
+        64.9,
+        0.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:9"
+     ],
+     "malha": "biela",
+     "glb": "opala.glb#biela_1",
+     "glb_transform": "node"
+    },
+    {
+     "id": "pistao_2",
+     "nome": "Pistão 2 com anéis",
+     "geo": {
+      "tipo": "cyl",
+      "r": 49.2,
+      "h": 80.35,
+      "pos": [
+       1317.64,
+       520.468,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        98.25,
+        80.35,
+        98.21
+       ],
+       "centro": [
+        0.0,
+        6.18,
+        0.05
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:8",
+      "325A:7"
+     ],
+     "malha": "pistao",
+     "glb": "opala.glb#pistao_2",
+     "glb_transform": "node"
+    },
+    {
+     "id": "biela_2",
+     "nome": "Biela 2",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       26.0,
+       193.78,
+       70.0
+      ],
+      "pos": [
+       1317.64,
+       380.975,
+       38.841
+      ],
+      "rot": [
+       -15.56,
+       0,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        26.0,
+        193.78,
+        70.0
+       ],
+       "centro": [
+        0.0,
+        64.9,
+        0.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:9"
+     ],
+     "malha": "biela",
+     "glb": "opala.glb#biela_2",
+     "glb_transform": "node"
+    },
+    {
+     "id": "pistao_3",
+     "nome": "Pistão 3 com anéis",
+     "geo": {
+      "tipo": "cyl",
+      "r": 49.2,
+      "h": 80.35,
+      "pos": [
+       1205.88,
+       520.468,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        98.25,
+        80.35,
+        98.21
+       ],
+       "centro": [
+        0.0,
+        6.18,
+        0.05
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:8",
+      "325A:7"
+     ],
+     "malha": "pistao",
+     "glb": "opala.glb#pistao_3",
+     "glb_transform": "node"
+    },
+    {
+     "id": "biela_3",
+     "nome": "Biela 3",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       26.0,
+       193.78,
+       70.0
+      ],
+      "pos": [
+       1205.88,
+       380.975,
+       -38.841
+      ],
+      "rot": [
+       15.56,
+       0,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        26.0,
+        193.78,
+        70.0
+       ],
+       "centro": [
+        0.0,
+        64.9,
+        0.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:9"
+     ],
+     "malha": "biela",
+     "glb": "opala.glb#biela_3",
+     "glb_transform": "node"
+    },
+    {
+     "id": "pistao_4",
+     "nome": "Pistão 4 com anéis",
+     "geo": {
+      "tipo": "cyl",
+      "r": 49.2,
+      "h": 80.35,
+      "pos": [
+       1094.12,
+       520.468,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        98.25,
+        80.35,
+        98.21
+       ],
+       "centro": [
+        0.0,
+        6.18,
+        0.05
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:8",
+      "325A:7"
+     ],
+     "malha": "pistao",
+     "glb": "opala.glb#pistao_4",
+     "glb_transform": "node"
+    },
+    {
+     "id": "biela_4",
+     "nome": "Biela 4",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       26.0,
+       193.78,
+       70.0
+      ],
+      "pos": [
+       1094.12,
+       380.975,
+       -38.841
+      ],
+      "rot": [
+       15.56,
+       0,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        26.0,
+        193.78,
+        70.0
+       ],
+       "centro": [
+        0.0,
+        64.9,
+        0.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:9"
+     ],
+     "malha": "biela",
+     "glb": "opala.glb#biela_4",
+     "glb_transform": "node"
+    },
+    {
+     "id": "pistao_5",
+     "nome": "Pistão 5 com anéis",
+     "geo": {
+      "tipo": "cyl",
+      "r": 49.2,
+      "h": 80.35,
+      "pos": [
+       982.36,
+       520.468,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        98.25,
+        80.35,
+        98.21
+       ],
+       "centro": [
+        0.0,
+        6.18,
+        0.05
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:8",
+      "325A:7"
+     ],
+     "malha": "pistao",
+     "glb": "opala.glb#pistao_5",
+     "glb_transform": "node"
+    },
+    {
+     "id": "biela_5",
+     "nome": "Biela 5",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       26.0,
+       193.78,
+       70.0
+      ],
+      "pos": [
+       982.36,
+       380.975,
+       38.841
+      ],
+      "rot": [
+       -15.56,
+       0,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        26.0,
+        193.78,
+        70.0
+       ],
+       "centro": [
+        0.0,
+        64.9,
+        0.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:9"
+     ],
+     "malha": "biela",
+     "glb": "opala.glb#biela_5",
+     "glb_transform": "node"
+    },
+    {
+     "id": "pistao_6",
+     "nome": "Pistão 6 com anéis",
+     "geo": {
+      "tipo": "cyl",
+      "r": 49.2,
+      "h": 80.35,
+      "pos": [
+       870.6,
+       593.05,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        98.25,
+        80.35,
+        98.21
+       ],
+       "centro": [
+        0.0,
+        6.18,
+        0.05
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:8",
+      "325A:7"
+     ],
+     "malha": "pistao",
+     "glb": "opala.glb#pistao_6",
+     "glb_transform": "node"
+    },
+    {
+     "id": "biela_6",
+     "nome": "Biela 6",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       26.0,
+       193.78,
+       70.0
+      ],
+      "pos": [
+       870.6,
+       448.25,
+       -0.0
+      ],
+      "rot": [
+       0.0,
+       0,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        26.0,
+        193.78,
+        70.0
+       ],
+       "centro": [
+        0.0,
+        64.9,
+        0.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:9"
+     ],
+     "malha": "biela",
+     "glb": "opala.glb#biela_6",
+     "glb_transform": "node"
+    },
+    {
+     "id": "arvore_comando",
+     "nome": "Árvore comando de válvulas",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       688.0,
+       46.98,
+       46.95
+      ],
+      "pos": [
+       1150,
+       498.4,
+       78.0
+      ],
+      "envelope": {
+       "dim": [
+        688.0,
+        46.98,
+        46.95
+       ],
+       "centro": [
+        2.0,
+        0.0,
+        0.02
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:23"
+     ],
+     "glb": "opala.glb#arvore_comando",
+     "glb_transform": "node"
+    },
+    {
+     "id": "engrenagem_comando",
+     "nome": "Engrenagem do comando (distribuição)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       18.0,
+       170.13,
+       170.0
+      ],
+      "pos": [
+       1500.5,
+       498.4,
+       78.0
+      ],
+      "envelope": {
+       "dim": [
+        18.0,
+        170.13,
+        170.0
+       ],
+       "centro": [
+        4.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:20"
+     ],
+     "glb": "opala.glb#engrenagem_comando",
+     "glb_transform": "node"
+    },
+    {
+     "id": "engrenagem_virabrequim",
+     "nome": "Engrenagem do virabrequim",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       10.8,
+       88.13,
+       87.98
+      ],
+      "pos": [
+       1500.5,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        10.8,
+        88.13,
+        87.98
+       ],
+       "centro": [
+        0.4,
+        -0.02,
+        0.09
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "326",
+     "itens_ref": [
+      "326:8"
+     ],
+     "glb": "opala.glb#engrenagem_virabrequim",
+     "glb_transform": "node"
+    },
+    {
+     "id": "valvulas_adm",
+     "nome": "Válvulas de admissão (6)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       554.43,
+       102.1,
+       43.61
+      ],
+      "pos": [
+       1150,
+       750.0,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        554.43,
+        102.1,
+        43.61
+       ],
+       "centro": [
+        0.0,
+        -51.05,
+        0.02
+       ]
+      }
+     },
+     "espelhar": false,
+     "instancias": [
+      {
+       "pos": [
+        255.4,
+        0,
+        0
+       ],
+       "cil": 1,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        191.64,
+        0,
+        0
+       ],
+       "cil": 2,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        31.88,
+        0,
+        0
+       ],
+       "cil": 3,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -31.88,
+        0,
+        0
+       ],
+       "cil": 4,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -191.64,
+        0,
+        0
+       ],
+       "cil": 5,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -255.4,
+        0,
+        0
+       ],
+       "cil": 6,
+       "valvula": "adm"
+      }
+     ],
+     "ref_fig": "325B",
+     "itens_ref": [
+      "325B:18",
+      "325B:27"
+     ],
+     "glb": "opala.glb#valvulas_adm",
+     "glb_transform": "node"
+    },
+    {
+     "id": "valvulas_esc",
+     "nome": "Válvulas de escape (6)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       644.88,
+       102.1,
+       38.06
+      ],
+      "pos": [
+       1150,
+       750.0,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        644.88,
+        102.1,
+        38.06
+       ],
+       "centro": [
+        0.0,
+        -51.05,
+        0.02
+       ]
+      }
+     },
+     "espelhar": false,
+     "instancias": [
+      {
+       "pos": [
+        303.4,
+        0,
+        0
+       ],
+       "cil": 1,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        143.64,
+        0,
+        0
+       ],
+       "cil": 2,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        79.88,
+        0,
+        0
+       ],
+       "cil": 3,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        -79.88,
+        0,
+        0
+       ],
+       "cil": 4,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        -143.64,
+        0,
+        0
+       ],
+       "cil": 5,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        -303.4,
+        0,
+        0
+       ],
+       "cil": 6,
+       "valvula": "esc"
+      }
+     ],
+     "ref_fig": "325B",
+     "itens_ref": [
+      "325B:16"
+     ],
+     "glb": "opala.glb#valvulas_esc",
+     "glb_transform": "node"
+    },
+    {
+     "id": "molas_valvulas",
+     "nome": "Molas das válvulas (12)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       631.6,
+       31.58,
+       24.8
+      ],
+      "pos": [
+       1150,
+       711.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        631.6,
+        31.58,
+        24.8
+       ],
+       "centro": [
+        -0.0,
+        15.3,
+        0.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "instancias": [
+      {
+       "pos": [
+        303.4,
+        0,
+        0
+       ],
+       "cil": 1,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        255.4,
+        0,
+        0
+       ],
+       "cil": 1,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        191.64,
+        0,
+        0
+       ],
+       "cil": 2,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        143.64,
+        0,
+        0
+       ],
+       "cil": 2,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        79.88,
+        0,
+        0
+       ],
+       "cil": 3,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        31.88,
+        0,
+        0
+       ],
+       "cil": 3,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -31.88,
+        0,
+        0
+       ],
+       "cil": 4,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -79.88,
+        0,
+        0
+       ],
+       "cil": 4,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        -143.64,
+        0,
+        0
+       ],
+       "cil": 5,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        -191.64,
+        0,
+        0
+       ],
+       "cil": 5,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -255.4,
+        0,
+        0
+       ],
+       "cil": 6,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -303.4,
+        0,
+        0
+       ],
+       "cil": 6,
+       "valvula": "esc"
+      }
+     ],
+     "ref_fig": "325B",
+     "itens_ref": [
+      "325B:23"
+     ],
+     "glb": "opala.glb#molas_valvulas",
+     "glb_transform": "node"
+    },
+    {
+     "id": "balancins",
+     "nome": "Balancins (12)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       620.8,
+       8.0,
+       50.0
+      ],
+      "pos": [
+       1150,
+       754.0,
+       24.0
+      ],
+      "envelope": {
+       "dim": [
+        620.8,
+        8.0,
+        50.0
+       ],
+       "centro": [
+        0.0,
+        0.0,
+        -4.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "instancias": [
+      {
+       "pos": [
+        303.4,
+        0,
+        0
+       ],
+       "cil": 1,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        255.4,
+        0,
+        0
+       ],
+       "cil": 1,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        191.64,
+        0,
+        0
+       ],
+       "cil": 2,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        143.64,
+        0,
+        0
+       ],
+       "cil": 2,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        79.88,
+        0,
+        0
+       ],
+       "cil": 3,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        31.88,
+        0,
+        0
+       ],
+       "cil": 3,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -31.88,
+        0,
+        0
+       ],
+       "cil": 4,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -79.88,
+        0,
+        0
+       ],
+       "cil": 4,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        -143.64,
+        0,
+        0
+       ],
+       "cil": 5,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        -191.64,
+        0,
+        0
+       ],
+       "cil": 5,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -255.4,
+        0,
+        0
+       ],
+       "cil": 6,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -303.4,
+        0,
+        0
+       ],
+       "cil": 6,
+       "valvula": "esc"
+      }
+     ],
+     "ref_fig": "325B",
+     "itens_ref": [
+      "325B:21"
+     ],
+     "glb": "opala.glb#balancins",
+     "glb_transform": "node"
+    },
+    {
+     "id": "tuchos",
+     "nome": "Tuchos (12)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       628.79,
+       37.98,
+       26.38
+      ],
+      "pos": [
+       1150,
+       514.221,
+       75.611
+      ],
+      "envelope": {
+       "dim": [
+        628.79,
+        37.98,
+        26.38
+       ],
+       "centro": [
+        0.0,
+        18.25,
+        -3.04
+       ]
+      }
+     },
+     "espelhar": false,
+     "instancias": [
+      {
+       "pos": [
+        303.4,
+        0,
+        0
+       ],
+       "cil": 1,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        255.4,
+        0,
+        0
+       ],
+       "cil": 1,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        191.64,
+        0,
+        0
+       ],
+       "cil": 2,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        143.64,
+        0,
+        0
+       ],
+       "cil": 2,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        79.88,
+        0,
+        0
+       ],
+       "cil": 3,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        31.88,
+        0,
+        0
+       ],
+       "cil": 3,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -31.88,
+        0,
+        0
+       ],
+       "cil": 4,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -79.88,
+        0,
+        0
+       ],
+       "cil": 4,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        -143.64,
+        0,
+        0
+       ],
+       "cil": 5,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        -191.64,
+        0,
+        0
+       ],
+       "cil": 5,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -255.4,
+        0,
+        0
+       ],
+       "cil": 6,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -303.4,
+        0,
+        0
+       ],
+       "cil": 6,
+       "valvula": "esc"
+      }
+     ],
+     "ref_fig": "325A",
+     "itens_ref": [
+      "325A:6"
+     ],
+     "glb": "opala.glb#tuchos",
+     "glb_transform": "node"
+    },
+    {
+     "id": "varetas",
+     "nome": "Varetas dos balancins (12)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       615.98,
+       206.78,
+       39.05
+      ],
+      "pos": [
+       1150,
+       547.839,
+       70.533
+      ],
+      "envelope": {
+       "dim": [
+        615.98,
+        206.78,
+        39.05
+       ],
+       "centro": [
+        0.01,
+        98.81,
+        -14.92
+       ]
+      }
+     },
+     "espelhar": false,
+     "instancias": [
+      {
+       "pos": [
+        303.4,
+        0,
+        0
+       ],
+       "cil": 1,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        255.4,
+        0,
+        0
+       ],
+       "cil": 1,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        191.64,
+        0,
+        0
+       ],
+       "cil": 2,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        143.64,
+        0,
+        0
+       ],
+       "cil": 2,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        79.88,
+        0,
+        0
+       ],
+       "cil": 3,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        31.88,
+        0,
+        0
+       ],
+       "cil": 3,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -31.88,
+        0,
+        0
+       ],
+       "cil": 4,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -79.88,
+        0,
+        0
+       ],
+       "cil": 4,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        -143.64,
+        0,
+        0
+       ],
+       "cil": 5,
+       "valvula": "esc"
+      },
+      {
+       "pos": [
+        -191.64,
+        0,
+        0
+       ],
+       "cil": 5,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -255.4,
+        0,
+        0
+       ],
+       "cil": 6,
+       "valvula": "adm"
+      },
+      {
+       "pos": [
+        -303.4,
+        0,
+        0
+       ],
+       "cil": 6,
+       "valvula": "esc"
+      }
+     ],
+     "ref_fig": "325B",
+     "itens_ref": [
+      "325B:17"
+     ],
+     "glb": "opala.glb#varetas",
+     "glb_transform": "node"
+    },
+    {
+     "id": "velas",
+     "nome": "Velas de ignição (6)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       580.79,
+       43.71,
+       86.91
+      ],
+      "pos": [
+       1150,
+       646.0,
+       40.0
+      ],
+      "envelope": {
+       "dim": [
+        580.79,
+        43.71,
+        86.91
+       ],
+       "centro": [
+        0.0,
+        17.37,
+        42.91
+       ]
+      }
+     },
+     "espelhar": false,
+     "instancias": [
+      {
+       "pos": [
+        279.4,
+        0,
+        0
+       ],
+       "cil": 1,
+       "valvula": "vela"
+      },
+      {
+       "pos": [
+        167.64,
+        0,
+        0
+       ],
+       "cil": 2,
+       "valvula": "vela"
+      },
+      {
+       "pos": [
+        55.88,
+        0,
+        0
+       ],
+       "cil": 3,
+       "valvula": "vela"
+      },
+      {
+       "pos": [
+        -55.88,
+        0,
+        0
+       ],
+       "cil": 4,
+       "valvula": "vela"
+      },
+      {
+       "pos": [
+        -167.64,
+        0,
+        0
+       ],
+       "cil": 5,
+       "valvula": "vela"
+      },
+      {
+       "pos": [
+        -279.4,
+        0,
+        0
+       ],
+       "cil": 6,
+       "valvula": "vela"
+      }
+     ],
+     "ref_fig": "325B",
+     "itens_ref": [
+      "325B:1",
+      "324:3"
+     ],
+     "glb": "opala.glb#velas",
      "glb_transform": "node"
     }
    ]

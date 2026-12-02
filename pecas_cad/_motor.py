@@ -1,5 +1,6 @@
 """Cotas comuns do motor 250 (6 em linha): cilindros, mancais, válvulas, dutos e plano da correia."""
 import json
+import math
 
 from build123d import Vector
 
@@ -23,6 +24,37 @@ DUTO_Y = 668.0  # altura (no carro) do centro dos dutos
 FACE_COLETORES = -125.0  # z (no carro) da face do cabeçote
 
 EIXO_Y = geo_de("virabrequim")["pos"][1]
+
+# ---------------------------------------------------------------- conjunto móvel e distribuição
+RAIO_MANIVELA = CURSO / 2
+BIELA = _MOTOR["biela_mm"]
+FACE_BLOCO_Y = 639.4
+# altura de compressão: no PMS o topo do pistão fica na face do bloco
+ALTURA_PISTAO = FACE_BLOCO_Y - EIXO_Y - RAIO_MANIVELA - BIELA
+RAIO_MUNHAO, RAIO_MOENTE, PINO_R = 29.19, 25.39, 11.5
+FASE = {int(c): 120 * i for i, c in enumerate(_MOTOR["ignicao"].split("-"))}  # PMS de explosão de cada cilindro
+LEVANTE = _MOTOR["levante_valvula_mm"]
+ABERTURA = {"adm": _MOTOR["abertura_adm_graus"], "esc": _MOTOR["abertura_esc_graus"]}
+COMANDO_Y, COMANDO_Z = _MOTOR["comando_eixo_mm"]  # a partir do eixo do virabrequim
+COMANDO_BASE = _MOTOR["comando_base_mm"]
+PIVO_Z, VARETA_Z = _MOTOR["balancim_pivo_z_mm"], _MOTOR["vareta_z_mm"]
+RAZAO_BALANCIM = PIVO_Z / (VARETA_Z - PIVO_Z)
+TOPO_VALVULA = _MOTOR["valvula_topo_y_mm"]
+MOLA_BASE, MOLA_ALTURA = _MOTOR["mola_base_y_mm"], _MOTOR["mola_altura_mm"]
+CAMARA = 12.0  # profundidade das câmaras no cabeçote
+COMPRIMENTO_TUCHO = math.hypot(TOPO_VALVULA - EIXO_Y - COMANDO_Y, VARETA_Z - COMANDO_Z)  # comando → balancim
+# (y, z) unitário do eixo dos tuchos e das varetas
+EIXO_TUCHO = ((TOPO_VALVULA - EIXO_Y - COMANDO_Y) / COMPRIMENTO_TUCHO, (VARETA_Z - COMANDO_Z) / COMPRIMENTO_TUCHO)
+VELA_PONTA_P, VELA_FORA_P = (646.0, 40.0), (682.0, 125.0)  # (y no carro, z) do eletrodo e do terminal
+ENGRENAGEM_X = (345.5, 355.5)  # relativo a geo.pos do bloco
+DENTES = (21, 42)
+
+
+def levante_valvula(alfa, tipo):
+    """Abertura (mm) da válvula no ângulo `alfa` (graus de virabrequim desde o PMS de explosão)."""
+    abre, fecha = ABERTURA[tipo]
+    x = ((alfa - (abre + fecha) / 2 + 360) % 720 - 360) / ((fecha - abre) / 2)
+    return LEVANTE * math.cos(math.pi * x / 2) ** 2 if abs(x) < 1 else 0.0
 
 # ---------------------------------------------------------------- correia
 PLANO_CORREIA = 1562.0  # x (no carro) do plano médio das três polias

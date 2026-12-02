@@ -1,6 +1,6 @@
 import type { Box3 } from 'three'
 import { create } from 'zustand'
-import { ajustarCorte } from './corte'
+import { ajustarCorte, type EixoCorte } from './corte'
 import { pecas, sistemas } from './data'
 
 type State = {
@@ -9,7 +9,13 @@ type State = {
   explodir: number
   raioX: boolean
   corteAtivo: boolean
+  /** Posição do plano no eixo escolhido (m). */
   corteX: number
+  corteEixo: EixoCorte
+  /** O corte não atinge as peças móveis internas do motor, que aparecem inteiras. */
+  poupaMoveis: boolean
+  setCorteEixo: (v: EixoCorte) => void
+  setPoupaMoveis: (v: boolean) => void
   porBaixo: number
   /** Último pedido de "ver no 3D": n distingue pedidos repetidos; inicio em ms (performance.now). */
   destaque: { ids: string[]; n: number; inicio: number } | null
@@ -38,6 +44,8 @@ export const useStore = create<State>((set) => ({
   raioX: false,
   corteAtivo: false,
   corteX: 0,
+  corteEixo: 'x',
+  poupaMoveis: true,
   porBaixo: 0,
   destaque: null,
   isolado: null,
@@ -53,7 +61,7 @@ export const useStore = create<State>((set) => ({
   mostrarTudo: () => set((s) => ({ isolado: null, destaque: s.destaque && { ...s.destaque, inicio: -Infinity } })),
   mostrarNoCorte: (caixa) =>
     set((s) => {
-      const corteX = s.corteAtivo ? ajustarCorte(s.corteX, caixa) : null
+      const corteX = s.corteAtivo ? ajustarCorte(s.corteX, caixa, s.corteEixo) : null
       return corteX === null ? s : { corteX, avisoCorte: s.avisoCorte + 1 }
     }),
   // seleciona a primeira peça, religa os sistemas das ligadas e pede o destaque
@@ -78,5 +86,8 @@ export const useStore = create<State>((set) => ({
   setCorteAtivo: (corteAtivo) => set({ corteAtivo, avisoCorte: 0 }),
   // mexer no slider já liga o corte
   setCorteX: (corteX) => set({ corteX, corteAtivo: true, avisoCorte: 0 }),
+  // cada eixo tem o próprio curso: trocar volta o plano para o meio
+  setCorteEixo: (corteEixo) => set({ corteEixo, corteX: 0, corteAtivo: true, avisoCorte: 0 }),
+  setPoupaMoveis: (poupaMoveis) => set({ poupaMoveis }),
   verPorBaixo: () => set((s) => ({ porBaixo: s.porBaixo + 1 })),
 }))

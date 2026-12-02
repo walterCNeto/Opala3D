@@ -34,7 +34,10 @@ FOLGA_CAPO = 30.0
 # conjunto do motor: precisa ficar FOLGA_CAPO abaixo do capô; os demais só não podem tocar
 MOTOR = {"bloco", "cabecote", "tampa_valvulas", "carter", "virabrequim", "volante_motor", "coletor_admissao",
          "coletor_escape", "carburador", "filtro_ar", "distribuidor", "bomba_combustivel", "alternador",
-         "motor_partida", "bomba_agua", "ventilador", "filtro_oleo", "bobina", "polia_virabrequim", "correia"}
+         "motor_partida", "bomba_agua", "ventilador", "filtro_oleo", "bobina", "polia_virabrequim", "correia",
+         "arvore_comando", "engrenagem_comando", "engrenagem_virabrequim", "valvulas_adm", "valvulas_esc",
+         "molas_valvulas", "balancins", "tuchos", "varetas", "velas",
+         *(f"{p}_{i}" for p in ("pistao", "biela") for i in range(1, 7))}
 
 
 # limite do cárter: 20 mm abaixo do fundo das pontas da travessa (não do rebaixo central)
@@ -45,6 +48,7 @@ CARTER_Y_MIN = TRAVESSA_PERFIL[-1][2] - 20.0
 _L = r"(_[ed])?$"
 ACOPLADAS = [
     (r"^coletor_escape$", r"^tubo_escape_diant$", "flange do escapamento no coletor"),
+    (r"^bloco$", r"^travessa_diant$", "coxins do motor assentados na travessa"),
     (r"^coletor_(admissao|escape)$", r"^(cabecote|carburador)$",
      "coletores aparafusados no cabeçote; carburador na base da admissão"),
     (r"^(volante_motor|bloco|virabrequim)$", r"^embreagem$", "embreagem montada no volante do motor"),
@@ -77,12 +81,15 @@ def motivo_acoplamento(a, b):
 
 
 class Solido:
-    def __init__(self, ob):
-        me = ob.data
-        m = ob.matrix_world
-        self.verts = [Vector((w.x, w.z, -w.y)) * 1000 for w in (m @ v.co for v in me.vertices)]
-        me.calc_loop_triangles()
-        self.arvore = BVHTree.FromPolygons(self.verts, [list(t.vertices) for t in me.loop_triangles])
+    def __init__(self, *objetos):
+        """Um objeto de malha, ou os vários de uma peça com instâncias."""
+        self.verts, tris = [], []
+        for ob in objetos:
+            me, m, n = ob.data, ob.matrix_world, len(self.verts)
+            self.verts += [Vector((w.x, w.z, -w.y)) * 1000 for w in (m @ v.co for v in me.vertices)]
+            me.calc_loop_triangles()
+            tris += [[n + i for i in t.vertices] for t in me.loop_triangles]
+        self.arvore = BVHTree.FromPolygons(self.verts, tris)
         self.mn = Vector([min(v[i] for v in self.verts) for i in range(3)])
         self.mx = Vector([max(v[i] for v in self.verts) for i in range(3)])
 
@@ -180,9 +187,9 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=str(MODELOS / arquivo))
         for ob in bpy.context.scene.objects:
-            if ob.type == "MESH" and ob.name in pecas:
+            if ob.name in pecas and (ob.type == "MESH" or "instancias" in pecas[ob.name]):
                 if pecas[ob.name]["glb"].startswith(arquivo + "#"):
-                    solidos[ob.name] = Solido(ob)
+                    solidos[ob.name] = Solido(*([ob] if ob.type == "MESH" else ob.children))
             elif ob.name == "monobloco":  # com dois materiais o importador pode criar um vazio com filhos
                 sys.exit("ERRO: o node monobloco não é uma malha")
     faltam = sorted(set(pecas) - set(solidos))

@@ -13,7 +13,7 @@ const temCarroceria = existsSync(caminho('carroceria.glb'))
 const comGlb = pecas.filter((p) => p.glb && (temCarroceria || !p.glb.startsWith('carroceria.glb#')))
 const doNode = comGlb.filter((p) => p.glb_transform === 'node')
 
-type NoGlb = { pos: number[]; rot: number[]; escala: number[]; temMalha: boolean; min: number[]; max: number[]; tris: number }
+type NoGlb = { pos: number[]; rot: number[]; escala: number[]; temMalha: boolean; copias: number[][]; min: number[]; max: number[]; tris: number }
 const nodes = new Map<string, NoGlb>()
 
 beforeAll(async () => {
@@ -23,10 +23,15 @@ beforeAll(async () => {
   for (const arquivo of new Set(comGlb.map((p) => p.glb!.split('#')[0]))) {
     const doc = await io.readBinary(new Uint8Array(readFileSync(caminho(arquivo))))
     for (const n of doc.getRoot().listNodes()) {
-      const prims = n.getMesh()?.listPrimitives() ?? []
-      const limites = prims.map((p) => {
+      // peça com instâncias: um node sem malha e um filho por cópia
+      const filhos = n.listChildren()
+      const partes = n.getMesh() ? [{ no: n, desl: [0, 0, 0] }] : filhos.map((f) => ({ no: f, desl: f.getTranslation() }))
+      const prims = partes.flatMap(({ no, desl }) =>
+        (no.getMesh()?.listPrimitives() ?? []).map((p) => ({ p, desl })),
+      )
+      const limites = prims.map(({ p, desl }) => {
         const a = p.getAttribute('POSITION')!
-        return { min: a.getMin([]), max: a.getMax([]) }
+        return { min: a.getMin([]).map((v, i) => v + desl[i]), max: a.getMax([]).map((v, i) => v + desl[i]) }
       })
       const t = n.getTranslation()
       nodes.set(`${arquivo}#${n.getName()}`, {
@@ -34,10 +39,11 @@ beforeAll(async () => {
         rot: n.getRotation(),
         escala: n.getScale(),
         temMalha: prims.length > 0,
+        copias: filhos.map((f) => f.getTranslation()),
         // caixa no referencial do carro (os nodes não têm escala; a carroceria também não tem rotação)
         min: t.map((v, i) => v + Math.min(...limites.map((l) => l.min[i]))),
         max: t.map((v, i) => v + Math.max(...limites.map((l) => l.max[i]))),
-        tris: prims.reduce((s, p) => s + (p.getIndices()?.getCount() ?? 0) / 3, 0),
+        tris: prims.reduce((s, { p }) => s + (p.getIndices()?.getCount() ?? 0) / 3, 0),
       })
     }
   }
@@ -48,6 +54,17 @@ describe('modelos glb', () => {
     expect(comGlb.length).toBeGreaterThan(0)
     expect(comGlb.filter((p) => !nodes.get(p.glb!)?.temMalha).map((p) => p.id)).toEqual([])
     for (const p of doNode) expect(p.glb!.split('#')[1]).toBe(p.id)
+  })
+
+  it('peça com instâncias tem um filho por cópia, na posição dela', () => {
+    const grupos = doNode.filter((p) => p.instancias)
+    expect(grupos.length).toBeGreaterThan(0)
+    for (const p of grupos) {
+      const { copias } = nodes.get(p.glb!)!
+      expect(copias.length, p.id).toBe(p.instancias!.length)
+      const xs = copias.map((c) => c[0]).sort((a, b) => a - b)
+      p.instancias!.map((i) => i.pos[0] / 1000).sort((a, b) => a - b).forEach((x, k) => expect(xs[k]).toBeCloseTo(x, 5))
+    }
   })
 
   it('transformação dos nodes segue a convenção de eixos do app', () => {

@@ -11,6 +11,8 @@ import { useFoco } from './useFoco'
 import { usePulso } from './usePulso'
 import { existeModelo } from './modelos'
 import { precompilarTransparentes } from './precompilar'
+import { ehMovelInterna } from './motor'
+import { useMovimento, useMovimentoInstancias } from './useMotor'
 
 const RAD = Math.PI / 180
 const SEM_PLANOS: Plane[] = []
@@ -24,8 +26,8 @@ function clonarMaterial(origem: Material): Proprio {
 }
 
 /** Aplica corte e raio-X aos materiais próprios de uma peça; no corte, os dois lados mostram o interior. */
-function useAparencia(materiais: Proprio[], casca: boolean) {
-  const planos = useClipping()
+function useAparencia(materiais: Proprio[], casca: boolean, movel = false) {
+  const planos = useClipping(movel)
   const raioX = useStore((s) => s.raioX)
   const transp = raioX && casca
   useLayoutEffect(() => {
@@ -96,7 +98,7 @@ function tamanhoGeo(geo: Peca['geo']): [number, number, number] {
 
 function Placeholder({ p, selecionada }: { p: Peca; selecionada: boolean }) {
   const raioX = useStore((s) => s.raioX)
-  const planos = useClipping()
+  const planos = useClipping(ehMovelInterna(p))
   const casca = ID_CASCA.has(p.id)
   const transp = raioX && casca
   const monobloco = p.id === 'monobloco'
@@ -154,7 +156,7 @@ function GlbPeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
     return { obj: o, escala: esc, offset: centro.multiply(esc).negate(), materiais }
   }, [scene, node, arquivo, p.geo])
 
-  const { planos } = useAparencia(materiais, ID_CASCA.has(p.id))
+  const { planos } = useAparencia(materiais, ID_CASCA.has(p.id), ehMovelInterna(p))
   const ref = usePrecompilar(materiais)
 
   return (
@@ -185,8 +187,9 @@ function NodePeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
     const malhas = filhos.map((mesh) => ({ mesh, proprio: clonarMaterial(mesh.material as Material) }))
     return { malhas, materiais: malhas.map((m) => m.proprio) }
   }, [node])
-  const { planos, transp } = useAparencia(materiais, ID_CASCA.has(p.id))
+  const { planos, transp } = useAparencia(materiais, ID_CASCA.has(p.id), ehMovelInterna(p))
   const ref = usePrecompilar(materiais)
+  const copias = useMovimentoInstancias(p)
 
   return (
     <group ref={ref} position={node.position} quaternion={node.quaternion} scale={node.scale}>
@@ -195,6 +198,7 @@ function NodePeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
         return (
           <mesh
             key={mesh.uuid}
+            ref={copias(mesh)}
             geometry={mesh.geometry}
             material={proprio.material}
             position={raiz ? undefined : mesh.position}
@@ -231,6 +235,7 @@ export function Part({ p }: { p: Peca }) {
   const selecionar = useStore((s) => s.selecionar)
   const temGlb = useModeloDisponivel(p.glb)
   const grupo = useRef<Group>(null)
+  const movimento = useMovimento(p.id)
   usePulso(grupo, p.id)
   useFoco(grupo, p.id)
 
@@ -248,8 +253,9 @@ export function Part({ p }: { p: Peca }) {
   if (!visivel) return null
   const clique = (e: ThreeEvent<MouseEvent>) => {
     // o que o corte removeu não captura o clique: o evento segue para a peça de trás
-    const { corteAtivo, corteX } = useStore.getState()
-    if (corteAtivo && planoDeCorte(corteX).distanceToPoint(e.point) < 0) return
+    const { corteAtivo, corteX, corteEixo, poupaMoveis } = useStore.getState()
+    const cortada = corteAtivo && !(poupaMoveis && ehMovelInterna(p))
+    if (cortada && planoDeCorte(corteX, corteEixo).distanceToPoint(e.point) < 0) return
     e.stopPropagation()
     selecionar(p.id)
   }
@@ -263,15 +269,17 @@ export function Part({ p }: { p: Peca }) {
     )
     return (
       <group ref={grupo} userData={{ pecaId: p.id }} position={desloc} onClick={clique}>
-        {temGlb ? (
-          <Fallback id={p.id} fallback={reserva}>
-            <Suspense fallback={reserva}>
-              <NodePeca p={p} selecionada={selecionada} />
-            </Suspense>
-          </Fallback>
-        ) : (
-          reserva
-        )}
+        <group ref={movimento}>
+          {temGlb ? (
+            <Fallback id={p.id} fallback={reserva}>
+              <Suspense fallback={reserva}>
+                <NodePeca p={p} selecionada={selecionada} />
+              </Suspense>
+            </Fallback>
+          ) : (
+            reserva
+          )}
+        </group>
       </group>
     )
   }

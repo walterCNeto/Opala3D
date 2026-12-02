@@ -1,6 +1,7 @@
 """Bloco do motor 250 — Fig. 325-A item 17, com as Figs. 323 e 324.
 
-Itens do catálogo: seis cilindros em linha (diâmetro de parts.json) e 7 mancais; 325-A:1 tampas
+Itens do catálogo: seis camisas ocas (diâmetro de parts.json) abertas na galeria do virabrequim,
+7 mancais, a galeria do comando e dos tuchos e o rebaixo das engrenagens da distribuição; 325-A:1 tampas
 laterais dos tuchos, do lado direito, com os parafusos; 28 a 31 bujões (selos d'água); no lado
 direito o apoio do distribuidor, o flange da bomba de combustível e o do filtro de óleo; na frente a
 sede e os furos da bomba d'água; dos dois lados os suportes dos coxins (323:19 e 324:25), que
@@ -13,7 +14,9 @@ import math
 from build123d import Plane, Vector
 
 from _comum import caixa, cil, filete, geo_de, prisma, principal, retangulo_chanfrado, sextavado, tubo
-from _motor import CILINDROS, DIAMETRO, EIXO_Y, MANCAIS, local
+from _distribuicao import MODULO, RAIOS
+from _motor import (ADMISSAO_X, CILINDROS, COMANDO_BASE, COMANDO_Y, COMANDO_Z, DIAMETRO, EIXO_TUCHO, EIXO_Y,
+                    ENGRENAGEM_X, ESCAPE_X, MANCAIS, local)
 from bomba_agua import FACE_BLOCO, ORELHAS
 
 # ---------------------------------------------------------------- parâmetros (mm)
@@ -22,7 +25,9 @@ TOPO, FUNDO = 133.0, -133.0
 CILINDRO_Z = (-100.0, 104.0)  # paredes da parte de cima (esquerda, direita)
 SAIA_Z = 122.0
 MANCAL_E, SELA_R, CAVIDADE_Z, CAVIDADE_Y = 22.0, 32.0, 102.0, -42.0
-CAMISA = 150.0  # profundidade das camisas a partir do topo
+GALERIA_Z, GALERIA_Y = (-88.0, 96.0), -10.0  # parte alta da galeria, onde giram bielas e ressaltos
+CAMISA_FUNDO = -62.0  # as camisas abrem na galeria e recortam o topo dos mancais
+GALERIA_COMANDO, GALERIA_TUCHO = 24.0, 11.6
 TAMPAS_TUCHOS = [(140.0, 214.0), (-232.0, 180.0)]  # (centro x, largura)
 TAMPA_Y, TAMPA_Z = (2.0, 112.0), 116.0
 TRAVESSA_Z, COXIM_Z = 185.0, 226.0
@@ -105,7 +110,7 @@ def coxim(s):
     inc = (360.0 - 214.0) / (300.0 - TRAVESSA_Z)
     pe = Vector(*L(COXIM_X + geo_de("bloco")["pos"][0], 214.0 + inc * (COXIM_Z - TRAVESSA_Z), s * COXIM_Z))
     n = Vector(0, 1, -s * inc).normalized()
-    pe += n * 1.5
+    pe -= n * 0.6  # assentado: contato com a travessa
     peca = cil(COXIM_R, tuple(pe), tuple(pe + n * 7)) + cil(COXIM_R - 6, tuple(pe + n * 6), tuple(pe + n * 26))
     peca += cil(COXIM_R, tuple(pe + n * 25), tuple(pe + n * 33))
     topo = pe + n * 30
@@ -131,6 +136,20 @@ def alternador():
     return peca
 
 
+def trem_de_valvulas(peca):
+    """Galeria do comando, alojamentos inclinados dos tuchos e varetas e rebaixo das engrenagens."""
+    cy, cz = EIXO + COMANDO_Y, COMANDO_Z
+    peca -= cil(GALERIA_COMANDO, (TRASEIRA + 12, cy, cz), (FRENTE + 1, cy, cz))
+    for x in ADMISSAO_X + ESCAPE_X:
+        def p(d):
+            return x, cy + EIXO_TUCHO[0] * d, cz + EIXO_TUCHO[1] * d
+
+        peca -= cil(GALERIA_TUCHO, p(COMANDO_BASE - 4), p((TOPO + 2 - cy) / EIXO_TUCHO[0]))
+    for raio, y, z in ((RAIOS[0], EIXO, 0.0), (RAIOS[1], cy, cz)):
+        peca -= cil(raio + 0.8 * MODULO + 1.5, (ENGRENAGEM_X[0] - 0.5, y, z), (ENGRENAGEM_X[1] + 1, y, z))
+    return peca
+
+
 def construir():
     peca = corpo() + lado_direito() + coxim(1) + coxim(-1) + alternador()
     # sede e furos da bomba d'água, nos pontos das orelhas dela
@@ -142,9 +161,12 @@ def construir():
     for y, z in ORELHAS:
         peca -= cil(4.5, (FRENTE - 18, cy + y, z), (FRENTE + 1, cy + y, z))
     peca -= cil(30, (FRENTE - 30, cy, 0), (FRENTE + 1, cy, 0))
+    # chapa atrás da engrenagem do comando
+    cy = EIXO + COMANDO_Y
+    peca += cil(RAIOS[1] + 6, (ENGRENAGEM_X[0] - 11, cy, COMANDO_Z), (ENGRENAGEM_X[0] - 0.5, cy, COMANDO_Z))
     # camisas dos seis cilindros
     for x in CILINDROS:
-        peca -= cil(DIAMETRO / 2, (x, TOPO - CAMISA, 0), (x, TOPO + 1, 0))
+        peca -= cil(DIAMETRO / 2, (x, CAMISA_FUNDO, 0), (x, TOPO + 1, 0))
         peca -= cil(DIAMETRO / 2 + 1.5, (x, TOPO - 2, 0), (x, TOPO + 1, 0))
     # furos dos parafusos do cabeçote
     for x in MANCAIS:
@@ -153,8 +175,9 @@ def construir():
     # cárter: um vão entre cada par de mancais e a sela do virabrequim, de ponta a ponta
     for a, b in zip(MANCAIS, MANCAIS[1:]):
         peca -= caixa((b + MANCAL_E / 2, a - MANCAL_E / 2), (FUNDO - 1, CAVIDADE_Y), (-CAVIDADE_Z, CAVIDADE_Z))
+        peca -= caixa((b + MANCAL_E / 2, a - MANCAL_E / 2), (CAVIDADE_Y - 1, GALERIA_Y), GALERIA_Z)
     peca -= cil(SELA_R, (TRASEIRA - 1, EIXO, 0), (FRENTE + 1, EIXO, 0))
-    return peca
+    return trem_de_valvulas(peca)
 
 
 if __name__ == "__main__":

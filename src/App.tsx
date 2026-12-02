@@ -9,6 +9,7 @@ import { Workshop } from './Workshop'
 import { Part } from './Part'
 import { PartPanel } from './PartPanel'
 import { Controls } from './Controls'
+import { Faiscas, Relogio } from './Faiscas'
 import { useEnquadrar } from './useEnquadrar'
 import { CAR_CENTER, LIFT_H } from './scene'
 import { useStore } from './store'
@@ -35,6 +36,12 @@ function Rig() {
   const controls = useRef<OrbitControlsImpl>(null)
   const camera = useThree((s) => s.camera)
   const porBaixo = useStore((s) => s.porBaixo)
+  const get = useThree((s) => s.get)
+
+  // só no servidor de desenvolvimento: câmera à mão para capturas de tela
+  useEffect(() => {
+    if (import.meta.env.DEV) Object.assign(window, { __cena: get })
+  }, [get])
 
   const cancelar = useEnquadrar(controls)
 
@@ -91,7 +98,9 @@ export default function App() {
         <hemisphereLight args={['#ffffff', '#6b6f73', 0.7]} />
         <directionalLight position={[4, 8, 5]} intensity={1.6} />
         <directionalLight position={[-5, 3, -4]} intensity={0.6} />
+        <Relogio />
         <Workshop>
+          <Faiscas />
           {pecas.map((p) => (
             <Part key={p.id} p={p} />
           ))}

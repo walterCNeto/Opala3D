@@ -54,8 +54,9 @@ describe.skipIf(!stls.length)('STL das peças paramétricas', () => {
 
   it.each(stls)('%s: id certo, malha manifold e dentro do envelope de geo', (arquivo) => {
     const id = arquivo.slice(0, -4)
-    const peca = pecas.find((p) => p.id === id)
-    expect(peca, `${id} não existe no parts.json`).toBeDefined()
+    // várias peças podem usar a mesma malha (campo "malha")
+    const usam = pecas.filter((p) => (p.malha ?? p.id) === id)
+    expect(usam.length, `${id} não é usado no parts.json`).toBeGreaterThan(0)
     const { cabecalho, tris } = ler(arquivo)
     expect(cabecalho).toBe(`opala3d ${id}`)
 
@@ -63,16 +64,19 @@ describe.skipIf(!stls.length)('STL das peças paramétricas', () => {
     expect(abertas).toBe(0)
     expect(volume, 'normais para fora').toBeGreaterThan(0)
 
-    const { dim, centro } = envelope(peca!.geo)
     const pontos = tris.flat()
-    for (let i = 0; i < 3; i++) {
-      const min = pontos.reduce((m, p) => Math.min(m, p[i]), Infinity)
-      const max = pontos.reduce((m, p) => Math.max(m, p[i]), -Infinity)
-      const folga = TOLERANCIA * dim[i]
-      expect(min, `eixo ${i}: mínimo`).toBeGreaterThanOrEqual(centro[i] - dim[i] / 2 - folga)
-      expect(max, `eixo ${i}: máximo`).toBeLessThanOrEqual(centro[i] + dim[i] / 2 + folga)
-      // menor que isso o gerar_pecas.py esticaria a malha
-      expect(max - min, `eixo ${i}: tamanho`).toBeGreaterThanOrEqual(dim[i] - folga)
+    for (const peca of usam) {
+      const { dim, centro } = envelope(peca.geo)
+      const copias = peca.instancias?.map((c) => c.pos) ?? [[0, 0, 0]]
+      for (let i = 0; i < 3; i++) {
+        const min = pontos.reduce((m, p) => Math.min(m, p[i]), Infinity) + Math.min(...copias.map((c) => c[i]))
+        const max = pontos.reduce((m, p) => Math.max(m, p[i]), -Infinity) + Math.max(...copias.map((c) => c[i]))
+        const folga = TOLERANCIA * dim[i]
+        expect(min, `${peca.id} eixo ${i}: mínimo`).toBeGreaterThanOrEqual(centro[i] - dim[i] / 2 - folga)
+        expect(max, `${peca.id} eixo ${i}: máximo`).toBeLessThanOrEqual(centro[i] + dim[i] / 2 + folga)
+        // menor que isso o gerar_pecas.py esticaria a malha
+        expect(max - min, `${peca.id} eixo ${i}: tamanho`).toBeGreaterThanOrEqual(dim[i] - folga)
+      }
     }
   })
 })

@@ -29,6 +29,16 @@ button { margin-top: 12px; width: 100%; padding: 6px; cursor: pointer; }
 .link { width: auto; margin: 0; padding: 0; border: 0; background: none; color: #56ccf2; font: inherit; text-align: left; text-decoration: underline; }
 .visor .area .sem-figura { padding: 0 24px; color: #14181c; }
 .aviso { color: #e0b400; }
+.controles select { width: 100%; margin: 2px 0; }
+.motor button { margin: 2px 0 6px; }
+.cilindros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0; padding: 0; list-style: none; }
+.cilindros li { border-radius: 4px; padding: 3px 0; text-align: center; font-size: 11px; background: #2b333b; }
+.cilindros b { display: block; font-size: 13px; }
+.cilindros .explosao { background: #b3470e; }
+.cilindros .escape { background: #555f69; }
+.cilindros .admissao { background: #1f5f99; }
+.cilindros .compressao { background: #5b4a8a; }
+.cilindros .faisca { background: #ffb000; color: #14181c; }
 summary { cursor: pointer; color: #56ccf2; }
 .busca { width: 100%; box-sizing: border-box; margin: 6px 0 2px; padding: 4px 6px; }
 .miniatura { display: block; margin: 4px 0; padding: 0; border: 0; background: #fff; border-radius: 4px; overflow: hidden; cursor: zoom-in; }

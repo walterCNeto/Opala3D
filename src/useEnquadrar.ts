@@ -53,7 +53,7 @@ export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
       }
       if (!raioX && !destaque.ids.some((id) => ID_CASCA.has(id))) {
         const casca = gruposDePecas(scene, ID_CASCA)
-        const corte = corteAtivo ? planoDeCorte(useStore.getState().corteX) : null
+        const corte = corteAtivo ? planoDeCorte(useStore.getState().corteX, useStore.getState().corteEixo) : null
         if (caixas.some((b) => ocultaPelaCasca(para, b, casca, corte))) setRaioX(true)
       }
     }

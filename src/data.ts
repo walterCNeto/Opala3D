@@ -25,9 +25,15 @@ export type PecaRaw = {
   glb?: string
   /** "node": o node do glb já traz posição, rotação e escala finais (não encaixar na bbox de geo). */
   glb_transform?: 'node'
+  /** Nome da malha paramétrica quando várias peças compartilham a mesma. */
+  malha?: string
+  /** Cópias da mesma malha numa peça só (posição em mm relativa a geo.pos); o glb tem um filho por cópia. */
+  instancias?: Instancia[]
   /** Itens do catálogo que a peça representa, como "fig:item"; a "_d" herda os da "_e". */
   itens_ref?: string[]
 }
+
+export type Instancia = { pos: [number, number, number]; cil: number; valvula: 'adm' | 'esc' | 'vela' }
 
 export type Peca = PecaRaw & { sistema: string; sistemaNome: string }
 
@@ -152,4 +158,5 @@ const pecasPorItem = indiceReverso(pecas)
 /** Ids das peças 3D ligadas a um item do catálogo (vazio = item sem peça). */
 export const pecasDoItem = (fig: string, item: number): string[] => pecasPorItem.get(chaveItem(fig, item)) ?? []
 export const rawParts = partsJson as unknown as PartsFile
+export const rawVeiculo = partsJson.veiculo
 export const rawCatalogo = catalogoJson as unknown as CatalogoFile

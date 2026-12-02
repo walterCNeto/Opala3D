@@ -34,8 +34,9 @@ export const centroSistema: Record<string, Vector3> = (() => {
 })()
 
 /** Planos de corte das peças do carro; null (e não undefined, que o R3F ignora) quando desligado. */
-export function useClipping(): Plane[] | null {
-  const ativo = useStore((s) => s.corteAtivo)
+export function useClipping(movel = false): Plane[] | null {
+  const ativo = useStore((s) => s.corteAtivo && !(movel && s.poupaMoveis))
   const x = useStore((s) => s.corteX)
-  return useMemo(() => (ativo ? [planoDeCorte(x)] : null), [ativo, x])
+  const eixo = useStore((s) => s.corteEixo)
+  return useMemo(() => (ativo ? [planoDeCorte(x, eixo)] : null), [ativo, x, eixo])
 }

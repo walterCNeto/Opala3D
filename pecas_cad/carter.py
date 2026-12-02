@@ -21,6 +21,7 @@ RASO_Y = 14.0
 LARGURA_FUNDO, LARGURA_TOPO = 96.0, 116.0
 CHAPA = 4.0
 SELO_R = 38.0
+SELO_FRENTE_R = 46.0  # a engrenagem da distribuição passa por aqui
 
 
 def secao(x, y0, y1, meia0, meia1, c=14.0):
@@ -48,10 +49,11 @@ def construir():
     peca -= cuba(CHAPA)
     # meias canas das pontas
     eixo = EIXO_Y - _P[1]
-    for x0, x1 in ((TRAS, TRAS + 18), (FRENTE - 20, FRENTE)):
-        peca += cil(SELO_R + 12, (x0, eixo, 0), (x1, eixo, 0)) & caixa((x0, x1), (TOPO - 46, TOPO), (-60, 60))
-    for x0, x1 in ((TRAS, TRAS + 18), (FRENTE - 20, FRENTE)):
-        peca -= cil(SELO_R, (x0 - 1, eixo, 0), (x1 + 1, eixo, 0))
+    pontas = ((TRAS, TRAS + 18, SELO_R), (FRENTE - 20, FRENTE, SELO_FRENTE_R))
+    for x0, x1, r in pontas:
+        peca += cil(r + 12, (x0, eixo, 0), (x1, eixo, 0)) & caixa((x0, x1), (TOPO - 58, TOPO), (-66, 66))
+    for x0, x1, r in pontas:
+        peca -= cil(r, (x0 - 1, eixo, 0), (x1 + 1, eixo, 0))
     # nervuras estampadas do fundo e das laterais
     for z in (-48, 0, 48):
         peca += caixa((TRAS + 60, POCO_FIM - 30), (FUNDO, FUNDO + 2.5), (z - 7, z + 7))

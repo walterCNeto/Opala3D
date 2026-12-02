@@ -59,3 +59,17 @@ describe('corte ajustado para mostrar a peça', () => {
     expect(ajustarCorte(0, new Box3())).toBeNull()
   })
 })
+
+describe('corte longitudinal', () => {
+  it('em z mantém o lado direito do carro', () => {
+    const p = planoDeCorte(0, 'z')
+    expect(p.distanceToPoint(new Vector3(1, 2, 0.3))).toBeGreaterThan(0)
+    expect(p.distanceToPoint(new Vector3(1, 2, -0.3))).toBeLessThan(0)
+  })
+
+  it('o ajuste leva o plano para antes da caixa', () => {
+    const caixa = new Box3(new Vector3(0, 0, -0.2), new Vector3(1, 1, 0.1))
+    expect(ajustarCorte(0, caixa, 'z')).toBeCloseTo(-0.25)
+    expect(ajustarCorte(-0.4, caixa, 'z')).toBeNull()
+  })
+})
