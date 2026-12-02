@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { NodeIO } from '@gltf-transform/core'
 import { KHRDracoMeshCompression } from '@gltf-transform/extensions'
@@ -8,10 +8,12 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { pecas } from '../src/data'
 
 const caminho = (arquivo: string) => fileURLToPath(new URL(`../public/models/${arquivo}`, import.meta.url))
-const comGlb = pecas.filter((p) => p.glb)
+// carroceria.glb deriva de um modelo licenciado e fica fora do git: sem ele o app usa o placeholder
+const temCarroceria = existsSync(caminho('carroceria.glb'))
+const comGlb = pecas.filter((p) => p.glb && (temCarroceria || !p.glb.startsWith('carroceria.glb#')))
 const doNode = comGlb.filter((p) => p.glb_transform === 'node')
 
-type NoGlb = { pos: number[]; rot: number[]; escala: number[]; temMalha: boolean }
+type NoGlb = { pos: number[]; rot: number[]; escala: number[]; temMalha: boolean; min: number[]; max: number[]; tris: number }
 const nodes = new Map<string, NoGlb>()
 
 beforeAll(async () => {
@@ -20,17 +22,28 @@ beforeAll(async () => {
     .registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() })
   for (const arquivo of new Set(comGlb.map((p) => p.glb!.split('#')[0]))) {
     const doc = await io.readBinary(new Uint8Array(readFileSync(caminho(arquivo))))
-    for (const n of doc.getRoot().listNodes())
+    for (const n of doc.getRoot().listNodes()) {
+      const prims = n.getMesh()?.listPrimitives() ?? []
+      const limites = prims.map((p) => {
+        const a = p.getAttribute('POSITION')!
+        return { min: a.getMin([]), max: a.getMax([]) }
+      })
+      const t = n.getTranslation()
       nodes.set(`${arquivo}#${n.getName()}`, {
         pos: n.getTranslation(),
         rot: n.getRotation(),
         escala: n.getScale(),
-        temMalha: !!n.getMesh()?.listPrimitives().length,
+        temMalha: prims.length > 0,
+        // caixa no referencial do carro (os nodes não têm escala; a carroceria também não tem rotação)
+        min: t.map((v, i) => v + Math.min(...limites.map((l) => l.min[i]))),
+        max: t.map((v, i) => v + Math.max(...limites.map((l) => l.max[i]))),
+        tris: prims.reduce((s, p) => s + (p.getIndices()?.getCount() ?? 0) / 3, 0),
       })
+    }
   }
 }, 60_000)
 
-describe('opala.glb', () => {
+describe('modelos glb', () => {
   it('todo id com glb tem um node com malha no arquivo (inclusive os _d)', () => {
     expect(comGlb.length).toBeGreaterThan(0)
     expect(comGlb.filter((p) => !nodes.get(p.glb!)?.temMalha).map((p) => p.id)).toEqual([])
@@ -48,7 +61,20 @@ describe('opala.glb', () => {
     }
   })
 
-  it('tem menos de 25 MB', () => {
+  it('opala.glb tem menos de 25 MB', () => {
     expect(statSync(caminho('opala.glb')).size).toBeLessThan(25 * 1024 * 1024)
+  })
+})
+
+describe.skipIf(!temCarroceria)('carroceria.glb', () => {
+  it('node monobloco nas dimensões do veículo e com ~120 mil triângulos', () => {
+    const n = nodes.get('carroceria.glb#monobloco')!
+    expect(n.min[0]).toBeCloseTo(-2.6585, 2) // traseira
+    expect(n.max[0]).toBeCloseTo(2.1855, 2) // frente
+    expect(n.max[1]).toBeCloseTo(1.388, 2) // teto
+    expect(n.max[2] - n.min[2]).toBeGreaterThan(1.766) // lataria + retrovisores
+    expect(n.max[2] - n.min[2]).toBeLessThan(2.05)
+    expect(n.tris).toBeGreaterThan(100_000)
+    expect(n.tris).toBeLessThan(130_000)
   })
 })

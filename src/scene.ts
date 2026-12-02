@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import { Plane, Vector3 } from 'three'
+import { Vector3, type Plane } from 'three'
+import { planoDeCorte } from './corte'
 import { pecas } from './data'
 import { useStore } from './store'
 
@@ -32,9 +33,9 @@ export const centroSistema: Record<string, Vector3> = (() => {
   return Object.fromEntries(Object.entries(soma).map(([k, s]) => [k, s.v.divideScalar(s.n)]))
 })()
 
-/** Plano de corte em x (mundo): mantém x < corteX. Retorna undefined quando desligado. */
-export function useClipping(): Plane[] | undefined {
+/** Planos de corte das peças do carro; null (e não undefined, que o R3F ignora) quando desligado. */
+export function useClipping(): Plane[] | null {
   const ativo = useStore((s) => s.corteAtivo)
   const x = useStore((s) => s.corteX)
-  return useMemo(() => (ativo ? [new Plane(new Vector3(-1, 0, 0), x)] : undefined), [ativo, x])
+  return useMemo(() => (ativo ? [planoDeCorte(x)] : null), [ativo, x])
 }

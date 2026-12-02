@@ -31,6 +31,7 @@ export const useStore = create<State>((set) => ({
   setExplodir: (explodir) => set({ explodir }),
   setRaioX: (raioX) => set({ raioX }),
   setCorteAtivo: (corteAtivo) => set({ corteAtivo }),
-  setCorteX: (corteX) => set({ corteX }),
+  // mexer no slider já liga o corte
+  setCorteX: (corteX) => set({ corteX, corteAtivo: true }),
   verPorBaixo: () => set((s) => ({ porBaixo: s.porBaixo + 1 })),
 }))

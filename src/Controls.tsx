@@ -1,3 +1,4 @@
+import { CORTE_MAX, CORTE_MIN } from './corte'
 import { sistemas } from './data'
 import { corDe } from './scene'
 import { useStore } from './store'
@@ -38,11 +39,11 @@ export function Controls() {
       </label>
       <input
         type="range"
-        min={-2.6}
-        max={2.6}
+        min={CORTE_MIN}
+        max={CORTE_MAX}
         step={0.01}
         value={s.corteX}
-        disabled={!s.corteAtivo}
+        aria-label="Posição do plano de corte em x"
         onChange={(e) => s.setCorteX(+e.target.value)}
       />
 

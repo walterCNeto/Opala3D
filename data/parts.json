@@ -89,7 +89,7 @@
       ]
      },
      "espelhar": false,
-     "glb": "opala.glb#monobloco",
+     "glb": "carroceria.glb#monobloco",
      "glb_transform": "node"
     },
     {

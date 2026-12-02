@@ -1,13 +1,42 @@
-import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react'
-import { Box3, Vector3, Euler, DoubleSide, FrontSide, Mesh, type Material, type Object3D } from 'three'
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react'
+import { Box3, Vector3, Euler, DoubleSide, FrontSide, Mesh, type Material, type Object3D, type Plane, type Side } from 'three'
 import { Outlines, useGLTF } from '@react-three/drei'
 import type { ThreeEvent } from '@react-three/fiber'
 import { pecas, type Peca } from './data'
 import { MM, centroSistema, corDe, useClipping } from './scene'
 import { useStore } from './store'
+import { planoDeCorte } from './corte'
 
 const RAD = Math.PI / 180
 const ID_CASCA = new Set(['monobloco', 'assoalho'])
+const SEM_PLANOS: Plane[] = []
+
+type Proprio = { material: Material; lado: Side }
+
+/** Cópia exclusiva da peça (o glb compartilha materiais entre peças), guardando o lado original. */
+function clonarMaterial(origem: Material): Proprio {
+  const material = origem.clone()
+  return { material, lado: material.side }
+}
+
+/** Aplica corte e raio-X aos materiais próprios de uma peça; no corte, os dois lados mostram o interior. */
+function useAparencia(materiais: Proprio[], casca: boolean) {
+  const planos = useClipping()
+  const raioX = useStore((s) => s.raioX)
+  const transp = raioX && casca
+  useLayoutEffect(() => {
+    for (const { material, lado } of materiais) {
+      material.clippingPlanes = planos
+      material.transparent = transp
+      material.opacity = transp ? 0.12 : 1
+      material.depthWrite = !transp
+      material.side = planos || casca ? DoubleSide : lado
+      material.needsUpdate = true
+    }
+  }, [materiais, planos, transp, casca])
+  useEffect(() => () => materiais.forEach((m) => m.material.dispose()), [materiais])
+  return { planos, transp }
+}
 
 /** Decoder Draco servido localmente (public/draco), sem depender de CDN. */
 const DRACO = `${import.meta.env.BASE_URL}draco/`
@@ -48,6 +77,8 @@ function Placeholder({ p, selecionada }: { p: Peca; selecionada: boolean }) {
     >
       <Forma geo={p.geo} />
       <meshStandardMaterial
+        // recriado quando o corte ou o raio-X ligam/desligam: lado e transparência pedem novo programa
+        key={`${!!planos}-${transp}`}
         color={corDe(p.sistema)}
         metalness={monobloco ? 0.7 : 0.35}
         roughness={monobloco ? 0.35 : 0.55}
@@ -55,9 +86,9 @@ function Placeholder({ p, selecionada }: { p: Peca; selecionada: boolean }) {
         opacity={transp ? 0.12 : 1}
         depthWrite={!transp}
         clippingPlanes={planos}
-        side={casca ? DoubleSide : FrontSide}
+        side={casca || planos ? DoubleSide : FrontSide}
       />
-      {selecionada && <Outlines thickness={3} color="#ffb000" />}
+      {selecionada && <Outlines thickness={3} color="#ffb000" clippingPlanes={planos ?? SEM_PLANOS} />}
     </mesh>
   )
 }
@@ -65,10 +96,7 @@ function Placeholder({ p, selecionada }: { p: Peca; selecionada: boolean }) {
 function GlbPeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
   const [arquivo, node] = p.glb!.split('#')
   const { scene } = useGLTF(urlModelo(arquivo), DRACO)
-  const planos = useClipping()
-  const raioX = useStore((s) => s.raioX)
-
-  const { obj, escala, offset } = useMemo(() => {
+  const { obj, escala, offset, materiais } = useMemo(() => {
     const alvo = node ? scene.getObjectByName(node) : scene
     if (!alvo) throw new Error(`node ${node} não encontrado em ${arquivo}`)
     const o = alvo.clone(true)
@@ -85,26 +113,18 @@ function GlbPeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
       size.y > 1e-9 ? alvoTam[1] / size.y : 1,
       size.z > 1e-9 ? alvoTam[2] / size.z : 1,
     )
+    const materiais: Proprio[] = []
     o.traverse((c) => {
       const m = c as Mesh
-      if (m.isMesh) m.material = (m.material as Material).clone()
+      if (!m.isMesh) return
+      const proprios = [m.material].flat().map(clonarMaterial)
+      materiais.push(...proprios)
+      m.material = Array.isArray(m.material) ? proprios.map((x) => x.material) : proprios[0].material
     })
-    return { obj: o, escala: esc, offset: centro.multiply(esc).negate() }
+    return { obj: o, escala: esc, offset: centro.multiply(esc).negate(), materiais }
   }, [scene, node, arquivo, p.geo])
 
-  const transp = raioX && ID_CASCA.has(p.id)
-  useMemo(() => {
-    obj.traverse((c) => {
-      const m = c as Mesh
-      if (!m.isMesh) return
-      const mat = m.material as Material
-      mat.clippingPlanes = planos ?? null
-      mat.transparent = transp
-      mat.opacity = transp ? 0.12 : 1
-      mat.depthWrite = !transp
-      mat.needsUpdate = true
-    })
-  }, [obj, planos, transp])
+  const { planos } = useAparencia(materiais, ID_CASCA.has(p.id))
 
   return (
     <group>
@@ -114,7 +134,7 @@ function GlbPeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
       {selecionada && (
         <mesh>
           <boxGeometry args={tamanhoGeo(p.geo)} />
-          <meshBasicMaterial color="#ffb000" wireframe />
+          <meshBasicMaterial color="#ffb000" wireframe clippingPlanes={planos} />
         </mesh>
       )}
     </group>
@@ -125,47 +145,33 @@ function GlbPeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
 function NodePeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
   const [arquivo, nome] = p.glb!.split('#')
   const { nodes } = useGLTF(urlModelo(arquivo), DRACO)
-  const planos = useClipping()
-  const raioX = useStore((s) => s.raioX)
   const node = (nodes as Record<string, Object3D>)[nome]
   if (!node) throw new Error(`node ${nome} não encontrado em ${arquivo}`)
 
-  // um mesh por material; os materiais são clonados para raio-X e corte agirem por peça
-  const malhas = useMemo(() => {
+  // um mesh por material
+  const { malhas, materiais } = useMemo(() => {
     const filhos = (node as Mesh).isMesh ? [node as Mesh] : (node.children as Mesh[]).filter((c) => c.isMesh)
-    return filhos.map((mesh) => ({ mesh, material: (mesh.material as Material).clone() }))
+    const malhas = filhos.map((mesh) => ({ mesh, proprio: clonarMaterial(mesh.material as Material) }))
+    return { malhas, materiais: malhas.map((m) => m.proprio) }
   }, [node])
-  useEffect(() => () => malhas.forEach((m) => m.material.dispose()), [malhas])
-
-  const casca = ID_CASCA.has(p.id)
-  const transp = raioX && casca
-  useMemo(() => {
-    for (const { material } of malhas) {
-      material.clippingPlanes = planos ?? null
-      material.transparent = transp
-      material.opacity = transp ? 0.12 : 1
-      material.depthWrite = !transp
-      material.side = casca ? DoubleSide : FrontSide
-      material.needsUpdate = true
-    }
-  }, [malhas, planos, transp, casca])
+  const { planos, transp } = useAparencia(materiais, ID_CASCA.has(p.id))
 
   return (
     <group position={node.position} quaternion={node.quaternion} scale={node.scale}>
-      {malhas.map(({ mesh, material }) => {
-        const proprio = mesh === node
+      {malhas.map(({ mesh, proprio }) => {
+        const raiz = mesh === node
         return (
           <mesh
             key={mesh.uuid}
             geometry={mesh.geometry}
-            material={material}
-            position={proprio ? undefined : mesh.position}
-            quaternion={proprio ? undefined : mesh.quaternion}
-            scale={proprio ? undefined : mesh.scale}
+            material={proprio.material}
+            position={raiz ? undefined : mesh.position}
+            quaternion={raiz ? undefined : mesh.quaternion}
+            scale={raiz ? undefined : mesh.scale}
             // em raio-X a casca não bloqueia o clique nas peças internas
             raycast={transp ? () => null : Mesh.prototype.raycast}
           >
-            {selecionada && <Outlines thickness={3} color="#ffb000" clippingPlanes={planos} />}
+            {selecionada && <Outlines thickness={3} color="#ffb000" clippingPlanes={planos ?? SEM_PLANOS} />}
           </mesh>
         )
       })}
@@ -205,6 +211,9 @@ export function Part({ p }: { p: Peca }) {
 
   if (!visivel) return null
   const clique = (e: ThreeEvent<MouseEvent>) => {
+    // o que o corte removeu não captura o clique: o evento segue para a peça de trás
+    const { corteAtivo, corteX } = useStore.getState()
+    if (corteAtivo && planoDeCorte(corteX).distanceToPoint(e.point) < 0) return
     e.stopPropagation()
     selecionar(p.id)
   }

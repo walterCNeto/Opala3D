@@ -38,10 +38,25 @@ sempre que mudar a `geo` de uma peça, e depois `npm test`.
 - **Materiais**: PBR CC0 1K do [ambientCG](https://ambientcg.com), baixados na primeira execução para
   `blender/textures/` (cache ignorado pelo git). O decoder Draco do three.js está em `public/draco/`.
 
+## Carroceria
+
+```powershell
+blender -b -P blender/preparar_carroceria.py
+```
+
+Converte `public/models/Opala92.glb` em `public/models/carroceria.glb` (node `monobloco`): orienta,
+escala para as dimensões do veículo (a largura de 1766 mm é a da lataria; os retrovisores ficam
+para fora), separa os vidros pela cor da textura original, **remove as rodas e o fundo fechado do
+scan** (para não duplicar as rodas do simulador nem esconder a mecânica) e reduz para ~120 mil
+triângulos. Renders de conferência saem em `blender/_check/`.
+
+Os dois arquivos ficam **fora do git** até a licença do modelo ser confirmada. Sem o
+`carroceria.glb`, o app mostra o placeholder (caixa) do monobloco e o teste dele é pulado.
+
 ## Uso
 
 - Clique numa peça: outline + painel com nome, id, sistema, campos opcionais e a figura do catálogo.
-- Painel esquerdo: sistemas visíveis, **explodir** (0–1), **raio-X** (monobloco/assoalho), **plano de corte em x**, **ver por baixo**.
+- Painel esquerdo: sistemas visíveis, **explodir** (0–1), **raio-X** (monobloco/assoalho), **plano de corte em x** (-2,7 a +2,2 m; mexer no slider já liga o corte e as peças mostram o interior), **ver por baixo**.
 - Em raio-X a casca fica transparente e não bloqueia o clique nas peças internas.
 
 ## Dados e convenções
