@@ -1,0 +1,1315 @@
+{
+ "veiculo": {
+  "modelo": "Opala Diplomata 4 portas",
+  "ano": 1989,
+  "cor": "preto",
+  "status": "manual_proprietario_1988 + manual_mecanica",
+  "comprimento_mm": 4844,
+  "largura_mm": 1766,
+  "altura_mm": 1388,
+  "entre_eixos_mm": 2667,
+  "bitola_diant_mm": 1432,
+  "bitola_tras_mm": 1410,
+  "balanco_diant_mm": 852,
+  "balanco_tras_mm": 1325,
+  "motor": {
+   "modelo": "250 álcool",
+   "cilindros": 6,
+   "mancais": 7,
+   "ignicao": "1-5-3-6-2-4",
+   "diametro_mm": 98.4,
+   "curso_mm": 89.7,
+   "compressao": "10:1",
+   "cilindrada_l": 4.093,
+   "potencia": "99 kW (135 CV) a 4000 rpm",
+   "torque": "295 N.m a 2000 rpm",
+   "munhoes_mm": "58,38–58,40",
+   "moentes_mm": "50,77–50,80",
+   "valv_adm_cabeca_mm": "43,56–43,81",
+   "valv_esc_cabeca_mm": "37,97–38,23",
+   "haste_valv_mm": "8,66–8,68"
+  },
+  "cambio": {
+   "manual_4m": [
+    3.07,
+    2.02,
+    1.39,
+    1.0
+   ],
+   "re_4m": 3.57,
+   "automatico_4m": [
+    2.48,
+    1.48,
+    1.0,
+    0.73
+   ],
+   "re_aut": 2.09
+  },
+  "diferencial": {
+   "manual": 2.73,
+   "automatico": 3.08
+  },
+  "freios": "hidráulico, 2 circuitos; disco diant., tambor tras.; DOT 3",
+  "pneus": "6Jx14; 175 SR 14 ou 195/70 SR 14",
+  "alinhamento": {
+   "camber": "-0° a 0°50'",
+   "caster": "1°48' a 2°48'",
+   "convergencia_mm": "2 a 4"
+  }
+ },
+ "convencao": {
+  "unidade": "mm",
+  "origem": "chão, centro do entre-eixos",
+  "x": "frente",
+  "y": "cima",
+  "z": "esquerda (lado do motorista)",
+  "espelhar": "padrão true para ids terminados em _e (gera _d com z invertido); false nos demais",
+  "geo": "posições aproximadas — conferir com o manual",
+  "ref_fig": "figura em data/catalogo_pecas.json"
+ },
+ "sistemas": [
+  {
+   "id": "estrutura",
+   "nome": "Estrutura",
+   "pecas": [
+    {
+     "id": "monobloco",
+     "nome": "Monobloco (carroceria)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       4844,
+       1208,
+       1766
+      ],
+      "pos": [
+       -236.5,
+       784,
+       0
+      ]
+     },
+     "espelhar": false
+    },
+    {
+     "id": "travessa_diant",
+     "nome": "Travessa dianteira",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       260,
+       120,
+       1100
+      ],
+      "pos": [
+       1333.5,
+       300,
+       0
+      ]
+     },
+     "ref_fig": "350",
+     "espelhar": false
+    },
+    {
+     "id": "assoalho",
+     "nome": "Assoalho",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       2900,
+       20,
+       1500
+      ],
+      "pos": [
+       -300,
+       200,
+       0
+      ]
+     },
+     "espelhar": false
+    },
+    {
+     "id": "tanque",
+     "nome": "Tanque de combustível",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       450,
+       220,
+       900
+      ],
+      "pos": [
+       -2150,
+       380,
+       0
+      ]
+     },
+     "espelhar": false
+    }
+   ]
+  },
+  {
+   "id": "susp_diant",
+   "nome": "Suspensão dianteira",
+   "pecas": [
+    {
+     "id": "bandeja_inf_e",
+     "nome": "Braço inferior da suspensão E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       330,
+       45,
+       420
+      ],
+      "pos": [
+       1333.5,
+       250,
+       470
+      ]
+     },
+     "ref_fig": "350"
+    },
+    {
+     "id": "bandeja_sup_e",
+     "nome": "Braço superior da suspensão E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       230,
+       40,
+       260
+      ],
+      "pos": [
+       1333.5,
+       540,
+       530
+      ]
+     },
+     "ref_fig": "350"
+    },
+    {
+     "id": "pivo_inf_e",
+     "nome": "Pivô inferior E",
+     "geo": {
+      "tipo": "sphere",
+      "r": 25,
+      "pos": [
+       1333.5,
+       250,
+       680
+      ]
+     },
+     "ref_fig": "350"
+    },
+    {
+     "id": "pivo_sup_e",
+     "nome": "Pivô superior E",
+     "geo": {
+      "tipo": "sphere",
+      "r": 22,
+      "pos": [
+       1333.5,
+       560,
+       660
+      ]
+     },
+     "ref_fig": "350"
+    },
+    {
+     "id": "ponta_eixo_e",
+     "nome": "Ponta de eixo E",
+     "geo": {
+      "tipo": "cyl",
+      "r": 30,
+      "h": 120,
+      "pos": [
+       1333.5,
+       314,
+       690
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     "ref_fig": "350"
+    },
+    {
+     "id": "mola_diant_e",
+     "nome": "Mola helicoidal diant. E",
+     "geo": {
+      "tipo": "cyl",
+      "r": 60,
+      "h": 280,
+      "pos": [
+       1333.5,
+       400,
+       500
+      ]
+     }
+    },
+    {
+     "id": "amort_diant_e",
+     "nome": "Amortecedor diant. E",
+     "geo": {
+      "tipo": "cyl",
+      "r": 22,
+      "h": 330,
+      "pos": [
+       1333.5,
+       400,
+       500
+      ]
+     }
+    },
+    {
+     "id": "limitador_e",
+     "nome": "Limitador (batente) E",
+     "geo": {
+      "tipo": "cyl",
+      "r": 25,
+      "h": 50,
+      "pos": [
+       1333.5,
+       580,
+       500
+      ]
+     },
+     "ref_fig": "350"
+    },
+    {
+     "id": "barra_estab_diant",
+     "nome": "Barra estabilizadora diant.",
+     "geo": {
+      "tipo": "cyl",
+      "r": 12,
+      "h": 1150,
+      "pos": [
+       1513.5,
+       280,
+       0
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     "espelhar": false
+    }
+   ]
+  },
+  {
+   "id": "direcao",
+   "nome": "Direção",
+   "pecas": [
+    {
+     "id": "caixa_direcao",
+     "nome": "Caixa de direção",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       180,
+       160,
+       140
+      ],
+      "pos": [
+       1483.5,
+       380,
+       450
+      ]
+     },
+     "ref_fig": "348",
+     "espelhar": false
+    },
+    {
+     "id": "braco_pitman",
+     "nome": "Braço Pitman",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       40,
+       30,
+       180
+      ],
+      "pos": [
+       1483.5,
+       280,
+       450
+      ]
+     },
+     "ref_fig": "349",
+     "espelhar": false
+    },
+    {
+     "id": "barra_central",
+     "nome": "Barra de ligação central",
+     "geo": {
+      "tipo": "cyl",
+      "r": 15,
+      "h": 800,
+      "pos": [
+       1483.5,
+       270,
+       0
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     "ref_fig": "347",
+     "espelhar": false
+    },
+    {
+     "id": "terminal_e",
+     "nome": "Barra/terminal de direção E",
+     "geo": {
+      "tipo": "cyl",
+      "r": 12,
+      "h": 280,
+      "pos": [
+       1483.5,
+       280,
+       560
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     "ref_fig": "347"
+    },
+    {
+     "id": "coluna_direcao",
+     "nome": "Coluna de direção",
+     "geo": {
+      "tipo": "cyl",
+      "r": 25,
+      "h": 900,
+      "pos": [
+       800,
+       750,
+       400
+      ],
+      "rot": [
+       0,
+       0,
+       60
+      ]
+     },
+     "ref_fig": "348",
+     "espelhar": false
+    },
+    {
+     "id": "volante",
+     "nome": "Volante",
+     "geo": {
+      "tipo": "cyl",
+      "r": 200,
+      "h": 30,
+      "pos": [
+       350,
+       1000,
+       400
+      ],
+      "rot": [
+       0,
+       0,
+       60
+      ]
+     },
+     "ref_fig": "348",
+     "espelhar": false
+    }
+   ]
+  },
+  {
+   "id": "susp_tras",
+   "nome": "Suspensão traseira",
+   "pecas": [
+    {
+     "id": "braco_ctrl_inf_e",
+     "nome": "Braço de controle inferior E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       560,
+       50,
+       50
+      ],
+      "pos": [
+       -1050,
+       240,
+       520
+      ]
+     },
+     "ref_fig": "351B"
+    },
+    {
+     "id": "braco_ctrl_sup_e",
+     "nome": "Braço de controle superior E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       380,
+       45,
+       45
+      ],
+      "pos": [
+       -1150,
+       420,
+       330
+      ],
+      "rot": [
+       0,
+       -20,
+       0
+      ]
+     },
+     "ref_fig": "351B"
+    },
+    {
+     "id": "barra_lateral",
+     "nome": "Barra estabilizadora lateral",
+     "geo": {
+      "tipo": "cyl",
+      "r": 15,
+      "h": 1150,
+      "pos": [
+       -1250,
+       400,
+       0
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     "ref_fig": "351B",
+     "espelhar": false
+    },
+    {
+     "id": "mola_tras_e",
+     "nome": "Mola helicoidal tras. E",
+     "geo": {
+      "tipo": "cyl",
+      "r": 65,
+      "h": 280,
+      "pos": [
+       -1333.5,
+       480,
+       520
+      ]
+     },
+     "ref_fig": "351A"
+    },
+    {
+     "id": "amort_tras_e",
+     "nome": "Amortecedor telescópico tras. E",
+     "geo": {
+      "tipo": "cyl",
+      "r": 22,
+      "h": 350,
+      "pos": [
+       -1213.5,
+       450,
+       560
+      ]
+     },
+     "ref_fig": "351A"
+    }
+   ]
+  },
+  {
+   "id": "eixo_traseiro",
+   "nome": "Eixo traseiro e diferencial",
+   "pecas": [
+    {
+     "id": "carcaca_eixo",
+     "nome": "Carcaça do eixo traseiro",
+     "geo": {
+      "tipo": "cyl",
+      "r": 45,
+      "h": 1300,
+      "pos": [
+       -1333.5,
+       314,
+       0
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     "ref_fig": "352",
+     "espelhar": false
+    },
+    {
+     "id": "diferencial",
+     "nome": "Diferencial (coroa e pinhão)",
+     "geo": {
+      "tipo": "sphere",
+      "r": 160,
+      "pos": [
+       -1333.5,
+       314,
+       0
+      ]
+     },
+     "ref_fig": "346",
+     "espelhar": false
+    },
+    {
+     "id": "tampa_diferencial",
+     "nome": "Tampa da carcaça",
+     "geo": {
+      "tipo": "cyl",
+      "r": 130,
+      "h": 20,
+      "pos": [
+       -1483.5,
+       314,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "ref_fig": "352",
+     "espelhar": false
+    },
+    {
+     "id": "semi_arvore_e",
+     "nome": "Semiárvore E",
+     "geo": {
+      "tipo": "cyl",
+      "r": 18,
+      "h": 620,
+      "pos": [
+       -1333.5,
+       314,
+       330
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     "ref_fig": "352"
+    }
+   ]
+  },
+  {
+   "id": "freios",
+   "nome": "Freios",
+   "pecas": [
+    {
+     "id": "disco_diant_e",
+     "nome": "Disco de freio diant. E",
+     "geo": {
+      "tipo": "cyl",
+      "r": 135,
+      "h": 20,
+      "pos": [
+       1333.5,
+       314,
+       650
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     "ref_fig": "357"
+    },
+    {
+     "id": "pinca_e",
+     "nome": "Pinça do freio a disco E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       80,
+       110,
+       70
+      ],
+      "pos": [
+       1223.5,
+       404,
+       650
+      ]
+     },
+     "ref_fig": "357"
+    },
+    {
+     "id": "tambor_tras_e",
+     "nome": "Tambor tras. E",
+     "geo": {
+      "tipo": "cyl",
+      "r": 125,
+      "h": 60,
+      "pos": [
+       -1333.5,
+       314,
+       630
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     "ref_fig": "352"
+    },
+    {
+     "id": "cilindro_roda_tras_e",
+     "nome": "Cilindro da roda tras. E",
+     "geo": {
+      "tipo": "cyl",
+      "r": 15,
+      "h": 60,
+      "pos": [
+       -1333.5,
+       404,
+       610
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     },
+     "ref_fig": "354"
+    },
+    {
+     "id": "cilindro_mestre",
+     "nome": "Cilindro-mestre duplo",
+     "geo": {
+      "tipo": "cyl",
+      "r": 25,
+      "h": 200,
+      "pos": [
+       1050,
+       850,
+       450
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "ref_fig": "355",
+     "espelhar": false
+    },
+    {
+     "id": "servo_freio",
+     "nome": "Servo-freio",
+     "geo": {
+      "tipo": "cyl",
+      "r": 115,
+      "h": 150,
+      "pos": [
+       900,
+       850,
+       450
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "espelhar": false
+    },
+    {
+     "id": "cabo_freio_estac",
+     "nome": "Cabo do freio de estacionamento",
+     "geo": {
+      "tipo": "cyl",
+      "r": 5,
+      "h": 1400,
+      "pos": [
+       -600,
+       230,
+       150
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "ref_fig": "358",
+     "espelhar": false
+    }
+   ]
+  },
+  {
+   "id": "motor",
+   "nome": "Motor 250 (4.1, 6 cil.)",
+   "pecas": [
+    {
+     "id": "bloco",
+     "nome": "Bloco do motor",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       720,
+       420,
+       300
+      ],
+      "pos": [
+       1150,
+       600,
+       0
+      ]
+     },
+     "ref_fig": "325A",
+     "espelhar": false
+    },
+    {
+     "id": "cabecote",
+     "nome": "Cabeçote",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       700,
+       110,
+       250
+      ],
+      "pos": [
+       1150,
+       860,
+       0
+      ]
+     },
+     "ref_fig": "325B",
+     "espelhar": false
+    },
+    {
+     "id": "tampa_valvulas",
+     "nome": "Tampa de válvulas",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       650,
+       70,
+       200
+      ],
+      "pos": [
+       1150,
+       950,
+       0
+      ]
+     },
+     "ref_fig": "325A",
+     "espelhar": false
+    },
+    {
+     "id": "carter",
+     "nome": "Cárter",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       620,
+       150,
+       280
+      ],
+      "pos": [
+       1100,
+       330,
+       0
+      ]
+     },
+     "ref_fig": "338",
+     "espelhar": false
+    },
+    {
+     "id": "virabrequim",
+     "nome": "Árvore de manivelas",
+     "geo": {
+      "tipo": "cyl",
+      "r": 29.2,
+      "h": 760,
+      "pos": [
+       1150,
+       450,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "ref_fig": "326",
+     "espelhar": false
+    },
+    {
+     "id": "volante_motor",
+     "nome": "Volante do motor",
+     "geo": {
+      "tipo": "cyl",
+      "r": 180,
+      "h": 35,
+      "pos": [
+       760,
+       450,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "ref_fig": "326",
+     "espelhar": false
+    },
+    {
+     "id": "bomba_agua",
+     "nome": "Bomba d'água",
+     "geo": {
+      "tipo": "cyl",
+      "r": 70,
+      "h": 80,
+      "pos": [
+       1540,
+       650,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "ref_fig": "334",
+     "espelhar": false
+    },
+    {
+     "id": "ventilador",
+     "nome": "Ventilador",
+     "geo": {
+      "tipo": "cyl",
+      "r": 230,
+      "h": 40,
+      "pos": [
+       1620,
+       650,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "ref_fig": "336",
+     "espelhar": false
+    },
+    {
+     "id": "radiador",
+     "nome": "Radiador",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       60,
+       450,
+       650
+      ],
+      "pos": [
+       1900,
+       650,
+       0
+      ]
+     },
+     "espelhar": false
+    },
+    {
+     "id": "carburador",
+     "nome": "Carburador",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       130,
+       120,
+       130
+      ],
+      "pos": [
+       1150,
+       1000,
+       230
+      ]
+     },
+     "ref_fig": "329",
+     "espelhar": false
+    },
+    {
+     "id": "filtro_ar",
+     "nome": "Filtro de ar",
+     "geo": {
+      "tipo": "cyl",
+      "r": 170,
+      "h": 80,
+      "pos": [
+       1150,
+       1080,
+       230
+      ]
+     },
+     "ref_fig": "331",
+     "espelhar": false
+    },
+    {
+     "id": "distribuidor",
+     "nome": "Distribuidor",
+     "geo": {
+      "tipo": "cyl",
+      "r": 40,
+      "h": 160,
+      "pos": [
+       1050,
+       750,
+       -200
+      ]
+     },
+     "ref_fig": "325A",
+     "espelhar": false
+    },
+    {
+     "id": "bomba_combustivel",
+     "nome": "Bomba de combustível",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       80,
+       90,
+       70
+      ],
+      "pos": [
+       1150,
+       450,
+       -190
+      ]
+     },
+     "ref_fig": "327",
+     "espelhar": false
+    },
+    {
+     "id": "alternador",
+     "nome": "Alternador",
+     "geo": {
+      "tipo": "cyl",
+      "r": 65,
+      "h": 140,
+      "pos": [
+       1450,
+       700,
+       -250
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "ref_fig": "359",
+     "espelhar": false
+    },
+    {
+     "id": "motor_partida",
+     "nome": "Motor de arranque",
+     "geo": {
+      "tipo": "cyl",
+      "r": 45,
+      "h": 220,
+      "pos": [
+       800,
+       420,
+       -200
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "ref_fig": "360",
+     "espelhar": false
+    },
+    {
+     "id": "bateria",
+     "nome": "Bateria",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       240,
+       200,
+       170
+      ],
+      "pos": [
+       1850,
+       800,
+       -550
+      ]
+     },
+     "espelhar": false
+    }
+   ]
+  },
+  {
+   "id": "transmissao",
+   "nome": "Embreagem e transmissão",
+   "pecas": [
+    {
+     "id": "embreagem",
+     "nome": "Embreagem (platô e disco)",
+     "geo": {
+      "tipo": "cyl",
+      "r": 120,
+      "h": 40,
+      "pos": [
+       720,
+       450,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "ref_fig": "339",
+     "espelhar": false
+    },
+    {
+     "id": "cambio",
+     "nome": "Caixa de câmbio (4 marchas)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       520,
+       240,
+       240
+      ],
+      "pos": [
+       430,
+       430,
+       0
+      ]
+     },
+     "ref_fig": "343",
+     "espelhar": false
+    },
+    {
+     "id": "alavanca_cambio",
+     "nome": "Alavanca de câmbio",
+     "geo": {
+      "tipo": "cyl",
+      "r": 10,
+      "h": 350,
+      "pos": [
+       350,
+       750,
+       0
+      ]
+     },
+     "ref_fig": "345",
+     "espelhar": false
+    },
+    {
+     "id": "cardan",
+     "nome": "Árvore de transmissão",
+     "geo": {
+      "tipo": "cyl",
+      "r": 38,
+      "h": 1350,
+      "pos": [
+       -550,
+       370,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "ref_fig": "351A",
+     "espelhar": false
+    }
+   ]
+  },
+  {
+   "id": "escapamento",
+   "nome": "Admissão e escapamento",
+   "pecas": [
+    {
+     "id": "coletor_admissao",
+     "nome": "Coletor de admissão",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       600,
+       70,
+       90
+      ],
+      "pos": [
+       1150,
+       820,
+       190
+      ]
+     },
+     "ref_fig": "333",
+     "espelhar": false
+    },
+    {
+     "id": "coletor_escape",
+     "nome": "Coletor de escapamento",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       650,
+       80,
+       80
+      ],
+      "pos": [
+       1150,
+       700,
+       200
+      ]
+     },
+     "ref_fig": "333",
+     "espelhar": false
+    },
+    {
+     "id": "tubo_escape_diant",
+     "nome": "Tubo do escapamento (dianteiro)",
+     "geo": {
+      "tipo": "cyl",
+      "r": 28,
+      "h": 1400,
+      "pos": [
+       300,
+       250,
+       250
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "espelhar": false
+    },
+    {
+     "id": "silenciador",
+     "nome": "Silenciador",
+     "geo": {
+      "tipo": "cyl",
+      "r": 90,
+      "h": 600,
+      "pos": [
+       -1000,
+       250,
+       -300
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "espelhar": false
+    },
+    {
+     "id": "ponteira",
+     "nome": "Tubo traseiro / ponteira",
+     "geo": {
+      "tipo": "cyl",
+      "r": 25,
+      "h": 700,
+      "pos": [
+       -2200,
+       250,
+       -450
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "espelhar": false
+    }
+   ]
+  },
+  {
+   "id": "rodas",
+   "nome": "Rodas e pneus",
+   "pecas": [
+    {
+     "id": "roda_de",
+     "nome": "Roda diant. E (6Jx14, 195/70 SR 14)",
+     "geo": {
+      "tipo": "cyl",
+      "r": 314,
+      "h": 195,
+      "pos": [
+       1333.5,
+       314,
+       716
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "id": "roda_te",
+     "nome": "Roda tras. E (6Jx14, 195/70 SR 14)",
+     "geo": {
+      "tipo": "cyl",
+      "r": 314,
+      "h": 195,
+      "pos": [
+       -1333.5,
+       314,
+       705
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "schema_peca": {
+  "id": "str",
+  "nome": "str",
+  "geo": "obj",
+  "ref_fig": "str?",
+  "codigo_gm": "str?",
+  "funcao": "str?",
+  "torque_nm": "num?",
+  "manutencao": "str?",
+  "glb": "str? (arquivo.glb#Node)",
+  "espelhar": "bool?"
+ }
+}
