@@ -1245,7 +1245,7 @@
      "item": 10,
      "nome": "Mola de retorno do diafragma",
      "id": "f327_10_mola_de_retorno_do_diafragma",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -2245,7 +2245,7 @@
      "item": 49,
      "nome": "Mola de retorno do diafragma",
      "id": "f330_49_mola_de_retorno_do_diafragma",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -3091,7 +3091,7 @@
      "item": 1,
      "nome": "Bucha, arruela e mola",
      "id": "f339_01_bucha_arruela_e_mola",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -3139,7 +3139,7 @@
      "item": 7,
      "nome": "Mola e bucha",
      "id": "f339_07_mola_e_bucha",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -3155,7 +3155,7 @@
      "item": 9,
      "nome": "Mola e bucha",
      "id": "f339_09_mola_e_bucha",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -3163,7 +3163,7 @@
      "item": 10,
      "nome": "Mola da embreagem",
      "id": "f339_10_mola_da_embreagem",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -3421,7 +3421,7 @@
      "item": 5,
      "nome": "Anel sincronizador",
      "id": "f340_05_anel_sincronizador",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -3453,7 +3453,7 @@
      "item": 9,
      "nome": "Anel sincronizador",
      "id": "f340_09_anel_sincronizador",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -3661,7 +3661,7 @@
      "item": 35,
      "nome": "Anel sincronizador",
      "id": "f340_35_anel_sincronizador",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -4363,7 +4363,7 @@
      "item": 11,
      "nome": "Anel sincronizador",
      "id": "f343_11_anel_sincronizador",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -4387,7 +4387,7 @@
      "item": 14,
      "nome": "Anel sincronizador",
      "id": "f343_14_anel_sincronizador",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -4459,7 +4459,7 @@
      "item": 23,
      "nome": "Anel sincronizador",
      "id": "f343_23_anel_sincronizador",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -4499,7 +4499,7 @@
      "item": 28,
      "nome": "Anel sincronizador",
      "id": "f343_28_anel_sincronizador",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -5893,7 +5893,7 @@
      "item": 29,
      "nome": "Capa da árvore da direção",
      "id": "f348_29_capa_da_arvore_da_direcao",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -6007,7 +6007,7 @@
      "item": 7,
      "nome": "Capa da coluna",
      "id": "f349_07_capa_da_coluna",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
@@ -6419,7 +6419,7 @@
      "item": 7,
      "nome": "Mola helicoidal",
      "id": "f351a_07_mola_helicoidal",
-     "classe": "fixador_vedacao",
+     "classe": "peca",
      "revisar": false,
      "origem": "leitura_manual"
     },
