@@ -82,6 +82,16 @@ Os dois arquivos ficam **fora do git** até a licença do modelo ser confirmada.
 - Painel esquerdo: sistemas visíveis, **explodir** (0–1), **raio-X** (monobloco/assoalho), **plano de corte em x** (-2,7 a +2,2 m; mexer no slider já liga o corte e as peças mostram o interior), **ver por baixo**.
 - Em raio-X a casca fica transparente e não bloqueia o clique nas peças internas.
 
+## Figuras do manual
+
+```powershell
+python tools/extrair_figuras.py   # requer pymupdf, pillow e o PDF em refs/manuais/
+```
+
+Gera `public/figs/` (fora do git). O painel da peça mostra a miniatura da `ref_fig`; o clique abre o
+visualizador (roda do mouse: zoom; arraste; duplo clique: ajustar; Esc ou ×: fechar) com a lista de
+itens e busca por nome. Sem `public/figs/indice.json`, o painel avisa para rodar o script.
+
 ## Dados e convenções
 
 - `data/parts.json` é a fonte da verdade. mm → m na cena; origem no chão, centro do entre-eixos; x frente, y cima, z esquerda; `geo.rot` em graus.
@@ -89,4 +99,3 @@ Os dois arquivos ficam **fora do git** até a licença do modelo ser confirmada.
 - `peca.glb` (`arquivo.glb#Node`): carregado de `public/models/`; se faltar o arquivo ou o node, cai no placeholder.
   - com `glb_transform: "node"`: usa posição, rotação e escala do próprio node (é o caso do `opala.glb`);
   - sem ele: o node é ajustado à bounding box de `geo` (para modelos externos avulsos).
-- Lacuna conhecida: `filtro_ar` (fig. 331), `bomba_combustivel` (327), `coletor_admissao` e `coletor_escape` (333) citam figuras ausentes do catálogo; o painel avisa e o teste as lista em `REF_FIG_PENDENTES`.

@@ -1,4 +1,6 @@
 import { figuraPorId, pecas } from './data'
+import { FiguraPeca } from './FiguraPeca'
+import { ListaItens } from './ListaItens'
 import { corDe } from './scene'
 import { useStore } from './store'
 
@@ -9,8 +11,6 @@ export function PartPanel() {
   if (!p) return null
 
   const fig = p.ref_fig ? figuraPorId.get(p.ref_fig) : undefined
-  const itens = fig?.itens.filter((i) => i.classe === 'peca') ?? []
-  const fixadores = fig?.itens.filter((i) => i.classe === 'fixador_vedacao') ?? []
   const campos: [string, string | number | undefined][] = [
     ['Código GM', p.codigo_gm],
     ['Função', p.funcao],
@@ -43,32 +43,9 @@ export function PartPanel() {
             {fig ? ` — ${fig.titulo}` : ''}
           </h3>
           {!fig && <p className="aviso">Figura não encontrada no catálogo.</p>}
-          {fig && (
-            <>
-              <ol className="itens">
-                {itens.map((i) => (
-                  <li key={i.id} value={i.item} className={i.revisar ? 'revisar' : undefined}>
-                    {i.nome}
-                  </li>
-                ))}
-              </ol>
-              {fig.itens_faltando && fig.itens_faltando.length > 0 && (
-                <p className="aviso">Itens sem leitura: {fig.itens_faltando.join(', ')}</p>
-              )}
-              {fixadores.length > 0 && (
-                <details>
-                  <summary>ver fixadores ({fixadores.length})</summary>
-                  <ol className="itens">
-                    {fixadores.map((i) => (
-                      <li key={i.id} value={i.item} className={i.revisar ? 'revisar' : undefined}>
-                        {i.nome}
-                      </li>
-                    ))}
-                  </ol>
-                </details>
-              )}
-            </>
-          )}
+          {/* key: trocar de peça fecha o visualizador e limpa a busca */}
+          <FiguraPeca key={`img-${p.id}`} refFig={p.ref_fig} figura={fig} />
+          {fig && <ListaItens key={`itens-${p.id}`} figura={fig} />}
         </section>
       )}
     </aside>

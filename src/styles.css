@@ -22,3 +22,14 @@ button { margin-top: 12px; width: 100%; padding: 6px; cursor: pointer; }
 .itens li.revisar { color: #e0b400; }
 .aviso { color: #e0b400; }
 summary { cursor: pointer; color: #56ccf2; }
+.busca { width: 100%; box-sizing: border-box; margin: 6px 0 2px; padding: 4px 6px; }
+.miniatura { display: block; margin: 4px 0; padding: 0; border: 0; background: #fff; border-radius: 4px; overflow: hidden; cursor: zoom-in; }
+.miniatura img { display: block; width: 100%; max-height: 180px; object-fit: contain; }
+.visor { width: calc(100vw - 48px); height: calc(100vh - 48px); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: #14181c; color: #e8ecef; }
+.visor[open] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 300px; }
+.visor::backdrop { background: rgba(0, 0, 0, 0.6); }
+.visor header { grid-column: 1 / -1; position: relative; padding: 10px 44px 4px 14px; }
+.visor .area { display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; cursor: grab; touch-action: none; user-select: none; min-height: 0; }
+.visor .area:active { cursor: grabbing; }
+.visor .area img { max-width: 100%; max-height: 100%; min-height: 0; }
+.visor .lateral { overflow: auto; padding: 4px 14px 14px; }
