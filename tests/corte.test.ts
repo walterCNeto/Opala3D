@@ -1,6 +1,6 @@
-import { Vector3 } from 'three'
+import { Box3, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
-import { CORTE_MAX, CORTE_MIN, planoDeCorte } from '../src/corte'
+import { CORTE_MAX, CORTE_MIN, ajustarCorte, planoDeCorte } from '../src/corte'
 
 const mantem = (valor: number, x: number) => planoDeCorte(valor).distanceToPoint(new Vector3(x, 1.8, 0.5)) >= 0
 
@@ -26,5 +26,36 @@ describe('plano de corte', () => {
   it('limita valores fora do curso', () => {
     expect(planoDeCorte(-10).constant).toBe(CORTE_MIN)
     expect(planoDeCorte(10).constant).toBe(CORTE_MAX)
+  })
+})
+
+describe('corte ajustado para mostrar a peça', () => {
+  const caixa = (x0: number, x1: number) => new Box3(new Vector3(x0, 1.8, -0.5), new Vector3(x1, 2.2, 0.5))
+
+  it('não mexe quando a caixa está inteira do lado mantido', () => {
+    expect(ajustarCorte(1, caixa(0.2, 0.8))).toBeNull()
+    expect(ajustarCorte(0.8, caixa(0.2, 0.8))).toBeNull()
+  })
+
+  it('peça atravessada ou toda removida: vai para logo além da frente da caixa', () => {
+    expect(ajustarCorte(0.5, caixa(0.2, 0.8))).toBe(0.85)
+    expect(ajustarCorte(-2, caixa(1.4, 1.6234))).toBe(1.68)
+  })
+
+  it('o valor devolvido preserva a caixa e não pede novo ajuste', () => {
+    for (const x1 of [-1.234, 0, 0.8, 1.1, 1.5735]) {
+      const v = ajustarCorte(CORTE_MIN, caixa(x1 - 0.3, x1))!
+      expect(mantem(v, x1)).toBe(true)
+      expect(ajustarCorte(v, caixa(x1 - 0.3, x1))).toBeNull()
+    }
+  })
+
+  it('para no fim do curso', () => {
+    expect(ajustarCorte(0, caixa(1.9, 2.19))).toBe(CORTE_MAX)
+    expect(ajustarCorte(CORTE_MAX, caixa(2.1, 2.4))).toBeNull()
+  })
+
+  it('ignora caixa vazia', () => {
+    expect(ajustarCorte(0, new Box3())).toBeNull()
   })
 })

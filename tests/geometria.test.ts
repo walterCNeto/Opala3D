@@ -51,6 +51,22 @@ describe('direção em paralelogramo', () => {
   })
 })
 
+describe('coluna de direção', () => {
+  it('vai do volante até dentro da face traseira da caixa de direção, alinhada com o volante', () => {
+    const [caixaPonta, volantePonta] = extremos('coluna_direcao')
+    const volante = peca('volante').geo
+    expect(volantePonta.distanceTo(new Vector3(...volante.pos))).toBeLessThan(1)
+    expect(volante.pos).toEqual([350, 940, -400])
+    expect(volante.rot).toEqual(peca('coluna_direcao').geo.rot)
+    const { pos, dim } = peca('caixa_direcao').geo
+    const traseira = pos[0] - dim![0] / 2
+    expect(caixaPonta.x).toBeGreaterThan(traseira)
+    expect(caixaPonta.x).toBeLessThan(traseira + 40)
+    expect(Math.abs(caixaPonta.y - pos[1])).toBeLessThan(dim![1] / 2 - 25)
+    expect(Math.abs(caixaPonta.z - pos[2])).toBeLessThanOrEqual(dim![2] / 2 - 25)
+  })
+})
+
 describe('lados do motor (figs. 323 e 324)', () => {
   it('alternador à esquerda; partida, distribuidor, bombas, filtro e bobina à direita', () => {
     expect(peca('alternador').geo.pos[2]).toBeLessThan(0)

@@ -6,7 +6,8 @@ import { pecas, type Peca } from './data'
 import { MM, centroSistema, corDe, useClipping } from './scene'
 import { useStore } from './store'
 import { planoDeCorte } from './corte'
-import { ID_CASCA } from './enquadrar'
+import { ID_CASCA, OPACIDADE_RAIOX } from './enquadrar'
+import { useFoco } from './useFoco'
 import { usePulso } from './usePulso'
 import { existeModelo } from './modelos'
 
@@ -30,7 +31,7 @@ function useAparencia(materiais: Proprio[], casca: boolean) {
     for (const { material, lado } of materiais) {
       material.clippingPlanes = planos
       material.transparent = transp
-      material.opacity = transp ? 0.12 : 1
+      material.opacity = transp ? OPACIDADE_RAIOX : 1
       material.depthWrite = !transp
       material.side = planos || casca ? DoubleSide : lado
       material.needsUpdate = true
@@ -100,7 +101,7 @@ function Placeholder({ p, selecionada }: { p: Peca; selecionada: boolean }) {
         metalness={monobloco ? 0.7 : 0.35}
         roughness={monobloco ? 0.35 : 0.55}
         transparent={transp}
-        opacity={transp ? 0.12 : 1}
+        opacity={transp ? OPACIDADE_RAIOX : 1}
         depthWrite={!transp}
         clippingPlanes={planos}
         side={casca || planos ? DoubleSide : FrontSide}
@@ -217,6 +218,7 @@ export function Part({ p }: { p: Peca }) {
   const temGlb = useModeloDisponivel(p.glb)
   const grupo = useRef<Group>(null)
   usePulso(grupo, p.id)
+  useFoco(grupo, p.id)
 
   // com glb_transform "node" a posição/rotação vêm do glb: ali só entra o deslocamento do explodir
   const { posicao, desloc, base } = useMemo(() => {
@@ -236,6 +238,7 @@ export function Part({ p }: { p: Peca }) {
     if (corteAtivo && planoDeCorte(corteX).distanceToPoint(e.point) < 0) return
     e.stopPropagation()
     selecionar(p.id)
+    useStore.getState().mostrarNoCorte(new Box3().setFromObject(e.eventObject))
   }
   const placeholder = <Placeholder p={p} selecionada={selecionada} />
   if (p.glb && p.glb_transform === 'node') {

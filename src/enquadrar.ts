@@ -3,6 +3,8 @@ import { Box3, Mesh, Raycaster, Vector3, type Intersection, type Object3D, type 
 /** Peças da carroceria: ficam transparentes no raio-X. */
 export const ID_CASCA = new Set(['monobloco', 'assoalho'])
 
+export const OPACIDADE_RAIOX = 0.12
+
 export const DURACAO_PULSO = 2 // s
 export const DURACAO_CAMERA = 0.7 // s
 const PULSOS = 4

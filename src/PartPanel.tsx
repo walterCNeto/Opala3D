@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { figuraPorId, figuras, itemDoCatalogo, pecas } from './data'
 import { FiguraPeca, VisorItem } from './FiguraPeca'
 import { ListaItens } from './ListaItens'
@@ -8,8 +8,15 @@ import { useStore } from './store'
 export function PartPanel() {
   const id = useStore((s) => s.selecionada)
   const selecionar = useStore((s) => s.selecionar)
+  const isolado = useStore((s) => s.isolado !== null)
   const p = pecas.find((x) => x.id === id)
-  if (!p) return null
+  // sem peça selecionada (painel fechado ou clique fora), o isolamento ainda precisa de saída
+  if (!p)
+    return isolado ? (
+      <aside className="painel peca">
+        <BotaoFoco />
+      </aside>
+    ) : null
 
   const fig = p.ref_fig ? figuraPorId.get(p.ref_fig) : undefined
   const campos: [string, string | number | undefined][] = [
@@ -30,6 +37,8 @@ export function PartPanel() {
         <span className="chip" style={{ background: corDe(p.sistema) }} />
         {p.sistemaNome}
       </div>
+      <AvisoCorte />
+      <BotaoFoco />
       {campos.map(([k, v]) =>
         v === undefined ? null : (
           <p key={k}>
@@ -53,6 +62,33 @@ export function PartPanel() {
       )}
     </aside>
   )
+}
+
+function BotaoFoco() {
+  const isolado = useStore((s) => s.isolado !== null)
+  const isolar = useStore((s) => s.isolar)
+  const mostrarTudo = useStore((s) => s.mostrarTudo)
+  return (
+    <button className="foco" onClick={isolado ? mostrarTudo : isolar} title={isolado ? 'Esc' : undefined}>
+      {isolado ? 'Mostrar tudo' : 'Isolar'}
+    </button>
+  )
+}
+
+const DURACAO_AVISO = 5000 // ms
+
+function AvisoCorte() {
+  const n = useStore((s) => s.avisoCorte)
+  useEffect(() => {
+    if (!n) return
+    const t = setTimeout(() => useStore.setState({ avisoCorte: 0 }), DURACAO_AVISO)
+    return () => clearTimeout(t)
+  }, [n])
+  return n ? (
+    <p className="aviso" role="status">
+      corte ajustado para mostrar a peça
+    </p>
+  ) : null
 }
 
 /** Um link por itens_ref, que abre a figura já filtrada no item. */

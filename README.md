@@ -82,6 +82,10 @@ Os dois arquivos ficam **fora do git** até a licença do modelo ser confirmada.
 
 - Clique numa peça: outline + painel com nome, id, sistema, campos opcionais e a figura do catálogo.
 - Painel esquerdo: sistemas visíveis, **explodir** (0–1), **raio-X** (monobloco/assoalho), **plano de corte em x** (-2,7 a +2,2 m; mexer no slider já liga o corte e as peças mostram o interior), **ver por baixo**.
+- Ao selecionar uma peça (clique no 3D ou no item) que o plano de corte ativo corta, o plano vai para logo além dela
+  e o painel avisa "corte ajustado para mostrar a peça".
+- **Foco**: durante o pulso, as demais peças caem para 15% de opacidade e não recebem clique. **Isolar** (painel da
+  peça) mantém o foco até **Mostrar tudo** ou Esc.
 - Em raio-X a casca fica transparente e não bloqueia o clique nas peças internas.
 - Nas listas de itens, os ligados a uma peça (`itens_ref`) têm o ícone **ver no 3D**: selecionam a peça,
   pulsam as ligadas (`_e` e `_d`) por 2 s, enquadram a câmera e ligam o raio-X se a carroceria as esconder.

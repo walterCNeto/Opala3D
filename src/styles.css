@@ -15,6 +15,8 @@ h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #
 .chip { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px; }
 input[type=range] { width: 100%; }
 button { margin-top: 12px; width: 100%; padding: 6px; cursor: pointer; }
+.foco { margin: 4px 0 6px; }
+.peca > .foco:only-child { margin: 0; }
 .fechar { position: absolute; top: 6px; right: 8px; width: auto; margin: 0; background: none; border: 0; color: #e8ecef; font-size: 20px; }
 .meta { display: flex; align-items: center; gap: 4px; color: #9fb0bd; margin-bottom: 6px; }
 .peca p { margin: 4px 0; }

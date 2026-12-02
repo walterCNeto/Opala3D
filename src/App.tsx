@@ -62,8 +62,22 @@ function Rig() {
   )
 }
 
+/** Esc desfaz o isolamento; com o visualizador de figuras aberto, o Esc é dele. */
+function useEscMostraTudo() {
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return
+      const { isolado, mostrarTudo } = useStore.getState()
+      if (isolado) mostrarTudo()
+    }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [])
+}
+
 export default function App() {
   const selecionar = useStore((s) => s.selecionar)
+  useEscMostraTudo()
   return (
     <>
       <Canvas

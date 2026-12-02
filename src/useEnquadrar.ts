@@ -9,7 +9,7 @@ import { useStore } from './store'
 type Animacao = { inicio: number; de: Vector3; para: Vector3; alvoDe: Vector3; alvoPara: Vector3 }
 
 /**
- * A cada pedido de destaque, leva a câmera (mantendo a direção do olhar) até as peças e liga o
+ * A cada pedido de destaque, tira o plano de corte da frente das peças, leva a câmera (mantendo a direção do olhar) até as peças e liga o
  * raio-X se, dali, a carroceria esconder alguma. Devolve a função que cancela a animação.
  */
 export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
@@ -19,7 +19,7 @@ export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
   useFrame(({ camera, scene, size }) => {
     const c = controls.current
     if (!c) return
-    const { destaque, raioX, corteAtivo, corteX, setRaioX } = useStore.getState()
+    const { destaque, raioX, corteAtivo, setRaioX } = useStore.getState()
 
     // dentro do quadro, e não num efeito: um sistema recém-religado já está na cena
     if (destaque && destaque.n !== atendido.current) {
@@ -27,7 +27,9 @@ export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
       scene.updateMatrixWorld(true)
       const caixas = gruposDePecas(scene, new Set(destaque.ids)).map((g) => new Box3().setFromObject(g))
       if (!caixas.length) return
-      const esfera = caixas.reduce((u, b) => u.union(b), new Box3()).getBoundingSphere(new Sphere())
+      const uniao = caixas.reduce((u, b) => u.union(b), new Box3())
+      useStore.getState().mostrarNoCorte(uniao)
+      const esfera = uniao.getBoundingSphere(new Sphere())
       const { fov } = camera as PerspectiveCamera
       const dir = camera.position.clone().sub(c.target).normalize()
       const para = esfera.center.clone().addScaledVector(dir, distanciaEnquadrar(esfera.radius, fov, size.width / size.height))
@@ -41,7 +43,7 @@ export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
       }
       if (!raioX && !destaque.ids.some((id) => ID_CASCA.has(id))) {
         const casca = gruposDePecas(scene, ID_CASCA)
-        const corte = corteAtivo ? planoDeCorte(corteX) : null
+        const corte = corteAtivo ? planoDeCorte(useStore.getState().corteX) : null
         if (caixas.some((b) => ocultaPelaCasca(para, b, casca, corte))) setRaioX(true)
       }
     }
