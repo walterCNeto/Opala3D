@@ -28,7 +28,7 @@ CHECK = RAIZ / "blender" / "_check"
 TRIANGULOS = 120_000
 
 # rodas fundidas no scan (m, já escalado)
-RODA_RAIO_X = 0.342
+RODA_RAIO_X = 0.350
 RODA_CENTRO_Z = 0.305
 RODA_RAIO_Z = 0.340
 RODA_Y_MIN = 0.48
@@ -214,7 +214,7 @@ def marcar_vidros(ob):
     return area > 0.5
 
 
-def limpar(ob, frente, tras):
+def limpar(ob, frente, tras, entre_eixos):
     """Remove rodas, fundo fechado e fragmentos soltos."""
     me = ob.data
     bm = bmesh.new()
@@ -230,14 +230,17 @@ def limpar(ob, frente, tras):
         centros.append((min(xs) + max(xs)) / 2)
         print(f"[rodas] {nome} do scan em x = {centros[-1]:+.3f} m")
 
+    # os arcos são abertos nos centros do scan e também nos da ficha, onde ficam as rodas do simulador
+    centros_arco = centros + [entre_eixos / 2, -entre_eixos / 2]
+
     def roda(c):
         if abs(c.y) < RODA_Y_MIN:
             return False
         return any(((c.x - x) / RODA_RAIO_X) ** 2 + ((c.z - RODA_CENTRO_Z) / RODA_RAIO_Z) ** 2 < 1
-                   for x in centros)
+                   for x in centros_arco)
 
     def fundo(c):
-        if any(abs(c.x - x) < 0.42 and abs(c.y) < 0.60 and c.z < 0.69 for x in centros):
+        if any(abs(c.x - x) < 0.42 and abs(c.y) < 0.60 and c.z < 0.69 for x in centros_arco):
             return True  # miolo das caixas de roda
         return c.z < FUNDO_Z and abs(c.y) < FUNDO_Y and tras + FUNDO_FOLGA_TRAS < c.x < frente - FUNDO_FOLGA_FRENTE
 
@@ -341,7 +344,7 @@ def main():
     frente, tras = escalar(ob, veiculo)
     soldar(ob)
     tem_vidro = marcar_vidros(ob)
-    limpar(ob, frente, tras)
+    limpar(ob, frente, tras, veiculo["entre_eixos_mm"] / 1000)
     reduzir(ob)
     vestir(ob, tem_vidro)
 

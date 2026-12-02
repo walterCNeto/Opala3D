@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react'
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { Box3, Vector3, Euler, DoubleSide, FrontSide, Mesh, type Material, type Object3D, type Plane, type Side } from 'three'
 import { Outlines, useGLTF } from '@react-three/drei'
 import type { ThreeEvent } from '@react-three/fiber'
@@ -6,6 +6,7 @@ import { pecas, type Peca } from './data'
 import { MM, centroSistema, corDe, useClipping } from './scene'
 import { useStore } from './store'
 import { planoDeCorte } from './corte'
+import { existeModelo } from './modelos'
 
 const RAD = Math.PI / 180
 const ID_CASCA = new Set(['monobloco', 'assoalho'])
@@ -43,8 +44,23 @@ const DRACO = `${import.meta.env.BASE_URL}draco/`
 const urlModelo = (arquivo: string) => `${import.meta.env.BASE_URL}models/${arquivo}`
 
 // um download por arquivo: o useGLTF guarda em cache e todas as peças compartilham a mesma cena
-for (const arquivo of new Set(pecas.flatMap((p) => (p.glb ? [p.glb.split('#')[0]] : []))))
-  useGLTF.preload(urlModelo(arquivo), DRACO)
+for (const arquivo of new Set(pecas.flatMap((p) => (p.glb ? [p.glb.split('#')[0]] : [])))) {
+  const url = urlModelo(arquivo)
+  void existeModelo(url).then((existe) => existe && useGLTF.preload(url, DRACO))
+}
+
+/** true só depois de confirmado que o arquivo do glb está no servidor. */
+function useModeloDisponivel(glb: string | undefined) {
+  const [disponivel, setDisponivel] = useState(false)
+  useEffect(() => {
+    let ativo = true
+    if (glb) void existeModelo(urlModelo(glb.split('#')[0])).then((existe) => ativo && setDisponivel(existe))
+    return () => {
+      ativo = false
+    }
+  }, [glb])
+  return disponivel
+}
 
 function Forma({ geo }: { geo: Peca['geo'] }) {
   switch (geo.tipo) {
@@ -197,6 +213,7 @@ export function Part({ p }: { p: Peca }) {
   const explodir = useStore((s) => s.explodir)
   const selecionada = useStore((s) => s.selecionada === p.id)
   const selecionar = useStore((s) => s.selecionar)
+  const temGlb = useModeloDisponivel(p.glb)
 
   // com glb_transform "node" a posição/rotação vêm do glb: ali só entra o deslocamento do explodir
   const { posicao, desloc, base } = useMemo(() => {
@@ -227,17 +244,21 @@ export function Part({ p }: { p: Peca }) {
     )
     return (
       <group position={desloc} onClick={clique}>
-        <Fallback id={p.id} fallback={reserva}>
-          <Suspense fallback={reserva}>
-            <NodePeca p={p} selecionada={selecionada} />
-          </Suspense>
-        </Fallback>
+        {temGlb ? (
+          <Fallback id={p.id} fallback={reserva}>
+            <Suspense fallback={reserva}>
+              <NodePeca p={p} selecionada={selecionada} />
+            </Suspense>
+          </Fallback>
+        ) : (
+          reserva
+        )}
       </group>
     )
   }
   return (
     <group position={posicao} rotation={rot} onClick={clique}>
-      {p.glb ? (
+      {temGlb ? (
         <Fallback id={p.id} fallback={placeholder}>
           <Suspense fallback={placeholder}>
             <GlbPeca p={p} selecionada={selecionada} />

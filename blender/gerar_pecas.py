@@ -558,13 +558,17 @@ def extremos_silenciador(ctx):
 
 
 def tubo_escape_dianteiro(m, geo, mat, ctx):
-    r, h = geo["r"], geo["h"]
-    x, y, z = geo["pos"]
+    """Sai por baixo do coletor (lado esquerdo), passa atrás do motor, cruza sob a chapa à frente do
+    cabo do freio e segue pelo lado direito do túnel (y e z de geo.pos) até o silenciador."""
+    r = geo["r"]
+    _, y, z = geo["pos"]
+    col = ctx["pecas"]["coletor_escape"]["geo"]
+    base = col["pos"][1] - col["dim"][1] / 2
+    zc = col["pos"][2]
     ent, _ = extremos_silenciador(ctx)
-    ini = x + h / 2
-    pts = [(ini, 650, z), (ini - 60, 520, z), (ini - 190, y, z), (x - h / 2 + 150, y, z),
-           (x - h / 2 - 120, y, ent.z), (ent.x - 25, ent.y, ent.z)]
-    curva = arredondar([local_de(ctx, geo, p) for p in pts], 140)
+    pts = [(960, base, zc - 20), (955, base - 100, zc - 65), (890, 275, -235), (780, y, -235),
+           (590, y, -235), (330, y, z), (-120, y, z), (ent.x + 150, ent.y, ent.z), (ent.x - 25, ent.y, ent.z)]
+    curva = arredondar([local_de(ctx, geo, p) for p in pts], 110)
     m.tubo(curva, r, mat, seg=14)
     m.tubo([curva[0], curva[0] + (curva[1] - curva[0]).normalized() * 16], r * 1.7, "ferro_fundido", seg=20)
 
@@ -589,10 +593,10 @@ def ponteira(m, geo, mat, ctx):
     x, y, z = geo["pos"]
     _, sai = extremos_silenciador(ctx)
     fim = x - h / 2
-    alto = 450  # passa por cima do eixo traseiro
-    pts = [(sai.x + 25, sai.y, sai.z), (sai.x - 90, sai.y, sai.z), (-1250, alto, sai.z + 30),
-           (-1450, alto, sai.z + 60), (-1680, y, z), (fim, y, z)]
-    curva = arredondar([local_de(ctx, geo, p) for p in pts], 110)
+    alto = 505  # passa por cima do eixo traseiro, por dentro do braço superior (entre ele e o diferencial)
+    pts = [(sai.x + 25, sai.y, sai.z), (sai.x - 45, sai.y, sai.z - 10), (-1075, 390, 240),
+           (-1180, alto, 195), (-1480, alto, 205), (-1720, y, z), (fim, y, z)]
+    curva = arredondar([local_de(ctx, geo, p) for p in pts], 80)
     m.tubo(curva, r, mat, seg=14)
     d = (curva[-1] - curva[-2]).normalized()
     m.tubo([curva[-1] - d * 110, curva[-1] + d * 6], r * 1.22, "cromado", seg=20)
@@ -675,6 +679,47 @@ def volante_motor(m, geo, mat, ctx):
                raio_fn=lambda i, j, rr: rr - 7 if j in (1, 2) and i % 3 == 2 else rr)
 
 
+# assoalho: cotas no referencial do carro (mm)
+CHAPA_Y, CHAPA_E = 300, 3.0
+TUNEL_MEIA, TUNEL_TOPO = 150, 532
+CHAPA_X = (-990, 650)  # entre as caixas de roda traseiras e a parede corta-fogo
+TUNEL_X = (-1160, 650)  # do câmbio até a frente do diferencial
+SOLEIRA_Z, SOLEIRA_BASE = (650, 720), 230
+
+
+def assoalho(m, geo, mat, ctx):
+    """Chapa dos dois lados, túnel central aberto por baixo (com o furo da alavanca) e soleiras."""
+    o = Vector(geo["pos"])
+
+    def bloco(x, y, z, chanfro=1.0):
+        dim = (x[1] - x[0], y[1] - y[0], z[1] - z[0])
+        centro = V((x[0] + x[1]) / 2, (y[0] + y[1]) / 2, (z[0] + z[1]) / 2) - o
+        m.caixa(dim, centro, mat, chanfro)
+
+    for s in (-1, 1):
+        bloco(CHAPA_X, (CHAPA_Y - CHAPA_E, CHAPA_Y), sorted((s * TUNEL_MEIA, s * SOLEIRA_Z[1])))
+        bloco(TUNEL_X, (CHAPA_Y - CHAPA_E, TUNEL_TOPO - CHAPA_E), sorted((s * (TUNEL_MEIA - CHAPA_E), s * TUNEL_MEIA)))
+        bloco(CHAPA_X, (SOLEIRA_BASE, CHAPA_Y - CHAPA_E), sorted((s * SOLEIRA_Z[0], s * SOLEIRA_Z[1])), 8.0)
+    alavanca = ctx["pecas"]["alavanca_cambio"]["geo"]["pos"]
+    x0, x1 = (x - o.x for x in TUNEL_X)
+    contorno = [(x0, -TUNEL_MEIA), (x1, -TUNEL_MEIA), (x1, TUNEL_MEIA), (x0, TUNEL_MEIA)]
+    m.placa(contorno, [circulo(34, 24, alavanca[0] - o.x, alavanca[2])],
+            TUNEL_TOPO - CHAPA_E - o.y, TUNEL_TOPO - o.y, mat)
+
+
+# travessa: (z, y do topo, y do fundo) da metade direita; o centro rebaixado dá lugar ao cárter
+TRAVESSA_PERFIL = [(185, 214, 180), (300, 360, 240), (550, 360, 240)]
+
+
+def travessa(m, geo, mat, ctx):
+    _, oy, _ = geo["pos"]
+    dx = geo["dim"][0]
+    perfil = [(-z, t, f) for z, t, f in reversed(TRAVESSA_PERFIL)] + TRAVESSA_PERFIL
+    contorno = [(t, z) for z, t, _ in perfil] + [(f, z) for z, _, f in reversed(perfil)]
+    # eixo "x": u = y local, v = -z local
+    m.placa([(y - oy, -z) for y, z in contorno], [], -dx / 2, dx / 2, mat, "x")
+
+
 def primitivo(m, geo, mat, ctx):
     t = geo["tipo"]
     if t == "box":
@@ -711,6 +756,8 @@ GERADORES = [
     (r"^bomba_agua$", bomba_agua),  # corpo + polia
     (r"^alternador$", alternador),  # corpo + polia
     (r"^volante_motor$", volante_motor),
+    (r"^assoalho$", assoalho),
+    (r"^travessa_diant$", travessa),
 ]
 
 

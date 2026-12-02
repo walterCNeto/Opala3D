@@ -50,6 +50,29 @@ para fora), separa os vidros pela cor da textura original, **remove as rodas e o
 scan** (para não duplicar as rodas do simulador nem esconder a mecânica) e reduz para ~120 mil
 triângulos. Renders de conferência saem em `blender/_check/`.
 
+## Interferências
+
+```powershell
+blender -b -P blender/verificar_interferencias.py
+```
+
+Lê `data/parts.json`, `opala.glb` e `carroceria.glb` e grava `blender/_check/interferencias.csv`:
+folga de cada peça até a chapa da carroceria (o conjunto do motor exige 30 mm sob o capô),
+sobreposições de bounding box entre sistemas (`acoplada`: contato de propósito, listado no script;
+`so_caixa`: as caixas se cruzam mas as malhas não; `conflito`) e peças fora do vão do motor, do
+túnel ou de baixo do assoalho. Sai com código 1 se houver penetração, conflito ou peça fora do vão.
+Ciclo ao mexer numa `geo`: `gerar_pecas.py` → `verificar_interferencias.py` → `npm test`.
+
+### Motor e assoalho
+
+- Referência vertical do motor: eixo do virabrequim (y = 403,4). Cárter 180 mm abaixo do eixo
+  (150 de altura), face do cabeçote 236 acima, cabeçote 90, tampa 60. Volante, embreagem e câmbio no
+  mesmo eixo. A folga que sobra (cerca de 3,4 mm) está dividida entre o cárter (y ≥ 220) e o capô.
+- `assoalho` e `travessa_diant` têm geradores próprios: chapa em y = 300 com soleiras e túnel até o
+  diferencial; travessa com o centro rebaixado para o cárter.
+
+## Licença da carroceria
+
 Os dois arquivos ficam **fora do git** até a licença do modelo ser confirmada. Sem o
 `carroceria.glb`, o app mostra o placeholder (caixa) do monobloco e o teste dele é pulado.
 

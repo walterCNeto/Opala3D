@@ -1,0 +1,277 @@
+"""Verifica interferências entre as peças (opala.glb) e a carroceria (carroceria.glb).
+
+Uso:  blender -b -P blender/verificar_interferencias.py          (Blender 5.x)
+
+Para cada peça de data/parts.json:
+  (a) carroceria: folga vertical dos vértices até a chapa de cima (capô/carroceria), medida por
+      raycast, e cruzamento de malhas com a carroceria;
+  (b) sobreposição de bounding boxes acima de 5 mm com peças de outros sistemas, classificada em
+      acoplada (de propósito, ver ACOPLADAS), so_caixa (as malhas não se tocam) ou conflito;
+  (c) vão: peça fora do volume previsto (vão do motor, túnel, parte de baixo do assoalho).
+Saída: blender/_check/interferencias.csv. Termina com código 1 se sobrar algum problema.
+
+Tudo no referencial do app: mm, x frente, y cima, z direita.
+"""
+import csv
+import json
+import re
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+from gerar_pecas import PARTS, RAIZ, CHAPA_E, CHAPA_X, CHAPA_Y, TRAVESSA_PERFIL, TUNEL_MEIA, TUNEL_TOPO, TUNEL_X  # noqa: E402
+
+MODELOS = RAIZ / "public" / "models"
+SAIDA = RAIZ / "blender" / "_check" / "interferencias.csv"
+SOBREPOSICAO_MIN = 5.0
+FOLGA_CAPO = 30.0
+
+# conjunto do motor: precisa ficar FOLGA_CAPO abaixo do capô; os demais só não podem tocar
+MOTOR = {"bloco", "cabecote", "tampa_valvulas", "carter", "virabrequim", "volante_motor", "coletor_admissao",
+         "coletor_escape", "carburador", "filtro_ar", "distribuidor", "bomba_combustivel", "alternador",
+         "motor_partida", "bomba_agua", "ventilador"}
+
+
+# limite do cárter: 20 mm abaixo do fundo das pontas da travessa (não do rebaixo central)
+CARTER_Y_MIN = TRAVESSA_PERFIL[-1][2] - 20.0
+
+
+# (regex da peça A, regex da peça B, motivo): contato ou encaixe de propósito entre sistemas diferentes
+_L = r"(_[ed])?$"
+ACOPLADAS = [
+    (r"^coletor_escape$", r"^tubo_escape_diant$", "flange do escapamento no coletor"),
+    (r"^(volante_motor|bloco|virabrequim)$", r"^embreagem$", "embreagem montada no volante do motor"),
+    (r"^(volante_motor|motor_partida|bloco)$", r"^cambio$", "caixa seca: câmbio aparafusado no motor"),
+    (r"^motor_partida$", r"^embreagem$", "pinhão de partida na cremalheira"),
+    (r"^cardan$", r"^(diferencial|carcaca_eixo)$", "flange do cardã no pinhão do diferencial"),
+    (r"^alavanca_cambio$", r"^assoalho$", "alavanca sai pelo furo do túnel"),
+    (r"^travessa_diant$", r"^(bandeja_inf|bandeja_sup|mola_diant|amort_diant|limitador)" + _L,
+     "suspensão dianteira apoiada na travessa"),
+    (r"^travessa_diant$", r"^(caixa_direcao|braco_pitman|barra_central|barra_estab_diant)" + _L,
+     "direção e barra estabilizadora fixadas na travessa"),
+    (r"^(ponta_eixo|pivo_inf|pivo_sup|bandeja_inf|bandeja_sup)" + _L, r"^(disco_diant|pinca|roda_diant|terminal)" + _L,
+     "conjunto da roda dianteira"),
+    (r"^(disco_diant|pinca)" + _L, r"^roda_diant" + _L, "freio dentro da roda"),
+    (r"^(tambor_tras|cilindro_roda_tras)" + _L, r"^(roda_tras|semi_arvore|carcaca_eixo)" + _L,
+     "freio traseiro na ponta do eixo, dentro da roda"),
+    (r"^semi_arvore" + _L, r"^roda_tras" + _L, "roda parafusada na semiárvore"),
+    (r"^barra_estab_diant$", r"^bandeja_inf" + _L, "bieletas da barra estabilizadora na bandeja"),
+    (r"^(carcaca_eixo|diferencial|semi_arvore_[ed])$",
+     r"^(braco_ctrl_inf|braco_ctrl_sup|barra_lateral|mola_tras|amort_tras)" + _L, "braços e molas fixados no eixo"),
+]
+
+
+def motivo_acoplamento(a, b):
+    for ra, rb, motivo in ACOPLADAS:
+        if (re.search(ra, a) and re.search(rb, b)) or (re.search(ra, b) and re.search(rb, a)):
+            return motivo
+    return None
+
+
+class Solido:
+    def __init__(self, ob):
+        me = ob.data
+        m = ob.matrix_world
+        self.verts = [Vector((w.x, w.z, -w.y)) * 1000 for w in (m @ v.co for v in me.vertices)]
+        me.calc_loop_triangles()
+        self.arvore = BVHTree.FromPolygons(self.verts, [list(t.vertices) for t in me.loop_triangles])
+        self.mn = Vector([min(v[i] for v in self.verts) for i in range(3)])
+        self.mx = Vector([max(v[i] for v in self.verts) for i in range(3)])
+
+    def contem(self, p):
+        """Paridade de interseções em três direções (malhas feitas de vários sólidos fechados)."""
+        votos = 0
+        for d in (Vector((1, 0.0131, 0.0071)), Vector((0.0093, 1, 0.0117)), Vector((0.0057, 0.0083, 1))):
+            o, n = p.copy(), 0
+            d = d.normalized()
+            while n < 64:
+                hit = self.arvore.ray_cast(o, d)
+                if hit[0] is None:
+                    break
+                n += 1
+                o = hit[0] + d * 0.01
+            votos += n % 2
+        return votos >= 2
+
+
+def toca(a, b):
+    if a.arvore.overlap(b.arvore):
+        return True
+    for x, y in ((a, b), (b, a)):  # uma peça inteira dentro da outra
+        amostra = x.verts[:: max(1, len(x.verts) // 12)]
+        if sum(y.contem(v) for v in amostra) > len(amostra) / 2:
+            return True
+    return False
+
+
+def folga_capo(peca, corpo):
+    """Menor distância vertical (mm) entre os vértices da peça e a chapa mais alta da carroceria
+    naquela posição em planta; negativa = a peça aparece por cima da chapa."""
+    menor, onde = None, None
+    for v in peca.verts:
+        hit = corpo.arvore.ray_cast(Vector((v.x, 3000.0, v.z)), Vector((0, -1, 0)))
+        if hit[0] is None:
+            continue
+        f = hit[0].y - v.y
+        if menor is None or f < menor:
+            menor, onde = f, v
+    return menor, onde
+
+
+def margem(peca, x=None, y=None, z=None, so_x=None):
+    """Quanto a peça (ou o trecho dela no intervalo so_x) sobra dentro dos limites; negativo = fora."""
+    verts = [v for v in peca.verts if so_x is None or so_x[0] <= v.x <= so_x[1]]
+    if not verts:
+        return None
+    sobra = []
+    for i, lim in enumerate((x, y, z)):
+        if lim is None:
+            continue
+        lo, hi = lim
+        if lo is not None:
+            sobra.append((min(v[i] for v in verts) - lo, "xyz"[i], +1))
+        if hi is not None:
+            sobra.append((hi - max(v[i] for v in verts), "xyz"[i], -1))
+    return min(sobra)
+
+
+def regras_vao(pid, y_min_carter):
+    vao_motor = dict(x=(630, 2050), y=(y_min_carter - 0.5, None), z=(-700, 700))
+    tunel = (-(TUNEL_MEIA - CHAPA_E), TUNEL_MEIA - CHAPA_E)
+    sob_chapa = dict(y=(None, CHAPA_Y - CHAPA_E), so_x=CHAPA_X)
+    if pid in MOTOR or pid in ("radiador", "bateria"):
+        return [("vão do motor", vao_motor)]
+    if pid in ("embreagem", "cambio"):
+        return [("sob o túnel", dict(y=(None, TUNEL_TOPO - CHAPA_E), z=tunel, so_x=TUNEL_X))]
+    if pid == "cardan":
+        return [("dentro do túnel", dict(y=(270, TUNEL_TOPO - CHAPA_E), z=tunel, so_x=TUNEL_X))]
+    if pid in ("tubo_escape_diant", "silenciador", "ponteira"):
+        regras = [("sob o assoalho", sob_chapa)]
+        if pid != "ponteira":
+            regras.append(("lado direito do túnel", dict(z=(0, None), so_x=(-900, 250))))
+        return regras
+    return []
+
+
+def main():
+    dados = json.loads(PARTS.read_text(encoding="utf-8-sig"))
+    pecas = {}
+    for s in dados["sistemas"]:
+        for p in s["pecas"]:
+            ids = [p["id"]]
+            if p.get("espelhar") is not False and p["id"].endswith("_e"):
+                ids.append(p["id"][:-2] + "_d")
+            for i in ids:
+                pecas[i] = dict(p, id=i, sistema=s["id"])
+    for arquivo in ("opala.glb", "carroceria.glb"):
+        if not (MODELOS / arquivo).is_file():
+            sys.exit(f"ERRO: falta {MODELOS / arquivo}")
+
+    solidos = {}
+    for arquivo in ("opala.glb", "carroceria.glb"):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=str(MODELOS / arquivo))
+        for ob in bpy.context.scene.objects:
+            if ob.type == "MESH" and ob.name in pecas:
+                if pecas[ob.name]["glb"].startswith(arquivo + "#"):
+                    solidos[ob.name] = Solido(ob)
+            elif ob.name == "monobloco":  # com dois materiais o importador pode criar um vazio com filhos
+                sys.exit("ERRO: o node monobloco não é uma malha")
+    faltam = sorted(set(pecas) - set(solidos))
+    if faltam:
+        sys.exit(f"ERRO: peças sem malha nos .glb: {faltam}")
+    corpo = solidos.pop("monobloco")
+    y_min = CARTER_Y_MIN
+
+    linhas = []
+
+    def linha(pid, tipo, outra, folga, situacao, ajuste):
+        linhas.append(dict(id=pid, tipo=tipo, outra=outra, folga_mm=f"{folga:.3f}", situacao=situacao, ajuste=ajuste))
+
+    for pid, s in solidos.items():
+        exigida = FOLGA_CAPO if pid in MOTOR else 0.0
+        f, onde = folga_capo(s, corpo)
+        cruza = bool(s.arvore.overlap(corpo.arvore))
+        if f is None:
+            continue
+        ruim = cruza or f < exigida - 0.0005
+        if f < exigida:
+            ajuste = f"descer {exigida - f:.1f} mm (ponto x={onde.x:.0f} z={onde.z:.0f})"
+        elif cruza:
+            ajuste = f"malha cruza a chapa: afastar da carroceria (peça x {s.mn.x:.0f}..{s.mx.x:.0f}, " \
+                     f"y {s.mn.y:.0f}..{s.mx.y:.0f}, z {s.mn.z:.0f}..{s.mx.z:.0f})"
+        else:
+            ajuste = ""
+        linha(pid, "carroceria", "monobloco", f, "penetra" if ruim else "ok", ajuste)
+
+    ids = list(solidos)
+    for i, a in enumerate(ids):
+        for b in ids[i + 1:]:
+            if pecas[a]["sistema"] == pecas[b]["sistema"]:
+                continue
+            sa, sb = solidos[a], solidos[b]
+            prof = [min(sa.mx[k], sb.mx[k]) - max(sa.mn[k], sb.mn[k]) for k in range(3)]
+            if min(prof) <= SOBREPOSICAO_MIN:
+                continue
+            eixo = min(range(3), key=lambda k: prof[k])
+            motivo = motivo_acoplamento(a, b)
+            contato = toca(sa, sb)
+            if motivo and contato:
+                situacao, ajuste = "acoplada", motivo
+            elif contato:
+                sinal = "+" if (sa.mn[eixo] + sa.mx[eixo]) > (sb.mn[eixo] + sb.mx[eixo]) else "-"
+                situacao, ajuste = "conflito", f"mover {a} {sinal}{prof[eixo] + SOBREPOSICAO_MIN:.0f} mm em {'xyz'[eixo]}"
+            else:
+                situacao, ajuste = "so_caixa", "nenhum: as bounding boxes se cruzam, as malhas não"
+            linha(a, "sobreposicao", b, -prof[eixo], situacao, ajuste)
+
+    for pid, s in solidos.items():
+        for nome, regra in regras_vao(pid, y_min):
+            r = margem(s, **regra)
+            if r is None:
+                continue
+            f, eixo, sentido = r
+            fora = f < -0.0005
+            ajuste = f"mover {'+' if sentido > 0 else '-'}{-f:.1f} mm em {eixo}" if fora else ""
+            linha(pid, "vao", nome, f, "fora" if fora else "ok", ajuste)
+
+    SAIDA.parent.mkdir(parents=True, exist_ok=True)
+    with SAIDA.open("w", newline="", encoding="utf-8-sig") as fh:
+        w = csv.DictWriter(fh, fieldnames=["id", "tipo", "outra", "folga_mm", "situacao", "ajuste"])
+        w.writeheader()
+        w.writerows(linhas)
+
+    ruins = [l for l in linhas if l["situacao"] in ("penetra", "conflito", "fora")]
+    for l in ruins:
+        print(f"[problema] {l['id']} | {l['tipo']} | {l['outra']} | {l['folga_mm']} | {l['ajuste']}")
+    for l in linhas:
+        if l["situacao"] == "acoplada":
+            print(f"[acoplada] {l['id']} + {l['outra']}: {l['ajuste']}")
+
+    # pilha do motor: folga embaixo (cárter × limite da travessa) e em cima (capô − 30 mm)
+    baixo = min(solidos[p].mn.y for p in MOTOR) - y_min
+    cima, quem = min((folga_capo(solidos[p], corpo)[0] - FOLGA_CAPO, p) for p in MOTOR)
+    print(f"[motor] folga embaixo {baixo:.3f} mm (limite y={y_min:.0f}); folga sob capô−30 {cima:.3f} mm ({quem}); "
+          f"para centralizar, mover o conjunto {(cima - baixo) / 2:+.1f} mm em y")
+    for p in sorted(MOTOR | {"radiador", "bateria"}):
+        f, _ = folga_capo(solidos[p], corpo)
+        print(f"[capo] {p}: {f:.3f} mm  y {solidos[p].mn.y:.1f}..{solidos[p].mx.y:.1f}")
+    conta = {k: sum(l["situacao"] == k for l in linhas) for k in ("penetra", "conflito", "fora", "acoplada", "so_caixa")}
+    print(f"[ok] {len(linhas)} linhas em {SAIDA}: {conta}")
+    return 1 if ruins else 0
+
+
+if __name__ == "__main__":
+    try:
+        codigo = main()
+    except Exception:
+        import traceback
+
+        traceback.print_exc()
+        codigo = 2
+    sys.exit(codigo)
