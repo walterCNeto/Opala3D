@@ -3034,192 +3034,244 @@
      "nome": "Flange",
      "id": "f346_01_flange",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 2,
      "nome": "Arruela",
      "id": "f346_02_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 3,
+     "nome": "Porca",
+     "id": "f346_03_porca",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 4,
      "nome": "Defletor",
      "id": "f346_04_defletor",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 5,
      "nome": "Elemento de vedação",
      "id": "f346_05_elemento_de_vedacao",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 6,
+     "nome": "Rolamento",
+     "id": "f346_06_rolamento",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 7,
+     "nome": "Espaçador",
+     "id": "f346_07_espacador",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
-     "nome": "Rolamento",
-     "id": "f346_08_rolamento",
-     "classe": "peca",
-     "revisar": false
+     "nome": "Calço",
+     "id": "f346_08_calco",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 9,
      "nome": "Rolamento",
      "id": "f346_09_rolamento",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 10,
-     "nome": "Sede ido diferencial",
-     "id": "f346_10_sede_ido_diferencial",
+     "nome": "Sede do diferencial",
+     "id": "f346_10_sede_do_diferencial",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 11,
      "nome": "Parafuso",
      "id": "f346_11_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 12,
      "nome": "Rolamento",
      "id": "f346_12_rolamento",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 13,
      "nome": "Calço",
      "id": "f346_13_calco",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 14,
      "nome": "Caixa",
      "id": "f346_14_caixa",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 15,
      "nome": "Calço",
      "id": "f346_15_calco",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 16,
+     "nome": "Rolamento",
+     "id": "f346_16_rolamento",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 17,
      "nome": "Parafuso",
      "id": "f346_17_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 18,
      "nome": "Parafuso Phillips",
      "id": "f346_18_parafuso_phillips",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 19,
      "nome": "Arruela",
      "id": "f346_19_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 20,
      "nome": "Engrenagem",
      "id": "f346_20_engrenagem",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 21,
      "nome": "Engrenagem",
      "id": "f346_21_engrenagem",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 22,
      "nome": "Arruela",
      "id": "f346_22_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 23,
      "nome": "Arruela",
      "id": "f346_23_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 24,
      "nome": "Engrenagem",
      "id": "f346_24_engrenagem",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 25,
      "nome": "Eixo",
      "id": "f346_25_eixo",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 26,
+     "nome": "Arruela",
+     "id": "f346_26_arruela",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 27,
      "nome": "Engrenagem",
      "id": "f346_27_engrenagem",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 28,
      "nome": "Arruela",
      "id": "f346_28_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 29,
      "nome": "Coroa e pinhão",
      "id": "f346_29_coroa_e_pinhao",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 30,
      "nome": "Lubrificante",
      "id": "f346_30_lubrificante",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": [
-    3,
-    6,
-    7,
-    16,
-    26
-   ]
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "347",
@@ -3232,190 +3284,220 @@
      "nome": "Cupilha",
      "id": "f347_01_cupilha",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 2,
      "nome": "Ponteira",
      "id": "f347_02_ponteira",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 3,
      "nome": "Barra",
      "id": "f347_03_barra",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 4,
      "nome": "Parafuso do grampo",
      "id": "f347_04_parafuso_do_grampo",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 5,
      "nome": "Braço",
      "id": "f347_05_braco",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 6,
      "nome": "Arruela",
      "id": "f347_06_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 7,
      "nome": "Porca",
      "id": "f347_07_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
      "nome": "Grampo",
      "id": "f347_08_grampo",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 9,
      "nome": "Porcas",
      "id": "f347_09_porcas",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 10,
-     "nome": "Rolamento de roletes",
-     "id": "f347_10_rolamento_de_roletes",
-     "classe": "peca",
-     "revisar": false
+     "nome": "Cupilha",
+     "id": "f347_10_cupilha",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 11,
+     "nome": "Cupilha",
+     "id": "f347_11_cupilha",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 12,
      "nome": "Porca",
      "id": "f347_12_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 13,
      "nome": "Arruela",
      "id": "f347_13_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 14,
      "nome": "Braço de ligação",
      "id": "f347_14_braco_de_ligacao",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 15,
      "nome": "Parafuso do suporte",
      "id": "f347_15_parafuso_do_suporte",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 16,
      "nome": "Eixo Pitman",
      "id": "f347_16_eixo_pitman",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 17,
+     "nome": "Arruela de pressão",
+     "id": "f347_17_arruela_de_pressao",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 18,
      "nome": "Porca",
      "id": "f347_18_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 19,
+     "nome": "Barra central",
+     "id": "f347_19_barra_central",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 20,
      "nome": "Porca",
      "id": "f347_20_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 21,
      "nome": "Cupilha",
      "id": "f347_21_cupilha",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 22,
+     "nome": "Barra de direção",
+     "id": "f347_22_barra_de_direcao",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 23,
      "nome": "Braço de ligação",
      "id": "f347_23_braco_de_ligacao",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 24,
-     "nome": "Árvore da direção",
-     "id": "f347_24_arvore_da_direcao",
+     "nome": "Braço de ligação",
+     "id": "f347_24_braco_de_ligacao",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 25,
+     "nome": "Cupilha",
+     "id": "f347_25_cupilha",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 26,
      "nome": "Porca",
      "id": "f347_26_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 27,
      "nome": "Porca do balanço do Pitman",
      "id": "f347_27_porca_do_balanco_do_pitman",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
-    },
-    {
-     "item": 47,
-     "nome": "Arruela de pressão",
-     "id": "f347_47_arruela_de_pressao",
-     "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": [
-    11,
-    17,
-    19,
-    22,
-    25,
-    28,
-    29,
-    30,
-    31,
-    32,
-    33,
-    34,
-    35,
-    36,
-    37,
-    38,
-    39,
-    40,
-    41,
-    42,
-    43,
-    44,
-    45,
-    46
-   ]
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "348",
@@ -3428,182 +3510,284 @@
      "nome": "Junta",
      "id": "f348_01_junta",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 2,
      "nome": "Tampa",
      "id": "f348_02_tampa",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 3,
      "nome": "Parafuso",
      "id": "f348_03_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 4,
      "nome": "Porca",
      "id": "f348_04_porca",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 5,
      "nome": "Bujão",
      "id": "f348_05_bujao",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 6,
      "nome": "Rolamento de roletes",
      "id": "f348_06_rolamento_de_roletes",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 7,
      "nome": "Setor",
      "id": "f348_07_setor",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
      "nome": "Rolamento de roletes",
      "id": "f348_08_rolamento_de_roletes",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 9,
      "nome": "Caixa da direção",
      "id": "f348_09_caixa_da_direcao",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 10,
-     "nome": "Rolamento de - roletes",
+     "nome": "Rolamento de roletes",
      "id": "f348_10_rolamento_de_roletes",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 11,
+     "nome": "Elemento de vedação",
+     "id": "f348_11_elemento_de_vedacao",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 12,
      "nome": "Porca",
      "id": "f348_12_porca",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 13,
-     "nome": "Arruela de pressão aa",
-     "id": "f348_13_arruela_de_pressao_aa",
+     "nome": "Arruela de pressão",
+     "id": "f348_13_arruela_de_pressao",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 14,
+     "nome": "Parafuso",
+     "id": "f348_14_parafuso",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 15,
+     "nome": "Tampa da caixa de direção",
+     "id": "f348_15_tampa_da_caixa_de_direcao",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 16,
+     "nome": "Juntas",
+     "id": "f348_16_juntas",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 17,
+     "nome": "Capa",
+     "id": "f348_17_capa",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 18,
+     "nome": "Apoio de esferas",
+     "id": "f348_18_apoio_de_esferas",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 19,
+     "nome": "Elemento de vedação",
+     "id": "f348_19_elemento_de_vedacao",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 20,
+     "nome": "Parafuso de fixação",
+     "id": "f348_20_parafuso_de_fixacao",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 21,
+     "nome": "Apoio de esferas",
+     "id": "f348_21_apoio_de_esferas",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 22,
+     "nome": "Capa",
+     "id": "f348_22_capa",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 23,
+     "nome": "Parafuso de fixação",
+     "id": "f348_23_parafuso_de_fixacao",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 24,
+     "nome": "Árvore da direção",
+     "id": "f348_24_arvore_da_direcao",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 25,
      "nome": "Capa",
      "id": "f348_25_capa",
-     "classe": "peca",
-     "revisar": false
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 26,
      "nome": "Anel de vedação",
      "id": "f348_26_anel_de_vedacao",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 27,
      "nome": "Capa",
      "id": "f348_27_capa",
-     "classe": "peca",
-     "revisar": false
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 28,
      "nome": "Arruela",
      "id": "f348_28_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 29,
      "nome": "Capa da árvore da direção",
      "id": "f348_29_capa_da_arvore_da_direcao",
-     "classe": "peca",
-     "revisar": false
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 30,
+     "nome": "Luva",
+     "id": "f348_30_luva",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 31,
      "nome": "Sede do volante da direção",
      "id": "f348_31_sede_do_volante_da_direcao",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 32,
      "nome": "Arruela",
      "id": "f348_32_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 33,
      "nome": "Porca",
      "id": "f348_33_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 34,
      "nome": "Volante da direção",
      "id": "f348_34_volante_da_direcao",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 35,
      "nome": "Mola",
      "id": "f348_35_mola",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": [
-    11,
-    14,
-    15,
-    16,
-    17,
-    18,
-    19,
-    20,
-    21,
-    22,
-    23,
-    24,
-    30
-   ]
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "349",
@@ -3612,61 +3796,116 @@
    "pdf_pag": 21,
    "itens": [
     {
+     "item": 1,
+     "nome": "Braço curvo",
+     "id": "f349_01_braco_curvo",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 2,
+     "nome": "Tirante ajustável externo",
+     "id": "f349_02_tirante_ajustavel_externo",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 3,
+     "nome": "Braço intermediário e suporte",
+     "id": "f349_03_braco_intermediario_e_suporte",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 4,
+     "nome": "Tirante central",
+     "id": "f349_04_tirante_central",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
      "item": 5,
      "nome": "Braço Pitman",
      "id": "f349_05_braco_pitman",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 6,
-     "nome": "Elemento de fixação da coluna da diz",
+     "nome": "Elemento de fixação da coluna da direção",
      "id": "f349_06_elemento_de_fixacao_da_coluna_",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 7,
+     "nome": "Capa da coluna",
+     "id": "f349_07_capa_da_coluna",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
      "nome": "Elemento de fixação",
      "id": "f349_08_elemento_de_fixacao",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 9,
      "nome": "Alavanca de câmbio e botão",
      "id": "f349_09_alavanca_de_cambio_e_botao",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 10,
+     "nome": "Volante da direção",
+     "id": "f349_10_volante_da_direcao",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 11,
+     "nome": "Alavanca de comando das luzes indicadoras de direção (pisca-pisca)",
+     "id": "f349_11_alavanca_de_comando_das_luzes_",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 12,
-     "nome": "Elemento de fixaç",
-     "id": "f349_12_elemento_de_fixac",
+     "nome": "Elemento de fixação",
+     "id": "f349_12_elemento_de_fixacao",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 13,
      "nome": "Braçadeira e isolador da coluna",
      "id": "f349_13_bracadeira_e_isolador_da_colun",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": [
-    1,
-    2,
-    3,
-    4,
-    7,
-    10,
-    11
-   ]
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "350",
-   "titulo": "Elementos da suspensão. dianteira (lado esquerdo)",
+   "titulo": "Elementos da suspensão dianteira (lado esquerdo)",
    "sistema": "susp_diant",
    "pdf_pag": 22,
    "itens": [
@@ -3675,222 +3914,292 @@
      "nome": "Bucha",
      "id": "f350_01_bucha",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 2,
+     "nome": "Arruela",
+     "id": "f350_02_arruela",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 3,
      "nome": "Calço",
      "id": "f350_03_calco",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 4,
+     "nome": "Parafuso",
+     "id": "f350_04_parafuso",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 5,
+     "nome": "Arruela de pressão",
+     "id": "f350_05_arruela_de_pressao",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 6,
      "nome": "Eixo",
      "id": "f350_06_eixo",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 7,
+     "nome": "Arruela",
+     "id": "f350_07_arruela",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
      "nome": "Bucha",
      "id": "f350_08_bucha",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 9,
-     "nome": "Braço da suspensão",
-     "id": "f350_09_braco_da_suspensao",
+     "nome": "Braço da suspensão (superior)",
+     "id": "f350_09_braco_da_suspensao_superior",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 10,
-     "nome": "Parafuso ta",
-     "id": "f350_10_parafuso_ta",
+     "nome": "Parafuso",
+     "id": "f350_10_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 11,
+     "nome": "Isoladores",
+     "id": "f350_11_isoladores",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 12,
      "nome": "Arruela",
      "id": "f350_12_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 13,
      "nome": "Travessa dianteira",
      "id": "f350_13_travessa_dianteira",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 14,
      "nome": "Porca",
      "id": "f350_14_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 15,
      "nome": "Arruela",
      "id": "f350_15_arruela",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 16,
      "nome": "Bucha",
      "id": "f350_16_bucha",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 17,
      "nome": "Parafuso",
      "id": "f350_17_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 18,
-     "nome": "Braço da suspensão",
-     "id": "f350_18_braco_da_suspensao",
+     "nome": "Braço da suspensão (inferior)",
+     "id": "f350_18_braco_da_suspensao_inferior",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 19,
      "nome": "Pivô ou junta esférica",
      "id": "f350_19_pivo_ou_junta_esferica",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 20,
      "nome": "Cupilha",
      "id": "f350_20_cupilha",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 21,
      "nome": "Porca",
      "id": "f350_21_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 22,
      "nome": "Coxim",
      "id": "f350_22_coxim",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 23,
      "nome": "Ponta de eixo",
      "id": "f350_23_ponta_de_eixo",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 24,
      "nome": "Porca",
      "id": "f350_24_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 25,
      "nome": "Parafuso",
      "id": "f350_25_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 26,
      "nome": "Arruela",
-     "id": "f350_26_aarruela",
-     "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "id": "f350_26_arruela",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 27,
+     "nome": "Porca",
+     "id": "f350_27_porca",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 28,
      "nome": "Pivô",
      "id": "f350_28_pivo",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 29,
      "nome": "Limitador",
      "id": "f350_29_limitador",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 30,
+     "nome": "Coxim",
+     "id": "f350_30_coxim",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 31,
+     "nome": "Isoladores",
+     "id": "f350_31_isoladores",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 32,
      "nome": "Parafuso",
      "id": "f350_32_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 33,
      "nome": "Arruelas",
      "id": "f350_33_arruelas",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 34,
+     "nome": "Porca",
+     "id": "f350_34_porca",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 35,
      "nome": "Arruela",
      "id": "f350_35_arruela",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
-     "item": 47,
-     "nome": "Parafuso",
-     "id": "f350_47_parafuso",
+     "item": 36,
+     "nome": "Porca",
+     "id": "f350_36_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": [
-    2,
-    4,
-    5,
-    7,
-    11,
-    27,
-    30,
-    31,
-    34,
-    36,
-    37,
-    38,
-    39,
-    40,
-    41,
-    42,
-    43,
-    44,
-    45,
-    46
-   ]
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "351A",
@@ -3900,54 +4209,87 @@
    "itens": [
     {
      "item": 1,
-     "nome": "Bucha",
-     "id": "f351a_01_bucha",
-     "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "nome": "Braço de controle (superior)",
+     "id": "f351a_01_braco_de_controle_superior",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 2,
-     "nome": "Parafuso",
-     "id": "f351a_02_parafuso",
-     "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "nome": "Coxim (borracha)",
+     "id": "f351a_02_coxim_borracha",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 3,
+     "nome": "Coxim (borracha)",
+     "id": "f351a_03_coxim_borracha",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 4,
-     "nome": "Porca",
-     "id": "f351a_04_porca",
-     "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "nome": "Carcaça do eixo traseiro",
+     "id": "f351a_04_carcaca_do_eixo_traseiro",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 5,
      "nome": "Amortecedor telescópico",
      "id": "f351a_05_amortecedor_telescopico",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 6,
      "nome": "Anel de borracha",
      "id": "f351a_06_anel_de_borracha",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 7,
+     "nome": "Mola helicoidal",
+     "id": "f351a_07_mola_helicoidal",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
      "nome": "Braço de controle (inferior)",
      "id": "f351a_08_braco_de_controle_inferior",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 9,
+     "nome": "Bucha",
+     "id": "f351a_09_bucha",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 10,
+     "nome": "Árvore da transmissão",
+     "id": "f351a_10_arvore_da_transmissao",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": [
-    3,
-    7
-   ]
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "351B",
@@ -3960,161 +4302,224 @@
      "nome": "Bucha",
      "id": "f351b_01_bucha",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 2,
      "nome": "Parafuso",
      "id": "f351b_02_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 3,
+     "nome": "Parafuso",
+     "id": "f351b_03_parafuso",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 4,
+     "nome": "Porca",
+     "id": "f351b_04_porca",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 5,
      "nome": "Arruela",
      "id": "f351b_05_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 6,
      "nome": "Porca",
      "id": "f351b_06_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 7,
      "nome": "Bucha",
      "id": "f351b_07_bucha",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
      "nome": "Porca",
      "id": "f351b_08_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 9,
+     "nome": "Bucha",
+     "id": "f351b_09_bucha",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 10,
+     "nome": "Porca",
+     "id": "f351b_10_porca",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 11,
      "nome": "Retentor",
      "id": "f351b_11_retentor",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 12,
      "nome": "Porca",
      "id": "f351b_12_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 13,
      "nome": "Bucha",
      "id": "f351b_13_bucha",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 14,
+     "nome": "Luva",
+     "id": "f351b_14_luva",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 15,
+     "nome": "Parafuso",
+     "id": "f351b_15_parafuso",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 16,
      "nome": "Barra",
-     "id": "f351b_15_barra",
+     "id": "f351b_16_barra",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 17,
+     "nome": "Parafuso",
+     "id": "f351b_17_parafuso",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 18,
      "nome": "Braço",
      "id": "f351b_18_braco",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 19,
+     "nome": "Parafuso",
+     "id": "f351b_19_parafuso",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 20,
      "nome": "Bucha",
      "id": "f351b_20_bucha",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 21,
+     "nome": "Carcaça",
+     "id": "f351b_21_carcaca",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 22,
+     "nome": "Coxim",
+     "id": "f351b_22_coxim",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 23,
      "nome": "Bucha",
      "id": "f351b_23_bucha",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 24,
+     "nome": "Arruela",
+     "id": "f351b_24_arruela",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 25,
      "nome": "Braço",
      "id": "f351b_25_braco",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 26,
      "nome": "Porca",
      "id": "f351b_26_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 27,
      "nome": "Parafuso",
      "id": "f351b_27_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": false
-    },
-    {
-     "item": 44,
-     "nome": "Luva",
-     "id": "f351b_44_luva",
-     "classe": "peca",
-     "revisar": false
-    },
-    {
-     "item": 45,
-     "nome": "Parafuso",
-     "id": "f351b_45_parafuso",
-     "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": [
-    3,
-    4,
-    9,
-    10,
-    14,
-    16,
-    17,
-    19,
-    21,
-    22,
-    24,
-    28,
-    29,
-    30,
-    31,
-    32,
-    33,
-    34,
-    35,
-    36,
-    37,
-    38,
-    39,
-    40,
-    41,
-    42,
-    43
-   ]
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "352",
-   "titulo": "Carcaça do eixo traseiro, semi-árvore; prato e tambor",
+   "titulo": "Carcaça do eixo traseiro, semiárvore, prato e tambor do freio traseiro",
    "sistema": "eixo_traseiro",
    "pdf_pag": 24,
    "itens": [
@@ -4123,247 +4528,388 @@
      "nome": "Coxim",
      "id": "f352_01_coxim",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 2,
      "nome": "Carcaça",
      "id": "f352_02_carcaca",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 3,
      "nome": "Parafuso",
      "id": "f352_03_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 4,
      "nome": "Junta",
      "id": "f352_04_junta",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 5,
+     "nome": "Elemento de vedação",
+     "id": "f352_05_elemento_de_vedacao",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 6,
      "nome": "Tampa da carcaça",
      "id": "f352_06_tampa_da_carcaca",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 7,
+     "nome": "Junta",
+     "id": "f352_07_junta",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
-     "nome": "Bujão eo e",
-     "id": "f352_08_bujao_eo_e",
+     "nome": "Bujão",
+     "id": "f352_08_bujao",
      "classe": "fixador_vedacao",
-     "revisar": true
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 9,
      "nome": "Prato",
      "id": "f352_09_prato",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 10,
      "nome": "Tambor de freio",
      "id": "f352_10_tambor_de_freio",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 11,
      "nome": "Parafuso",
      "id": "f352_11_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 12,
-     "nome": "Semi-árvore",
-     "id": "f352_12_semi_arvore",
+     "nome": "Semiárvore",
+     "id": "f352_12_semiarvore",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 13,
      "nome": "Rolamento de roletes",
      "id": "f352_13_rolamento_de_roletes",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 14,
      "nome": "Trava",
      "id": "f352_14_trava",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 15,
+     "nome": "Parafuso",
+     "id": "f352_15_parafuso",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 16,
      "nome": "Arruela",
      "id": "f352_16_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 17,
+     "nome": "Porca",
+     "id": "f352_17_porca",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 18,
+     "nome": "Bujão",
+     "id": "f352_18_bujao",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": [
-    5,
-    7,
-    15
-   ]
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "353",
-   "titulo": "Freios traseiros: do sistema de freios a disco",
+   "titulo": "Freios traseiros do sistema de freios a disco",
    "sistema": "freios",
    "pdf_pag": 25,
    "itens": [
     {
      "item": 1,
-     "nome": "Coifa",
-     "id": "f353_01_coifa",
-     "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "nome": "Pino",
+     "id": "f353_01_pino",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 2,
-     "nome": "Pistão",
-     "id": "f353_02_pistao",
+     "nome": "Alavanca",
+     "id": "f353_02_alavanca",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 3,
      "nome": "Prato ou espelho do freio",
      "id": "f353_03_prato_ou_espelho_do_freio",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 4,
+     "nome": "Pino",
+     "id": "f353_04_pino",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 5,
      "nome": "Rebite",
      "id": "f353_05_rebite",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 6,
+     "nome": "Mola",
+     "id": "f353_06_mola",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 7,
      "nome": "Arruela de encosto",
      "id": "f353_07_arruela_de_encosto",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
-     "nome": "Mola",
-     "id": "f353_08_mola",
+     "nome": "Arruela de trava",
+     "id": "f353_08_arruela_de_trava",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 9,
+     "nome": "Alavanca",
+     "id": "f353_09_alavanca",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 10,
+     "nome": "Mola",
+     "id": "f353_10_mola",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 11,
+     "nome": "Retentor da mola",
+     "id": "f353_11_retentor_da_mola",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 12,
+     "nome": "Mola",
+     "id": "f353_12_mola",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 13,
+     "nome": "Sapata de freio",
+     "id": "f353_13_sapata_de_freio",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 14,
+     "nome": "Mangueira",
+     "id": "f353_14_mangueira",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 15,
-     "nome": "Pivô ou extensor das sapatas ou pa",
-     "id": "f353_15_pivo_ou_extensor_das_sapatas_o",
+     "nome": "Pivô ou extensor das sapatas",
+     "id": "f353_15_pivo_ou_extensor_das_sapatas",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 16,
      "nome": "Cilindro",
      "id": "f353_16_cilindro",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 17,
+     "nome": "Válvula",
+     "id": "f353_17_valvula",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 18,
      "nome": "Capa",
      "id": "f353_18_capa",
-     "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 19,
+     "nome": "Anel",
+     "id": "f353_19_anel",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 20,
      "nome": "Parafuso",
      "id": "f353_20_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 21,
      "nome": "Mola",
      "id": "f353_21_mola",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 22,
      "nome": "Haste de retenção da sapata",
      "id": "f353_22_haste_de_retencao_da_sapata",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 23,
+     "nome": "Lona de freio",
+     "id": "f353_23_lona_de_freio",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": [
-    4,
-    6,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    17,
-    19
-   ]
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "354",
-   "titulo": "Cilindro. da roda traseira do, freio a. tambor",
+   "titulo": "Cilindro da roda traseira do freio a tambor",
    "sistema": "freios",
    "pdf_pag": 25,
    "itens": [
     {
      "item": 1,
-     "nome": "Copo",
-     "id": "f354_01_copo",
-     "classe": "peca",
-     "revisar": false
+     "nome": "Coifa",
+     "id": "f354_01_coifa",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 2,
      "nome": "Pistão",
      "id": "f354_02_pistao",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 3,
      "nome": "Gaxeta",
      "id": "f354_03_gaxeta",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 4,
+     "nome": "Mola",
+     "id": "f354_04_mola",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": []
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "355",
-   "titulo": "Cilindro ou burrinho' mestre duplo: (Bendix)",
+   "titulo": "Cilindro ou burrinho mestre duplo (Bendix) — fig. 355-A",
    "sistema": "freios",
    "pdf_pag": 26,
    "itens": [
@@ -4372,122 +4918,140 @@
      "nome": "Cilindro",
      "id": "f355_01_cilindro",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 2,
      "nome": "Tampa",
      "id": "f355_02_tampa",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 3,
      "nome": "Diafragma",
      "id": "f355_03_diafragma",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 4,
      "nome": "Mola",
      "id": "f355_04_mola",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 5,
      "nome": "Reservatório",
      "id": "f355_05_reservatorio",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 6,
      "nome": "Sede",
      "id": "f355_06_sede",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 7,
      "nome": "Assento",
      "id": "f355_07_assento",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
      "nome": "Mola",
      "id": "f355_08_mola",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 9,
      "nome": "Gaxeta",
      "id": "f355_09_gaxeta",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 10,
-     "nome": "Copo",
-     "id": "f355_10_copo",
-     "classe": "peca",
-     "revisar": false
+     "nome": "Coifa",
+     "id": "f355_10_coifa",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 11,
      "nome": "Arruela",
      "id": "f355_11_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 12,
      "nome": "Suporte",
      "id": "f355_12_suporte",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 13,
      "nome": "Anel",
      "id": "f355_13_anel",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 14,
      "nome": "Junta",
      "id": "f355_14_junta",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 15,
      "nome": "Gaxeta",
      "id": "f355_15_gaxeta",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 16,
      "nome": "Arruela",
      "id": "f355_16_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 17,
      "nome": "Parafuso",
      "id": "f355_17_parafuso",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": []
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "355B",
@@ -4500,60 +5064,116 @@
      "nome": "Tampa",
      "id": "f355b_01_tampa",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 2,
      "nome": "Reservatório de fluido",
      "id": "f355b_02_reservatorio_de_fluido",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 3,
+     "nome": "Parafuso",
+     "id": "f355b_03_parafuso",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 4,
      "nome": "Elemento de vedação",
      "id": "f355b_04_elemento_de_vedacao",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 5,
      "nome": "Porca",
      "id": "f355b_05_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 6,
+     "nome": "Válvula",
+     "id": "f355b_06_valvula",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 7,
      "nome": "Anel retentor",
      "id": "f355b_07_anel_retentor",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
-     "nome": "Válvula",
-     "id": "f355b_08_valvula",
+     "nome": "Elemento de vedação",
+     "id": "f355b_08_elemento_de_vedacao",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 9,
+     "nome": "Sede do cilindro-mestre",
+     "id": "f355b_09_sede_do_cilindro_mestre",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 10,
+     "nome": "Elementos do pistão",
+     "id": "f355b_10_elementos_do_pistao",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 11,
+     "nome": "Elementos do pistão",
+     "id": "f355b_11_elementos_do_pistao",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 12,
+     "nome": "Elementos do pistão",
+     "id": "f355b_12_elementos_do_pistao",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 13,
+     "nome": "Elementos do pistão",
+     "id": "f355b_13_elementos_do_pistao",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 14,
-     "nome": "Elementos",
-     "id": "f355b_14_elementos",
+     "nome": "Elementos do pistão",
+     "id": "f355b_14_elementos_do_pistao",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": [
-    3,
-    6,
-    9,
-    10,
-    11,
-    12,
-    13
-   ]
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "356A",
@@ -4566,97 +5186,148 @@
      "nome": "Tampa do reservatório",
      "id": "f356a_01_tampa_do_reservatorio",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 2,
+     "nome": "Junta da tampa",
+     "id": "f356a_02_junta_da_tampa",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 3,
+     "nome": "Filtro de ar",
+     "id": "f356a_03_filtro_de_ar",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 4,
      "nome": "Reservatório de fluido",
      "id": "f356a_04_reservatorio_de_fluido",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 5,
      "nome": "Luva de retenção da válvula",
      "id": "f356a_05_luva_de_retencao_da_valvula",
-     "classe": "peca",
-     "revisar": false
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 6,
-     "nome": "Válvula us",
-     "id": "f356a_06_valvula_us",
+     "nome": "Válvula",
+     "id": "f356a_06_valvula",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 7,
      "nome": "Junta",
      "id": "f356a_07_junta",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
      "nome": "Sede do cilindro",
      "id": "f356a_08_sede_do_cilindro",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 9,
+     "nome": "Gaxeta secundária",
+     "id": "f356a_09_gaxeta_secundaria",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 10,
      "nome": "Pistão primário",
      "id": "f356a_10_pistao_primario",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 11,
      "nome": "Mola",
      "id": "f356a_11_mola",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 12,
      "nome": "Pistão secundário",
      "id": "f356a_12_pistao_secundario",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 13,
+     "nome": "Gaxeta primária",
+     "id": "f356a_13_gaxeta_primaria",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 14,
      "nome": "Retentor",
      "id": "f356a_14_retentor",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 15,
+     "nome": "Mola secundária",
+     "id": "f356a_15_mola_secundaria",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 16,
+     "nome": "Espaçador",
+     "id": "f356a_16_espacador",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 17,
      "nome": "Cabeça da válvula",
      "id": "f356a_17_cabeca_da_valvula",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 18,
      "nome": "Assento da válvula",
      "id": "f356a_18_assento_da_valvula",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": [
-    2,
-    3,
-    9,
-    13,
-    15,
-    16
-   ]
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "357",
@@ -4666,49 +5337,95 @@
    "itens": [
     {
      "item": 1,
-     "nome": "grampo é im Faratuso de sangria",
-     "id": "f357_01_grampo_e_im_faratuso_de_sangri",
-     "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "nome": "Grampo",
+     "id": "f357_01_grampo",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 2,
      "nome": "Pino",
      "id": "f357_02_pino",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 3,
-     "nome": "Placas de montagem",
-     "id": "f357_03_placas_de_montagem",
+     "nome": "Placas de montagem da pastilha",
+     "id": "f357_03_placas_de_montagem_da_pastilha",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 4,
      "nome": "Anel retentor",
      "id": "f357_04_anel_retentor",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 5,
      "nome": "Anel de vedação",
      "id": "f357_05_anel_de_vedacao",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 6,
      "nome": "Pinça",
      "id": "f357_06_pinca",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 7,
+     "nome": "Parafuso de sangria",
+     "id": "f357_07_parafuso_de_sangria",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 8,
+     "nome": "Protetor de poeira (guarda-pó)",
+     "id": "f357_08_protetor_de_poeira_guarda_po",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 9,
+     "nome": "Pistão",
+     "id": "f357_09_pistao",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 10,
+     "nome": "Gaxeta",
+     "id": "f357_10_gaxeta",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 11,
+     "nome": "Pastilhas",
+     "id": "f357_11_pastilhas",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": []
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "358",
@@ -4717,197 +5434,320 @@
    "pdf_pag": 28,
    "itens": [
     {
+     "item": 1,
+     "nome": "Bucha",
+     "id": "f358_01_bucha",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
      "item": 2,
      "nome": "Espaçador",
      "id": "f358_02_espacador",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 3,
      "nome": "Porca",
      "id": "f358_03_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 4,
+     "nome": "Arruela",
+     "id": "f358_04_arruela",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 5,
+     "nome": "Arruela",
+     "id": "f358_05_arruela",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 6,
      "nome": "Alavanca",
      "id": "f358_06_alavanca",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 7,
+     "nome": "Arruela",
+     "id": "f358_07_arruela",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 8,
      "nome": "Bucha",
      "id": "f358_08_bucha",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 9,
+     "nome": "Parafuso",
+     "id": "f358_09_parafuso",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 10,
+     "nome": "Mola",
+     "id": "f358_10_mola",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 11,
      "nome": "Porca",
      "id": "f358_11_porca",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 12,
      "nome": "Suporte",
      "id": "f358_12_suporte",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 13,
      "nome": "Porca",
      "id": "f358_13_porca",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 14,
      "nome": "Cabo",
      "id": "f358_14_cabo",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 15,
      "nome": "Luva",
      "id": "f358_15_luva",
-     "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 16,
+     "nome": "Bucha",
+     "id": "f358_16_bucha",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 17,
-     "nome": "Cabó dianteiro",
+     "nome": "Cabo dianteiro",
      "id": "f358_17_cabo_dianteiro",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 18,
      "nome": "Retentor",
      "id": "f358_18_retentor",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 19,
+     "nome": "Arruela",
+     "id": "f358_19_arruela",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 20,
      "nome": "Arruela",
      "id": "f358_20_arruela",
      "classe": "fixador_vedacao",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 21,
-     "nome": "A",
-     "id": "f358_21_a",
+     "nome": "Alavanca",
+     "id": "f358_21_alavanca",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 22,
      "nome": "Pino",
      "id": "f358_22_pino",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 23,
      "nome": "Rebite",
      "id": "f358_23_rebite",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 24,
+     "nome": "Mola",
+     "id": "f358_24_mola",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 25,
      "nome": "Garra",
      "id": "f358_25_garra",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 26,
+     "nome": "Suporte",
+     "id": "f358_26_suporte",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 27,
      "nome": "Suporte",
      "id": "f358_27_suporte",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 28,
+     "nome": "Mola",
+     "id": "f358_28_mola",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 29,
      "nome": "Mola",
      "id": "f358_29_mola",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 30,
+     "nome": "Cabo",
+     "id": "f358_30_cabo",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 31,
+     "nome": "Cabo traseiro",
+     "id": "f358_31_cabo_traseiro",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 32,
      "nome": "Suporte",
      "id": "f358_32_suporte",
      "classe": "peca",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 33,
+     "nome": "Protetor",
+     "id": "f358_33_protetor",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 34,
      "nome": "Presilha",
      "id": "f358_34_presilha",
      "classe": "fixador_vedacao",
-     "revisar": true,
-     "origem": "ocr2"
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 35,
+     "nome": "Trava",
+     "id": "f358_35_trava",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 36,
      "nome": "Alavanca",
      "id": "f358_36_alavanca",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 37,
+     "nome": "Mola",
+     "id": "f358_37_mola",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 38,
      "nome": "Haste",
      "id": "f358_38_haste",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     },
     {
      "item": 39,
      "nome": "Freio traseiro",
      "id": "f358_39_freio_traseiro",
      "classe": "peca",
-     "revisar": false
+     "revisar": false,
+     "origem": "leitura_manual"
     }
    ],
-   "itens_faltando": [
-    1,
-    4,
-    5,
-    7,
-    9,
-    10,
-    16,
-    19,
-    24,
-    26,
-    28,
-    30,
-    31,
-    33,
-    35,
-    37
-   ]
+   "itens_faltando": [],
+   "revisado": true
   },
   {
    "fig": "359",
