@@ -1380,8 +1380,8 @@
    "nome": "Rodas e pneus",
    "pecas": [
     {
-     "id": "roda_de",
-     "nome": "Roda diant. E (6Jx14, 195/70 SR 14)",
+     "id": "roda_diant_e",
+     "nome": "Roda dianteira E (6Jx14, 195/70 SR 14)",
      "geo": {
       "tipo": "cyl",
       "r": 314,
@@ -1397,12 +1397,12 @@
        0
       ]
      },
-     "glb": "opala.glb#roda_de",
+     "glb": "opala.glb#roda_diant_e",
      "glb_transform": "node"
     },
     {
-     "id": "roda_te",
-     "nome": "Roda tras. E (6Jx14, 195/70 SR 14)",
+     "id": "roda_tras_e",
+     "nome": "Roda traseira E (6Jx14, 195/70 SR 14)",
      "geo": {
       "tipo": "cyl",
       "r": 314,
@@ -1418,7 +1418,7 @@
        0
       ]
      },
-     "glb": "opala.glb#roda_te",
+     "glb": "opala.glb#roda_tras_e",
      "glb_transform": "node"
     }
    ]
