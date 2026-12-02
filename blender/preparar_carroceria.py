@@ -1,4 +1,4 @@
-"""Prepara a carroceria a partir de public/models/Opala92.glb e exporta public/models/carroceria.glb.
+"""Prepara a carroceria a partir de blender/fontes/Opala92.glb e exporta public/models/carroceria.glb.
 
 Uso:  blender -b -P blender/preparar_carroceria.py                  (Blender 5.x)
       blender -b -P blender/preparar_carroceria.py -- --frente=-x   (força o lado da frente na fonte)
