@@ -1,0 +1,24 @@
+html, body, #root { margin: 0; height: 100%; font-family: system-ui, sans-serif; font-size: 13px; }
+canvas { display: block; }
+.painel {
+  position: fixed; top: 12px; max-height: calc(100vh - 24px); overflow: auto;
+  background: rgba(20, 24, 28, 0.88); color: #e8ecef; border-radius: 8px;
+  padding: 12px 14px; box-sizing: border-box;
+}
+.controles { left: 12px; width: 250px; }
+.peca { right: 12px; width: 300px; }
+h1 { font-size: 15px; margin: 0 0 8px; }
+h2 { font-size: 15px; margin: 0 24px 6px 0; }
+h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #9fb0bd; margin: 12px 0 4px; }
+.peca h3 { text-transform: none; letter-spacing: 0; color: #e8ecef; font-size: 13px; }
+.linha { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
+.chip { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px; }
+input[type=range] { width: 100%; }
+button { margin-top: 12px; width: 100%; padding: 6px; cursor: pointer; }
+.fechar { position: absolute; top: 6px; right: 8px; width: auto; margin: 0; background: none; border: 0; color: #e8ecef; font-size: 20px; }
+.meta { display: flex; align-items: center; gap: 4px; color: #9fb0bd; margin-bottom: 6px; }
+.peca p { margin: 4px 0; }
+.itens { margin: 4px 0; padding-left: 28px; }
+.itens li.revisar { color: #e0b400; }
+.aviso { color: #e0b400; }
+summary { cursor: pointer; color: #56ccf2; }

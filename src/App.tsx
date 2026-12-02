@@ -1,0 +1,64 @@
+import { useEffect, useRef } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import { OrbitControls } from '@react-three/drei'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import { pecas } from './data'
+import { Workshop } from './Workshop'
+import { Part } from './Part'
+import { PartPanel } from './PartPanel'
+import { Controls } from './Controls'
+import { CAR_CENTER, LIFT_H } from './scene'
+import { useStore } from './store'
+
+function Rig() {
+  const controls = useRef<OrbitControlsImpl>(null)
+  const camera = useThree((s) => s.camera)
+  const porBaixo = useStore((s) => s.porBaixo)
+
+  useEffect(() => {
+    if (!porBaixo || !controls.current) return
+    // câmera entre o piso e o carro, olhando para cima
+    camera.position.set(2.6, LIFT_H - 1.3, 2.2)
+    controls.current.target.set(0, LIFT_H + 0.3, 0)
+    controls.current.update()
+  }, [porBaixo, camera])
+
+  return (
+    <OrbitControls
+      ref={controls}
+      makeDefault
+      target={CAR_CENTER}
+      minPolarAngle={0}
+      maxPolarAngle={Math.PI}
+      minDistance={0.5}
+      maxDistance={20}
+    />
+  )
+}
+
+export default function App() {
+  const selecionar = useStore((s) => s.selecionar)
+  return (
+    <>
+      <Canvas
+        camera={{ position: [5.5, 3.6, 5.5], fov: 45, near: 0.05, far: 100 }}
+        dpr={[1, 1.5]}
+        gl={{ localClippingEnabled: true }}
+        onPointerMissed={() => selecionar(null)}
+      >
+        <color attach="background" args={['#cfd6dc']} />
+        <hemisphereLight args={['#ffffff', '#6b6f73', 1.1]} />
+        <directionalLight position={[4, 8, 5]} intensity={1.6} />
+        <directionalLight position={[-5, 3, -4]} intensity={0.6} />
+        <Workshop>
+          {pecas.map((p) => (
+            <Part key={p.id} p={p} />
+          ))}
+        </Workshop>
+        <Rig />
+      </Canvas>
+      <Controls />
+      <PartPanel />
+    </>
+  )
+}

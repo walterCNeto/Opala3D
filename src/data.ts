@@ -1,0 +1,116 @@
+import partsJson from '../data/parts.json'
+import catalogoJson from '../data/catalogo_pecas.json'
+
+export type Geo = {
+  tipo: 'box' | 'cyl' | 'sphere'
+  dim?: [number, number, number]
+  r?: number
+  h?: number
+  pos: [number, number, number]
+  rot?: [number, number, number]
+}
+
+export type PecaRaw = {
+  id: string
+  nome: string
+  geo: Geo
+  espelhar?: boolean
+  ref_fig?: string
+  codigo_gm?: string
+  funcao?: string
+  torque_nm?: number
+  manutencao?: string
+  glb?: string
+}
+
+export type Peca = PecaRaw & { sistema: string; sistemaNome: string }
+
+export type ItemFigura = {
+  item: number
+  nome: string
+  id: string
+  classe: 'peca' | 'fixador_vedacao'
+  revisar?: boolean
+}
+export type Figura = {
+  fig: string
+  titulo: string
+  sistema: string
+  itens: ItemFigura[]
+  itens_faltando?: number[]
+}
+export type Sistema = { id: string; nome: string }
+
+type PartsFile = { sistemas: { id: string; nome: string; pecas: PecaRaw[] }[] }
+type CatalogoFile = { figuras: Figura[] }
+
+/** Espelha as peças "_e" (espelhar !== false): cria "_d" com z invertido e nome com "E" final → "D". */
+export function expandirEspelhos(pecas: Peca[]): Peca[] {
+  const out: Peca[] = []
+  for (const p of pecas) {
+    out.push(p)
+    if (p.espelhar !== false && p.id.endsWith('_e')) {
+      out.push({
+        ...p,
+        id: p.id.slice(0, -2) + '_d',
+        nome: p.nome.replace(/E$/, 'D'),
+        geo: { ...p.geo, pos: [p.geo.pos[0], p.geo.pos[1], -p.geo.pos[2]] },
+      })
+    }
+  }
+  return out
+}
+
+export function achatar(parts: PartsFile): Peca[] {
+  return parts.sistemas.flatMap((s) =>
+    s.pecas.map((p) => ({ ...p, sistema: s.id, sistemaNome: s.nome })),
+  )
+}
+
+const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
+const pos3 = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every(num)
+const positivo = (v: unknown) => num(v) && (v as number) > 0
+
+/** Devolve a lista de problemas de uma geo (vazia = válida). */
+export function problemasGeo(g: Geo | undefined): string[] {
+  if (!g) return ['geo ausente']
+  const e: string[] = []
+  if (!pos3(g.pos)) e.push('pos inválida')
+  if (g.rot !== undefined && !pos3(g.rot)) e.push('rot inválida')
+  if (g.tipo === 'box') {
+    if (!(pos3(g.dim) && g.dim!.every(positivo))) e.push('dim inválida')
+  } else if (g.tipo === 'cyl') {
+    if (!positivo(g.r) || !positivo(g.h)) e.push('r/h inválidos')
+  } else if (g.tipo === 'sphere') {
+    if (!positivo(g.r)) e.push('r inválido')
+  } else e.push(`tipo desconhecido: ${String((g as Geo).tipo)}`)
+  return e
+}
+
+export function validar(parts: PartsFile, cat: CatalogoFile) {
+  const erros: string[] = []
+  const avisos: string[] = []
+  const pecas = expandirEspelhos(achatar(parts))
+  const ids = new Set<string>()
+  for (const p of pecas) {
+    if (ids.has(p.id)) erros.push(`id duplicado: ${p.id}`)
+    ids.add(p.id)
+    for (const m of problemasGeo(p.geo)) erros.push(`${p.id}: ${m}`)
+  }
+  for (const s of parts.sistemas) if (!s.pecas.length) erros.push(`sistema vazio: ${s.id}`)
+  const figs = new Set(cat.figuras.map((f) => f.fig))
+  for (const p of pecas)
+    if (p.ref_fig && !figs.has(p.ref_fig)) avisos.push(`${p.id}: ref_fig ${p.ref_fig} não está no catálogo`)
+  return { erros, avisos, pecas }
+}
+
+const resultado = validar(partsJson as unknown as PartsFile, catalogoJson as unknown as CatalogoFile)
+if (resultado.erros.length) throw new Error('parts.json inválido:\n' + resultado.erros.join('\n'))
+for (const a of resultado.avisos) console.warn('[data]', a)
+
+export const pecas: Peca[] = resultado.pecas
+export const sistemas: Sistema[] = (partsJson as unknown as PartsFile).sistemas.map(({ id, nome }) => ({ id, nome }))
+export const figuras: Figura[] = (catalogoJson as unknown as CatalogoFile).figuras
+export const figuraPorId = new Map(figuras.map((f) => [f.fig, f]))
+export const rawParts = partsJson as unknown as PartsFile
+export const rawCatalogo = catalogoJson as unknown as CatalogoFile

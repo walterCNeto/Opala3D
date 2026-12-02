@@ -1,0 +1,40 @@
+import { useMemo } from 'react'
+import { Plane, Vector3 } from 'three'
+import { pecas } from './data'
+import { useStore } from './store'
+
+export const MM = 1 / 1000
+export const LIFT_H = 1.8 // m — carro erguido
+export const CAR_CENTER: [number, number, number] = [0, LIFT_H + 0.6, 0]
+
+export const COR_SISTEMA: Record<string, string> = {
+  estrutura: '#14161a',
+  susp_diant: '#2f80ed',
+  direcao: '#f2994a',
+  susp_tras: '#27ae60',
+  eixo_traseiro: '#9b51e0',
+  freios: '#eb5757',
+  motor: '#e0b400',
+  transmissao: '#56ccf2',
+  escapamento: '#8d6e63',
+  rodas: '#bdbdbd',
+}
+export const corDe = (sistema: string) => COR_SISTEMA[sistema] ?? '#888888'
+
+/** Centro de cada sistema (média das posições, em metros) para o vetor de explosão. */
+export const centroSistema: Record<string, Vector3> = (() => {
+  const soma: Record<string, { v: Vector3; n: number }> = {}
+  for (const p of pecas) {
+    const s = (soma[p.sistema] ??= { v: new Vector3(), n: 0 })
+    s.v.add(new Vector3(...p.geo.pos).multiplyScalar(MM))
+    s.n++
+  }
+  return Object.fromEntries(Object.entries(soma).map(([k, s]) => [k, s.v.divideScalar(s.n)]))
+})()
+
+/** Plano de corte em x (mundo): mantém x < corteX. Retorna undefined quando desligado. */
+export function useClipping(): Plane[] | undefined {
+  const ativo = useStore((s) => s.corteAtivo)
+  const x = useStore((s) => s.corteX)
+  return useMemo(() => (ativo ? [new Plane(new Vector3(-1, 0, 0), x)] : undefined), [ativo, x])
+}
