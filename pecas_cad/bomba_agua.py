@@ -11,19 +11,21 @@ import math
 
 from build123d import Axis, Plane, Vector
 
-from _comum import cil, cone, esfera, nervura, prisma, principal, sextavado, tubo
+from _comum import cil, cone, esfera, geo_de, nervura, prisma, principal, sextavado
+from _motor import CANAL_LARGURA, PLANO_CORREIA, POLIAS, aro_em_v
 
 # ---------------------------------------------------------------- parâmetros (mm)
 FACE_BLOCO, FLANGE_E = -30.0, 11.0  # x da face que encosta no bloco
-ORELHAS = [(54.0, 40.0), (56.0, -36.0), (-50.0, -42.0), (-30.0, 38.0)]  # (y, z) dos parafusos da flange
+ORELHAS = [(40.0, 50.0), (42.0, -48.0), (-50.0, -42.0), (-30.0, 38.0)]  # (y, z) dos parafusos da flange
 ORELHA_R = 12.0
 VOLUTA_R, VOLUTA_X = 50.0, (-21.0, 4.0)
-FOCINHO = [(2.0, 40.0), (16.0, 27.0), (36.0, 24.0)]  # (x, raio)
+FOCINHO = [(2.0, 40.0), (14.0, 27.0), (30.0, 24.0)]  # (x, raio)
 # bocal de entrada: sai por baixo, para a direita do carro (mangueira inferior do radiador)
-BOCAL = [(-6.0, -22.0, 24.0), (-4.0, -66.0, 62.0), (-2.0, -92.0, 88.0)]
+BOCAL = [(-10.0, -22.0, 24.0), (-14.0, -66.0, 62.0), (-14.0, -92.0, 88.0)]
 BOCAL_R, BOCAL_RI = 21.0, 15.0
-POLIA_R, POLIA_X = 52.0, (19.0, 39.0)
-CUBO_R, CUBO_X, CUBO_PCD = 21.0, (39.0, 47.0), 14.0
+POLIA_R = POLIAS["bomba_agua"][2]
+POLIA = PLANO_CORREIA - geo_de("bomba_agua")["pos"][0]  # x do canal
+CUBO_R, CUBO_X, CUBO_PCD = 21.0, (POLIA + CANAL_LARGURA / 2, 47.0), 14.0
 
 
 def plano_x(x):
@@ -64,7 +66,7 @@ def construir():
     for ang in (35, 150, 265):  # nervuras de fundição do focinho
         a = math.radians(ang)
         u = (0.0, math.cos(a), math.sin(a))
-        peca += nervura((3, 20 * u[1], 20 * u[2]), (3, 47 * u[1], 47 * u[2]), (30, 21 * u[1], 21 * u[2]), 7)
+        peca += nervura((3, 20 * u[1], 20 * u[2]), (3, 47 * u[1], 47 * u[2]), (24, 21 * u[1], 21 * u[2]), 7)
     # ressalto do bujão no alto
     peca += cil(13, (-8, 30, -8), (-8, 60, -16)) + sextavado((-8, 59, -15.7), (0, 0.966, -0.258), 15, 8)
 
@@ -79,12 +81,8 @@ def construir():
 
     # eixo, polia estampada (canal em V) e cubo com 4 furos e parafusos
     peca += cil(14, (FOCINHO[-1][0] - 2, 0, 0), (CUBO_X[0] + 1, 0, 0))
-    x0, x1 = POLIA_X
-    meio, w = (x0 + x1) / 2, x1 - x0
-    aro = cil(POLIA_R, (x0, 0, 0), (x0 + w * 0.22, 0, 0))
-    aro += cone(POLIA_R, POLIA_R - 11, (x0 + w * 0.22, 0, 0), (meio, 0, 0))
-    aro += cone(POLIA_R - 11, POLIA_R, (meio, 0, 0), (x1 - w * 0.22, 0, 0))
-    aro += cil(POLIA_R, (x1 - w * 0.22, 0, 0), (x1, 0, 0))
+    x0, x1 = POLIA - CANAL_LARGURA / 2, POLIA + CANAL_LARGURA / 2
+    aro = aro_em_v(POLIA, POLIA_R)
     aro -= cil(POLIA_R - 15, (x0 - 1, 0, 0), (x1 - 4, 0, 0))  # miolo estampado
     aro += cil(20, (x0 + 11, 0, 0), (x1 - 3, 0, 0))
     peca += aro

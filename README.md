@@ -60,9 +60,11 @@ blender -b -P blender/render_cad.py                           # 3 vistas de cada
 O build123d fica num venv próprio porque no Anaconda base ele trocaria o numpy 1.x pelo 2.x,
 quebrando pandas, numba e outros. O `gerar_todas.py` acha o venv sozinho.
 
-- Um script por peça (`alternador`, `bomba_agua`, `caixa_direcao`, `cambio`, `carcaca_eixo`,
-  `motor_partida`, `pinca_e`), com os parâmetros no topo e a figura
-  e os itens do catálogo na docstring; utilitários em `pecas_cad/_comum.py`.
+- Um script por peça (`alternador`, `bloco`, `bomba_agua`, `cabecote`, `caixa_direcao`, `cambio`,
+  `carcaca_eixo`, `carter`, `coletor_admissao`, `coletor_escape`, `correia`, `motor_partida`,
+  `pinca_e`, `polia_virabrequim`, `tampa_valvulas`), com os parâmetros no topo e a figura e os itens
+  do catálogo na docstring; utilitários em `pecas_cad/_comum.py` e cotas do motor (cilindros,
+  válvulas, dutos, plano da correia) em `pecas_cad/_motor.py`.
 - Os STL saem em mm no referencial local de `geo`, um sólido manifold por peça (o export falha se não
   for). `pecas_cad/out/` fica fora do git: **rode o `gerar_todas.py` antes do `gerar_pecas.py`**, senão
   essas peças voltam ao gerador procedural ou ao primitivo.
@@ -100,6 +102,9 @@ Ciclo ao mexer numa `geo`: `gerar_pecas.py` → `verificar_interferencias.py` �
 - Referência vertical do motor: eixo do virabrequim (y = 403,4). Cárter 180 mm abaixo do eixo
   (150 de altura), face do cabeçote 236 acima, cabeçote 90, tampa 60. Volante, embreagem e câmbio no
   mesmo eixo. A folga que sobra (cerca de 3,4 mm) está dividida entre o cárter (y ≥ 220) e o capô.
+- As polias do virabrequim, da bomba d'água e do alternador têm o canal no mesmo plano (x = 1562) e a
+  `correia` é gerada a partir delas (`POLIAS` em `_motor.py`). Ao mudar uma polia, regenere a correia e
+  confira a `geo` dela.
 - `assoalho` e `travessa_diant` têm geradores próprios: chapa em y = 300 com soleiras e túnel até o
   diferencial; travessa com o centro rebaixado para o cárter.
 
@@ -115,8 +120,8 @@ Os dois arquivos ficam **fora do git** até a licença do modelo ser confirmada.
 - No **ver no 3D** de um item, se o plano de corte ativo corta a peça, o plano vai para logo além dela
   e o painel avisa "corte ajustado para mostrar a peça". O clique direto no 3D não mexe no corte.
 - A câmera do **ver no 3D** mantém a direção do olhar; se o elevador ficar entre ela e a peça, gira em
-  torno da vertical até o primeiro ângulo livre. Sem nenhum, o elevador esmaece junto no foco.
-- **Foco**: durante o pulso, as demais peças caem para 8% de opacidade e não recebem clique. **Isolar** (painel da
+  torno da vertical até o primeiro ângulo livre.
+- **Foco**: durante o pulso, as demais peças e o elevador caem para 8% de opacidade e não recebem clique. **Isolar** (painel da
   peça) mantém o foco até **Mostrar tudo** ou Esc.
 - Em raio-X a casca fica transparente e não bloqueia o clique nas peças internas.
 - Nas listas de itens, os ligados a uma peça (`itens_ref`) têm o ícone **ver no 3D**: selecionam a peça,

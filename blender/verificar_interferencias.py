@@ -34,7 +34,7 @@ FOLGA_CAPO = 30.0
 # conjunto do motor: precisa ficar FOLGA_CAPO abaixo do capô; os demais só não podem tocar
 MOTOR = {"bloco", "cabecote", "tampa_valvulas", "carter", "virabrequim", "volante_motor", "coletor_admissao",
          "coletor_escape", "carburador", "filtro_ar", "distribuidor", "bomba_combustivel", "alternador",
-         "motor_partida", "bomba_agua", "ventilador", "filtro_oleo", "bobina"}
+         "motor_partida", "bomba_agua", "ventilador", "filtro_oleo", "bobina", "polia_virabrequim", "correia"}
 
 
 # limite do cárter: 20 mm abaixo do fundo das pontas da travessa (não do rebaixo central)
@@ -45,6 +45,8 @@ CARTER_Y_MIN = TRAVESSA_PERFIL[-1][2] - 20.0
 _L = r"(_[ed])?$"
 ACOPLADAS = [
     (r"^coletor_escape$", r"^tubo_escape_diant$", "flange do escapamento no coletor"),
+    (r"^coletor_(admissao|escape)$", r"^(cabecote|carburador)$",
+     "coletores aparafusados no cabeçote; carburador na base da admissão"),
     (r"^(volante_motor|bloco|virabrequim)$", r"^embreagem$", "embreagem montada no volante do motor"),
     (r"^(volante_motor|motor_partida|bloco)$", r"^cambio$", "caixa seca: câmbio aparafusado no motor"),
     (r"^motor_partida$", r"^embreagem$", "pinhão de partida na cremalheira"),

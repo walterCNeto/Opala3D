@@ -28,7 +28,7 @@ function Braco({ de, para, y = 0.1 }: { de: [number, number]; para: [number, num
   )
 }
 
-/** Parte do elevador: entra no teste de obstrução da câmera e pode ser esmaecida no foco. */
+/** Parte do elevador: entra no teste de obstrução da câmera e esmaece no foco. */
 function Elevador({ children }: { children: ReactNode }) {
   const ref = useRef<Group>(null)
   const get = useThree((s) => s.get)

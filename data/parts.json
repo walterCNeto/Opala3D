@@ -1022,7 +1022,19 @@
        1150,
        506.4,
        0
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        720,
+        394.4,
+        484.3
+       ],
+       "centro": [
+        0,
+        -64.2,
+        0
+       ]
+      }
      },
      "ref_fig": "325A",
      "espelhar": false,
@@ -1047,7 +1059,19 @@
        1150,
        684.4,
        0
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        708,
+        113,
+        250
+       ],
+       "centro": [
+        4,
+        11.5,
+        0
+       ]
+      }
      },
      "ref_fig": "325B",
      "espelhar": false,
@@ -1072,7 +1096,19 @@
        1150,
        759.4,
        0
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        650,
+        60,
+        200
+       ],
+       "centro": [
+        0,
+        0,
+        0
+       ]
+      }
      },
      "ref_fig": "325B",
      "espelhar": false,
@@ -1096,7 +1132,19 @@
        1100,
        298.4,
        0
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        721.5,
+        150,
+        264
+       ],
+       "centro": [
+        47.2,
+        0,
+        0
+       ]
+      }
      },
      "ref_fig": "338",
      "espelhar": false,
@@ -1161,6 +1209,44 @@
      ]
     },
     {
+     "id": "polia_virabrequim",
+     "nome": "Polia do virabrequim (compensador harmônico)",
+     "geo": {
+      "tipo": "cyl",
+      "r": 85,
+      "h": 64,
+      "pos": [
+       1544,
+       403.4,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       90
+      ],
+      "envelope": {
+       "dim": [
+        169.9,
+        67.5,
+        169.8
+       ],
+       "centro": [
+        0,
+        -1.8,
+        0.1
+       ]
+      }
+     },
+     "ref_fig": "326",
+     "espelhar": false,
+     "itens_ref": [
+      "326:7"
+     ],
+     "glb": "opala.glb#polia_virabrequim",
+     "glb_transform": "node"
+    },
+    {
      "id": "volante_motor",
      "nome": "Volante do motor",
      "geo": {
@@ -1206,14 +1292,14 @@
       ],
       "envelope": {
        "dim": [
-        191.4,
-        84,
-        172.4
+        191.3,
+        92,
+        178.4
        ],
        "centro": [
         -26.7,
-        -12,
-        32.2
+        -8,
+        29.2
        ]
       }
      },
@@ -1255,6 +1341,30 @@
       "323:1",
       "324:15"
      ]
+    },
+    {
+     "id": "correia",
+     "nome": "Correia do ventilador",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       9.6,
+       318.9,
+       361.8
+      ],
+      "pos": [
+       1562,
+       476.9,
+       -95.1
+      ]
+     },
+     "ref_fig": "336",
+     "espelhar": false,
+     "itens_ref": [
+      "336:6"
+     ],
+     "glb": "opala.glb#correia",
+     "glb_transform": "node"
     },
     {
      "id": "radiador",
@@ -1415,12 +1525,12 @@
       "envelope": {
        "dim": [
         159.5,
-        144,
+        156,
         186.3
        ],
        "centro": [
         -0.2,
-        -2,
+        -8,
         27.8
        ]
       }
@@ -1691,14 +1801,26 @@
        1150,
        674.4,
        -190
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        535,
+        51.8,
+        130
+       ],
+       "centro": [
+        0,
+        -0.4,
+        0
+       ]
+      }
      },
      "ref_fig": "333",
      "espelhar": false,
      "glb": "opala.glb#coletor_admissao",
      "glb_transform": "node",
      "itens_ref": [
-      "333:10",
+      "333:11",
       "332:6",
       "323:6"
      ]
@@ -1717,14 +1839,26 @@
        1150,
        624.4,
        -165
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        658.8,
+        91,
+        110
+       ],
+       "centro": [
+        0,
+        15.1,
+        -7.9
+       ]
+      }
      },
      "ref_fig": "333",
      "espelhar": false,
      "glb": "opala.glb#coletor_escape",
      "glb_transform": "node",
      "itens_ref": [
-      "333:11",
+      "333:10",
       "323:4"
      ]
     },

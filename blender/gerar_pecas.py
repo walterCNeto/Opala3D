@@ -76,6 +76,8 @@ MATERIAL_PECA = {
     "tirante_ext": "aco_zincado",
     "filtro_oleo": "aco_zincado",
     "bobina": "aluminio",
+    "correia": "borracha",
+    "polia_virabrequim": "aco_pintado_preto",
     "garfo_embreagem": "aco_zincado",
     "pedal_embreagem": "aco_pintado_preto",
     "cabo_embreagem": "borracha",
@@ -581,7 +583,7 @@ def tubo_escape_dianteiro(m, geo, mat, ctx):
     base = col["pos"][1] - col["dim"][1] / 2
     zc = col["pos"][2]
     ent, _ = extremos_silenciador(ctx)
-    pts = [(960, base, zc - 20), (955, base - 100, zc - 65), (890, 275, -235), (780, y, -235),
+    pts = [(960, base, zc - 20), (960, base - 45, zc - 20), (954, base - 115, zc - 68), (890, 275, -235), (780, y, -235),
            (590, y, -235), (330, y, z), (-120, y, z), (ent.x + 150, ent.y, ent.z), (ent.x - 25, ent.y, ent.z)]
     curva = arredondar([local_de(ctx, geo, p) for p in pts], 110)
     m.tubo(curva, r, mat, seg=14)

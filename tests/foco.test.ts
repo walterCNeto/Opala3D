@@ -100,10 +100,4 @@ describe('enquadramento sem o elevador na frente', () => {
     expect(livre).toBe(false)
     expect(para.x).toBeCloseTo(0)
   })
-
-  it('um novo destaque zera o pedido de esmaecer o elevador', () => {
-    estado().setElevadorNaFrente(true)
-    estado().verNo3D(['volante'])
-    expect(estado().elevadorNaFrente).toBe(false)
-  })
 })

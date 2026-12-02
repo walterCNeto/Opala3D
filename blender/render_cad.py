@@ -22,6 +22,14 @@ LARGURA, ALTURA = 1100, 800
 # direção da peça até a câmera, no referencial do carro (x frente, y cima, z direita);
 # a "figura" imita o ponto de vista do desenho do manual
 VISTAS = {
+    "bloco": {"figura": (0.65, 0.5, 1), "esquerdo": (0.2, 0.25, -1), "baixo": (0.35, -1, 0.6)},
+    "cabecote": {"figura": (-0.5, 0.75, 0.9), "esquerdo": (0.25, 0.3, -1), "baixo": (0.25, -1, 0.5)},
+    "carter": {"figura": (0.5, 0.75, 0.8), "lado": (0, 0, 1), "baixo": (-0.5, -0.8, 0.7)},
+    "coletor_admissao": {"figura": (0.35, 0.6, -1), "cabecote": (0.2, 0.2, 1), "topo": (0, 1, 0)},
+    "coletor_escape": {"figura": (0.35, 0.6, -1), "cabecote": (0.2, 0.2, 1), "lado": (0, 0, -1)},
+    "correia": {"frente": (1, 0, 0), "figura": (1, 0.25, 0.7), "lado": (0, 0, 1)},
+    "polia_virabrequim": {"figura": (1, 0.3, 0.7), "frente": (1, 0, 0), "lado": (0, 0, 1)},
+    "tampa_valvulas": {"figura": (0.6, 0.65, 1), "lado": (0, 0, 1), "topo": (0, 1, 0)},
     "alternador": {"figura": (0.6, 0.45, -1), "lado": (0, 0, -1), "traseira": (-1, 0.25, -0.45)},
     "bomba_agua": {"figura": (1, 0.45, 0.65), "frente": (1, 0, 0), "lado": (0, 0, 1)},
     "caixa_direcao": {"figura": (0.85, 0.5, -0.75), "lado": (0, 0, -1), "frente": (1, 0.0, 0)},

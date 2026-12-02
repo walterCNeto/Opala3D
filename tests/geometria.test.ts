@@ -87,3 +87,30 @@ describe('lados do motor (figs. 323 e 324)', () => {
       expect(peca(id).geo.pos[2], id).toBeGreaterThan(0)
   })
 })
+
+describe('polias e correia', () => {
+  it('a correia passa pelo plano comum das três polias, dentro do raio de cada uma', () => {
+    const correia = peca('correia').geo
+    const [x] = correia.pos
+    const polia = peca('polia_virabrequim').geo
+    expect(Math.abs(polia.pos[0] - x)).toBeLessThan(polia.h! / 2)
+    // a caixa da correia vai do alternador (esquerda) ao virabrequim (embaixo) e à bomba (em cima)
+    const meia = correia.dim!.map((v) => v / 2)
+    const dentro = (y: number, z: number) =>
+      Math.abs(y - correia.pos[1]) <= meia[1] && Math.abs(z - correia.pos[2]) <= meia[2]
+    for (const id of ['polia_virabrequim', 'bomba_agua', 'alternador']) {
+      const { pos } = peca(id).geo
+      expect(dentro(pos[1], pos[2]), id).toBe(true)
+    }
+    expect(correia.dim![0]).toBeLessThan(12)
+  })
+
+  it('o compensador fica na ponta dianteira do virabrequim, no mesmo eixo', () => {
+    const [a, b] = extremos('virabrequim')
+    const frente = Math.max(a.x, b.x)
+    const { pos, h } = peca('polia_virabrequim').geo
+    expect([pos[1], pos[2]]).toEqual([peca('virabrequim').geo.pos[1], 0])
+    expect(pos[0] - h! / 2).toBeLessThan(frente)
+    expect(pos[0] + h! / 2).toBeGreaterThan(frente)
+  })
+})

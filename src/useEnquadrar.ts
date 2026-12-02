@@ -18,9 +18,9 @@ type Animacao = { inicio: number; de: Vector3; para: Vector3; alvoDe: Vector3; a
 
 /**
  * A cada pedido de destaque, tira o plano de corte da frente das peças, leva a câmera até elas (na
- * direção atual do olhar ou num giro dela sem o elevador na frente; sem giro livre, o elevador é
- * esmaecido com o foco) e liga o raio-X se, dali, a carroceria esconder alguma. Devolve a função que
- * cancela a animação.
+ * direção atual do olhar ou num giro dela sem o elevador na frente, que fica livre também depois
+ * do foco) e liga o raio-X se, dali, a carroceria esconder alguma. Devolve a função que cancela a
+ * animação.
  */
 export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
   const atendido = useRef(0)
@@ -43,8 +43,7 @@ export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
       const { fov } = camera as PerspectiveCamera
       const dir = camera.position.clone().sub(c.target).normalize()
       const dist = distanciaEnquadrar(esfera.radius, fov, size.width / size.height)
-      const { para, livre } = escolherVista(dir, dist, caixas, partesDoElevador(scene))
-      useStore.getState().setElevadorNaFrente(!livre)
+      const { para } = escolherVista(dir, dist, caixas, partesDoElevador(scene))
       animacao.current = {
         inicio: performance.now(),
         de: camera.position.clone(),

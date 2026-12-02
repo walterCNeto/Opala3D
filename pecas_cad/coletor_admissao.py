@@ -1,0 +1,61 @@
+"""Coletor de admissão — Fig. 333 item 11.
+
+Itens do catálogo: as 3 entradas no cabeçote (aos pares de cilindros), com as flanges; o tubo que
+as liga e a caixa central; a base do carburador, quadrada, com os dois furos e os prisioneiros (12
+e 13 porcas). Assenta no apoio do coletor de escape (15).
+
+Referencial local = o do carro, centrado em geo.pos; fica por cima do coletor_escape, do mesmo lado.
+"""
+from _comum import caixa, cil, esfera, filete, geo_de, principal, sextavado
+from _motor import DUTO_Y, DUTOS_ADM, FACE_COLETORES, local
+
+# ---------------------------------------------------------------- parâmetros (mm)
+L = local("coletor_admissao")
+X0 = geo_de("cabecote")["pos"][0]
+_C = geo_de("carburador")
+BASE_Y = _C["pos"][1] - _C["dim"][1] / 2  # topo: onde o carburador assenta
+CARB_Z = -222.0
+FLANGE_E = 9.0
+RAMAL_R, DUTO_R = 20.0, 13.0
+TUBO_Y, TUBO_Z, TUBO_R = 673.0, -178.0, 20.0
+
+
+def bloco(x, y, z):
+    a, b = L(x[0], y[0], z[0]), L(x[1], y[1], z[1])
+    return caixa((a[0], b[0]), (a[1], b[1]), (a[2], b[2]))
+
+
+def construir():
+    xs = [X0 + x for x in DUTOS_ADM]
+    peca = None
+    for x in xs:
+        trecho = bloco((x - 44, x + 44), (DUTO_Y - 17, DUTO_Y + 17), (FACE_COLETORES - FLANGE_E, FACE_COLETORES))
+        a, b = L(x, DUTO_Y, FACE_COLETORES - 3), L(x, TUBO_Y, TUBO_Z)
+        trecho += cil(RAMAL_R, a, b) + esfera(RAMAL_R, b)
+        peca = trecho if peca is None else peca + trecho
+    # tubo longitudinal
+    peca += cil(TUBO_R, L(xs[0], TUBO_Y, TUBO_Z), L(xs[-1], TUBO_Y, TUBO_Z))
+    # caixa central, descendo até o apoio no escape, e a base do carburador
+    peca += filete(bloco((X0 - 52, X0 + 52), (649.5, BASE_Y - 8), (-246, -160)), raio=9.0)
+    peca += filete(bloco((X0 - 62, X0 + 62), (BASE_Y - 10, BASE_Y), (-255, -176)), raio=3.0)
+    # furos do carburador, dos dutos e das flanges
+    for dx in (-23, 23):
+        peca -= cil(18, L(X0 + dx, BASE_Y - 34, CARB_Z), L(X0 + dx, BASE_Y + 1, CARB_Z))
+    for x in xs:
+        peca -= cil(DUTO_R, L(x - 14, DUTO_Y, FACE_COLETORES + 1), L(x - 14, DUTO_Y, -150))
+        peca -= cil(DUTO_R, L(x + 14, DUTO_Y, FACE_COLETORES + 1), L(x + 14, DUTO_Y, -150))
+        for dx in (-36, 36):
+            peca -= cil(4.5, L(x + dx, DUTO_Y, FACE_COLETORES + 1), L(x + dx, DUTO_Y, FACE_COLETORES - FLANGE_E - 1))
+    # prisioneiros e porcas da base
+    for dx in (-52, 52):
+        for z in (-246, -190):
+            peca += cil(4, L(X0 + dx, BASE_Y - 2, z), L(X0 + dx, BASE_Y + 0.5, z))
+            peca += sextavado(L(X0 + dx, BASE_Y - 16, z), (0, 1, 0), 12, 7)
+            peca += cil(4, L(X0 + dx, BASE_Y - 20, z), L(X0 + dx, BASE_Y - 8, z))
+    # bocas laterais: tomada de vácuo na caixa
+    peca += cil(9, L(X0 + 25, 668, -244), L(X0 + 25, 668, -255)) - cil(4, L(X0 + 25, 668, -240), L(X0 + 25, 668, -256))
+    return peca
+
+
+if __name__ == "__main__":
+    principal("coletor_admissao", construir)

@@ -47,14 +47,13 @@ export function useFoco(grupo: RefObject<Object3D | null>, id: string) {
   })
 }
 
-/** Esmaece o elevador durante o foco quando não houve ângulo sem ele na frente. */
+/** Esmaece o elevador em todo foco, junto com as demais peças. */
 export function useFocoElevador(grupo: RefObject<Object3D | null>) {
   const fator = useRef(1)
 
   useFrame((_, dt) => {
-    const { isolado, destaque, elevadorNaFrente } = useStore.getState()
-    const emFoco = idsEmFoco(isolado, destaque, performance.now())
-    const alvo = emFoco && elevadorNaFrente ? OPACIDADE_ESMAECIDA : 1
+    const { isolado, destaque } = useStore.getState()
+    const alvo = idsEmFoco(isolado, destaque, performance.now()) ? OPACIDADE_ESMAECIDA : 1
     if (alvo === 1 && fator.current === 1) return
     fator.current = passoFoco(fator.current, alvo, dt)
     aplicar(grupo.current, fator.current, alvo < 1)

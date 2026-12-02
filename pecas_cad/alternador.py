@@ -12,7 +12,8 @@ import math
 
 from build123d import Axis, Plane, Vector
 
-from _comum import aba, caixa, cil, cone, furar_aba, prisma, principal, sextavado, tubo
+from _comum import aba, caixa, cil, cone, geo_de, prisma, principal, sextavado
+from _motor import CANAL_LARGURA, PLANO_CORREIA, POLIAS, aro_em_v
 
 # ---------------------------------------------------------------- parâmetros (mm)
 TAMPA_R = 62.0
@@ -20,7 +21,9 @@ TRASEIRA_X = (-56.0, -17.0)
 ESTATOR_X, ESTATOR_R = (-18.0, 5.0), 63.5
 DIANTEIRA_X = (4.0, 26.0)
 VENTILADOR_X, PAS, PA_R = (31.0, 34.0), 11, 60.0
-POLIA_R, POLIA_X = 35.0, (43.0, 65.0)
+POLIA_R = POLIAS["alternador"][2]
+_PLANO = PLANO_CORREIA - geo_de("alternador")["pos"][0]
+POLIA_X = (_PLANO - CANAL_LARGURA / 2, _PLANO + CANAL_LARGURA / 2)
 PASSANTES = (20.0, 160.0, 290.0)  # graus no plano yz (0 = cima, 90 = direita)
 BLOCO_Z = 117.0  # face esquerda do bloco, relativa a geo.pos
 PIVO_Y, PIVO_Z = -66.0, 22.0  # orelhas de baixo e parafuso do suporte
@@ -87,12 +90,8 @@ def acionamento():
         dobra = [polar(36, a - 13), polar(PA_R - 6, a - 12), polar(PA_R - 8, a - 8), polar(36, a - 8)]
         peca += prisma(dobra, 8, plano_x(v0 - 7))
     x0, x1 = POLIA_X
-    meio, w = (x0 + x1) / 2, x1 - x0
     peca += cil(13, (v1 - 1, 0, 0), (x0 + 1, 0, 0))
-    peca += cil(POLIA_R, (x0, 0, 0), (x0 + w * 0.22, 0, 0))
-    peca += cone(POLIA_R, POLIA_R - 11, (x0 + w * 0.22, 0, 0), (meio, 0, 0))
-    peca += cone(POLIA_R - 11, POLIA_R, (meio, 0, 0), (x1 - w * 0.22, 0, 0))
-    peca += cil(POLIA_R, (x1 - w * 0.22, 0, 0), (x1, 0, 0))
+    peca += aro_em_v(_PLANO, POLIA_R)
     peca -= cil(POLIA_R, (x1 - 3, 0, 0), (x1 + 1, 0, 0)) - cil(POLIA_R - 6, (x1 - 4, 0, 0), (x1 + 2, 0, 0))
     peca -= cil(POLIA_R - 10, (x1 - 4, 0, 0), (x1 + 1, 0, 0)) - cil(17, (x1 - 5, 0, 0), (x1 + 2, 0, 0))
     peca += cil(14, (x1 - 5, 0, 0), (x1 + 2, 0, 0))
