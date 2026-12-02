@@ -357,14 +357,14 @@
      "geo": {
       "tipo": "box",
       "dim": [
-       40,
-       30,
-       180
+       169,
+       20,
+       48
       ],
       "pos": [
-       1522,
-       280,
-       -450
+       1555.5,
+       286,
+       -430
       ]
      },
      "ref_fig": "349",
@@ -373,15 +373,36 @@
      "glb_transform": "node"
     },
     {
+     "id": "braco_intermediario",
+     "nome": "Braço intermediário e suporte",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       169,
+       20,
+       48
+      ],
+      "pos": [
+       1555.5,
+       286,
+       430
+      ]
+     },
+     "ref_fig": "349",
+     "espelhar": false,
+     "glb": "opala.glb#braco_intermediario",
+     "glb_transform": "node"
+    },
+    {
      "id": "barra_central",
-     "nome": "Barra de ligação central",
+     "nome": "Tirante central",
      "geo": {
       "tipo": "cyl",
-      "r": 15,
-      "h": 800,
+      "r": 14,
+      "h": 860,
       "pos": [
-       1522,
-       270,
+       1620,
+       262,
        0
       ],
       "rot": [
@@ -390,31 +411,51 @@
        0
       ]
      },
-     "ref_fig": "347",
+     "ref_fig": "349",
      "espelhar": false,
      "glb": "opala.glb#barra_central",
      "glb_transform": "node"
     },
     {
-     "id": "terminal_e",
-     "nome": "Barra/terminal de direção E",
+     "id": "tirante_ext_e",
+     "nome": "Tirante ajustável externo E",
      "geo": {
       "tipo": "cyl",
-      "r": 12,
-      "h": 210,
+      "r": 10,
+      "h": 264.622,
       "pos": [
-       1522,
-       280,
-       -508
+       1570.0,
+       262,
+       -452.5
       ],
       "rot": [
        90,
        0,
-       0
+       -22.2035
       ]
      },
-     "ref_fig": "347",
-     "glb": "opala.glb#terminal_e",
+     "ref_fig": "349",
+     "glb": "opala.glb#tirante_ext_e",
+     "glb_transform": "node"
+    },
+    {
+     "id": "braco_curvo_e",
+     "nome": "Braço curvo (braço de direção) E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       228.5,
+       20,
+       81
+      ],
+      "pos": [
+       1425.75,
+       286,
+       -595.5
+      ]
+     },
+     "ref_fig": "349",
+     "glb": "opala.glb#braco_curvo_e",
      "glb_transform": "node"
     },
     {
@@ -485,7 +526,7 @@
        -520
       ]
      },
-     "ref_fig": "351B",
+     "ref_fig": "351A",
      "glb": "opala.glb#braco_ctrl_inf_e",
      "glb_transform": "node"
     },
@@ -510,7 +551,7 @@
        0
       ]
      },
-     "ref_fig": "351B",
+     "ref_fig": "351A",
      "glb": "opala.glb#braco_ctrl_sup_e",
      "glb_transform": "node"
     },
@@ -686,7 +727,6 @@
        0
       ]
      },
-     "ref_fig": "357",
      "glb": "opala.glb#disco_diant_e",
      "glb_transform": "node"
     },
@@ -886,7 +926,7 @@
        0
       ]
      },
-     "ref_fig": "325A",
+     "ref_fig": "325B",
      "espelhar": false,
      "glb": "opala.glb#tampa_valvulas",
      "glb_transform": "node"
@@ -910,6 +950,29 @@
      "ref_fig": "338",
      "espelhar": false,
      "glb": "opala.glb#carter",
+     "glb_transform": "node"
+    },
+    {
+     "id": "filtro_oleo",
+     "nome": "Filtro de óleo",
+     "geo": {
+      "tipo": "cyl",
+      "r": 50,
+      "h": 100,
+      "pos": [
+       1010,
+       440,
+       193.3
+      ],
+      "rot": [
+       120,
+       0,
+       0
+      ]
+     },
+     "ref_fig": "324",
+     "espelhar": false,
+     "glb": "opala.glb#filtro_oleo",
      "glb_transform": "node"
     },
     {
@@ -1020,6 +1083,7 @@
        0
       ]
      },
+     "ref_fig": "335",
      "espelhar": false,
      "glb": "opala.glb#radiador",
      "glb_transform": "node"
@@ -1082,6 +1146,24 @@
      "glb_transform": "node"
     },
     {
+     "id": "bobina",
+     "nome": "Bobina de ignição",
+     "geo": {
+      "tipo": "cyl",
+      "r": 32,
+      "h": 130,
+      "pos": [
+       945,
+       635,
+       175
+      ]
+     },
+     "ref_fig": "324",
+     "espelhar": false,
+     "glb": "opala.glb#bobina",
+     "glb_transform": "node"
+    },
+    {
      "id": "bomba_combustivel",
      "nome": "Bomba de combustível",
      "geo": {
@@ -1110,9 +1192,9 @@
       "r": 65,
       "h": 140,
       "pos": [
-       1450,
-       653.4,
-       250
+       1495,
+       500,
+       -240
       ],
       "rot": [
        0,
@@ -1198,6 +1280,69 @@
      "glb_transform": "node"
     },
     {
+     "id": "garfo_embreagem",
+     "nome": "Garfo da embreagem",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       10,
+       90,
+       270
+      ],
+      "pos": [
+       695,
+       403.4,
+       -105
+      ]
+     },
+     "ref_fig": "339",
+     "espelhar": false,
+     "glb": "opala.glb#garfo_embreagem",
+     "glb_transform": "node"
+    },
+    {
+     "id": "pedal_embreagem",
+     "nome": "Pedal da embreagem (tipo suspenso)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       145,
+       358,
+       80
+      ],
+      "pos": [
+       537.5,
+       559,
+       -500
+      ]
+     },
+     "ref_fig": "339",
+     "espelhar": false,
+     "glb": "opala.glb#pedal_embreagem",
+     "glb_transform": "node"
+    },
+    {
+     "id": "cabo_embreagem",
+     "nome": "Cabo da embreagem",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       285,
+       267,
+       272
+      ],
+      "pos": [
+       732.5,
+       536.5,
+       -364
+      ]
+     },
+     "ref_fig": "339",
+     "espelhar": false,
+     "glb": "opala.glb#cabo_embreagem",
+     "glb_transform": "node"
+    },
+    {
      "id": "cambio",
      "nome": "Caixa de câmbio (4 marchas)",
      "geo": {
@@ -1213,7 +1358,7 @@
        0
       ]
      },
-     "ref_fig": "343",
+     "ref_fig": "344",
      "espelhar": false,
      "glb": "opala.glb#cambio",
      "glb_transform": "node"

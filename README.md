@@ -26,7 +26,9 @@ sempre que mudar a `geo` de uma peça, e depois `npm test`.
 
 - **Formas**: há geradores para mola, amortecedor, disco, tambor, pinça, roda, cardan, bandeja e
   braços de controle, barra estabilizadora, carcaça e tampa do eixo, semiárvore, escapamento,
-  ventilador, bomba d'água e alternador (com polia) e volante do motor. As demais peças saem como
+  ventilador, bomba d'água e alternador (com polia), volante do motor, direção em paralelogramo
+  (braços planos e tirantes com terminal esférico; as juntas saem da `geo` das peças), filtro de óleo,
+  bobina e pedal, cabo e garfo da embreagem. As demais peças saem como
   o primitivo de `geo` com chanfro. O mapa sistema/peça → material está no topo do script.
 - **Eixos**: app (mm; x frente, y cima, +z direita, −z esquerda) → Blender (m; +X frente, +Z cima,
   +Y esquerda): `blender = (x, -z, y) / 1000`. A exportação com +Y up desfaz a troca, então no `.glb`

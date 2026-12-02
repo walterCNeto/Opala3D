@@ -64,6 +64,14 @@ MATERIAL_PECA = {
     "limitador": "borracha",
     "volante": "borracha",
     "braco_pitman": "ferro_fundido",
+    "braco_intermediario": "ferro_fundido",
+    "braco_curvo": "ferro_fundido",
+    "tirante_ext": "aco_zincado",
+    "filtro_oleo": "aco_zincado",
+    "bobina": "aluminio",
+    "garfo_embreagem": "aco_zincado",
+    "pedal_embreagem": "aco_pintado_preto",
+    "cabo_embreagem": "borracha",
     "semi_arvore": "aco_zincado",
     "tampa_diferencial": "aco_pintado_preto",
     "pinca": "aco_zincado",
@@ -665,6 +673,13 @@ def alternador(m, geo, mat, ctx):  # frente = -y local
         t = 2 * math.pi * i / 18
         m.caixa((6, h / 2 - 30 - ini - 30, 5), (r * 0.9 * math.cos(t), (ini + h / 2) / 2, r * 0.9 * math.sin(t)),
                 mat, 1, Matrix.Rotation(-t, 3, "Y"))
+    bloco = ctx["pecas"]["bloco"]["geo"]
+    face = bloco["pos"][2] - bloco["dim"][2] / 2  # face esquerda do bloco
+    x, y, z = geo["pos"]
+    for dx, dy, esp in ((-30, -r * 0.7, 14), (25, r * 0.75, 7)):  # suporte (embaixo) e braço de fixação (em cima)
+        a = local_de(ctx, geo, (x + dx, y + dy, z))
+        b = local_de(ctx, geo, (x + dx, y + dy * 0.9, face + 4))
+        m.tubo([a, b], esp, "aco_pintado_preto", seg=10)
 
 
 def volante_motor(m, geo, mat, ctx):
@@ -720,6 +735,230 @@ def travessa(m, geo, mat, ctx):
     m.placa([(y - oy, -z) for y, z in contorno], [], -dx / 2, dx / 2, mat, "x")
 
 
+# ---------------------------------------------------------------- direção (paralelogramo, figs. 347 e 349)
+# As juntas saem da própria geo: o tirante vai de uma ponta à outra do seu eixo, os braços planos têm
+# os pivôs nas extremidades da caixa e os terminais esféricos ficam no plano das barras, sob os braços.
+
+RAIO_PIVO, RAIO_PONTA = 24.0, 20.0  # olhais do Pitman e do braço intermediário
+
+
+def extremos_cyl(geo):
+    """Pontas (-h/2, +h/2) do eixo de um cilindro, no referencial do carro."""
+    eixo = rot_app(geo) @ V(0, geo["h"] / 2, 0)
+    return Vector(geo["pos"]) - eixo, Vector(geo["pos"]) + eixo
+
+
+def pivos_braco(geo):
+    """(pivô, ponta) dos braços Pitman/intermediário no referencial do carro: o braço aponta para a frente."""
+    x, y, z = geo["pos"]
+    return V(x - geo["dim"][0] / 2 + RAIO_PIVO, y, z), V(x + geo["dim"][0] / 2 - RAIO_PONTA, y, z)
+
+
+def chapa_pivos(m, controle, r0, r1, esp, mat):
+    """Braço de perfil plano (plano xz local) ao longo de uma bezier, com olhal e furo nos dois pivôs."""
+    c = [Vector((p[0], p[1])) for p in controle]
+
+    def bezier(t):
+        pts = c
+        while len(pts) > 1:
+            pts = [a.lerp(b, t) for a, b in zip(pts, pts[1:])]
+        return pts[0]
+
+    n = 24
+    pts = [bezier(i / n) for i in range(n + 1)]
+    esq, dir_ = [], []
+    for i, p in enumerate(pts):
+        t = (pts[min(i + 1, n)] - pts[max(i - 1, 0)]).normalized()
+        nl = Vector((-t.y, t.x))
+        s = i / n
+        w = (r0 + (r1 - r0) * s) * (1 - 0.35 * math.sin(math.pi * s))
+        esq.append(p + nl * w)
+        dir_.append(p - nl * w)
+
+    def arco(centro, de, raio):  # meia volta no sentido horário a partir da direção `de`
+        a0 = math.atan2(de.y, de.x)
+        return [centro + Vector((math.cos(a0 - math.pi * k / 12), math.sin(a0 - math.pi * k / 12))) * raio
+                for k in range(1, 12)]
+
+    contorno = esq + arco(pts[-1], esq[-1] - pts[-1], r1) + dir_[::-1] + arco(pts[0], dir_[0] - pts[0], r0)
+    furos = [circulo(r0 * 0.42, 16, *pts[0]), circulo(r1 * 0.42, 16, *pts[-1])]
+    m.placa([(p.x, p.y) for p in contorno], furos, -esp / 2, esp / 2, mat)
+    for p, r in zip((pts[0], pts[-1]), (r0, r1)):  # ressaltos dos olhais
+        m.anel(r * 0.42, r * 0.72, -esp / 2 - 1.5, esp / 2 + 1.5, mat, "y", (p.x, 0, p.y), 20)
+
+
+def terminal_esferico(m, ctx, geo, junta, topo):
+    """Junta esférica centrada em `junta` (carro) com o pino subindo até y=`topo` e a porca."""
+    j = Vector(junta)
+
+    def p(y):
+        return local_de(ctx, geo, (j.x, y, j.z))
+
+    m.tubo([p(j.y - 15), p(j.y - 9), p(j.y + 9), p(j.y + 13)], 17, "ferro_fundido", seg=16)  # sede
+    m.tubo([p(j.y + 13), p(j.y + 16)], 12, "borracha", seg=14)  # guarda-pó
+    m.tubo([p(j.y), p(topo + 8)], 6.5, "aco_zincado", seg=10)
+    m.tubo([p(topo), p(topo + 6)], 10.5, "aco_zincado", seg=6)
+
+
+def topo_bracos(ctx):
+    g = ctx["pecas"]["braco_pitman"]["geo"]
+    return g["pos"][1] + g["dim"][1] / 2
+
+
+def chapa_longitudinal(m, geo, ctx, mat):
+    """Perfil do Pitman e do intermediário, com a curva para fora (um sai espelhado do outro)."""
+    p0, p1 = (local_de(ctx, geo, p) for p in pivos_braco(geo))
+    fora = math.copysign(22.0, geo["pos"][2])
+    chapa_pivos(m, [(p0.x, p0.z), ((p0.x + p1.x) / 2, fora), (p1.x, p1.z)], RAIO_PIVO, RAIO_PONTA,
+                geo["dim"][1], mat)
+    return p0
+
+
+def braco_pitman(m, geo, mat, ctx):
+    p0 = chapa_longitudinal(m, geo, ctx, mat)
+    meia = geo["dim"][1] / 2
+    caixa = ctx["pecas"]["caixa_direcao"]["geo"]
+    fundo = caixa["pos"][1] - caixa["dim"][1] / 2 - geo["pos"][1]
+    m.cilindro(15, meia, fundo + 6, "aco_zincado", "y", p0, 20)  # eixo do setor, entra na caixa
+    m.cilindro(17, -meia - 14, -meia, "aco_zincado", "y", p0, 6)  # porca
+
+
+def braco_intermediario(m, geo, mat, ctx):
+    p0 = chapa_longitudinal(m, geo, ctx, mat)
+    meia = geo["dim"][1] / 2
+    m.cilindro(11, meia, meia + 20, "aco_zincado", "y", p0, 16)  # pino do pivô
+    m.cilindro(17, -meia - 14, -meia, "aco_zincado", "y", p0, 6)
+    # suporte: mancal em pé e aba parafusada na longarina (lado de fora, recuada até a travessa)
+    m.cilindro(22, meia + 4, 83, "aco_pintado_preto", "y", p0, 24)
+    z = math.copysign(26.0, geo["pos"][2])
+    m.caixa((72, 34, 12), (p0.x - 11, 63, z), "aco_pintado_preto", 3)
+    for dx in (-36, -2):
+        m.cilindro(7, z - 9, z + 9, "aco_zincado", "z", (p0.x + dx, 63, 0), 6)
+
+
+def barra_central(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    m.cilindro(r, -h / 2, h / 2, mat, seg=20)
+    topo = topo_bracos(ctx)
+    for junta in extremos_cyl(geo):  # terminais sob o Pitman e o braço intermediário
+        terminal_esferico(m, ctx, geo, junta, topo)
+    interno = extremos_cyl(ctx["pecas"]["tirante_ext_e"]["geo"])[1]
+    for s in (-1, 1):  # olhais dos tirantes externos
+        y = local_de(ctx, geo, (interno.x, interno.y, s * interno.z)).y
+        m.cilindro(r * 1.5, y - 22, y + 22, mat, "y", seg=20, chanfro=6)
+
+
+def tirante(m, geo, mat, ctx):
+    """y local: -h/2 = junta no braço curvo; +h/2 = junta na barra central."""
+    r, h = geo["r"], geo["h"]
+    m.cilindro(r, -h / 2 + 12, h / 2 - 12, mat, seg=16)
+    m.cilindro(r * 1.45, -h * 0.24, h * 0.24, "aco_pintado_preto", seg=20)  # luva de regulagem
+    for y in (-h * 0.2, h * 0.2):  # grampos e parafusos
+        m.cilindro(r * 1.85, y - 7, y + 7, "ferro_fundido", seg=20)
+        m.cilindro(4.5, -r * 2.4, r * 2.4, "aco_zincado", "x", (0, y, r * 1.7), 6)
+    externo, interno = extremos_cyl(geo)
+    central = ctx["pecas"]["barra_central"]["geo"]
+    terminal_esferico(m, ctx, geo, externo, topo_bracos(ctx))
+    terminal_esferico(m, ctx, geo, interno, central["pos"][1] + central["r"] * 1.5)
+
+
+def braco_curvo(m, geo, mat, ctx):
+    """Da ponta de eixo (atrás, por dentro do disco) ao terminal externo do tirante (à frente)."""
+    ponta = ctx["pecas"]["ponta_eixo_e"]["geo"]
+    junta = extremos_cyl(ctx["pecas"]["tirante_ext_e"]["geo"])[0]
+    y = geo["pos"][1]
+    z0 = ponta["pos"][2] + ponta["h"] / 2 + 16
+    pts = [(ponta["pos"][0], z0), (1405, z0 - 8), (1465, z0 + 16), (junta.x, junta.z)]
+    loc = [local_de(ctx, geo, (x, y, z)) for x, z in pts]
+    chapa_pivos(m, [(p.x, p.z) for p in loc], 22, RAIO_PONTA, geo["dim"][1], mat)
+    m.cilindro(12, 0, geo["dim"][1] / 2 + 8, "aco_zincado", "y", loc[0], 6)  # porca só em cima: embaixo passa o braço inferior
+
+
+# ---------------------------------------------------------------- motor: filtro de óleo e bobina
+
+def filtro_oleo(m, geo, mat, ctx):  # +y local = fundo do filtro, para fora e para baixo
+    r, h = geo["r"], geo["h"]
+    m.cilindro(r * 0.62, -h / 2 - 32, -h / 2 + 2, "ferro_fundido", seg=24)  # adaptador no bloco
+    m.cilindro(r, -h / 2, -h / 2 + 10, "aco_pintado_preto", seg=36)
+    m.cilindro(r * 0.95, -h / 2 + 9, h / 2 - 8, mat, seg=36, chanfro=3)
+    m.cilindro(r * 0.84, h / 2 - 9, h / 2, mat, seg=36, chanfro=5)
+    m.cilindro(r * 0.24, h / 2 - 1, h / 2 + 10, "ferro_fundido", seg=6)
+
+
+def bobina(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    m.cilindro(r, -h / 2, h / 2 - 18, mat, seg=32, chanfro=5)
+    m.cilindro(r * 0.72, h / 2 - 19, h / 2, "borracha", seg=28, chanfro=4)  # torre
+    m.cilindro(r * 0.26, h / 2 - 1, h / 2 + 18, "borracha", seg=16)  # saída de alta
+    for s in (-1, 1):
+        m.cilindro(4, h / 2 - 1, h / 2 + 12, "aco_zincado", "y", (s * r * 0.45, 0, 0), 8)
+    bloco = ctx["pecas"]["bloco"]["geo"]
+    face = bloco["pos"][2] + bloco["dim"][2] / 2 - geo["pos"][2]  # face direita do bloco (z local < 0)
+    m.anel(r - 0.5, r + 3.5, -22, -4, "aco_pintado_preto", seg=32)  # braçadeira
+    m.caixa((30, 18, -r - face + 6), (0, -13, (face - r) / 2), "aco_pintado_preto", 2)
+
+
+# ---------------------------------------------------------------- embreagem: pedal, cabo e garfo (fig. 339)
+
+def pontos_pedal(geo):
+    """(pivô, presilha do cabo, sapata) no referencial do carro."""
+    x, y, z = geo["pos"]
+    dx, dy, _ = geo["dim"]
+    pivo = V(x + dx / 2 - 18, y + dy / 2 - 18, z)
+    return pivo, V(pivo.x, pivo.y - 55, z), V(x - dx / 2 + 15, y - dy / 2 + 35, z)
+
+
+def ponta_garfo(geo):
+    """Furo do cabo na ponta externa (esquerda) do garfo, no referencial do carro."""
+    x, y, z = geo["pos"]
+    return V(x, y, z - geo["dim"][2] / 2 + 14)
+
+
+def pedal(m, geo, mat, ctx):
+    pivo, presilha, sapata = pontos_pedal(geo)
+    caminho = [pivo, presilha, V(pivo.x - 12, pivo.y - 150, pivo.z), V(sapata.x + 18, sapata.y + 45, sapata.z), sapata]
+    curva = arredondar([local_de(ctx, geo, p) for p in caminho], 55)
+    m.tubo(curva, 0, mat, seg=12, secao=(8, 14))
+    cubo = local_de(ctx, geo, pivo)
+    meia = geo["dim"][2] / 2
+    m.cilindro(17, -meia, meia, mat, "z", (cubo.x, cubo.y, 0), 20)
+    m.cilindro(7, -meia - 6, meia + 6, "aco_zincado", "z", (cubo.x, cubo.y, 0), 12)
+    c = local_de(ctx, geo, presilha)
+    m.cilindro(6, -18, 18, "aco_zincado", "z", (c.x, c.y, 0), 12)
+    c = local_de(ctx, geo, sapata)
+    giro = Matrix.Rotation(math.radians(-28), 3, "Z")
+    m.caixa((20, 62, 78), c, mat, 4, giro)
+    m.caixa((8, 66, 78), c + giro @ V(-13, 0, 0), "borracha", 3, giro)
+
+
+# caminho do cabo entre o pedal e o garfo: atravessa a parede corta-fogo, contorna o servo por dentro
+# e chega ao garfo pela frente
+CABO_MEIO = [(690, 665, -497), (770, 645, -465), (850, 590, -385), (868, 470, -288), (790, 408, -234)]
+
+
+def cabo_embreagem(m, geo, mat, ctx):
+    ini = pontos_pedal(ctx["pecas"]["pedal_embreagem"]["geo"])[1]
+    fim = ponta_garfo(ctx["pecas"]["garfo_embreagem"]["geo"])
+    curva = arredondar([local_de(ctx, geo, p) for p in (ini, *CABO_MEIO, fim)], 60)
+    m.tubo(curva, 6, mat, seg=10)
+    for a, b in ((curva[0], curva[1]), (curva[-1], curva[-2])):  # terminais
+        d = (b - a).normalized()
+        m.tubo([a - d * 8, a + d * 26], 9, "aco_zincado", seg=12)
+
+
+def garfo(m, geo, mat, ctx):
+    """Chapa no plano yz: duas pontas abraçam o rolamento no eixo, haste até o cabo do lado esquerdo."""
+    dx, dy, dz = geo["dim"]
+    zi, ze, meia = dz / 2, -dz / 2, dy / 2  # z local: +zi no eixo, ze na ponta externa
+    contorno = [(zi, meia), (zi - 90, meia * 0.8), (ze + 30, 17), (ze, 15), (ze, -15), (ze + 30, -17),
+                (zi - 90, -meia * 0.8), (zi, -meia), (zi, -meia * 0.62), (zi - 55, -meia * 0.5),
+                (zi - 68, 0), (zi - 55, meia * 0.5), (zi, meia * 0.62)]
+    furo = ponta_garfo(geo).z - geo["pos"][2]
+    # eixo "x": u = y local, v = -z local
+    m.placa([(y, -z) for z, y in contorno], [circulo(7, 14, 0, -furo)], -dx / 2, dx / 2, mat, "x")
+    m.cilindro(14, -dx / 2 - 3, dx / 2 + 3, "ferro_fundido", "x", (0, 0, zi - 100), 20)  # apoio no pivô
+
+
 def primitivo(m, geo, mat, ctx):
     t = geo["tipo"]
     if t == "box":
@@ -758,6 +997,16 @@ GERADORES = [
     (r"^volante_motor$", volante_motor),
     (r"^assoalho$", assoalho),
     (r"^travessa_diant$", travessa),
+    (r"^braco_pitman$", braco_pitman),
+    (r"^braco_intermediario$", braco_intermediario),
+    (r"^barra_central$", barra_central),
+    (r"^tirante_ext_", tirante),
+    (r"^braco_curvo_", braco_curvo),
+    (r"^filtro_oleo$", filtro_oleo),
+    (r"^bobina$", bobina),
+    (r"^pedal_embreagem$", pedal),
+    (r"^cabo_embreagem$", cabo_embreagem),
+    (r"^garfo_embreagem$", garfo),
 ]
 
 

@@ -34,7 +34,7 @@ FOLGA_CAPO = 30.0
 # conjunto do motor: precisa ficar FOLGA_CAPO abaixo do capô; os demais só não podem tocar
 MOTOR = {"bloco", "cabecote", "tampa_valvulas", "carter", "virabrequim", "volante_motor", "coletor_admissao",
          "coletor_escape", "carburador", "filtro_ar", "distribuidor", "bomba_combustivel", "alternador",
-         "motor_partida", "bomba_agua", "ventilador"}
+         "motor_partida", "bomba_agua", "ventilador", "filtro_oleo", "bobina"}
 
 
 # limite do cárter: 20 mm abaixo do fundo das pontas da travessa (não do rebaixo central)
@@ -52,10 +52,11 @@ ACOPLADAS = [
     (r"^alavanca_cambio$", r"^assoalho$", "alavanca sai pelo furo do túnel"),
     (r"^travessa_diant$", r"^(bandeja_inf|bandeja_sup|mola_diant|amort_diant|limitador)" + _L,
      "suspensão dianteira apoiada na travessa"),
-    (r"^travessa_diant$", r"^(caixa_direcao|braco_pitman|barra_central|barra_estab_diant)" + _L,
+    (r"^travessa_diant$", r"^(caixa_direcao|braco_intermediario|barra_estab_diant)" + _L,
      "direção e barra estabilizadora fixadas na travessa"),
-    (r"^(ponta_eixo|pivo_inf|pivo_sup|bandeja_inf|bandeja_sup)" + _L, r"^(disco_diant|pinca|roda_diant|terminal)" + _L,
+    (r"^(ponta_eixo|pivo_inf|pivo_sup|bandeja_inf|bandeja_sup)" + _L, r"^(disco_diant|pinca|roda_diant)" + _L,
      "conjunto da roda dianteira"),
+    (r"^ponta_eixo" + _L, r"^braco_curvo" + _L, "braço de direção preso à ponta de eixo"),
     (r"^(disco_diant|pinca)" + _L, r"^roda_diant" + _L, "freio dentro da roda"),
     (r"^(tambor_tras|cilindro_roda_tras)" + _L, r"^(roda_tras|semi_arvore|carcaca_eixo)" + _L,
      "freio traseiro na ponta do eixo, dentro da roda"),

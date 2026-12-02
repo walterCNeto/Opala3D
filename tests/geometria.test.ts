@@ -1,0 +1,60 @@
+import { Euler, Vector3 } from 'three'
+import { describe, expect, it } from 'vitest'
+import { pecas } from '../src/data'
+
+const peca = (id: string) => pecas.find((p) => p.id === id)!
+
+/** Pontas (-h/2, +h/2) do eixo de um cilindro, em mm no referencial do carro. */
+function extremos(id: string) {
+  const { pos, rot = [0, 0, 0], h } = peca(id).geo
+  const [x, y, z] = rot.map((g) => (g * Math.PI) / 180)
+  const meio = new Vector3(0, h! / 2, 0).applyEuler(new Euler(x, y, z))
+  return [new Vector3(...pos).sub(meio), new Vector3(...pos).add(meio)]
+}
+
+/** Ponta dianteira (olhal de raio 20) do Pitman e do braço intermediário. */
+function ponta(id: string) {
+  const { pos, dim } = peca(id).geo
+  return new Vector3(pos[0] + dim![0] / 2 - 20, pos[1], pos[2])
+}
+
+describe('direção em paralelogramo', () => {
+  it('tirante central liga o Pitman (esquerda) ao braço intermediário (direita)', () => {
+    const [e, d] = extremos('barra_central')
+    for (const [junta, id] of [[e, 'braco_pitman'], [d, 'braco_intermediario']] as const) {
+      const braco = ponta(id)
+      expect(junta.x).toBeCloseTo(braco.x, 1)
+      expect(junta.z).toBeCloseTo(braco.z, 1)
+    }
+    expect(e.z).toBeLessThan(0)
+  })
+
+  it('Pitman e intermediário são espelhados', () => {
+    const a = peca('braco_pitman').geo
+    const b = peca('braco_intermediario').geo
+    expect(b.pos).toEqual([a.pos[0], a.pos[1], -a.pos[2]])
+    expect(b.dim).toEqual(a.dim)
+  })
+
+  it('tirantes externos partem do eixo da barra central e chegam à ponta do braço curvo', () => {
+    const central = peca('barra_central').geo
+    for (const lado of ['e', 'd']) {
+      const [fora, dentro] = extremos(`tirante_ext_${lado}`)
+      expect(dentro.x).toBeCloseTo(central.pos[0], 1)
+      expect(dentro.y).toBeCloseTo(central.pos[1], 1)
+      expect(Math.abs(dentro.z)).toBeLessThan(central.h! / 2)
+      const { pos, dim } = peca(`braco_curvo_${lado}`).geo
+      expect(fora.x).toBeCloseTo(pos[0] + dim![0] / 2 - 20, 1)
+      expect(Math.abs(fora.x - pos[0])).toBeLessThanOrEqual(dim![0] / 2)
+      expect(Math.abs(fora.z - pos[2])).toBeLessThanOrEqual(dim![2] / 2)
+    }
+  })
+})
+
+describe('lados do motor (figs. 323 e 324)', () => {
+  it('alternador à esquerda; partida, distribuidor, bombas, filtro e bobina à direita', () => {
+    expect(peca('alternador').geo.pos[2]).toBeLessThan(0)
+    for (const id of ['motor_partida', 'distribuidor', 'bomba_combustivel', 'filtro_oleo', 'bobina'])
+      expect(peca(id).geo.pos[2], id).toBeGreaterThan(0)
+  })
+})
