@@ -8,6 +8,8 @@ export type Geo = {
   h?: number
   pos: [number, number, number]
   rot?: [number, number, number]
+  /** Caixa local (mm) da malha quando ela passa muito da forma acima; centro relativo a pos. */
+  envelope?: { dim: [number, number, number]; centro?: [number, number, number] }
 }
 
 export type PecaRaw = {

@@ -1,7 +1,7 @@
 import { DURACAO_PULSO } from './enquadrar'
 
 /** Opacidade das peças fora de foco. */
-export const OPACIDADE_ESMAECIDA = 0.15
+export const OPACIDADE_ESMAECIDA = 0.08
 const DURACAO_TRANSICAO = 0.3 // s
 
 /** Peças em foco: as isoladas ou, durante o pulso, as destacadas. null = não há foco. */

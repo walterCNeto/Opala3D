@@ -1,5 +1,8 @@
 """Gera as peças com forma real a partir de data/parts.json e exporta public/models/opala.glb.
 
+Cada peça sai, nesta ordem de precedência, de: blender/manual/<id>.blend, pecas_cad/out/<id>.stl,
+um gerador procedural daqui ou o primitivo de geo.
+
 Uso:  blender -b -P blender/gerar_pecas.py        (Blender 5.x)
 
 A geometria de cada gerador é escrita no referencial LOCAL DO APP (mm; y é o eixo dos
@@ -11,6 +14,7 @@ posição = geo.pos (em m) e rotação = geo.rot.
 import json
 import math
 import re
+import struct
 import sys
 import time
 import urllib.request
@@ -27,6 +31,9 @@ PARTS = RAIZ / "data" / "parts.json"
 SAIDA = RAIZ / "public" / "models" / "opala.glb"
 TEXTURAS = RAIZ / "blender" / "textures"
 ARQUIVO_GLB = SAIDA.name
+MANUAL = RAIZ / "blender" / "manual"  # malhas feitas à mão: <id>.blend
+CAD = RAIZ / "pecas_cad" / "out"  # malhas paramétricas: <id>.stl (pecas_cad/gerar_todas.py)
+TOLERANCIA_ENVELOPE = 0.05
 
 # ---------------------------------------------------------------- materiais
 
@@ -973,6 +980,89 @@ def primitivo(m, geo, mat, ctx):
         m.revolver(perfil, mat, seg=28, fechado=False)
 
 
+# ---------------------------------------------------------------- malhas externas: manual e CAD paramétrico
+
+def envelope_de(geo):
+    """(dimensões, centro) da caixa local da peça: geo.envelope ou, na falta dele, a própria forma."""
+    e = geo.get("envelope")
+    if e:
+        return Vector(e["dim"]), Vector(e.get("centro", (0, 0, 0)))
+    if geo["tipo"] == "box":
+        return Vector(geo["dim"]), V(0, 0, 0)
+    d = 2 * geo["r"]
+    return V(d, geo["h"] if geo["tipo"] == "cyl" else d, d), V(0, 0, 0)
+
+
+def ler_stl(caminho):
+    """(vértices, triângulos) de um STL binário, soldando os vértices repetidos."""
+    dados = caminho.read_bytes()
+    n = struct.unpack_from("<I", dados, 80)[0]
+    if len(dados) != 84 + 50 * n:
+        raise ValueError(f"{caminho}: não é um STL binário")
+    indice, verts, faces = {}, [], []
+    for t in range(n):
+        f = []
+        for k in range(3):
+            p = struct.unpack_from("<3f", dados, 84 + 50 * t + 12 * (k + 1))
+            chave = tuple(round(c, 3) for c in p)
+            if chave not in indice:
+                indice[chave] = len(verts)
+                verts.append(Vector(p))
+            f.append(indice[chave])
+        if len(set(f)) == 3:
+            faces.append(f)
+    return verts, faces
+
+
+def ajustar_ao_envelope(verts, geo):
+    """Se algum lado da bbox diferir mais de TOLERANCIA_ENVELOPE do envelope, escala aquele eixo."""
+    dim, centro = envelope_de(geo)
+    mn = Vector([min(v[i] for v in verts) for i in range(3)])
+    mx = Vector([max(v[i] for v in verts) for i in range(3)])
+    fora = [i for i in range(3) if abs(mx[i] - mn[i] - dim[i]) > TOLERANCIA_ENVELOPE * dim[i]]
+    for i in fora:
+        escala, meio = dim[i] / (mx[i] - mn[i]), (mx[i] + mn[i]) / 2
+        print(f"[cad] eixo {'xyz'[i]}: {mx[i] - mn[i]:.1f} mm → {dim[i]:.1f} mm")
+        for v in verts:
+            v[i] = centro[i] + (v[i] - meio) * escala
+    return verts
+
+
+def cad(caminho):
+    """Gerador que importa a malha paramétrica (pecas_cad), já no referencial local de geo."""
+    def gerar(m, geo, mat, ctx):
+        verts, faces = ler_stl(caminho)
+        m.add(ajustar_ao_envelope(verts, geo), faces, mat)
+
+    gerar.__name__ = f"pecas_cad/{caminho.name}"
+    return gerar
+
+
+def malha_manual(pid):
+    """Malha do objeto <pid> em blender/manual/<pid>.blend (coordenadas locais em m, como no .glb),
+    com os materiais do próprio arquivo; None se o arquivo não existe."""
+    caminho = MANUAL / f"{pid}.blend"
+    if not caminho.is_file():
+        return None
+    with bpy.data.libraries.load(str(caminho)) as (origem, destino):
+        if pid not in origem.objects:
+            raise ValueError(f"{caminho}: falta o objeto '{pid}'")
+        destino.objects = [pid]
+    ob = destino.objects[0]
+    me = ob.data
+    bpy.data.objects.remove(ob)
+    me.name = pid + "_mesh"
+    return me
+
+
+def escolher_gerador(pid):
+    """Precedência (depois de blender/manual): pecas_cad > gerador procedural > primitivo."""
+    stl = CAD / f"{pid}.stl"
+    if stl.is_file():
+        return cad(stl)
+    return next((g for padrao, g in GERADORES if re.search(padrao, pid)), primitivo)
+
+
 # (regex sobre o id, gerador). Sem correspondência → primitivo de geo com bevel.
 GERADORES = [
     (r"^mola_", mola),
@@ -1091,10 +1181,15 @@ def main():
             continue
         base = re.sub(r"_[ed]$", "", pid)
         mat = MATERIAL_PECA.get(pid) or MATERIAL_PECA.get(base) or MATERIAL_SISTEMA[sistema]
-        gerador = next((g for padrao, g in GERADORES if re.search(padrao, pid)), primitivo)
-        malha = Malha()
-        gerador(malha, geo, mat, ctx)
-        me = criar_malha(pid, malha, materiais)
+        me = malha_manual(pid)
+        if me:
+            origem = f"manual/{pid}.blend"
+        else:
+            gerador = escolher_gerador(pid)
+            malha = Malha()
+            gerador(malha, geo, mat, ctx)
+            me = criar_malha(pid, malha, materiais)
+            origem = gerador.__name__
         pos_b = (C @ Vector(geo["pos"])) / 1000.0
         rot_b = C @ rot_app(geo) @ C.transposed()
         criar_objeto(pid, me, pos_b, rot_b)
@@ -1104,7 +1199,7 @@ def main():
             criar_objeto(outro, espelhar_malha(me, outro), ESPELHO @ pos_b, ESPELHO @ rot_b @ ESPELHO)
             feitos.append(outro)
         total += len(feitos)
-        print(f"[peça] {', '.join(feitos)}: {gerador.__name__}, {len(me.polygons)} faces")
+        print(f"[peça] {', '.join(feitos)}: {origem}, {len(me.polygons)} faces")
         p["glb"] = f"{ARQUIVO_GLB}#{pid}"
         p["glb_transform"] = "node"
 

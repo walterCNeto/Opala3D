@@ -9,7 +9,7 @@ a partir de `data/parts.json` e listas de peças das vistas explodidas do manual
 ```bash
 npm i
 npm run dev      # servidor de desenvolvimento (Vite)
-npm test         # vitest: validação dos dados e do opala.glb
+npm test         # vitest: validação dos dados, do opala.glb e dos STL de pecas_cad/out
 npm run build    # checagem de tipos + build de produção
 ```
 
@@ -18,6 +18,14 @@ npm run build    # checagem de tipos + build de produção
 ```powershell
 blender -b -P blender/gerar_pecas.py
 ```
+
+De onde sai a malha de cada peça, em ordem de precedência:
+
+1. `blender/manual/<id>.blend`: feita à mão; o arquivo precisa ter um objeto chamado `<id>`, nas
+   coordenadas locais da peça (m, como o node no `.glb`), e leva os próprios materiais;
+2. `pecas_cad/out/<id>.stl`: CAD paramétrico (abaixo), com o material do mapa do script;
+3. gerador procedural do `gerar_pecas.py`;
+4. primitivo de `geo` com chanfro.
 
 Requer Blender 5.x no PATH. O script lê `data/parts.json`, gera cada peça, exporta
 `public/models/opala.glb` (glTF binário, +Y up, texturas embutidas, Draco) e grava
@@ -39,6 +47,27 @@ sempre que mudar a `geo` de uma peça, e depois `npm test`.
 - Um modelo externo (`glb` apontando para outro arquivo) não é sobrescrito pelo script.
 - **Materiais**: PBR CC0 1K do [ambientCG](https://ambientcg.com), baixados na primeira execução para
   `blender/textures/` (cache ignorado pelo git). O decoder Draco do three.js está em `public/draco/`.
+
+## Peças paramétricas (build123d)
+
+```powershell
+python -m venv .venv-cad                                      # uma vez
+.\.venv-cad\Scripts\python.exe -m pip install -r pecas_cad\requirements.txt
+python pecas_cad/gerar_todas.py                               # exporta pecas_cad/out/<id>.stl e manifesto.json
+blender -b -P blender/render_cad.py                           # 3 vistas de cada uma em blender/_check/cad/
+```
+
+O build123d fica num venv próprio porque no Anaconda base ele trocaria o numpy 1.x pelo 2.x,
+quebrando pandas, numba e outros. O `gerar_todas.py` acha o venv sozinho.
+
+- Um script por peça (`caixa_direcao`, `carcaca_eixo`, `cambio`), com os parâmetros no topo e a figura
+  e os itens do catálogo na docstring; utilitários em `pecas_cad/_comum.py`.
+- Os STL saem em mm no referencial local de `geo`, um sólido manifold por peça (o export falha se não
+  for). `pecas_cad/out/` fica fora do git: **rode o `gerar_todas.py` antes do `gerar_pecas.py`**, senão
+  essas peças voltam ao gerador procedural ou ao primitivo.
+- O envelope é a forma de `geo`, ou `geo.envelope` (`dim` e `centro` locais) quando a peça passa muito
+  dela, como a carcaça do eixo. Se um lado da malha diferir mais de 5% do envelope, o `gerar_pecas.py`
+  escala aquele eixo.
 
 ## Carroceria
 
@@ -82,9 +111,9 @@ Os dois arquivos ficam **fora do git** até a licença do modelo ser confirmada.
 
 - Clique numa peça: outline + painel com nome, id, sistema, campos opcionais e a figura do catálogo.
 - Painel esquerdo: sistemas visíveis, **explodir** (0–1), **raio-X** (monobloco/assoalho), **plano de corte em x** (-2,7 a +2,2 m; mexer no slider já liga o corte e as peças mostram o interior), **ver por baixo**.
-- Ao selecionar uma peça (clique no 3D ou no item) que o plano de corte ativo corta, o plano vai para logo além dela
-  e o painel avisa "corte ajustado para mostrar a peça".
-- **Foco**: durante o pulso, as demais peças caem para 15% de opacidade e não recebem clique. **Isolar** (painel da
+- No **ver no 3D** de um item, se o plano de corte ativo corta a peça, o plano vai para logo além dela
+  e o painel avisa "corte ajustado para mostrar a peça". O clique direto no 3D não mexe no corte.
+- **Foco**: durante o pulso, as demais peças caem para 8% de opacidade e não recebem clique. **Isolar** (painel da
   peça) mantém o foco até **Mostrar tudo** ou Esc.
 - Em raio-X a casca fica transparente e não bloqueia o clique nas peças internas.
 - Nas listas de itens, os ligados a uma peça (`itens_ref`) têm o ícone **ver no 3D**: selecionam a peça,

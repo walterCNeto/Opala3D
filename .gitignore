@@ -6,6 +6,9 @@ public/models/*.glb
 blender/_check/
 blender/textures/
 __pycache__/
+# peças paramétricas: venv do build123d e STL gerados
+.venv-cad/
+pecas_cad/out/
 *.blend1
 node_modules/
 dist/

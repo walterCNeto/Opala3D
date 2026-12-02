@@ -1,7 +1,7 @@
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Box3, Vector3, Euler, DoubleSide, FrontSide, Mesh, type Group, type Material, type Object3D, type Plane, type Side } from 'three'
 import { Outlines, useGLTF } from '@react-three/drei'
-import type { ThreeEvent } from '@react-three/fiber'
+import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { pecas, type Peca } from './data'
 import { MM, centroSistema, corDe, useClipping } from './scene'
 import { useStore } from './store'
@@ -10,6 +10,7 @@ import { ID_CASCA, OPACIDADE_RAIOX } from './enquadrar'
 import { useFoco } from './useFoco'
 import { usePulso } from './usePulso'
 import { existeModelo } from './modelos'
+import { precompilarTransparentes } from './precompilar'
 
 const RAD = Math.PI / 180
 const SEM_PLANOS: Plane[] = []
@@ -39,6 +40,17 @@ function useAparencia(materiais: Proprio[], casca: boolean) {
   }, [materiais, planos, transp, casca])
   useEffect(() => () => materiais.forEach((m) => m.material.dispose()), [materiais])
   return { planos, transp }
+}
+
+/** Pré-compila os materiais transparentes quando a malha do glb entra na cena. */
+function usePrecompilar(materiais: Proprio[]) {
+  const ref = useRef<Group>(null)
+  const get = useThree((s) => s.get)
+  useEffect(() => {
+    const { gl, camera, scene } = get()
+    if (ref.current) precompilarTransparentes(gl, ref.current, camera, scene)
+  }, [materiais, get])
+  return ref
 }
 
 /** Decoder Draco servido localmente (public/draco), sem depender de CDN. */
@@ -143,9 +155,10 @@ function GlbPeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
   }, [scene, node, arquivo, p.geo])
 
   const { planos } = useAparencia(materiais, ID_CASCA.has(p.id))
+  const ref = usePrecompilar(materiais)
 
   return (
-    <group>
+    <group ref={ref}>
       <group position={offset}>
         <primitive object={obj} scale={escala} />
       </group>
@@ -173,9 +186,10 @@ function NodePeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
     return { malhas, materiais: malhas.map((m) => m.proprio) }
   }, [node])
   const { planos, transp } = useAparencia(materiais, ID_CASCA.has(p.id))
+  const ref = usePrecompilar(materiais)
 
   return (
-    <group position={node.position} quaternion={node.quaternion} scale={node.scale}>
+    <group ref={ref} position={node.position} quaternion={node.quaternion} scale={node.scale}>
       {malhas.map(({ mesh, proprio }) => {
         const raiz = mesh === node
         return (
@@ -238,7 +252,6 @@ export function Part({ p }: { p: Peca }) {
     if (corteAtivo && planoDeCorte(corteX).distanceToPoint(e.point) < 0) return
     e.stopPropagation()
     selecionar(p.id)
-    useStore.getState().mostrarNoCorte(new Box3().setFromObject(e.eventObject))
   }
   const placeholder = <Placeholder p={p} selecionada={selecionada} />
   if (p.glb && p.glb_transform === 'node') {
