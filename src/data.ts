@@ -23,6 +23,8 @@ export type PecaRaw = {
   glb?: string
   /** "node": o node do glb já traz posição, rotação e escala finais (não encaixar na bbox de geo). */
   glb_transform?: 'node'
+  /** Itens do catálogo que a peça representa, como "fig:item"; a "_d" herda os da "_e". */
+  itens_ref?: string[]
 }
 
 export type Peca = PecaRaw & { sistema: string; sistemaNome: string }
@@ -79,6 +81,27 @@ const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
 const pos3 = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every(num)
 const positivo = (v: unknown) => num(v) && (v as number) > 0
 
+export const chaveItem = (fig: string, item: number) => `${fig}:${item}`
+
+/** Item do catálogo apontado por um "fig:item"; undefined se não existe. */
+export function itemDoCatalogo(ref: string, figs: Figura[]) {
+  const [fig] = ref.split(':')
+  const achado = figs.find((f) => f.fig === fig)?.itens.find((i) => chaveItem(fig, i.item) === ref)
+  return achado && { fig, item: achado.item, nome: achado.nome }
+}
+
+/** Índice reverso de itens_ref: "fig:item" → ids das peças (já expandidas, "_e" antes de "_d"). */
+export function indiceReverso(pecas: Peca[]): Map<string, string[]> {
+  const indice = new Map<string, string[]>()
+  for (const p of pecas)
+    for (const ref of p.itens_ref ?? []) {
+      const ids = indice.get(ref)
+      if (ids) ids.push(p.id)
+      else indice.set(ref, [p.id])
+    }
+  return indice
+}
+
 /** Devolve a lista de problemas de uma geo (vazia = válida). */
 export function problemasGeo(g: Geo | undefined): string[] {
   if (!g) return ['geo ausente']
@@ -109,6 +132,9 @@ export function validar(parts: PartsFile, cat: CatalogoFile) {
   const figs = new Set(cat.figuras.map((f) => f.fig))
   for (const p of pecas)
     if (p.ref_fig && !figs.has(p.ref_fig)) avisos.push(`${p.id}: ref_fig ${p.ref_fig} não está no catálogo`)
+  for (const p of pecas)
+    for (const ref of p.itens_ref ?? [])
+      if (!itemDoCatalogo(ref, cat.figuras)) avisos.push(`${p.id}: itens_ref ${ref} não está no catálogo`)
   return { erros, avisos, pecas }
 }
 
@@ -120,5 +146,8 @@ export const pecas: Peca[] = resultado.pecas
 export const sistemas: Sistema[] = (partsJson as unknown as PartsFile).sistemas.map(({ id, nome }) => ({ id, nome }))
 export const figuras: Figura[] = (catalogoJson as unknown as CatalogoFile).figuras
 export const figuraPorId = new Map(figuras.map((f) => [f.fig, f]))
+const pecasPorItem = indiceReverso(pecas)
+/** Ids das peças 3D ligadas a um item do catálogo (vazio = item sem peça). */
+export const pecasDoItem = (fig: string, item: number): string[] => pecasPorItem.get(chaveItem(fig, item)) ?? []
 export const rawParts = partsJson as unknown as PartsFile
 export const rawCatalogo = catalogoJson as unknown as CatalogoFile

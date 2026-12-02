@@ -1,5 +1,6 @@
-import { figuraPorId, pecas } from './data'
-import { FiguraPeca } from './FiguraPeca'
+import { useState } from 'react'
+import { figuraPorId, figuras, itemDoCatalogo, pecas } from './data'
+import { FiguraPeca, VisorItem } from './FiguraPeca'
 import { ListaItens } from './ListaItens'
 import { corDe } from './scene'
 import { useStore } from './store'
@@ -36,6 +37,8 @@ export function PartPanel() {
           </p>
         ),
       )}
+      {/* key: trocar de peça fecha o visualizador aberto por um link */}
+      <NoManual key={`manual-${p.id}`} refs={p.itens_ref ?? []} />
       {p.ref_fig && (
         <section>
           <h3>
@@ -49,5 +52,28 @@ export function PartPanel() {
         </section>
       )}
     </aside>
+  )
+}
+
+/** Um link por itens_ref, que abre a figura já filtrada no item. */
+function NoManual({ refs }: { refs: string[] }) {
+  const [aberto, setAberto] = useState<{ fig: string; item: number }>()
+  const figura = aberto && figuraPorId.get(aberto.fig)
+  return (
+    <>
+      {refs.map((ref) => {
+        const i = itemDoCatalogo(ref, figuras)
+        return (
+          i && (
+            <p key={ref}>
+              <button className="link" onClick={() => setAberto(i)}>
+                No manual: Fig. {i.fig} item {i.item} — {i.nome}
+              </button>
+            </p>
+          )
+        )
+      })}
+      {figura && <VisorItem figura={figura} item={aberto.item} fechar={() => setAberto(undefined)} />}
+    </>
   )
 }

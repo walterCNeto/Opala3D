@@ -19,7 +19,13 @@ button { margin-top: 12px; width: 100%; padding: 6px; cursor: pointer; }
 .meta { display: flex; align-items: center; gap: 4px; color: #9fb0bd; margin-bottom: 6px; }
 .peca p { margin: 4px 0; }
 .itens { margin: 4px 0; padding-left: 28px; }
+.itens li.sem-peca { color: #7d8891; }
 .itens li.revisar { color: #e0b400; }
+.ver3d { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; padding: 1px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.ver3d svg { flex: none; color: #56ccf2; }
+.ver3d:hover, .ver3d:focus-visible { color: #56ccf2; }
+.link { width: auto; margin: 0; padding: 0; border: 0; background: none; color: #56ccf2; font: inherit; text-align: left; text-decoration: underline; }
+.visor .area .sem-figura { padding: 0 24px; color: #14181c; }
 .aviso { color: #e0b400; }
 summary { cursor: pointer; color: #56ccf2; }
 .busca { width: 100%; box-sizing: border-box; margin: 6px 0 2px; padding: 4px 6px; }

@@ -1,15 +1,16 @@
-import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
-import { Box3, Vector3, Euler, DoubleSide, FrontSide, Mesh, type Material, type Object3D, type Plane, type Side } from 'three'
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Box3, Vector3, Euler, DoubleSide, FrontSide, Mesh, type Group, type Material, type Object3D, type Plane, type Side } from 'three'
 import { Outlines, useGLTF } from '@react-three/drei'
 import type { ThreeEvent } from '@react-three/fiber'
 import { pecas, type Peca } from './data'
 import { MM, centroSistema, corDe, useClipping } from './scene'
 import { useStore } from './store'
 import { planoDeCorte } from './corte'
+import { ID_CASCA } from './enquadrar'
+import { usePulso } from './usePulso'
 import { existeModelo } from './modelos'
 
 const RAD = Math.PI / 180
-const ID_CASCA = new Set(['monobloco', 'assoalho'])
 const SEM_PLANOS: Plane[] = []
 
 type Proprio = { material: Material; lado: Side }
@@ -214,6 +215,8 @@ export function Part({ p }: { p: Peca }) {
   const selecionada = useStore((s) => s.selecionada === p.id)
   const selecionar = useStore((s) => s.selecionar)
   const temGlb = useModeloDisponivel(p.glb)
+  const grupo = useRef<Group>(null)
+  usePulso(grupo, p.id)
 
   // com glb_transform "node" a posição/rotação vêm do glb: ali só entra o deslocamento do explodir
   const { posicao, desloc, base } = useMemo(() => {
@@ -243,7 +246,7 @@ export function Part({ p }: { p: Peca }) {
       </group>
     )
     return (
-      <group position={desloc} onClick={clique}>
+      <group ref={grupo} userData={{ pecaId: p.id }} position={desloc} onClick={clique}>
         {temGlb ? (
           <Fallback id={p.id} fallback={reserva}>
             <Suspense fallback={reserva}>
@@ -257,7 +260,7 @@ export function Part({ p }: { p: Peca }) {
     )
   }
   return (
-    <group position={posicao} rotation={rot} onClick={clique}>
+    <group ref={grupo} userData={{ pecaId: p.id }} position={posicao} rotation={rot} onClick={clique}>
       {temGlb ? (
         <Fallback id={p.id} fallback={placeholder}>
           <Suspense fallback={placeholder}>

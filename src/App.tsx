@@ -9,6 +9,7 @@ import { Workshop } from './Workshop'
 import { Part } from './Part'
 import { PartPanel } from './PartPanel'
 import { Controls } from './Controls'
+import { useEnquadrar } from './useEnquadrar'
 import { CAR_CENTER, LIFT_H } from './scene'
 import { useStore } from './store'
 
@@ -35,18 +36,23 @@ function Rig() {
   const camera = useThree((s) => s.camera)
   const porBaixo = useStore((s) => s.porBaixo)
 
+  const cancelar = useEnquadrar(controls)
+
   useEffect(() => {
     if (!porBaixo || !controls.current) return
+    cancelar()
     // câmera entre o piso e o carro, olhando para cima
     camera.position.set(2.6, LIFT_H - 1.3, 2.2)
     controls.current.target.set(0, LIFT_H + 0.3, 0)
     controls.current.update()
-  }, [porBaixo, camera])
+  }, [porBaixo, camera, cancelar])
 
   return (
     <OrbitControls
       ref={controls}
       makeDefault
+      // o usuário pegou a câmera: a animação de enquadramento para
+      onStart={cancelar}
       target={CAR_CENTER}
       minPolarAngle={0}
       maxPolarAngle={Math.PI}

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { sistemas } from './data'
+import { pecas, sistemas } from './data'
 
 type State = {
   selecionada: string | null
@@ -9,6 +9,9 @@ type State = {
   corteAtivo: boolean
   corteX: number
   porBaixo: number
+  /** Último pedido de "ver no 3D": n distingue pedidos repetidos; inicio em ms (performance.now). */
+  destaque: { ids: string[]; n: number; inicio: number } | null
+  verNo3D: (ids: string[]) => void
   selecionar: (id: string | null) => void
   toggleSistema: (id: string) => void
   setExplodir: (v: number) => void
@@ -26,6 +29,15 @@ export const useStore = create<State>((set) => ({
   corteAtivo: false,
   corteX: 0,
   porBaixo: 0,
+  destaque: null,
+  // seleciona a primeira peça, religa os sistemas das ligadas e pede o destaque
+  verNo3D: (ids) =>
+    set((s) => {
+      if (!ids.length) return s
+      const visiveis = { ...s.visiveis }
+      for (const p of pecas) if (ids.includes(p.id)) visiveis[p.sistema] = true
+      return { selecionada: ids[0], visiveis, destaque: { ids, n: (s.destaque?.n ?? 0) + 1, inicio: performance.now() } }
+    }),
   selecionar: (id) => set({ selecionada: id }),
   toggleSistema: (id) => set((s) => ({ visiveis: { ...s.visiveis, [id]: !s.visiveis[id] } })),
   setExplodir: (explodir) => set({ explodir }),

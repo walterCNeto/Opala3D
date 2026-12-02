@@ -1,0 +1,62 @@
+import { useCallback, useRef, type RefObject } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { Box3, Sphere, Vector3, type PerspectiveCamera } from 'three'
+import type { OrbitControls } from 'three-stdlib'
+import { planoDeCorte } from './corte'
+import { DURACAO_CAMERA, ID_CASCA, distanciaEnquadrar, gruposDePecas, ocultaPelaCasca } from './enquadrar'
+import { useStore } from './store'
+
+type Animacao = { inicio: number; de: Vector3; para: Vector3; alvoDe: Vector3; alvoPara: Vector3 }
+
+/**
+ * A cada pedido de destaque, leva a câmera (mantendo a direção do olhar) até as peças e liga o
+ * raio-X se, dali, a carroceria esconder alguma. Devolve a função que cancela a animação.
+ */
+export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
+  const atendido = useRef(0)
+  const animacao = useRef<Animacao | null>(null)
+
+  useFrame(({ camera, scene, size }) => {
+    const c = controls.current
+    if (!c) return
+    const { destaque, raioX, corteAtivo, corteX, setRaioX } = useStore.getState()
+
+    // dentro do quadro, e não num efeito: um sistema recém-religado já está na cena
+    if (destaque && destaque.n !== atendido.current) {
+      atendido.current = destaque.n
+      scene.updateMatrixWorld(true)
+      const caixas = gruposDePecas(scene, new Set(destaque.ids)).map((g) => new Box3().setFromObject(g))
+      if (!caixas.length) return
+      const esfera = caixas.reduce((u, b) => u.union(b), new Box3()).getBoundingSphere(new Sphere())
+      const { fov } = camera as PerspectiveCamera
+      const dir = camera.position.clone().sub(c.target).normalize()
+      const para = esfera.center.clone().addScaledVector(dir, distanciaEnquadrar(esfera.radius, fov, size.width / size.height))
+      para.y = Math.max(para.y, 0.15) // acima do piso
+      animacao.current = {
+        inicio: performance.now(),
+        de: camera.position.clone(),
+        para,
+        alvoDe: c.target.clone(),
+        alvoPara: esfera.center,
+      }
+      if (!raioX && !destaque.ids.some((id) => ID_CASCA.has(id))) {
+        const casca = gruposDePecas(scene, ID_CASCA)
+        const corte = corteAtivo ? planoDeCorte(corteX) : null
+        if (caixas.some((b) => ocultaPelaCasca(para, b, casca, corte))) setRaioX(true)
+      }
+    }
+
+    const a = animacao.current
+    if (!a) return
+    const t = Math.min(1, (performance.now() - a.inicio) / 1000 / DURACAO_CAMERA)
+    const k = t * t * (3 - 2 * t)
+    camera.position.lerpVectors(a.de, a.para, k)
+    c.target.lerpVectors(a.alvoDe, a.alvoPara, k)
+    c.update()
+    if (t === 1) animacao.current = null
+  })
+
+  return useCallback(() => {
+    animacao.current = null
+  }, [])
+}

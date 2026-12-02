@@ -83,6 +83,9 @@ Os dois arquivos ficam **fora do git** até a licença do modelo ser confirmada.
 - Clique numa peça: outline + painel com nome, id, sistema, campos opcionais e a figura do catálogo.
 - Painel esquerdo: sistemas visíveis, **explodir** (0–1), **raio-X** (monobloco/assoalho), **plano de corte em x** (-2,7 a +2,2 m; mexer no slider já liga o corte e as peças mostram o interior), **ver por baixo**.
 - Em raio-X a casca fica transparente e não bloqueia o clique nas peças internas.
+- Nas listas de itens, os ligados a uma peça (`itens_ref`) têm o ícone **ver no 3D**: selecionam a peça,
+  pulsam as ligadas (`_e` e `_d`) por 2 s, enquadram a câmera e ligam o raio-X se a carroceria as esconder.
+  Itens sem peça ficam em cinza. O painel da peça tem os links "No manual: Fig. … item …".
 
 ## Figuras do manual
 
@@ -98,6 +101,7 @@ itens e busca por nome. Sem `public/figs/indice.json`, o painel avisa para rodar
 
 - `data/parts.json` é a fonte da verdade. mm → m na cena; origem no chão, centro do entre-eixos; x frente, y cima, z esquerda; `geo.rot` em graus.
 - Peças com id terminado em `_e` (e `espelhar !== false`) geram a cópia `_d` (z invertido, nome "… E" → "… D").
+- `peca.itens_ref` (lista de `"fig:item"`): itens do catálogo que a peça representa; a `_d` herda os da `_e`.
 - `peca.glb` (`arquivo.glb#Node`): carregado de `public/models/`; se faltar o arquivo ou o node, cai no placeholder.
   - com `glb_transform: "node"`: usa posição, rotação e escala do próprio node (é o caso do `opala.glb`);
   - sem ele: o node é ajustado à bounding box de `geo` (para modelos externos avulsos).

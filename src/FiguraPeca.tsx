@@ -3,13 +3,9 @@ import type { Figura } from './data'
 import { AVISO_SEM_FIGURAS, VISTA_INICIAL, aplicarZoom, carregarIndice, urlFigura } from './figuras'
 import { ListaItens } from './ListaItens'
 
-/** Miniatura da figura do manual; o clique abre o visualizador. */
-export function FiguraPeca({ refFig, figura }: { refFig: string; figura?: Figura }) {
-  // undefined = consultando; null = sem imagem
+/** undefined = consultando; null = sem imagem. */
+function useUrlFigura(refFig: string) {
   const [url, setUrl] = useState<string | null>()
-  const [aberto, setAberto] = useState(false)
-  const titulo = figura ? `Fig. ${refFig} — ${figura.titulo}` : `Fig. ${refFig}`
-
   useEffect(() => {
     let ativo = true
     void carregarIndice().then((indice) => ativo && setUrl((indice && urlFigura(refFig, indice)) ?? null))
@@ -17,6 +13,33 @@ export function FiguraPeca({ refFig, figura }: { refFig: string; figura?: Figura
       ativo = false
     }
   }, [refFig])
+  return [url, setUrl] as const
+}
+
+const tituloFigura = (refFig: string, figura?: Figura) =>
+  figura ? `Fig. ${refFig} — ${figura.titulo}` : `Fig. ${refFig}`
+
+/** Visualizador aberto direto num item; sem a imagem, ainda mostra a lista. */
+export function VisorItem({ figura, item, fechar }: { figura: Figura; item: number; fechar: () => void }) {
+  const [url, setUrl] = useUrlFigura(figura.fig)
+  if (url === undefined) return null
+  return (
+    <Visor
+      url={url}
+      titulo={tituloFigura(figura.fig, figura)}
+      figura={figura}
+      item={item}
+      semImagem={() => setUrl(null)}
+      fechar={fechar}
+    />
+  )
+}
+
+/** Miniatura da figura do manual; o clique abre o visualizador. */
+export function FiguraPeca({ refFig, figura }: { refFig: string; figura?: Figura }) {
+  const [url, setUrl] = useUrlFigura(refFig)
+  const [aberto, setAberto] = useState(false)
+  const titulo = tituloFigura(refFig, figura)
 
   if (url === undefined) return null
   if (url === null) return <p className="aviso">{AVISO_SEM_FIGURAS}</p>
@@ -30,10 +53,18 @@ export function FiguraPeca({ refFig, figura }: { refFig: string; figura?: Figura
   )
 }
 
-type VisorProps = { url: string; titulo: string; figura?: Figura; fechar: () => void }
+type VisorProps = {
+  url: string | null
+  titulo: string
+  figura?: Figura
+  /** lista aberta já filtrada neste item */
+  item?: number
+  semImagem?: () => void
+  fechar: () => void
+}
 
 /** Sobreposição com zoom (roda do mouse) e arraste. */
-function Visor({ url, titulo, figura, fechar }: VisorProps) {
+function Visor({ url, titulo, figura, item, semImagem, fechar }: VisorProps) {
   const dialogo = useRef<HTMLDialogElement>(null)
   const area = useRef<HTMLDivElement>(null)
   const [vista, setVista] = useState(VISTA_INICIAL)
@@ -89,14 +120,19 @@ function Visor({ url, titulo, figura, fechar }: VisorProps) {
         }}
         onDoubleClick={() => setVista(VISTA_INICIAL)}
       >
-        <img
-          src={url}
-          alt={titulo}
-          draggable={false}
-          style={{ transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.escala})` }}
-        />
+        {url === null ? (
+          <p className="sem-figura">{AVISO_SEM_FIGURAS}</p>
+        ) : (
+          <img
+            src={url}
+            alt={titulo}
+            draggable={false}
+            onError={semImagem}
+            style={{ transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.escala})` }}
+          />
+        )}
       </div>
-      <div className="lateral">{figura && <ListaItens figura={figura} />}</div>
+      <div className="lateral">{figura && <ListaItens figura={figura} item={item} aoVer={fechar} />}</div>
     </dialog>
   )
 }
