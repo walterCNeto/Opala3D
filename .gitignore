@@ -1,5 +1,8 @@
 ﻿refs/manuais/*.pdf
 public/models/*.glb
+!public/models/opala.glb
+blender/textures/
+__pycache__/
 *.blend1
 node_modules/
 dist/

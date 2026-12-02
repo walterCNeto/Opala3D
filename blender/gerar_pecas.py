@@ -1,0 +1,847 @@
+"""Gera as peças com forma real a partir de data/parts.json e exporta public/models/opala.glb.
+
+Uso:  blender -b -P blender/gerar_pecas.py        (Blender 5.x)
+
+A geometria de cada gerador é escrita no referencial LOCAL DO APP (mm; y é o eixo dos
+cilindros, igual a `geo`) e só é convertida para o Blender na criação da malha:
+    blender = (x, -z, y) / 1000
+A exportação glTF com +Y up desfaz essa troca, então o node no .glb volta a ter
+posição = geo.pos (em m) e rotação = geo.rot.
+"""
+import json
+import math
+import re
+import sys
+import time
+import urllib.request
+import zipfile
+from pathlib import Path
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.geometry import tessellate_polygon
+
+RAIZ = Path(__file__).resolve().parent.parent
+PARTS = RAIZ / "data" / "parts.json"
+SAIDA = RAIZ / "public" / "models" / "opala.glb"
+TEXTURAS = RAIZ / "blender" / "textures"
+ARQUIVO_GLB = SAIDA.name
+
+# ---------------------------------------------------------------- materiais
+
+# Texturas CC0 1K do ambientCG. cor: None = cor chapada `tom`; senão a textura de cor × `tom`.
+# rug: None = usa a textura de rugosidade; número = rugosidade constante.
+MATERIAIS = {
+    "ferro_fundido": dict(asset="Metal052C", cor=True, tom=(0.16, 0.155, 0.15), metal=0.75, rug=None, normal=0.8),
+    "aco_pintado_preto": dict(asset="Metal027", cor=True, tom=(0.8, 0.8, 0.8), metal=0.3, rug=None, normal=0.5),
+    "aco_zincado": dict(asset="Metal032", cor=True, tom=(1.0, 1.0, 1.0), metal=0.9, rug=None, normal=0.5),
+    "borracha": dict(asset="Rubber004", cor=False, tom=(0.012, 0.012, 0.013), metal=0.0, rug=None, normal=0.4),
+    "aluminio": dict(asset="Metal050A", cor=True, tom=(0.75, 0.76, 0.77), metal=0.9, rug=0.42, normal=0.6),
+    "pintura_preta_metalica": dict(asset="Metal029", cor=False, tom=(0.012, 0.013, 0.016), metal=0.6, rug=None, normal=0.15),
+    "cromado": dict(asset="Metal049A", cor=True, tom=(1.0, 1.0, 1.0), metal=1.0, rug=None, normal=0.2),
+}
+
+# Material principal: primeiro por peça (id sem sufixo _e/_d ou id completo), senão por sistema.
+MATERIAL_SISTEMA = {
+    "estrutura": "aco_pintado_preto",
+    "susp_diant": "aco_pintado_preto",
+    "direcao": "aco_pintado_preto",
+    "susp_tras": "aco_pintado_preto",
+    "eixo_traseiro": "ferro_fundido",
+    "freios": "ferro_fundido",
+    "motor": "ferro_fundido",
+    "transmissao": "aluminio",
+    "escapamento": "aco_zincado",
+    "rodas": "aco_zincado",
+}
+MATERIAL_PECA = {
+    "monobloco": "pintura_preta_metalica",
+    "tanque": "aco_zincado",
+    "pivo_inf": "aco_zincado",
+    "pivo_sup": "aco_zincado",
+    "ponta_eixo": "ferro_fundido",
+    "limitador": "borracha",
+    "volante": "borracha",
+    "braco_pitman": "ferro_fundido",
+    "semi_arvore": "aco_zincado",
+    "tampa_diferencial": "aco_pintado_preto",
+    "pinca": "aco_zincado",
+    "cilindro_roda_tras": "aluminio",
+    "cilindro_mestre": "aluminio",
+    "servo_freio": "aco_pintado_preto",
+    "cabo_freio_estac": "aco_zincado",
+    "tampa_valvulas": "aco_pintado_preto",
+    "carter": "aco_pintado_preto",
+    "virabrequim": "aco_zincado",
+    "ventilador": "aco_pintado_preto",
+    "radiador": "aco_pintado_preto",
+    "carburador": "aluminio",
+    "filtro_ar": "aco_pintado_preto",
+    "distribuidor": "aluminio",
+    "bomba_combustivel": "aluminio",
+    "bomba_agua": "aluminio",
+    "alternador": "aluminio",
+    "motor_partida": "aco_pintado_preto",
+    "bateria": "borracha",
+    "alavanca_cambio": "cromado",
+    "cardan": "aco_pintado_preto",
+    "coletor_admissao": "aluminio",
+    "coletor_escape": "ferro_fundido",
+}
+
+TILE_MM = 250.0  # lado de uma repetição de textura
+
+
+def arquivos_textura(asset):
+    """Baixa (uma vez) o zip 1K-JPG do ambientCG e devolve os mapas usados."""
+    pasta = TEXTURAS / asset
+    mapas = {k: pasta / f"{asset}_1K-JPG_{k}.jpg" for k in ("Color", "Roughness", "NormalGL")}
+    if not all(m.is_file() for m in mapas.values()):
+        pasta.mkdir(parents=True, exist_ok=True)
+        zpath = pasta / f"{asset}.zip"
+        url = f"https://ambientcg.com/get?file={asset}_1K-JPG.zip"
+        print(f"[texturas] baixando {url}")
+        req = urllib.request.Request(url, headers={"User-Agent": "gerar-pecas/1.0"})
+        for tentativa in range(1, 5):
+            try:
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    zpath.write_bytes(r.read())
+                break
+            except OSError as e:
+                if tentativa == 4:
+                    raise
+                print(f"[texturas] falhou ({e}); tentativa {tentativa + 1}/4")
+                time.sleep(3 * tentativa)
+        with zipfile.ZipFile(zpath) as z:
+            for destino in mapas.values():  # extrai só os nomes esperados
+                destino.write_bytes(z.read(destino.name))
+        zpath.unlink()
+    return mapas
+
+
+def criar_material(nome):
+    cfg = MATERIAIS[nome]
+    mapas = arquivos_textura(cfg["asset"])
+    mat = bpy.data.materials.new(nome)
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+
+    def imagem(mapa, dados):
+        no = nt.nodes.new("ShaderNodeTexImage")
+        no.image = bpy.data.images.load(str(mapas[mapa]), check_existing=True)
+        if dados:
+            no.image.colorspace_settings.name = "Non-Color"
+        return no
+
+    tom = (*cfg["tom"], 1.0)
+    if cfg["cor"]:
+        tex = imagem("Color", False)
+        if cfg["tom"] == (1.0, 1.0, 1.0):
+            nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        else:
+            mix = nt.nodes.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.blend_type = "MULTIPLY"
+            ent = [s for s in mix.inputs if s.type == "RGBA"]
+            mix.inputs[0].default_value = 1.0
+            nt.links.new(tex.outputs["Color"], ent[0])
+            ent[1].default_value = tom
+            saida = next(s for s in mix.outputs if s.type == "RGBA")
+            nt.links.new(saida, bsdf.inputs["Base Color"])
+    else:
+        bsdf.inputs["Base Color"].default_value = tom
+    bsdf.inputs["Metallic"].default_value = cfg["metal"]
+    if cfg["rug"] is None:
+        nt.links.new(imagem("Roughness", True).outputs["Color"], bsdf.inputs["Roughness"])
+    else:
+        bsdf.inputs["Roughness"].default_value = cfg["rug"]
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.inputs["Strength"].default_value = cfg["normal"]
+    nt.links.new(imagem("NormalGL", True).outputs["Color"], nm.inputs["Color"])
+    nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+# ---------------------------------------------------------------- malha (mm, referencial local do app)
+
+X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+# base (u, eixo, v) com mão direita para cada eixo de revolução/extrusão
+BASES = {"x": (Y, X, -Z), "y": (X, Y, Z), "z": (X, Z, -Y)}
+
+
+def V(*a):
+    return Vector(a)
+
+
+class Malha:
+    def __init__(self):
+        self.verts = []
+        self.faces = []  # (indices, material)
+
+    def add(self, verts, faces, mat):
+        n = len(self.verts)
+        self.verts += [Vector(v) for v in verts]
+        self.faces += [([n + i for i in f], mat) for f in faces]
+
+    def grade(self, aneis, mat, fechar_u=True, fechar_v=False, tampas=False):
+        """Liga anéis de mesmo tamanho. fechar_u: cada anel é fechado; fechar_v: último liga no primeiro."""
+        nu, nv = len(aneis[0]), len(aneis)
+        verts = [p for a in aneis for p in a]
+        faces = []
+        for j in range(nv if fechar_v else nv - 1):
+            k = (j + 1) % nv
+            for i in range(nu if fechar_u else nu - 1):
+                m = (i + 1) % nu
+                faces.append((j * nu + i, j * nu + m, k * nu + m, k * nu + i))
+        if tampas and not fechar_v:
+            faces.append(tuple(range(nu))[::-1])
+            faces.append(tuple((nv - 1) * nu + i for i in range(nu)))
+        self.add(verts, faces, mat)
+
+    def revolver(self, perfil, mat, seg=32, eixo="y", centro=(0, 0, 0), raio_fn=None, fechado=True):
+        """Revolve o perfil [(raio, altura)] em torno do eixo. raio_fn(seg_i, ponto_j, r) deforma o raio."""
+        u, a, v = BASES[eixo]
+        c = Vector(centro)
+        aneis = []
+        for j, (r, h) in enumerate(perfil):
+            anel = []
+            for i in range(seg):
+                t = 2 * math.pi * i / seg
+                rr = raio_fn(i, j, r) if raio_fn else r
+                anel.append(c + a * h + (u * math.cos(t) + v * math.sin(t)) * rr)
+            aneis.append(anel)
+        self.grade(aneis, mat, fechar_v=fechado)
+
+    def cilindro(self, r, h0, h1, mat, eixo="y", centro=(0, 0, 0), seg=24, chanfro=1.5):
+        b = min(chanfro, r * 0.2, abs(h1 - h0) * 0.2)
+        perfil = [(r - b, h0), (r, h0 + b), (r, h1 - b), (r - b, h1)]
+        u, a, v = BASES[eixo]
+        c = Vector(centro)
+        aneis = [[c + a * h + (u * math.cos(2 * math.pi * i / seg) + v * math.sin(2 * math.pi * i / seg)) * rr
+                  for i in range(seg)] for rr, h in perfil]
+        self.grade(aneis, mat, tampas=True)
+
+    def anel(self, ri, ro, h0, h1, mat, eixo="y", centro=(0, 0, 0), seg=32):
+        self.revolver([(ri, h0), (ro, h0), (ro, h1), (ri, h1)], mat, seg, eixo, centro)
+
+    def caixa(self, dim, centro, mat, bevel=3.0, matriz=None):
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=Vector(dim), verts=bm.verts)
+        b = min(bevel, min(dim) * 0.3)
+        if b > 0:
+            bmesh.ops.bevel(bm, geom=list(bm.edges), offset=b, segments=1, affect="EDGES", profile=0.5)
+        bm.verts.index_update()
+        m = matriz or Matrix.Identity(3)
+        c = Vector(centro)
+        self.add([c + m @ v.co for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces], mat)
+        bm.free()
+
+    def placa(self, contorno, furos, h0, h1, mat, eixo="y", centro=(0, 0, 0)):
+        """Chapa extrudada ao longo do eixo; contorno e furos são listas de (u, v)."""
+        u, a, v = BASES[eixo]
+        c = Vector(centro)
+        lacos = [contorno, *furos]
+        plano = [p for laco in lacos for p in laco]
+        tris = tessellate_polygon([[Vector((p[0], p[1], 0)) for p in laco] for laco in lacos])
+        n = len(plano)
+        verts = [c + u * p[0] + v * p[1] + a * h for h in (h0, h1) for p in plano]
+        faces = [tuple(t) for t in tris] + [tuple(n + i for i in t) for t in tris]
+        ini = 0
+        for laco in lacos:
+            k = len(laco)
+            for i in range(k):
+                p, q = ini + i, ini + (i + 1) % k
+                faces.append((p, q, n + q, n + p))
+            ini += k
+        self.add(verts, faces, mat)
+
+    def tubo(self, pontos, r, mat, seg=12, fechado=False, secao=None):
+        """Varre um círculo (ou elipse secao=(ra, rb)) ao longo da curva, com transporte paralelo."""
+        pts = [Vector(p) for p in pontos]
+        n = len(pts)
+        tang = []
+        for i in range(n):
+            ant = pts[(i - 1) % n] if (fechado or i > 0) else pts[i]
+            pro = pts[(i + 1) % n] if (fechado or i < n - 1) else pts[i]
+            tang.append((pro - ant).normalized())
+        ref = Y if abs(tang[0].dot(Y)) < 0.9 else X
+        normal = (ref - tang[0] * ref.dot(tang[0])).normalized()
+        ra, rb = secao or (r, r)
+        aneis = []
+        for i in range(n):
+            if i:
+                normal = tang[i - 1].rotation_difference(tang[i]) @ normal
+                normal = (normal - tang[i] * normal.dot(tang[i])).normalized()
+            bi = tang[i].cross(normal)
+            aneis.append([pts[i] + normal * (ra * math.cos(2 * math.pi * k / seg))
+                          + bi * (rb * math.sin(2 * math.pi * k / seg)) for k in range(seg)])
+        self.grade(aneis, mat, fechar_v=fechado, tampas=not fechado)
+
+
+def circulo(r, n=32, cu=0.0, cv=0.0):
+    return [(cu + r * math.cos(2 * math.pi * i / n), cv + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def furos_em_circulo(qtd, raio_pcd, raio_furo, fase=0.0, n=12):
+    return [circulo(raio_furo, n, raio_pcd * math.cos(fase + 2 * math.pi * i / qtd),
+                    raio_pcd * math.sin(fase + 2 * math.pi * i / qtd)) for i in range(qtd)]
+
+
+def arredondar(pontos, raio, passos=8):
+    """Polilinha com os cantos arredondados (bezier quadrática)."""
+    pts = [Vector(p) for p in pontos]
+    out = [pts[0]]
+    for a, b, c in zip(pts, pts[1:], pts[2:]):
+        d = min(raio, (a - b).length * 0.5, (c - b).length * 0.5)
+        p0, p2 = b + (a - b).normalized() * d, b + (c - b).normalized() * d
+        for i in range(passos + 1):
+            t = i / passos
+            out.append(p0 * (1 - t) ** 2 + b * 2 * t * (1 - t) + p2 * t ** 2)
+    out.append(pts[-1])
+    limpo = [out[0]]
+    for p in out[1:]:
+        if (p - limpo[-1]).length > 0.01:
+            limpo.append(p)
+    return limpo
+
+
+# ---------------------------------------------------------------- geradores
+# Assinatura: gerador(malha, geo, mat, contexto). Em peças "_e" com rot [90,0,0]
+# o lado de fora do carro é o -y local.
+
+def mola(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    fio, espiras = r * 0.18, 7
+    raio, alt = r - fio, h - 2 * fio
+    n = espiras * 28
+    pts = [V(raio * math.cos(2 * math.pi * espiras * i / n), -alt / 2 + alt * i / n,
+             -raio * math.sin(2 * math.pi * espiras * i / n)) for i in range(n + 1)]
+    m.tubo(pts, fio, mat, seg=10)
+
+
+def amortecedor(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    olhal = r * 0.95
+    base, topo = -h / 2 + olhal, h / 2 - olhal
+    meio = h * 0.06
+    m.cilindro(r, base + olhal * 0.6, meio, mat)
+    m.cilindro(r * 0.75, meio, meio + 10, mat)
+    m.cilindro(r * 0.36, meio, topo - olhal * 0.6, "cromado", seg=16)
+    m.cilindro(r * 0.6, topo - olhal - 14, topo - olhal * 0.6, mat)
+    for y in (base, topo):
+        pts = [V(0, y + olhal * 0.7 * math.sin(2 * math.pi * i / 20), olhal * 0.7 * math.cos(2 * math.pi * i / 20))
+               for i in range(20)]
+        m.tubo(pts, olhal * 0.28, mat, seg=8, fechado=True)
+        m.anel(olhal * 0.2, olhal * 0.48, -r * 0.65, r * 0.65, "borracha", "x", (0, y, 0), 14)
+
+
+def disco(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    ri, face = r * 0.56, h * 0.3
+    m.anel(ri, r, -h / 2, -h / 2 + face, mat, seg=48)
+    m.anel(ri, r, h / 2 - face, h / 2, mat, seg=48)
+    for i in range(24):  # aletas de ventilação entre as duas faces
+        t = 2 * math.pi * i / 24
+        rm = (ri + r * 0.95) / 2
+        m.caixa((r * 0.95 - ri, h - 2 * face + 1, 5), (rm * math.cos(t), 0, rm * math.sin(t)), mat, 0,
+                Matrix.Rotation(-t, 3, "Y"))
+    # cubo (chapéu) para fora, com furo central e 5 furos
+    topo = -h / 2 - 34
+    m.anel(r * 0.50, ri + 3, -h / 2, -h / 2 + face, mat, seg=48)
+    m.anel(r * 0.46, r * 0.52, topo, -h / 2 + 2, mat, seg=48)
+    m.placa(circulo(r * 0.52, 48), [circulo(24, 24), *furos_em_circulo(5, 60.3, 7)], topo - 8, topo, mat)
+    m.anel(24, 33, topo - 22, topo - 6, "aco_zincado", seg=24)
+
+
+def tambor(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    corpo = r * 0.92
+    m.anel(corpo - 9, corpo, -h / 2 + 8, h / 2, mat, seg=48)
+    for k in range(4):  # aletas
+        y = -h / 2 + 14 + k * (h - 22) / 3
+        m.anel(corpo - 1, r, y - 2.5, y + 2.5, mat, seg=48)
+    m.placa(circulo(corpo, 48), [circulo(28, 24), *furos_em_circulo(5, 60.3, 7)], -h / 2, -h / 2 + 9, mat)
+    m.anel(28, 42, -h / 2 - 14, -h / 2 + 2, "aco_zincado", seg=24)
+
+
+def pinca(m, geo, mat, ctx):
+    dx, dy, dz = geo["dim"]
+    lado = dz * 0.3
+    for s in (-1, 1):
+        m.caixa((dx, dy, lado), (0, 0, s * (dz - lado) / 2), mat, 9)
+    m.caixa((dx * 0.92, dy * 0.24, dz * 0.9), (0, dy * 0.37, 0), mat, 9)
+    m.cilindro(dy * 0.23, dz / 2 - 3, dz / 2 + 7, mat, "z", (0, -6, 0))  # tampa do pistão
+    for s in (-1, 1):  # 2 parafusos, face de dentro
+        c = (s * dx * 0.3, dy * 0.28, 0)
+        m.cilindro(9.5, dz / 2 - 1, dz / 2 + 3, "aco_zincado", "z", c, 16, 0.8)
+        m.cilindro(7.5, dz / 2 + 3, dz / 2 + 12, "ferro_fundido", "z", c, 6, 0.8)
+
+
+def roda(m, geo, mat, ctx):
+    """Aro de aço 6Jx14 + pneu 195/70 R14. y local negativo = face externa (lado esquerdo)."""
+    r, w = geo["r"], geo["h"]
+    k = r / 314.0
+    aro, meia = 177.8 * k, 76.2 * k  # 14" de diâmetro, 6" de tala
+    meia_p = w / 2
+    # pneu: perfil de meia seção (raio, y) de um talão ao outro, com 3 sulcos circunferenciais
+    lado = [(aro + 1, -meia + 2), (aro + 24 * k, -meia_p * 0.93), (r - 75 * k, -meia_p), (r - 30 * k, -meia_p * 0.94),
+            (r - 9 * k, -meia_p * 0.83), (r - 1.5 * k, -meia_p * 0.70)]
+    banda = [(r, -meia_p * 0.62)]
+    for c in (-0.34, 0.0, 0.34):
+        y = c * meia_p
+        banda += [(r, y - 6), (r - 8, y - 3.5), (r - 8, y + 3.5), (r, y + 6)]
+    banda.append((r, meia_p * 0.62))
+    perfil = lado + banda + [(a, -y) for a, y in reversed(lado)]
+    perfil += [(aro + 22 * k, meia_p * 0.74), (r - 28 * k, meia_p * 0.66),
+               (r - 28 * k, -meia_p * 0.66), (aro + 22 * k, -meia_p * 0.74)]
+
+    def sulcos(i, j, rr):  # sulcos transversais nos ombros
+        y = abs(perfil[j][1])
+        no_ombro = meia_p * 0.45 < y < meia_p * 0.86 and rr > r - 12 * k
+        return rr - 7 * k if no_ombro and i % 4 == 0 else rr
+
+    m.revolver(perfil, "borracha", seg=112, raio_fn=sulcos)
+    # aro: canal + flanges
+    ext = [(aro + 13 * k, -meia - 4), (aro + 11 * k, -meia), (aro, -meia + 3), (aro, -meia + 20),
+           (aro - 20 * k, -meia + 36), (aro - 20 * k, meia - 62), (aro, meia - 20), (aro, meia - 3),
+           (aro + 11 * k, meia), (aro + 13 * k, meia + 4)]
+    interno = [(a - 5, y) for a, y in reversed(ext)]
+    m.revolver(ext + interno, mat, seg=48)
+    # disco central com 5 furos de fixação e 8 janelas de ventilação
+    m.placa(circulo(aro - 23 * k, 48),
+            [circulo(34, 24), *furos_em_circulo(5, 60.3, 7.5), *furos_em_circulo(8, 108 * k, 17 * k, math.pi / 8, 16)],
+            2, 11, mat)
+    m.anel(aro * 0.74, aro - 22 * k, -5, 4, mat, seg=48)
+    for i in range(5):  # porcas
+        t = 2 * math.pi * i / 5
+        m.cilindro(10, -11, 3, "cromado", "y", (60.3 * math.cos(t), 0, 60.3 * math.sin(t)), 6)
+    m.revolver([(0, -34), (20, -32), (34, -24), (40, -8), (40, 3), (0, 3)], "cromado", seg=32, fechado=False)
+
+
+def cardan(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    ponta = 105
+    m.cilindro(r * 0.9, -h / 2 + ponta, h / 2 - ponta, mat, seg=28)
+    for s in (-1, 1):
+        def y(d):  # distância a partir da ponta
+            return s * (h / 2 - d)
+
+        def cil(raio, d0, d1, material, seg=24):
+            a, b = sorted((y(d0), y(d1)))
+            m.cilindro(raio, a, b, material, seg=seg)
+
+        cil(r * 1.35, 0, 14, "aco_zincado", 32)  # flange
+        for i in range(4):
+            t = math.pi / 4 + i * math.pi / 2
+            m.cilindro(5.5, y(18) - 4, y(18) + 4, "ferro_fundido", "y",
+                       (r * 1.05 * math.cos(t), 0, r * 1.05 * math.sin(t)), 6)
+        cil(r * 0.55, 14, 28, mat)
+        for q in (-1, 1):  # garfos: um par na flange (±x), outro no tubo (±z)
+            m.caixa((13, 56, 30), (q * r * 0.82, y(46), 0), "ferro_fundido", 4)
+            m.caixa((30, 56, 13), (0, y(78), q * r * 0.82), "ferro_fundido", 4)
+        m.cilindro(9, -r * 0.98, r * 0.98, "aco_zincado", "x", (0, y(62), 0), 14)  # cruzeta
+        m.cilindro(9, -r * 0.98, r * 0.98, "aco_zincado", "z", (0, y(62), 0), 14)
+        m.cilindro(15, -15, 15, "aco_zincado", "x", (0, y(62), 0), 12)
+        cil(r, 96, ponta + 6, mat)
+
+
+def viga_u(m, a, b, largura, altura, mat, parede=4.5):
+    """Perfil em U (alma em cima, duas abas) de a até b, no plano horizontal."""
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    comp = d.length
+    ex = d / comp
+    ez = ex.cross(Y).normalized()
+    rot = Matrix((ex, Y, ez)).transposed()
+    meio = (a + b) / 2
+    m.caixa((comp, parede, largura), meio + Y * (altura - parede) / 2, mat, 1.5, rot)
+    for s in (-1, 1):
+        m.caixa((comp, altura, parede), meio + ez * s * (largura - parede) / 2, mat, 1.5, rot)
+
+
+def bucha(m, centro, eixo, raio, comp, mat):
+    m.anel(raio * 0.82, raio * 1.12, -comp * 0.42, comp * 0.42, mat, eixo, centro, 20)
+    m.anel(raio * 0.38, raio * 0.82, -comp * 0.47, comp * 0.47, "borracha", eixo, centro, 20)
+    m.anel(raio * 0.2, raio * 0.38, -comp / 2, comp / 2, "aco_zincado", eixo, centro, 14)
+
+
+def bandeja(m, geo, mat, ctx):
+    """Braço triangular: 2 buchas do lado de dentro (+z local no lado esquerdo) e ponta do pivô fora."""
+    dx, dy, dz = geo["dim"]
+    rb = dy * 0.45
+    zb = dz / 2 - rb * 1.12
+    xb = dx / 2 - 32
+    ponta = V(0, 0, -dz / 2 + 28)
+    for s in (-1, 1):
+        c = V(s * xb, 0, zb)
+        bucha(m, c, "x", rb, 60, mat)
+        ini = c + (ponta - c).normalized() * rb * 0.9
+        viga_u(m, ini, ponta, min(48, dx * 0.18), dy * 0.8, mat)
+    viga_u(m, (-xb * 0.55, 0, zb * 0.3), (xb * 0.55, 0, zb * 0.3), 34, dy * 0.55, mat)
+    m.anel(19, 34, -dy * 0.4, dy * 0.4, mat, "y", ponta, 24)
+
+
+def braco_controle(m, geo, mat, ctx):
+    dx, dy, dz = geo["dim"]
+    rb = dy * 0.46
+    xb = dx / 2 - rb * 1.12
+    for s in (-1, 1):
+        bucha(m, (s * xb, 0, 0), "z", rb, dz * 1.1, mat)
+    viga_u(m, (-xb + rb, 0, 0), (xb - rb, 0, 0), dz * 0.85, dy * 0.82, mat)
+
+
+def barra_estabilizadora(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    m_ = h / 2
+    pts = arredondar([(-185, -m_ + r, 0), (-120, -m_ + 25, 0), (0, -m_ + 120, 0),
+                      (0, m_ - 120, 0), (-120, m_ - 25, 0), (-185, m_ - r, 0)], 75)
+    m.tubo(pts, r, mat, seg=12)
+    for s in (-1, 1):
+        m.anel(5, r * 1.8, -r * 0.7, r * 0.7, mat, "z", (-190, s * (m_ - r), 0), 18)
+        m.anel(r, r * 2.1, -20, 20, "borracha", "y", (0, s * h * 0.27, 0), 18)
+
+
+def carcaca_eixo(m, geo, mat, ctx):
+    """Tubos + bojo central (boca da frente aberta para ver o diferencial) + flange da tampa atrás."""
+    r, h = geo["r"], geo["h"]
+    for s in (-1, 1):
+        a, b = sorted((s * 150, s * h / 2))
+        m.cilindro(r, a, b, mat, seg=28)
+        a, b = sorted((s * 150, s * 215))
+        m.cilindro(r * 1.28, a, b, mat, seg=28, chanfro=8)
+        a, b = sorted((s * (h / 2 - 14), s * h / 2))
+        m.cilindro(r * 1.6, a, b, mat, seg=28)
+    # (x, raio) — eixo local x = frente do carro
+    casca = [(-142, 134), (-112, 154), (-62, 171), (0, 177), (55, 167), (98, 140), (120, 112)]
+    perfil = [(rr, x) for x, rr in casca] + [(rr - 8, x) for x, rr in reversed(casca)]
+    m.revolver(perfil, mat, seg=40, eixo="x")
+    m.anel(104, 126, 116, 130, mat, "x", seg=40)
+    m.placa(circulo(147, 40), [circulo(122, 40), *furos_em_circulo(10, 135, 4.5, 0.3, 8)], -150, -140, mat, "x")
+
+
+def tampa(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]  # y local positivo = traseira
+    m.cilindro(r, -h / 2, -h / 2 + 5, mat, seg=40)
+    m.revolver([(r * 0.82, -h / 2 + 4), (r * 0.74, 1), (r * 0.55, h * 0.45), (r * 0.25, h * 0.85),
+                (0, h * 0.95)], mat, seg=40, fechado=False)
+    for i in range(10):
+        t = 0.3 + 2 * math.pi * i / 10
+        m.cilindro(6.5, -h / 2 + 5, -h / 2 + 11, "aco_zincado", "y",
+                   (r * 0.91 * math.cos(t), 0, r * 0.91 * math.sin(t)), 6, 0.8)
+    m.cilindro(12, h * 0.6, h * 1.2, "aco_zincado", "y", (r * 0.4, 0, 0), 6)  # bujão
+
+
+def semi_arvore(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    m.cilindro(r, -h / 2 + 12, h / 2 - 55, mat, seg=20)
+    m.cilindro(r * 1.5, -h / 2 + 12, -h / 2 + 40, mat, chanfro=6)
+    m.placa(circulo(r * 4.1, 40), furos_em_circulo(5, 60.3, 6), -h / 2, -h / 2 + 12, mat)
+    for i in range(5):  # prisioneiros
+        t = 2 * math.pi * i / 5
+        m.cilindro(5.5, -h / 2 - 22, -h / 2 + 18, "ferro_fundido", "y",
+                   (60.3 * math.cos(t), 0, 60.3 * math.sin(t)), 10)
+    perfil = [(0.5, h / 2 - 56), (r * 1.05, h / 2 - 56), (r * 1.05, h / 2), (0.5, h / 2)]
+    m.revolver(perfil, mat, seg=40, raio_fn=lambda i, j, rr: rr * 0.88 if j in (1, 2) and i % 2 else rr)
+
+
+def local_de(ctx, geo, p_app):
+    """Ponto no referencial do carro (mm) → referencial local da peça."""
+    return rot_app(geo).transposed() @ (Vector(p_app) - Vector(geo["pos"]))
+
+
+def extremos_silenciador(ctx):
+    g = ctx["pecas"]["silenciador"]["geo"]
+    x, y, z = g["pos"]
+    return V(x + g["h"] / 2, y, z), V(x - g["h"] / 2, y, z)
+
+
+def tubo_escape_dianteiro(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    x, y, z = geo["pos"]
+    ent, _ = extremos_silenciador(ctx)
+    ini = x + h / 2
+    pts = [(ini, 650, z), (ini - 60, 520, z), (ini - 190, y, z), (x - h / 2 + 150, y, z),
+           (x - h / 2 - 120, y, ent.z), (ent.x - 25, ent.y, ent.z)]
+    curva = arredondar([local_de(ctx, geo, p) for p in pts], 140)
+    m.tubo(curva, r, mat, seg=14)
+    m.tubo([curva[0], curva[0] + (curva[1] - curva[0]).normalized() * 16], r * 1.7, "ferro_fundido", seg=20)
+
+
+def silenciador(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]  # eixo y local; x local = altura, z local = largura
+    est = [(-h / 2, 0.38), (-h / 2 + 18, 0.78), (-h / 2 + 50, 1.0), (h / 2 - 50, 1.0),
+           (h / 2 - 18, 0.78), (h / 2, 0.38)]
+    ra, rb = r * 0.75, r * 1.3
+    aneis = [[V(ra * s * math.cos(2 * math.pi * i / 36), y, -rb * s * math.sin(2 * math.pi * i / 36))
+              for i in range(36)] for y, s in est]
+    m.grade(aneis, mat, tampas=True)
+    for y in (-h / 2 + 60, h / 2 - 60):  # frisos
+        m.tubo([V(ra * math.cos(2 * math.pi * i / 36), y, rb * math.sin(2 * math.pi * i / 36)) for i in range(36)],
+               4, mat, seg=6, fechado=True)
+    for s in (-1, 1):
+        m.tubo([(0, s * (h / 2 - 12), 0), (0, s * (h / 2 + 35), 0)], 33, mat, seg=18)
+
+
+def ponteira(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    x, y, z = geo["pos"]
+    _, sai = extremos_silenciador(ctx)
+    fim = x - h / 2
+    alto = 450  # passa por cima do eixo traseiro
+    pts = [(sai.x + 25, sai.y, sai.z), (sai.x - 90, sai.y, sai.z), (-1250, alto, sai.z + 30),
+           (-1450, alto, sai.z + 60), (-1680, y, z), (fim, y, z)]
+    curva = arredondar([local_de(ctx, geo, p) for p in pts], 110)
+    m.tubo(curva, r, mat, seg=14)
+    d = (curva[-1] - curva[-2]).normalized()
+    m.tubo([curva[-1] - d * 110, curva[-1] + d * 6], r * 1.22, "cromado", seg=20)
+
+
+def ventilador(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    cubo = r * 0.24
+    m.cilindro(cubo, -h * 0.25, h * 0.3, mat, seg=32, chanfro=6)
+    m.cilindro(cubo * 0.4, -h * 0.45, -h * 0.25, "aco_zincado", seg=20)
+    for pa in range(6):
+        base = 2 * math.pi * pa / 6
+        faces = ([], [])
+        for j in range(7):
+            f = j / 6
+            raio = cubo * 0.9 + (r - cubo * 0.9) * f
+            larg = r * (0.24 + 0.20 * math.sin(math.pi * min(f * 0.8, 1)))
+            passo = math.radians(34 - 16 * f)
+            for i in range(5):
+                s = i / 4 - 0.5
+                t = base + s * larg * math.cos(passo) / raio
+                y = s * min(larg * math.sin(passo), h * 0.85)
+                for lado, esp in enumerate((-1.6, 1.6)):
+                    faces[lado].append(V(raio * math.cos(t), y + esp, -raio * math.sin(t)))
+        n = 35
+        fs = []
+        for j in range(6):
+            for i in range(4):
+                a = j * 5 + i
+                for o in (0, n):
+                    fs.append((o + a, o + a + 1, o + a + 6, o + a + 5))
+        borda = [*range(5), *range(9, 35, 5), *range(33, 29, -1), *range(25, 0, -5)]
+        for a, b in zip(borda, borda[1:] + borda[:1]):
+            fs.append((a, b, n + b, n + a))
+        m.add(faces[0] + faces[1], fs, mat)
+
+
+def polia(m, r, y0, y1, mat, centro=(0, 0, 0)):
+    """Polia com canal em V, eixo y."""
+    w = y1 - y0
+    perfil = [(r * 0.2, y0), (r, y0), (r, y0 + w * 0.2), (r * 0.76, y0 + w * 0.5), (r, y0 + w * 0.8),
+              (r, y1), (r * 0.2, y1)]
+    m.revolver(perfil, mat, seg=36, centro=centro)
+    c = Vector(centro)
+    m.cilindro(r * 0.24, y0 - 6, y1 + 6, "ferro_fundido", "y", c, 6)
+
+
+def bomba_agua(m, geo, mat, ctx):  # frente = -y local
+    r, h = geo["r"], geo["h"]
+    polia(m, r, -h / 2, -h / 2 + 28, "aco_pintado_preto")
+    m.cilindro(r * 0.28, -h / 2 + 26, -h / 2 + 46, "aco_zincado")
+    m.cilindro(r * 0.72, -h / 2 + 44, h / 2, mat, seg=32, chanfro=9)
+    m.tubo(arredondar([(0, h * 0.28, 0), (-r * 0.75, h * 0.28, r * 0.35), (-r, -2, r * 0.5)], 20),
+           17, mat, seg=14)
+
+
+def alternador(m, geo, mat, ctx):  # frente = -y local
+    r, h = geo["r"], geo["h"]
+    polia(m, r * 0.55, -h / 2, -h / 2 + 24, "aco_zincado")
+    m.cilindro(r * 0.16, -h / 2 + 22, -h / 2 + 34, "aco_zincado")
+    ini = -h / 2 + 32
+    m.cilindro(r, ini, ini + 30, mat, seg=32, chanfro=8)
+    m.cilindro(r * 0.88, ini + 30, h / 2 - 30, "ferro_fundido", seg=32)
+    m.cilindro(r * 0.96, h / 2 - 30, h / 2, mat, seg=32, chanfro=10)
+    for i in range(18):
+        t = 2 * math.pi * i / 18
+        m.caixa((6, h / 2 - 30 - ini - 30, 5), (r * 0.9 * math.cos(t), (ini + h / 2) / 2, r * 0.9 * math.sin(t)),
+                mat, 1, Matrix.Rotation(-t, 3, "Y"))
+
+
+def volante_motor(m, geo, mat, ctx):
+    r, h = geo["r"], geo["h"]
+    corpo = r * 0.915
+    m.placa(circulo(corpo, 64), [circulo(24, 24), *furos_em_circulo(6, 52, 6),
+                                 *furos_em_circulo(4, r * 0.56, 13, math.pi / 4)], -h * 0.22, h * 0.22, mat)
+    m.anel(corpo * 0.74, corpo, -h * 0.5, h * 0.5, mat, seg=64)
+    m.anel(24, 70, -h * 0.4, h * 0.4, mat, seg=36)
+    perfil = [(corpo - 2, -h * 0.3), (r, -h * 0.3), (r, h * 0.1), (corpo - 2, h * 0.1)]
+    m.revolver(perfil, "aco_zincado", seg=240,  # cremalheira simplificada (80 dentes)
+               raio_fn=lambda i, j, rr: rr - 7 if j in (1, 2) and i % 3 == 2 else rr)
+
+
+def primitivo(m, geo, mat, ctx):
+    t = geo["tipo"]
+    if t == "box":
+        m.caixa(geo["dim"], (0, 0, 0), mat, min(14.0, min(geo["dim"]) * 0.18))
+    elif t == "cyl":
+        r, h = geo["r"], geo["h"]
+        m.cilindro(r, -h / 2, h / 2, mat, seg=32, chanfro=min(6.0, r * 0.2))
+    else:
+        r = geo["r"]
+        perfil = [(max(r * math.cos(a), 0.0), r * math.sin(a))
+                  for a in (-math.pi / 2 + math.pi * j / 16 for j in range(17))]
+        m.revolver(perfil, mat, seg=28, fechado=False)
+
+
+# (regex sobre o id, gerador). Sem correspondência → primitivo de geo com bevel.
+GERADORES = [
+    (r"^mola_", mola),
+    (r"^amort_", amortecedor),
+    (r"^disco_", disco),
+    (r"^tambor_", tambor),
+    (r"^pinca_", pinca),
+    (r"^roda_", roda),
+    (r"^cardan$", cardan),
+    (r"^bandeja_", bandeja),
+    (r"^braco_ctrl_", braco_controle),
+    (r"^barra_estab_", barra_estabilizadora),
+    (r"^carcaca_eixo$", carcaca_eixo),
+    (r"^tampa_diferencial$", tampa),
+    (r"^semi_arvore_", semi_arvore),
+    (r"^tubo_escape_diant$", tubo_escape_dianteiro),
+    (r"^silenciador$", silenciador),
+    (r"^ponteira$", ponteira),
+    (r"^ventilador$", ventilador),
+    (r"^bomba_agua$", bomba_agua),  # corpo + polia
+    (r"^alternador$", alternador),  # corpo + polia
+    (r"^volante_motor$", volante_motor),
+]
+
+
+# ---------------------------------------------------------------- cena
+
+# app (x frente, y cima, z direita) → Blender (X frente, Y esquerda, Z cima)
+C = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
+ESPELHO = Matrix(((1, 0, 0), (0, -1, 0), (0, 0, 1)))  # Y do Blender
+
+
+def rot_app(geo):
+    """geo.rot (graus) com a ordem 'XYZ' do three.js: R = Rx·Ry·Rz."""
+    rx, ry, rz = (math.radians(a) for a in geo.get("rot", (0, 0, 0)))
+    return Matrix.Rotation(rx, 3, "X") @ Matrix.Rotation(ry, 3, "Y") @ Matrix.Rotation(rz, 3, "Z")
+
+
+def criar_malha(nome, malha, materiais):
+    nomes = sorted({mat for _, mat in malha.faces})
+    bm = bmesh.new()
+    verts = [bm.verts.new((C @ v) / 1000.0) for v in malha.verts]
+    for idx, mat in malha.faces:
+        f = bm.faces.new([verts[i] for i in idx])
+        f.material_index = nomes.index(mat)
+        f.smooth = True
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.normal_update()
+    uv = bm.loops.layers.uv.new("UVMap")
+    tile = TILE_MM / 1000.0
+    for f in bm.faces:  # projeção cúbica em escala real
+        n = f.normal
+        eixo = max(range(3), key=lambda i: abs(n[i]))
+        a, b = [i for i in range(3) if i != eixo]
+        for laco in f.loops:
+            laco[uv].uv = (laco.vert.co[a] / tile, laco.vert.co[b] / tile)
+    me = bpy.data.meshes.new(nome + "_mesh")
+    bm.to_mesh(me)
+    bm.free()
+    for n in nomes:
+        if n not in materiais:
+            materiais[n] = criar_material(n)
+        me.materials.append(materiais[n])
+    me.set_sharp_from_angle(angle=math.radians(38))
+    return me
+
+
+def criar_objeto(pid, me, pos_b, rot_b):
+    ob = bpy.data.objects.new(pid, me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.location = pos_b
+    ob.rotation_mode = "QUATERNION"
+    ob.rotation_quaternion = rot_b.to_quaternion()
+    assert ob.name == pid, f"nome de objeto alterado pelo Blender: {pid} -> {ob.name}"
+    return ob
+
+
+def espelhar_malha(me, nome):
+    novo = me.copy()
+    novo.name = nome + "_mesh"
+    bm = bmesh.new()
+    bm.from_mesh(novo)
+    for v in bm.verts:
+        v.co.y = -v.co.y
+    bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(novo)
+    bm.free()
+    return novo
+
+
+def main():
+    bruto = PARTS.read_bytes()
+    dados = json.loads(bruto.decode("utf-8-sig"))
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+    lista = [(s["id"], p) for s in dados["sistemas"] for p in s["pecas"]]
+    ctx = {"pecas": {p["id"]: p for _, p in lista}}
+    materiais = {}
+    total = 0
+    for sistema, p in lista:
+        pid, geo = p["id"], p["geo"]
+        if p.get("glb") and not p["glb"].startswith(ARQUIVO_GLB + "#"):
+            print(f"[pular] {pid}: usa modelo externo {p['glb']}")
+            continue
+        base = re.sub(r"_[ed]$", "", pid)
+        mat = MATERIAL_PECA.get(pid) or MATERIAL_PECA.get(base) or MATERIAL_SISTEMA[sistema]
+        gerador = next((g for padrao, g in GERADORES if re.search(padrao, pid)), primitivo)
+        malha = Malha()
+        gerador(malha, geo, mat, ctx)
+        me = criar_malha(pid, malha, materiais)
+        pos_b = (C @ Vector(geo["pos"])) / 1000.0
+        rot_b = C @ rot_app(geo) @ C.transposed()
+        criar_objeto(pid, me, pos_b, rot_b)
+        feitos = [pid]
+        if p.get("espelhar") is not False and pid.endswith("_e"):
+            outro = pid[:-2] + "_d"
+            criar_objeto(outro, espelhar_malha(me, outro), ESPELHO @ pos_b, ESPELHO @ rot_b @ ESPELHO)
+            feitos.append(outro)
+        total += len(feitos)
+        print(f"[peça] {', '.join(feitos)}: {gerador.__name__}, {len(me.polygons)} faces")
+        p["glb"] = f"{ARQUIVO_GLB}#{pid}"
+        p["glb_transform"] = "node"
+
+    SAIDA.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.export_scene.gltf(
+        filepath=str(SAIDA),
+        export_format="GLB",
+        export_yup=True,
+        export_image_format="JPEG",
+        export_image_quality=80,
+        export_jpeg_quality=80,
+        export_draco_mesh_compression_enable=True,
+        export_draco_mesh_compression_level=6,
+    )
+    cab = SAIDA.read_bytes()
+    gltf = json.loads(cab[20:20 + int.from_bytes(cab[12:16], "little")])
+    if "KHR_draco_mesh_compression" not in gltf.get("extensionsUsed", []):
+        sys.exit("ERRO: o .glb saiu sem compressão Draco")
+
+    texto = json.dumps(dados, ensure_ascii=False, indent=1)
+    if bruto.endswith(b"\n"):
+        texto += "\n"
+    if b"\r\n" in bruto:
+        texto = texto.replace("\n", "\r\n")
+    PARTS.write_bytes(texto.encode("utf-8"))
+    print(f"[ok] {total} objetos → {SAIDA} ({SAIDA.stat().st_size / 1e6:.1f} MB)")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        import traceback
+
+        traceback.print_exc()
+        sys.exit(1)

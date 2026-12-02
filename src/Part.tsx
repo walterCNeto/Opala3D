@@ -1,13 +1,21 @@
-import { Component, useMemo, type ReactNode } from 'react'
-import { Box3, Vector3, Euler, DoubleSide, FrontSide, type Mesh, type Material } from 'three'
+import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react'
+import { Box3, Vector3, Euler, DoubleSide, FrontSide, Mesh, type Material, type Object3D } from 'three'
 import { Outlines, useGLTF } from '@react-three/drei'
 import type { ThreeEvent } from '@react-three/fiber'
-import type { Peca } from './data'
+import { pecas, type Peca } from './data'
 import { MM, centroSistema, corDe, useClipping } from './scene'
 import { useStore } from './store'
 
 const RAD = Math.PI / 180
 const ID_CASCA = new Set(['monobloco', 'assoalho'])
+
+/** Decoder Draco servido localmente (public/draco), sem depender de CDN. */
+const DRACO = `${import.meta.env.BASE_URL}draco/`
+const urlModelo = (arquivo: string) => `${import.meta.env.BASE_URL}models/${arquivo}`
+
+// um download por arquivo: o useGLTF guarda em cache e todas as peças compartilham a mesma cena
+for (const arquivo of new Set(pecas.flatMap((p) => (p.glb ? [p.glb.split('#')[0]] : []))))
+  useGLTF.preload(urlModelo(arquivo), DRACO)
 
 function Forma({ geo }: { geo: Peca['geo'] }) {
   switch (geo.tipo) {
@@ -49,14 +57,14 @@ function Placeholder({ p, selecionada }: { p: Peca; selecionada: boolean }) {
         clippingPlanes={planos}
         side={casca ? DoubleSide : FrontSide}
       />
-      {selecionada && <Outlines thickness={3} screenspace color="#ffb000" />}
+      {selecionada && <Outlines thickness={3} color="#ffb000" />}
     </mesh>
   )
 }
 
 function GlbPeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
   const [arquivo, node] = p.glb!.split('#')
-  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/${arquivo}`)
+  const { scene } = useGLTF(urlModelo(arquivo), DRACO)
   const planos = useClipping()
   const raioX = useStore((s) => s.raioX)
 
@@ -113,6 +121,58 @@ function GlbPeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
   )
 }
 
+/** Node do glb renderizado com a transformação e a escala do próprio arquivo. */
+function NodePeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
+  const [arquivo, nome] = p.glb!.split('#')
+  const { nodes } = useGLTF(urlModelo(arquivo), DRACO)
+  const planos = useClipping()
+  const raioX = useStore((s) => s.raioX)
+  const node = (nodes as Record<string, Object3D>)[nome]
+  if (!node) throw new Error(`node ${nome} não encontrado em ${arquivo}`)
+
+  // um mesh por material; os materiais são clonados para raio-X e corte agirem por peça
+  const malhas = useMemo(() => {
+    const filhos = (node as Mesh).isMesh ? [node as Mesh] : (node.children as Mesh[]).filter((c) => c.isMesh)
+    return filhos.map((mesh) => ({ mesh, material: (mesh.material as Material).clone() }))
+  }, [node])
+  useEffect(() => () => malhas.forEach((m) => m.material.dispose()), [malhas])
+
+  const casca = ID_CASCA.has(p.id)
+  const transp = raioX && casca
+  useMemo(() => {
+    for (const { material } of malhas) {
+      material.clippingPlanes = planos ?? null
+      material.transparent = transp
+      material.opacity = transp ? 0.12 : 1
+      material.depthWrite = !transp
+      material.side = casca ? DoubleSide : FrontSide
+      material.needsUpdate = true
+    }
+  }, [malhas, planos, transp, casca])
+
+  return (
+    <group position={node.position} quaternion={node.quaternion} scale={node.scale}>
+      {malhas.map(({ mesh, material }) => {
+        const proprio = mesh === node
+        return (
+          <mesh
+            key={mesh.uuid}
+            geometry={mesh.geometry}
+            material={material}
+            position={proprio ? undefined : mesh.position}
+            quaternion={proprio ? undefined : mesh.quaternion}
+            scale={proprio ? undefined : mesh.scale}
+            // em raio-X a casca não bloqueia o clique nas peças internas
+            raycast={transp ? () => null : Mesh.prototype.raycast}
+          >
+            {selecionada && <Outlines thickness={3} color="#ffb000" clippingPlanes={planos} />}
+          </mesh>
+        )
+      })}
+    </group>
+  )
+}
+
 class Fallback extends Component<{ fallback: ReactNode; children: ReactNode; id: string }, { erro: boolean }> {
   state = { erro: false }
   static getDerivedStateFromError() {
@@ -132,10 +192,11 @@ export function Part({ p }: { p: Peca }) {
   const selecionada = useStore((s) => s.selecionada === p.id)
   const selecionar = useStore((s) => s.selecionar)
 
-  const posicao = useMemo(() => {
-    const pos = new Vector3(...p.geo.pos).multiplyScalar(MM)
-    const dir = pos.clone().sub(centroSistema[p.sistema])
-    return pos.addScaledVector(dir, explodir * 1.5)
+  // com glb_transform "node" a posição/rotação vêm do glb: ali só entra o deslocamento do explodir
+  const { posicao, desloc, base } = useMemo(() => {
+    const base = new Vector3(...p.geo.pos).multiplyScalar(MM)
+    const desloc = base.clone().sub(centroSistema[p.sistema]).multiplyScalar(explodir * 1.5)
+    return { base, desloc, posicao: base.clone().add(desloc) }
   }, [p, explodir])
   const rot = useMemo(() => {
     const r = p.geo.rot ?? [0, 0, 0]
@@ -148,11 +209,30 @@ export function Part({ p }: { p: Peca }) {
     selecionar(p.id)
   }
   const placeholder = <Placeholder p={p} selecionada={selecionada} />
+  if (p.glb && p.glb_transform === 'node') {
+    // o placeholder (carregando ou erro) precisa da transformação de geo; o node do glb, não
+    const reserva = (
+      <group position={base} rotation={rot}>
+        {placeholder}
+      </group>
+    )
+    return (
+      <group position={desloc} onClick={clique}>
+        <Fallback id={p.id} fallback={reserva}>
+          <Suspense fallback={reserva}>
+            <NodePeca p={p} selecionada={selecionada} />
+          </Suspense>
+        </Fallback>
+      </group>
+    )
+  }
   return (
     <group position={posicao} rotation={rot} onClick={clique}>
       {p.glb ? (
         <Fallback id={p.id} fallback={placeholder}>
-          <GlbPeca p={p} selecionada={selecionada} />
+          <Suspense fallback={placeholder}>
+            <GlbPeca p={p} selecionada={selecionada} />
+          </Suspense>
         </Fallback>
       ) : (
         placeholder

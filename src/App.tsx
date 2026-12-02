@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import { PMREMGenerator } from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { pecas } from './data'
 import { Workshop } from './Workshop'
 import { Part } from './Part'
@@ -9,6 +11,24 @@ import { PartPanel } from './PartPanel'
 import { Controls } from './Controls'
 import { CAR_CENTER, LIFT_H } from './scene'
 import { useStore } from './store'
+
+/** Ambiente de estúdio gerado em memória: sem ele os metais PBR ficam pretos. */
+function Ambiente() {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  useEffect(() => {
+    const pmrem = new PMREMGenerator(gl)
+    const alvo = pmrem.fromScene(new RoomEnvironment(), 0.04)
+    scene.environment = alvo.texture
+    scene.environmentIntensity = 0.6
+    return () => {
+      scene.environment = null
+      alvo.dispose()
+      pmrem.dispose()
+    }
+  }, [gl, scene])
+  return null
+}
 
 function Rig() {
   const controls = useRef<OrbitControlsImpl>(null)
@@ -47,7 +67,8 @@ export default function App() {
         onPointerMissed={() => selecionar(null)}
       >
         <color attach="background" args={['#cfd6dc']} />
-        <hemisphereLight args={['#ffffff', '#6b6f73', 1.1]} />
+        <Ambiente />
+        <hemisphereLight args={['#ffffff', '#6b6f73', 0.7]} />
         <directionalLight position={[4, 8, 5]} intensity={1.6} />
         <directionalLight position={[-5, 3, -4]} intensity={0.6} />
         <Workshop>

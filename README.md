@@ -1,7 +1,7 @@
 # Opala Diplomata 1989 — simulador 3D de estudo
 
-Opala num elevador de oficina (2 colunas, carro a 1,8 m), com peças em placeholders
-gerados a partir de `data/parts.json` e listas de peças das vistas explodidas do manual
+Opala num elevador de oficina (2 colunas, carro a 1,8 m), com peças geradas no Blender
+a partir de `data/parts.json` e listas de peças das vistas explodidas do manual
 (`data/catalogo_pecas.json`).
 
 ## Como rodar
@@ -9,9 +9,34 @@ gerados a partir de `data/parts.json` e listas de peças das vistas explodidas d
 ```bash
 npm i
 npm run dev      # servidor de desenvolvimento (Vite)
-npm test         # vitest: validação dos dados
+npm test         # vitest: validação dos dados e do opala.glb
 npm run build    # checagem de tipos + build de produção
 ```
+
+## Gerar peças no Blender
+
+```powershell
+blender -b -P blender/gerar_pecas.py
+```
+
+Requer Blender 5.x no PATH. O script lê `data/parts.json`, gera cada peça, exporta
+`public/models/opala.glb` (glTF binário, +Y up, texturas embutidas, Draco) e grava
+`"glb": "opala.glb#<id>"` e `"glb_transform": "node"` em cada peça gerada. Rode de novo
+sempre que mudar a `geo` de uma peça, e depois `npm test`.
+
+- **Formas**: há geradores para mola, amortecedor, disco, tambor, pinça, roda, cardan, bandeja e
+  braços de controle, barra estabilizadora, carcaça e tampa do eixo, semiárvore, escapamento,
+  ventilador, bomba d'água e alternador (com polia) e volante do motor. As demais peças saem como
+  o primitivo de `geo` com chanfro. O mapa sistema/peça → material está no topo do script.
+- **Eixos**: app (mm; x frente, y cima, +z direita, −z esquerda) → Blender (m; +X frente, +Z cima,
+  +Y esquerda): `blender = (x, -z, y) / 1000`. A exportação com +Y up desfaz a troca, então no `.glb`
+  a posição do node é `geo.pos / 1000` e a rotação é `geo.rot` (graus, ordem XYZ do three.js).
+- **Peças `_d`**: o `.glb` já traz o node `_d` pronto (malha espelhada no script, sem escala negativa).
+  Só a `_e` existe no `parts.json`; o app cria a `_d` ao expandir os espelhos e aponta `glb` para
+  `opala.glb#<id>_d`.
+- Um modelo externo (`glb` apontando para outro arquivo) não é sobrescrito pelo script.
+- **Materiais**: PBR CC0 1K do [ambientCG](https://ambientcg.com), baixados na primeira execução para
+  `blender/textures/` (cache ignorado pelo git). O decoder Draco do three.js está em `public/draco/`.
 
 ## Uso
 
@@ -23,5 +48,7 @@ npm run build    # checagem de tipos + build de produção
 
 - `data/parts.json` é a fonte da verdade. mm → m na cena; origem no chão, centro do entre-eixos; x frente, y cima, z esquerda; `geo.rot` em graus.
 - Peças com id terminado em `_e` (e `espelhar !== false`) geram a cópia `_d` (z invertido, nome "… E" → "… D").
-- `peca.glb` (`arquivo.glb#Node`): carregado de `public/models/` e ajustado à bounding box de `geo`; se faltar o arquivo, cai no placeholder.
+- `peca.glb` (`arquivo.glb#Node`): carregado de `public/models/`; se faltar o arquivo ou o node, cai no placeholder.
+  - com `glb_transform: "node"`: usa posição, rotação e escala do próprio node (é o caso do `opala.glb`);
+  - sem ele: o node é ajustado à bounding box de `geo` (para modelos externos avulsos).
 - Lacuna conhecida: `filtro_ar` (fig. 331), `bomba_combustivel` (327), `coletor_admissao` e `coletor_escape` (333) citam figuras ausentes do catálogo; o painel avisa e o teste as lista em `REF_FIG_PENDENTES`.

@@ -21,6 +21,8 @@ export type PecaRaw = {
   torque_nm?: number
   manutencao?: string
   glb?: string
+  /** "node": o node do glb já traz posição, rotação e escala finais (não encaixar na bbox de geo). */
+  glb_transform?: 'node'
 }
 
 export type Peca = PecaRaw & { sistema: string; sistemaNome: string }
@@ -44,17 +46,23 @@ export type Sistema = { id: string; nome: string }
 type PartsFile = { sistemas: { id: string; nome: string; pecas: PecaRaw[] }[] }
 type CatalogoFile = { figuras: Figura[] }
 
-/** Espelha as peças "_e" (espelhar !== false): cria "_d" com z invertido e nome com "E" final → "D". */
+/**
+ * Espelha as peças "_e" (espelhar !== false): cria "_d" com z invertido (rotações x e y negadas)
+ * e nome com "E" final → "D". Com glb_transform "node", o glb já traz o node "_d" espelhado.
+ */
 export function expandirEspelhos(pecas: Peca[]): Peca[] {
   const out: Peca[] = []
   for (const p of pecas) {
     out.push(p)
     if (p.espelhar !== false && p.id.endsWith('_e')) {
+      const id = p.id.slice(0, -2) + '_d'
+      const { pos, rot } = p.geo
       out.push({
         ...p,
-        id: p.id.slice(0, -2) + '_d',
+        id,
         nome: p.nome.replace(/E$/, 'D'),
-        geo: { ...p.geo, pos: [p.geo.pos[0], p.geo.pos[1], -p.geo.pos[2]] },
+        geo: { ...p.geo, pos: [pos[0], pos[1], -pos[2]], ...(rot && { rot: [-rot[0], -rot[1], rot[2]] }) },
+        ...(p.glb_transform === 'node' && { glb: `${p.glb!.split('#')[0]}#${id}` }),
       })
     }
   }
