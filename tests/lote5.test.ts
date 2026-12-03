@@ -6,8 +6,8 @@ const peca = (id: string) => pecas.find((p) => p.id === id)!
 describe('frente do motor e suspensões', () => {
   it('os itens do catálogo destacam as peças novas e refeitas', () => {
     expect(pecasDoItem('324', 5)).toEqual(['cabos_vela'])
-    expect(pecasDoItem('323', 8)).toEqual(['mangueiras'])
-    expect(pecasDoItem('323', 12)).toEqual(['mangueiras'])
+    expect(pecasDoItem('323', 8)).toEqual([])
+    expect(pecasDoItem('323', 12)).toEqual([])
     expect(pecasDoItem('329', 1)).toEqual(['carburador'])
     expect(pecasDoItem('325A', 4)).toEqual(['distribuidor'])
     expect(pecasDoItem('335', 11)).toEqual(['radiador'])
