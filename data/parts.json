@@ -3870,7 +3870,7 @@
    "pecas": [
     {
      "id": "roda_diant_e",
-     "nome": "Roda dianteira E (6Jx14, 195/70 SR 14)",
+     "nome": "Roda dianteira (6Jx14, 195/70 SR 14) E",
      "geo": {
       "tipo": "cyl",
       "r": 314,
@@ -3891,7 +3891,7 @@
     },
     {
      "id": "roda_tras_e",
-     "nome": "Roda traseira E (6Jx14, 195/70 SR 14)",
+     "nome": "Roda traseira (6Jx14, 195/70 SR 14) E",
      "geo": {
       "tipo": "cyl",
       "r": 314,
