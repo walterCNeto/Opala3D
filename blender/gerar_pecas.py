@@ -28,7 +28,7 @@ from mathutils.geometry import tessellate_polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pecas_cad"))
 sys.dont_write_bytecode = True
-from _estrutura import LONG_FACE_DIANT, LONGARINA  # noqa: E402
+from _estrutura import LONG_FACE_DIANT, LONG_MEIA_L, LONGARINA  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 PARTS = RAIZ / "data" / "parts.json"
@@ -51,6 +51,8 @@ MATERIAIS = {
     "aluminio": dict(asset="Metal050A", cor=True, tom=(0.75, 0.76, 0.77), metal=0.9, rug=0.42, normal=0.6),
     "pintura_preta_metalica": dict(asset="Metal029", cor=False, tom=(0.012, 0.013, 0.016), metal=0.6, rug=None, normal=0.15),
     "cromado": dict(asset="Metal049A", cor=True, tom=(1.0, 1.0, 1.0), metal=1.0, rug=None, normal=0.2),
+    # fundo anticorrosivo da estrutura: grafite fosco, para não se confundir com a lataria preta
+    "fundo_grafite": dict(asset="Metal027", cor=False, tom=(0.15, 0.16, 0.172), metal=0.15, rug=0.85, normal=0.35),
 }
 
 # Material principal: primeiro por peça (id sem sufixo _e/_d ou id completo), senão por sistema.
@@ -69,7 +71,10 @@ MATERIAL_SISTEMA = {
 MATERIAL_PECA = {
     "monobloco": "pintura_preta_metalica",
     "tanque": "aco_zincado",
-    "assoalho_tras": "aco_pintado_preto",
+    "travessa_diant": "fundo_grafite",
+    "assoalho": "fundo_grafite",
+    "longarina": "fundo_grafite",
+    "assoalho_tras": "fundo_grafite",
     "pivo_inf": "aco_zincado",
     "pivo_sup": "aco_zincado",
     "ponta_eixo": "ferro_fundido",
@@ -807,8 +812,8 @@ def braco_intermediario(m, geo, mat, ctx):
     face = math.copysign(LONG_FACE_DIANT, z) - z  # face da longarina, em z local
     lado = math.copysign(1.0, z)
     altura = LONGARINA[0][2] + 43 - y
-    m.caixa((40, 24, abs(face)), (p0.x - 4, altura, face / 2), "aco_pintado_preto", 3)
-    m.caixa((92, 36, 9), (p0.x - 11, altura, face + lado * 3.5), "aco_pintado_preto", 2)
+    m.caixa((40, 24, abs(face)), (p0.x - 4, altura, face / 2), "fundo_grafite", 3)
+    m.caixa((92, 36, 9), (p0.x - 11, altura, face + lado * 3.5), "fundo_grafite", 2)
     for dx in (-46, 24):
         a, b = sorted((face + lado * 7, face + lado * 15))
         m.cilindro(7, a, b, "aco_zincado", "z", (p0.x + dx, altura, 0), 6)
@@ -999,12 +1004,35 @@ def ajustar_ao_envelope(verts, geo):
     return verts
 
 
+# chapas de suporte presas às longarinas que vêm fundidas na malha CAD de outra peça: as faces com
+# todos os vértices na região (referencial do carro, mm) saem em grafite. As cotas são as de pecas_cad.
+FACE_LONG_SOB = -(LONGARINA[2][1] - LONG_MEIA_L)  # z da face de dentro da longarina esquerda, sob o assoalho
+CHAPAS_SUPORTE = {
+    # aba, haste e parafusos atrás das buchas da barra
+    "barra_estab_diant": lambda p: p.x < 1572.5 and abs(abs(p.z) - LONGARINA[0][1]) < 24.5 and p.y > 194,
+    # as duas chapas laterais e a do suporte traseiro, com os parafusos
+    "suportes_escape": lambda p: p.z < FACE_LONG_SOB + 11.5 if p.x > -1500 else p.y > LONGARINA[-1][2] - 12,
+}
+
+
 def cad(caminho):
     """Gerador que importa a malha paramétrica (pecas_cad), já no referencial local de geo."""
     def gerar(m, geo, mat, ctx):
         verts, faces = ler_stl(caminho)
         # com instâncias o envelope é o do grupo todo: a malha de um elemento não é ajustada
-        m.add(verts if ctx.get("instancias") else ajustar_ao_envelope(verts, geo), faces, mat)
+        verts = verts if ctx.get("instancias") else ajustar_ao_envelope(verts, geo)
+        chapa = CHAPAS_SUPORTE.get(caminho.stem)
+        if not chapa:
+            m.add(verts, faces, mat)
+            return
+        no_carro = [Vector(geo["pos"]) + rot_app(geo) @ v for v in verts]
+        de_chapa = [all(chapa(no_carro[i]) for i in f) for f in faces]
+        if not any(de_chapa):
+            raise ValueError(f"{caminho}: nenhuma face na região da chapa de suporte")
+        base = len(m.verts)
+        m.add(verts, [], mat)
+        m.faces += [([base + i for i in f], "fundo_grafite" if c else mat) for f, c in zip(faces, de_chapa)]
+        print(f"[cad] {caminho.stem}: {sum(de_chapa)} faces de suporte em grafite")
 
     gerar.__name__ = f"pecas_cad/{caminho.name}"
     return gerar

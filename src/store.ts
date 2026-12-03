@@ -47,6 +47,9 @@ type State = {
   toggleSistema: (id: string) => void
   setExplodir: (v: number) => void
   setRaioX: (v: boolean) => void
+  /** O raio-X ligado foi o app que ligou, para mostrar uma peça escondida. */
+  raioXAuto: boolean
+  ligarRaioXAuto: () => void
   setCorteAtivo: (v: boolean) => void
   setCorteX: (v: number) => void
   verPorBaixo: () => void
@@ -57,6 +60,7 @@ export const useStore = create<State>((set) => ({
   visiveis: Object.fromEntries(sistemas.map((s) => [s.id, true])),
   explodir: 0,
   raioX: false,
+  raioXAuto: false,
   corteAtivo: false,
   corteX: 0,
   corteEixo: 'x',
@@ -105,7 +109,8 @@ export const useStore = create<State>((set) => ({
   selecionar: (id) => set({ selecionada: id, avisoCorte: 0 }),
   toggleSistema: (id) => set((s) => ({ visiveis: { ...s.visiveis, [id]: !s.visiveis[id] } })),
   setExplodir: (explodir) => set({ explodir }),
-  setRaioX: (raioX) => set({ raioX }),
+  setRaioX: (raioX) => set({ raioX, raioXAuto: false }),
+  ligarRaioXAuto: () => set({ raioX: true, raioXAuto: true }),
   setCorteAtivo: (corteAtivo) => set({ corteAtivo, avisoCorte: 0 }),
   // mexer no slider já liga o corte
   setCorteX: (corteX) => set({ corteX, corteAtivo: true, avisoCorte: 0 }),

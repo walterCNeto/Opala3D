@@ -3,12 +3,17 @@ import { sistemas } from './data'
 import { corDe } from './scene'
 import { PainelMotor } from './PainelMotor'
 import { useStore } from './store'
+import { useQuiz } from './useQuiz'
 
 export function Controls() {
   const s = useStore()
+  const quiz = useQuiz((q) => q.fase !== 'fechado')
   return (
     <aside className="painel controles">
       <h1>Opala Diplomata 1989</h1>
+      <button className="foco" onClick={quiz ? useQuiz.getState().fechar : useQuiz.getState().abrir}>
+        {quiz ? 'Sair do quiz' : 'Quiz'}
+      </button>
 
       <h3>Sistemas</h3>
       {sistemas.map((sis) => (

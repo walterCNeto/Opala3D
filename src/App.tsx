@@ -9,6 +9,8 @@ import { idsEmFoco } from './foco'
 import { Workshop } from './Workshop'
 import { Part } from './Part'
 import { PartPanel } from './PartPanel'
+import { QuizPanel } from './QuizPanel'
+import { useQuiz } from './useQuiz'
 import { Controls } from './Controls'
 import { Faiscas, Relogio } from './Faiscas'
 import { Secoes } from './Secoes'
@@ -89,6 +91,7 @@ function useEscMostraTudo() {
 
 export default function App() {
   const selecionar = useStore((s) => s.selecionar)
+  const quiz = useQuiz((s) => s.fase !== 'fechado')
   useEscMostraTudo()
   return (
     <>
@@ -96,7 +99,8 @@ export default function App() {
         camera={{ position: [5.5, 3.6, 5.5], fov: 45, near: 0.05, far: 100 }}
         dpr={[1, 1.5]}
         gl={{ localClippingEnabled: true, stencil: true }}
-        onPointerMissed={() => selecionar(null)}
+        // no quiz, clicar no vazio não pode apagar o contorno da peça perguntada
+        onPointerMissed={() => !quiz && selecionar(null)}
       >
         <color attach="background" args={['#cfd6dc']} />
         <Ambiente />
@@ -114,7 +118,7 @@ export default function App() {
         <Rig />
       </Canvas>
       <Controls />
-      <PartPanel />
+      {quiz ? <QuizPanel /> : <PartPanel />}
     </>
   )
 }

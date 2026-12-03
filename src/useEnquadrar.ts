@@ -30,7 +30,7 @@ export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
   useFrame(({ camera, scene, size }) => {
     const c = controls.current
     if (!c) return
-    const { destaque, raioX, corteAtivo, setRaioX } = useStore.getState()
+    const { destaque, raioX, corteAtivo, ligarRaioXAuto } = useStore.getState()
 
     // dentro do quadro, e não num efeito: um sistema recém-religado já está na cena
     if (destaque && destaque.n !== atendido.current) {
@@ -56,7 +56,7 @@ export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
       if (!raioX && !destaque.ids.some((id) => ID_CASCA.has(id))) {
         const casca = gruposDePecas(scene, ID_CASCA)
         const corte = corteAtivo ? planoDeCorte(useStore.getState().corteX, useStore.getState().corteEixo) : null
-        if (caixas.some((b) => ocultaPelaCasca(para, b, casca, corte))) setRaioX(true)
+        if (caixas.some((b) => ocultaPelaCasca(para, b, casca, corte))) ligarRaioXAuto()
       }
     }
 

@@ -104,6 +104,10 @@ quebrando pandas, numba e outros. O `gerar_todas.py` acha o venv sozinho.
   em `pecas_cad/_escape.py`; ele corre todo pelo lado esquerdo.
 - Longarinas e assoalho traseiro: `python tools/lote7.py` antes e depois do `gerar_todas.py`. O traçado
   está em `pecas_cad/_estrutura.py`, que o `gerar_pecas.py` também lê (suporte do braço intermediário).
+- A estrutura (longarinas, travessa dianteira, assoalhos) e as chapas de suporte presas às longarinas
+  saem em `fundo_grafite`. Nas malhas CAD da barra estabilizadora e dos suportes do escapamento, as
+  faces das chapas são escolhidas por região (`CHAPAS_SUPORTE` no `gerar_pecas.py`): se elas mudarem de
+  lugar, ajuste as regiões.
 - `"estimado": true` marca a forma sem figura numerada no manual; o painel da peça avisa.
 
 ## Motor: interior e animação
@@ -247,6 +251,15 @@ O modelo-fonte e o `carroceria.glb` ficam **fora do git** até a licença do mod
 - Nas listas de itens, os ligados a uma peça (`itens_ref`) têm o ícone **ver no 3D**: selecionam a peça,
   pulsam as ligadas (`_e` e `_d`) por 2 s, enquadram a câmera e ligam o raio-X se a carroceria as esconder.
   Itens sem peça ficam em cinza. O painel da peça tem os links "No manual: Fig. … item …".
+
+## Quiz
+
+O botão **Quiz** troca o painel da peça pelo do quiz, com dois tipos de pergunta, meio a meio:
+**que peça é esta?** (peça em foco e 4 opções, de preferência do mesmo sistema) e **onde fica?** (clique
+na peça no 3D; arrastar para girar não conta). O par `_e`/`_d` é uma resposta só. Filtros: sistemas,
+internas do motor (as móveis, as mesmas que o corte poupa), estimadas e 10, 20 ou todas. Elevador,
+raio-X e corte continuam valendo. O melhor placar de cada combinação de filtros fica no `localStorage`;
+a rodada **só dos erros** não conta. Regras em `src/quiz.ts`, rodada em `src/useQuiz.ts`.
 
 ## Figuras do manual
 

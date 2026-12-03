@@ -13,7 +13,7 @@ const temCarroceria = existsSync(caminho('carroceria.glb'))
 const comGlb = pecas.filter((p) => p.glb && (temCarroceria || !p.glb.startsWith('carroceria.glb#')))
 const doNode = comGlb.filter((p) => p.glb_transform === 'node')
 
-type NoGlb = { pos: number[]; rot: number[]; escala: number[]; temMalha: boolean; copias: number[][]; min: number[]; max: number[]; tris: number }
+type NoGlb = { pos: number[]; rot: number[]; escala: number[]; temMalha: boolean; copias: number[][]; materiais: string[]; min: number[]; max: number[]; tris: number }
 const nodes = new Map<string, NoGlb>()
 
 beforeAll(async () => {
@@ -39,6 +39,7 @@ beforeAll(async () => {
         rot: n.getRotation(),
         escala: n.getScale(),
         temMalha: prims.length > 0,
+        materiais: prims.map(({ p }) => p.getMaterial()?.getName() ?? ''),
         copias: filhos.map((f) => f.getTranslation()),
         // caixa no referencial do carro (os nodes não têm escala; a carroceria também não tem rotação)
         min: t.map((v, i) => v + Math.min(...limites.map((l) => l.min[i]))),
@@ -75,6 +76,16 @@ describe('modelos glb', () => {
       const esperado = new Quaternion().setFromEuler(new Euler(x, y, z))
       expect(Math.abs(esperado.dot(new Quaternion().fromArray(n.rot))), `${p.id} rot`).toBeCloseTo(1, 5)
       n.escala.forEach((s) => expect(s, `${p.id} escala`).toBeCloseTo(1, 5))
+    }
+  })
+
+  it('estrutura e chapas de suporte em grafite, distintas da lataria', () => {
+    const materiais = (id: string) => nodes.get(`opala.glb#${id}`)!.materiais
+    for (const id of ['longarina_e', 'longarina_d', 'travessa_diant', 'assoalho', 'assoalho_tras'])
+      expect(materiais(id), id).toEqual(['fundo_grafite'])
+    for (const id of ['barra_estab_diant', 'suportes_escape', 'braco_intermediario']) {
+      expect(materiais(id), id).toContain('fundo_grafite')
+      expect(materiais(id).length, id).toBeGreaterThan(1)
     }
   })
 

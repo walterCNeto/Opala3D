@@ -29,6 +29,19 @@ button { margin-top: 12px; width: 100%; padding: 6px; cursor: pointer; }
 .link { width: auto; margin: 0; padding: 0; border: 0; background: none; color: #56ccf2; font: inherit; text-align: left; text-decoration: underline; }
 .visor .area .sem-figura { padding: 0 24px; color: #14181c; }
 .aviso { color: #e0b400; }
+.quiz button:disabled { cursor: default; }
+.quiz .opcao { margin-top: 6px; border: 2px solid transparent; border-radius: 4px; background: #2b333b; color: inherit; font: inherit; text-align: left; }
+.quiz .opcao:hover:enabled { background: #394450; }
+.quiz .opcao.certa { border-color: #27ae60; background: #1d4d33; }
+.quiz .opcao.errada { border-color: #eb5757; background: #5a2727; }
+.quiz .alvo { font-size: 17px; font-weight: 600; }
+.quiz .veredito { font-size: 15px; font-weight: 600; }
+.quiz .veredito.certa { color: #4cd37f; }
+.quiz .veredito.errada { color: #ff7b7b; }
+.quiz .placar { font-size: 30px; font-weight: 700; margin: 6px 0 0; }
+.quiz .erros { padding-left: 18px; }
+.quiz .erros li { margin: 6px 0; }
+.quiz fieldset { border: 0; margin: 0; padding: 0; }
 .controles select { width: 100%; margin: 2px 0; }
 .motor button { margin: 2px 0 6px; }
 .cilindros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0; padding: 0; list-style: none; }

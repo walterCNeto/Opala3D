@@ -78,7 +78,7 @@ function BotaoFoco() {
 
 const DURACAO_AVISO = 5000 // ms
 
-function AvisoCorte() {
+export function AvisoCorte() {
   const n = useStore((s) => s.avisoCorte)
   useEffect(() => {
     if (!n) return
@@ -93,7 +93,7 @@ function AvisoCorte() {
 }
 
 /** Um link por itens_ref, que abre a figura já filtrada no item. */
-function NoManual({ refs }: { refs: string[] }) {
+export function NoManual({ refs, rotulo = 'No manual' }: { refs: string[]; rotulo?: string }) {
   const [aberto, setAberto] = useState<{ fig: string; item: number }>()
   const figura = aberto && figuraPorId.get(aberto.fig)
   return (
@@ -104,7 +104,7 @@ function NoManual({ refs }: { refs: string[] }) {
           i && (
             <p key={ref}>
               <button className="link" onClick={() => setAberto(i)}>
-                No manual: Fig. {i.fig} item {i.item} — {i.nome}
+                {rotulo}: Fig. {i.fig} item {i.item} — {i.nome}
               </button>
             </p>
           )

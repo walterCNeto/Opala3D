@@ -5,6 +5,7 @@ import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { pecas, type Peca } from './data'
 import { MM, centroSistema, corDe, useClipping } from './scene'
 import { useStore } from './store'
+import { useQuiz } from './useQuiz'
 import { planoDeCorte } from './corte'
 import { ID_CASCA, OPACIDADE_RAIOX } from './enquadrar'
 import { useFoco } from './useFoco'
@@ -16,6 +17,8 @@ import { useMovimento, useMovimentoInstancias } from './useMotor'
 
 const RAD = Math.PI / 180
 const SEM_PLANOS: Plane[] = []
+/** Pixels que o ponteiro pode andar e o gesto ainda contar como clique. */
+const ARRASTO_MAX = 5
 
 type Proprio = { material: Material; lado: Side }
 
@@ -276,7 +279,10 @@ export function Part({ p }: { p: Peca }) {
     const cortada = corteAtivo && !(poupaMoveis && ehMovelInterna(p))
     if (cortada && planoDeCorte(corteX, corteEixo).distanceToPoint(e.point) < 0) return
     e.stopPropagation()
-    selecionar(p.id)
+    const quiz = useQuiz.getState()
+    if (quiz.fase === 'fechado') selecionar(p.id)
+    // no quiz o clique é resposta; arrastar para girar a câmera não é
+    else if (e.delta <= ARRASTO_MAX) quiz.clicar(p.id)
   }
   const placeholder = <Placeholder p={p} selecionada={selecionada} />
   if (p.glb && p.glb_transform === 'node') {
