@@ -283,6 +283,37 @@ existem os STL, o `carroceria.glb` nem as figuras, e os testes que dependem dele
 
 O modelo-fonte e o `carroceria.glb` ficam **fora do git** por causa da licença do modelo.
 
+## Versão completa (privada)
+
+A versão local inteira, com a carroceria escaneada e as figuras do manual, vai também para o projeto
+Cloudflare Pages `opala3d-completo` (<https://opala3d-completo.pages.dev>), que só abre depois do login
+do **Cloudflare Access**. O deploy é direto da máquina (Direct Upload), sem integração com o GitHub:
+o build depende de arquivos que não estão neste repositório.
+
+Para atualizar:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\deploy_completo.ps1
+```
+
+O script faz o build local, confere que o `dist` tem `carroceria.glb` e `figs/` com base `/`, testa
+com `curl` que o domínio de produção e os de preview exigem login (302 para o Access, ou 403), publica
+e testa de novo. Sem a proteção ele não publica.
+
+### Preparação (uma vez)
+
+1. `npx wrangler@4 login`.
+2. Criar o projeto: `npx wrangler@4 pages project create opala3d-completo --production-branch main --force`
+   (sem `--force`, o wrangler 4.170 tenta criar um Worker no lugar de um projeto Pages).
+3. Publicar uma página vazia, para o projeto existir no ar antes de receber o conteúdo.
+4. No painel da Cloudflare, ligar o Access:
+   - Zero Trust > Integrations > Identity providers: adicionar **One-time PIN**;
+   - Workers & Pages > `opala3d-completo` > Settings > **Enable access policy**, depois **Manage**;
+   - na aplicação criada, apagar o `*` do campo Subdomain e salvar (passa a cobrir a produção);
+   - voltar ao projeto e clicar de novo em **Enable access policy** (cobre os previews);
+   - nas duas aplicações: política **Allow** só com o e-mail autorizado e, como método de login, só o
+     One-time PIN.
+
 ## Uso
 
 - Clique numa peça: outline + painel com nome, id, sistema, campos opcionais e a figura do catálogo.
