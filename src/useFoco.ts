@@ -1,6 +1,7 @@
 import { useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Mesh, type Object3D } from 'three'
+import { curso, suave } from './elevador'
 import { ID_CASCA, OPACIDADE_RAIOX } from './enquadrar'
 import { OPACIDADE_ESMAECIDA, idsEmFoco, passoFoco } from './foco'
 import { useStore } from './store'
@@ -34,8 +35,8 @@ export function useFoco(grupo: RefObject<Object3D | null>, id: string) {
   const fator = useRef(1)
 
   useFrame((_, dt) => {
-    const { isolado, destaque, raioX } = useStore.getState()
-    const ids = idsEmFoco(isolado, destaque, performance.now())
+    const { isolado, destaque, focoSolto, raioX } = useStore.getState()
+    const ids = idsEmFoco(isolado, destaque, performance.now(), focoSolto)
     const alvo = !ids || ids.includes(id) ? 1 : OPACIDADE_ESMAECIDA
     if (alvo === 1 && fator.current === 1) return
     fator.current = passoFoco(fator.current, alvo, dt)
@@ -47,15 +48,19 @@ export function useFoco(grupo: RefObject<Object3D | null>, id: string) {
   })
 }
 
-/** Esmaece o elevador em todo foco, junto com as demais peças. */
+/** Esmaece o elevador em todo foco, junto com as demais peças, e o apaga quando é desligado. */
 export function useFocoElevador(grupo: RefObject<Object3D | null>) {
   const fator = useRef(1)
+  const aplicada = useRef(1)
 
   useFrame((_, dt) => {
-    const { isolado, destaque } = useStore.getState()
-    const alvo = idsEmFoco(isolado, destaque, performance.now()) ? OPACIDADE_ESMAECIDA : 1
-    if (alvo === 1 && fator.current === 1) return
+    const { isolado, destaque, focoSolto } = useStore.getState()
+    const alvo = idsEmFoco(isolado, destaque, performance.now(), focoSolto) ? OPACIDADE_ESMAECIDA : 1
     fator.current = passoFoco(fator.current, alvo, dt)
-    aplicar(grupo.current, fator.current, alvo < 1)
+    const opacidade = fator.current * suave(curso.valor)
+    if (opacidade === 1 && aplicada.current === 1) return
+    aplicada.current = opacidade
+    if (grupo.current) grupo.current.visible = opacidade > 0
+    aplicar(grupo.current, opacidade, alvo < 1 || opacidade < 1)
   })
 }

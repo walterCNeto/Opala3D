@@ -1,8 +1,10 @@
-import { useEffect, useRef, type ReactNode } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import type { Group } from 'three'
 import { precompilarTransparentes } from './precompilar'
-import { LIFT_H } from './scene'
+import type { OrbitControls } from 'three-stdlib'
+import { alturaDoCarro, curso, passoElevador, seguirCarro } from './elevador'
+import { useStore } from './store'
 import { useFocoElevador } from './useFoco'
 
 const COL_Z = 1.45
@@ -44,8 +46,34 @@ function Elevador({ children }: { children: ReactNode }) {
   )
 }
 
-/** Piso + elevador de 2 colunas; os filhos (o carro) ficam no grupo erguido em LIFT_H. */
+/** Sobe e desce o grupo do carro conforme o checkbox, levando a câmera e o alvo dela junto. */
+function useElevador(carro: RefObject<Group | null>) {
+  useLayoutEffect(() => {
+    carro.current!.position.y = alturaDoCarro()
+  }, [carro])
+
+  useFrame(({ camera, controls }, dt) => {
+    const { elevador, carroErguido } = useStore.getState()
+    const alvo = elevador ? 1 : 0
+    if (curso.valor !== alvo) {
+      const antes = alturaDoCarro()
+      // o limite evita um salto grande quando a aba volta de segundo plano
+      curso.valor = passoElevador(curso.valor, elevador, Math.min(dt, 0.1))
+      const c = controls as OrbitControls | null
+      if (c) {
+        seguirCarro(camera.position, c.target, alturaDoCarro() - antes)
+        c.update()
+      }
+      carro.current!.position.y = alturaDoCarro()
+    }
+    if (curso.valor === 1) carroErguido()
+  })
+}
+
+/** Piso + elevador de 2 colunas; os filhos (o carro) ficam no grupo que o elevador ergue. */
 export function Workshop({ children }: { children: ReactNode }) {
+  const carro = useRef<Group>(null)
+  useElevador(carro)
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
@@ -69,8 +97,8 @@ export function Workshop({ children }: { children: ReactNode }) {
         ))}
       </Elevador>
 
-      {/* grupo do carro: offset em y */}
-      <group position={[0, LIFT_H, 0]}>
+      {/* grupo do carro: a altura é do useElevador */}
+      <group ref={carro}>
         <Elevador>
           {[-1, 1].map((s) => (
             <group key={s}>

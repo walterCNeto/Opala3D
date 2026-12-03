@@ -1,7 +1,7 @@
 import { Box3, Mesh, Raycaster, Vector3, type Intersection, type Object3D, type Plane } from 'three'
 
 /** Peças da carroceria: ficam transparentes no raio-X. */
-export const ID_CASCA = new Set(['monobloco', 'assoalho'])
+export const ID_CASCA = new Set(['monobloco', 'assoalho', 'assoalho_tras'])
 
 export const OPACIDADE_RAIOX = 0.12
 
@@ -85,11 +85,11 @@ export function escolherVista(dir: Vector3, dist: number, pecas: Box3[], obstacu
   return { para: posicao(0), livre: false }
 }
 
-/** Partes do elevador presentes na cena (marcadas com userData.elevador). */
+/** Partes do elevador à vista na cena (marcadas com userData.elevador). */
 export function partesDoElevador(cena: Object3D): Object3D[] {
   const out: Object3D[] = []
   cena.traverse((o) => {
-    if (o.userData.elevador) out.push(o)
+    if (o.userData.elevador && o.visible) out.push(o)
   })
   return out
 }

@@ -48,7 +48,9 @@ CARTER_Y_MIN = TRAVESSA_PERFIL[-1][2] - 20.0
 _L = r"(_[ed])?$"
 ACOPLADAS = [
     (r"^coletor_escape$", r"^tubo_escape_diant$", "flange do escapamento no coletor"),
-    (r"^suportes_escape$", r"^assoalho$", "chapas dos suportes parafusadas no assoalho"),
+    (r"^suportes_escape$", r"^longarina_[ed]$", "chapas dos suportes parafusadas na longarina"),
+    (r"^barra_estab_diant$", r"^longarina_[ed]$", "suportes da barra estabilizadora parafusados nas longarinas"),
+    (r"^braco_intermediario$", r"^longarina_d$", "suporte do braço intermediário parafusado na longarina"),
     (r"^bloco$", r"^travessa_diant$", "coxins do motor assentados na travessa"),
     (r"^coletor_(admissao|escape)$", r"^(cabecote|carburador)$",
      "coletores aparafusados no cabeçote; carburador na base da admissão"),
@@ -164,7 +166,9 @@ def regras_vao(pid, y_min_carter):
     if pid in ("tubo_escape_diant", "silenciador", "tubo_escape_tras", "ponteira"):
         regras = [("sob o assoalho", sob_chapa)]
         if pid in ("tubo_escape_diant", "silenciador"):
-            regras.append(("lado direito do túnel", dict(z=(0, None), so_x=(-900, 250))))
+            regras.append(("à esquerda do túnel", dict(z=(None, -TUNEL_MEIA), so_x=(-900, 250))))
+        else:
+            regras.append(("lado esquerdo", dict(z=(None, 0))))
         return regras
     return []
 

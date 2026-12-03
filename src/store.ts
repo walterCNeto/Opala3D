@@ -20,6 +20,18 @@ type State = {
   secaoPreenchida: boolean
   setSecaoPreenchida: (v: boolean) => void
   porBaixo: number
+  /** Elevador ligado: carro erguido. Desligado: no chão, sobre as rodas. */
+  elevador: boolean
+  setElevador: (v: boolean) => void
+  /** "Ver por baixo" pedido com o carro no chão: o painel avisa e oferece religar. */
+  avisoChao: boolean
+  /** "Ver por baixo" que espera o carro terminar de subir. */
+  porBaixoPendente: boolean
+  religarEVerPorBaixo: () => void
+  carroErguido: () => void
+  /** A câmera já se mexeu desde o último destaque: o foco acaba com o pulso. */
+  focoSolto: boolean
+  soltarFoco: () => void
   /** Último pedido de "ver no 3D": n distingue pedidos repetidos; inicio em ms (performance.now). */
   destaque: { ids: string[]; n: number; inicio: number } | null
   verNo3D: (ids: string[]) => void
@@ -51,7 +63,12 @@ export const useStore = create<State>((set) => ({
   poupaMoveis: true,
   secaoPreenchida: true,
   porBaixo: 0,
+  elevador: true,
+  avisoChao: false,
+  porBaixoPendente: false,
   destaque: null,
+  focoSolto: false,
+  soltarFoco: () => set((s) => (s.destaque && !s.focoSolto ? { focoSolto: true } : s)),
   isolado: null,
   avisoCorte: 0,
   // isola o grupo do destaque a que a selecionada pertence (par _e/_d) ou só ela
@@ -62,7 +79,8 @@ export const useStore = create<State>((set) => ({
       return { isolado: s.destaque?.ids.includes(id) ? s.destaque.ids : [id] }
     }),
   // também encerra um pulso em andamento; o n do destaque continua contando
-  mostrarTudo: () => set((s) => ({ isolado: null, destaque: s.destaque && { ...s.destaque, inicio: -Infinity } })),
+  mostrarTudo: () =>
+    set((s) => ({ isolado: null, focoSolto: true, destaque: s.destaque && { ...s.destaque, inicio: -Infinity } })),
   mostrarNoCorte: (caixa) =>
     set((s) => {
       const corteX = s.corteAtivo ? ajustarCorte(s.corteX, caixa, s.corteEixo) : null
@@ -78,6 +96,7 @@ export const useStore = create<State>((set) => ({
         selecionada: ids[0],
         visiveis,
         destaque: { ids, n: (s.destaque?.n ?? 0) + 1, inicio: performance.now() },
+        focoSolto: false,
         // com o isolamento ligado, o foco passa para o novo pedido
         isolado: s.isolado && ids,
         avisoCorte: 0,
@@ -94,5 +113,8 @@ export const useStore = create<State>((set) => ({
   setCorteEixo: (corteEixo) => set({ corteEixo, corteX: 0, corteAtivo: true, avisoCorte: 0 }),
   setPoupaMoveis: (poupaMoveis) => set({ poupaMoveis }),
   setSecaoPreenchida: (secaoPreenchida) => set({ secaoPreenchida }),
-  verPorBaixo: () => set((s) => ({ porBaixo: s.porBaixo + 1 })),
+  verPorBaixo: () => set((s) => (s.elevador ? { porBaixo: s.porBaixo + 1 } : { avisoChao: true })),
+  setElevador: (elevador) => set({ elevador, avisoChao: false, porBaixoPendente: false }),
+  religarEVerPorBaixo: () => set({ elevador: true, avisoChao: false, porBaixoPendente: true }),
+  carroErguido: () => set((s) => (s.porBaixoPendente ? { porBaixoPendente: false, porBaixo: s.porBaixo + 1 } : s)),
 }))

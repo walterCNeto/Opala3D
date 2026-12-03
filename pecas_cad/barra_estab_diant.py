@@ -2,14 +2,15 @@
 
 Barra em "U": o trecho transversal à frente da travessa, as duas pontas dobradas para trás até os
 braços inferiores, com o olhal, o parafuso da bieleta e os coxins em cada uma; no trecho
-transversal, as buchas de borracha com as cintas e os suportes que sobem até a longarina (a
-longarina em si não está modelada).
+transversal, as buchas de borracha com as cintas e os suportes parafusados por baixo das
+longarinas.
 
 Referencial local = o do carro, centrado em geo.pos.
 """
 from build123d import Vector
 
 from _comum import caixa, cil, dobrado, geo_de, principal, sextavado, tubo
+from _estrutura import LONGARINA
 
 # ---------------------------------------------------------------- parâmetros (mm)
 P = Vector(*geo_de("barra_estab_diant")["pos"])
@@ -17,8 +18,8 @@ BARRA_R, CURVA = 11.5, 70.0
 FRENTE_X, PONTA_X, ALTURA = 1590.0, 1378.0, 215.0
 MEIA_FRENTE, MEIA_PONTA = 440.0, 572.0
 BRACO_Y = geo_de("bandeja_inf_e")["pos"][1] - 4.0  # face de baixo da alma do braço inferior
-BUCHA_Z = 262.0
-TOPO_SUPORTE = 297.0
+BUCHA_Z = LONGARINA[0][1]  # sob a longarina
+TOPO_SUPORTE = LONGARINA[0][2] + 1.0
 
 
 def L(p):

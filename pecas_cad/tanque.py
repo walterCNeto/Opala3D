@@ -1,7 +1,8 @@
 """Tanque de combustível — forma estimada: o manual não tem figura numerada da peça.
 
 Duas conchas estampadas (cantos arredondados, vincos no fundo e rebaixo em cima) unidas pela aba com
-a costura de solda, o bocal de abastecimento subindo até a lateral traseira esquerda com a tampa, o
+a costura de solda, o bocal de abastecimento saindo pela face de trás e subindo até o centro do painel traseiro, atrás
+da placa, com a tampa, o
 flange do medidor com a saída de combustível para a frente e as duas cintas de fixação.
 
 Referencial local = o do carro, centrado em geo.pos.
@@ -17,7 +18,8 @@ CANTO, BORDA = 55.0, 30.0  # raios dos cantos em planta e das quinas das conchas
 ABA, ABA_E = 14.0, 8.0
 CINTA_Z, CINTA_L, CINTA_E = (-235.0, 235.0), 46.0, 4.0
 BOCAL_R = 27.0
-BOCAL = [(70, 52, -MEIO_Z + 30), (72, 62, -520), (92, 150, -640), (100, 250, -735), (100, 262, -836)]
+# do tanque ao centro do painel traseiro, atrás da placa
+BOCAL = [(-MEIO_X + 25, 40, 0), (-320, 40, 0), (-338, 95, 0), (-338, 310, 0), (-362, 310, 0)]
 
 
 def concha(y0, y1, de_baixo):
@@ -47,11 +49,11 @@ def construir():
     peca += dobrado(saida, 9, 6.5)
     peca += cil(9.5, (MEIO_X + 34, -31, -90), (MEIO_X + 43, -40, -90))
     # bocal de abastecimento, o pescoço e a tampa
-    peca += dobrado(BOCAL, 45, BOCAL_R)
+    peca += dobrado(BOCAL, 20, BOCAL_R)
     x, y, z = BOCAL[-1]
-    peca += cil(BOCAL_R + 9, (x, y, z - 10), (x, y, z + 2)) + cil(BOCAL_R + 5, (x, y, z + 1), (x, y, z + 17))
-    peca += caixa((x - 7, x + 7), (y - 24, y + 24), (z - 15, z - 8))  # pega da tampa
-    peca += cil(BOCAL_R + 5, (71, 56, -MEIO_Z + 5), (71, 58, -MEIO_Z - 22))
+    peca += cil(BOCAL_R + 9, (x - 2, y, z), (x + 10, y, z)) + cil(BOCAL_R + 5, (x - 17, y, z), (x - 1, y, z))
+    peca += caixa((x - 21, x - 14), (y - 24, y + 24), (z - 7, z + 7))  # pega da tampa
+    peca += cil(BOCAL_R + 5, (-MEIO_X - 22, 40, 0), (-MEIO_X + 5, 40, 0))
     # cintas: por baixo e pelas faces, com as pontas dobradas e os parafusos
     for z in CINTA_Z:
         faixa = (z - CINTA_L / 2, z + CINTA_L / 2)

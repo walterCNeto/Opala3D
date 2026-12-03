@@ -26,6 +26,10 @@ import bpy
 from mathutils import Matrix, Vector
 from mathutils.geometry import tessellate_polygon
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pecas_cad"))
+sys.dont_write_bytecode = True
+from _estrutura import LONG_FACE_DIANT, LONGARINA  # noqa: E402
+
 RAIZ = Path(__file__).resolve().parent.parent
 PARTS = RAIZ / "data" / "parts.json"
 SAIDA = RAIZ / "public" / "models" / "opala.glb"
@@ -65,6 +69,7 @@ MATERIAL_SISTEMA = {
 MATERIAL_PECA = {
     "monobloco": "pintura_preta_metalica",
     "tanque": "aco_zincado",
+    "assoalho_tras": "aco_pintado_preto",
     "pivo_inf": "aco_zincado",
     "pivo_sup": "aco_zincado",
     "ponta_eixo": "ferro_fundido",
@@ -663,7 +668,8 @@ def volante_motor(m, geo, mat, ctx):
 # assoalho: cotas no referencial do carro (mm)
 CHAPA_Y, CHAPA_E = 300, 3.0
 TUNEL_MEIA, TUNEL_TOPO = 150, 532
-CHAPA_X = (-990, 650)  # entre as caixas de roda traseiras e a parede corta-fogo
+CHAPA_X = (-940, 650)  # do assoalho traseiro (pecas_cad/assoalho_tras.py) à parede corta-fogo
+SOLEIRA_X = (-990, 650)
 TUNEL_X = (-1160, 650)  # do câmbio até a frente do diferencial
 SOLEIRA_Z, SOLEIRA_BASE = (650, 720), 230
 
@@ -680,7 +686,7 @@ def assoalho(m, geo, mat, ctx):
     for s in (-1, 1):
         bloco(CHAPA_X, (CHAPA_Y - CHAPA_E, CHAPA_Y), sorted((s * TUNEL_MEIA, s * SOLEIRA_Z[1])))
         bloco(TUNEL_X, (CHAPA_Y - CHAPA_E, TUNEL_TOPO - CHAPA_E), sorted((s * (TUNEL_MEIA - CHAPA_E), s * TUNEL_MEIA)))
-        bloco(CHAPA_X, (SOLEIRA_BASE, CHAPA_Y - CHAPA_E), sorted((s * SOLEIRA_Z[0], s * SOLEIRA_Z[1])), 8.0)
+        bloco(SOLEIRA_X, (SOLEIRA_BASE, CHAPA_Y - CHAPA_E), sorted((s * SOLEIRA_Z[0], s * SOLEIRA_Z[1])), 8.0)
     alavanca = ctx["pecas"]["alavanca_cambio"]["geo"]["pos"]
     x0, x1 = (x - o.x for x in TUNEL_X)
     contorno = [(x0, -TUNEL_MEIA), (x1, -TUNEL_MEIA), (x1, TUNEL_MEIA), (x0, TUNEL_MEIA)]
@@ -795,12 +801,17 @@ def braco_intermediario(m, geo, mat, ctx):
     meia = geo["dim"][1] / 2
     m.cilindro(11, meia, meia + 20, "aco_zincado", "y", p0, 16)  # pino do pivô
     m.cilindro(17, -meia - 14, -meia, "aco_zincado", "y", p0, 6)
-    # suporte: mancal em pé e aba parafusada na longarina (lado de fora, recuada até a travessa)
+    # suporte: mancal em pé, braço para dentro e a chapa parafusada na face de fora da longarina
     m.cilindro(22, meia + 4, 83, "aco_pintado_preto", "y", p0, 24)
-    z = math.copysign(26.0, geo["pos"][2])
-    m.caixa((72, 34, 12), (p0.x - 11, 63, z), "aco_pintado_preto", 3)
-    for dx in (-36, -2):
-        m.cilindro(7, z - 9, z + 9, "aco_zincado", "z", (p0.x + dx, 63, 0), 6)
+    y, z = geo["pos"][1], geo["pos"][2]
+    face = math.copysign(LONG_FACE_DIANT, z) - z  # face da longarina, em z local
+    lado = math.copysign(1.0, z)
+    altura = LONGARINA[0][2] + 43 - y
+    m.caixa((40, 24, abs(face)), (p0.x - 4, altura, face / 2), "aco_pintado_preto", 3)
+    m.caixa((92, 36, 9), (p0.x - 11, altura, face + lado * 3.5), "aco_pintado_preto", 2)
+    for dx in (-46, 24):
+        a, b = sorted((face + lado * 7, face + lado * 15))
+        m.cilindro(7, a, b, "aco_zincado", "z", (p0.x + dx, altura, 0), 6)
 
 
 def barra_central(m, geo, mat, ctx):

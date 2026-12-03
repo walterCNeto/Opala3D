@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { Box3, Sphere, Vector3, type PerspectiveCamera } from 'three'
 import type { OrbitControls } from 'three-stdlib'
 import { planoDeCorte } from './corte'
+import { alturaDoCarro, seguirCarro } from './elevador'
 import {
   DURACAO_CAMERA,
   ID_CASCA,
@@ -14,7 +15,7 @@ import {
 } from './enquadrar'
 import { useStore } from './store'
 
-type Animacao = { inicio: number; de: Vector3; para: Vector3; alvoDe: Vector3; alvoPara: Vector3 }
+type Animacao = { inicio: number; altura: number; de: Vector3; para: Vector3; alvoDe: Vector3; alvoPara: Vector3 }
 
 /**
  * A cada pedido de destaque, tira o plano de corte da frente das peças, leva a câmera até elas (na
@@ -46,6 +47,7 @@ export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
       const { para } = escolherVista(dir, dist, caixas, partesDoElevador(scene))
       animacao.current = {
         inicio: performance.now(),
+        altura: alturaDoCarro(),
         de: camera.position.clone(),
         para,
         alvoDe: c.target.clone(),
@@ -60,6 +62,13 @@ export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
 
     const a = animacao.current
     if (!a) return
+    // o elevador subiu ou desceu no meio da animação: os extremos vão junto
+    const dy = alturaDoCarro() - a.altura
+    if (dy) {
+      seguirCarro(a.de, a.alvoDe, dy)
+      seguirCarro(a.para, a.alvoPara, dy)
+      a.altura += dy
+    }
     const t = Math.min(1, (performance.now() - a.inicio) / 1000 / DURACAO_CAMERA)
     const k = t * t * (3 - 2 * t)
     camera.position.lerpVectors(a.de, a.para, k)

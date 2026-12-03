@@ -1,7 +1,7 @@
 """Tubo dianteiro do escapamento — forma estimada: o manual não tem figura numerada do escapamento.
 
-Flange de três parafusos na saída do coletor, descida atrás do motor, travessia sob o assoalho e o
-trecho pelo lado direito do túnel até o bocal de entrada do silenciador, com a abraçadeira.
+Flange de três parafusos na saída do coletor, descida pelo lado esquerdo do motor e o trecho sob o
+assoalho, à esquerda do túnel, até o bocal de entrada do silenciador, com a abraçadeira.
 
 Referencial local = o do carro, centrado em geo.pos.
 """

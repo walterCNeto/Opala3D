@@ -27,13 +27,16 @@ describe('fechamento do modelo', () => {
     expect(peca('cabo_terra').estimado).toBeUndefined()
   })
 
-  it('o escapamento sai do coletor e termina atrás, do lado direito', () => {
+  it('o escapamento sai do coletor e termina atrás, do lado esquerdo', () => {
     const coletor = peca('coletor_escape').geo
     const saida = coletor.pos[1] - coletor.dim![1] / 2
     expect(caixa('tubo_escape_diant')[1][1]).toBeCloseTo(saida, 0)
     const ponta = caixa('ponteira')
     expect(ponta[0][0]).toBeLessThan(-2600)
-    expect(ponta[2][0]).toBeGreaterThan(400)
+    expect(ponta[2][1]).toBeLessThan(-400)
+    // nenhum trecho passa para a direita
+    for (const id of ['tubo_escape_diant', 'silenciador', 'tubo_escape_tras', 'ponteira', 'suportes_escape'])
+      expect(caixa(id)[2][1], id).toBeLessThan(0)
     // as emendas se sobrepõem em x
     expect(caixa('tubo_escape_diant')[0][0]).toBeLessThan(caixa('silenciador')[0][1])
     expect(caixa('tubo_escape_tras')[0][1]).toBeGreaterThan(caixa('silenciador')[0][0])
@@ -45,8 +48,11 @@ describe('fechamento do modelo', () => {
     expect(caixa('tubo_escape_tras')[1][1]).toBeGreaterThan(eixo.pos[1] + eixo.r! + 100)
   })
 
-  it('o bocal do tanque chega à lateral traseira esquerda', () => {
-    expect(caixa('tanque')[2][0]).toBeLessThan(-820)
-    expect(caixa('tanque')[1][1]).toBeGreaterThan(600)
+  it('o bocal do tanque sobe atrás da placa, no centro do painel traseiro', () => {
+    const [x, y, z] = caixa('tanque')
+    expect(x[0]).toBeLessThan(-2510)
+    expect(y[1]).toBeGreaterThan(700)
+    // nada sai mais pelas laterais: a caixa é simétrica em z
+    expect(z[0]).toBeCloseTo(-z[1], 0)
   })
 })

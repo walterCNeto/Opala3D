@@ -31,7 +31,7 @@ export function Controls() {
 
       <label className="linha">
         <input type="checkbox" checked={s.raioX} onChange={(e) => s.setRaioX(e.target.checked)} />
-        Raio-X (monobloco e assoalho)
+        Raio-X (monobloco e assoalhos)
       </label>
 
       <label className="linha">
@@ -64,9 +64,20 @@ export function Controls() {
         Corte poupa as peças móveis do motor
       </label>
 
-      <PainelMotor />
+      <label className="linha">
+        <input type="checkbox" checked={s.elevador} onChange={(e) => s.setElevador(e.target.checked)} />
+        Elevador
+      </label>
 
       <button onClick={s.verPorBaixo}>Ver por baixo</button>
+      {s.avisoChao && (
+        <div role="status">
+          <p className="aviso">O carro está no chão: não dá para ver por baixo.</p>
+          <button onClick={s.religarEVerPorBaixo}>Religar o elevador</button>
+        </div>
+      )}
+
+      <PainelMotor />
     </aside>
   )
 }

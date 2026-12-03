@@ -6,9 +6,9 @@ Um Opala Diplomata 4 portas num elevador de oficina (2 colunas, carro a 1,8 m), 
 fica e como se chama cada peça: clique, foco, explosão, raio-X, plano de corte com seção preenchida,
 motor 250 girando por dentro e a ligação com as vistas explodidas do manual de mecânica.
 
-- `data/parts.json`: 99 peças (120 com os espelhos `_d`), em 10 sistemas;
+- `data/parts.json`: 101 peças (123 com os espelhos `_d`), em 10 sistemas;
 - `data/catalogo_pecas.json`: listas de itens de 43 figuras do manual;
-- `pecas_cad/`: 51 malhas paramétricas em build123d;
+- `pecas_cad/`: 53 malhas paramétricas em build123d;
 - `blender/`: geração do `opala.glb`, preparo da carroceria e verificação de interferências;
 - `src/`: app em React, three.js e react-three-fiber.
 
@@ -34,7 +34,7 @@ npm test
 npm run build
 ```
 
-Os scripts `tools/lote4.py`, `lote5.py` e `lote6.py` só são necessários quando uma peça paramétrica
+Os scripts `tools/lote4.py`, `lote5.py`, `lote6.py` e `lote7.py` só são necessários quando uma peça paramétrica
 muda de tamanho: rode o do lote antes e depois do `gerar_todas.py`.
 
 ## Gerar peças no Blender
@@ -101,7 +101,9 @@ quebrando pandas, numba e outros. O `gerar_todas.py` acha o venv sozinho.
   antes e depois do `gerar_todas.py`.
 - Fechamento (tanque, bateria e cabos, barra estabilizadora dianteira, escapamento depois do coletor e
   suportes): `python tools/lote6.py` antes e depois do `gerar_todas.py`. O traçado do escapamento está
-  em `pecas_cad/_escape.py`.
+  em `pecas_cad/_escape.py`; ele corre todo pelo lado esquerdo.
+- Longarinas e assoalho traseiro: `python tools/lote7.py` antes e depois do `gerar_todas.py`. O traçado
+  está em `pecas_cad/_estrutura.py`, que o `gerar_pecas.py` também lê (suporte do braço intermediário).
 - `"estimado": true` marca a forma sem figura numerada no manual; o painel da peça avisa.
 
 ## Motor: interior e animação
@@ -191,9 +193,9 @@ peça ao item):
 
 - tanque de combustível;
 - bateria e cabo positivo;
-- barra estabilizadora dianteira (os suportes sobem até uma longarina que não está modelada);
-- tubo dianteiro, silenciador, tubo traseiro, ponteira e suportes de borracha do escapamento (só há
-  suportes no assoalho; atrás do eixo ele não está modelado);
+- barra estabilizadora dianteira;
+- longarinas e assoalho traseiro;
+- tubo dianteiro, silenciador, tubo traseiro, ponteira e suportes de borracha do escapamento;
 - servo-freio;
 - mangueiras do radiador.
 
@@ -231,12 +233,15 @@ O modelo-fonte e o `carroceria.glb` ficam **fora do git** até a licença do mod
 ## Uso
 
 - Clique numa peça: outline + painel com nome, id, sistema, campos opcionais e a figura do catálogo.
-- Painel esquerdo: sistemas visíveis, **explodir** (0–1), **raio-X** (monobloco/assoalho), **plano de corte** transversal (x) ou longitudinal (z) (mexer no slider já liga o corte), **seção preenchida**, **ver por baixo**.
+- Painel esquerdo: sistemas visíveis, **explodir** (0–1), **raio-X** (monobloco e assoalhos), **plano de corte** transversal (x) ou longitudinal (z) (mexer no slider já liga o corte), **seção preenchida**, **elevador**, **ver por baixo**.
+- **Elevador** desligado: ele some e o carro desce até as rodas tocarem o chão, com a câmera junto.
+  Com o carro no chão, **ver por baixo** avisa e oferece religar.
 - No **ver no 3D** de um item, se o plano de corte ativo corta a peça, o plano vai para logo além dela
   e o painel avisa "corte ajustado para mostrar a peça". O clique direto no 3D não mexe no corte.
 - A câmera do **ver no 3D** mantém a direção do olhar; se o elevador ficar entre ela e a peça, gira em
   torno da vertical até o primeiro ângulo livre.
-- **Foco**: durante o pulso, as demais peças e o elevador caem para 8% de opacidade e não recebem clique. **Isolar** (painel da
+- **Foco**: as demais peças e o elevador caem para 8% de opacidade e não recebem clique, durante o
+  pulso e depois dele até o primeiro movimento da câmera (ou Esc). **Isolar** (painel da
   peça) mantém o foco até **Mostrar tudo** ou Esc.
 - Em raio-X a casca fica transparente e não bloqueia o clique nas peças internas.
 - Nas listas de itens, os ligados a uma peça (`itens_ref`) têm o ícone **ver no 3D**: selecionam a peça,
@@ -255,7 +260,7 @@ itens e busca por nome. Sem `public/figs/indice.json`, o painel avisa para rodar
 
 ## Dados e convenções
 
-- `data/parts.json` é a fonte da verdade. mm → m na cena; origem no chão, centro do entre-eixos; x frente, y cima, z esquerda; `geo.rot` em graus.
+- `data/parts.json` é a fonte da verdade. mm → m na cena; origem no chão, centro do entre-eixos; x frente, y cima, +z direita; `geo.rot` em graus.
 - Peças com id terminado em `_e` (e `espelhar !== false`) geram a cópia `_d` (z invertido, nome "… E" → "… D").
 - `peca.itens_ref` (lista de `"fig:item"`): itens do catálogo que a peça representa; a `_d` herda os da `_e`.
 - `peca.glb` (`arquivo.glb#Node`): carregado de `public/models/`; se faltar o arquivo ou o node, cai no placeholder.

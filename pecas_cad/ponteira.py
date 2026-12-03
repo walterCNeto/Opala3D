@@ -1,7 +1,7 @@
 """Ponteira do escapamento — forma estimada: o manual não tem figura numerada do escapamento.
 
 Luva que veste o fim do tubo traseiro, a curva curta para baixo do para-choque e a boca mais larga
-com o lábio, saindo atrás do lado direito.
+com o lábio, saindo atrás do lado esquerdo.
 
 Referencial local = o do carro, centrado em geo.pos.
 """

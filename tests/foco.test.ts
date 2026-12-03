@@ -1,22 +1,42 @@
-import { Box3, BoxGeometry, Mesh, MeshStandardMaterial, Vector3 } from 'three'
+import { Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { DURACAO_PULSO, GIROS_CANDIDATOS, escolherVista } from '../src/enquadrar'
+import { DURACAO_PULSO, GIROS_CANDIDATOS, escolherVista, partesDoElevador } from '../src/enquadrar'
 import { OPACIDADE_ESMAECIDA, idsEmFoco, passoFoco } from '../src/foco'
 import { useStore } from '../src/store'
 
 const inicial = useStore.getState()
 const estado = () => useStore.getState()
-const emFoco = () => idsEmFoco(estado().isolado, estado().destaque, performance.now())
+const emFocoEm = (agora: number) => idsEmFoco(estado().isolado, estado().destaque, agora, estado().focoSolto)
+const emFoco = () => emFocoEm(performance.now())
+const depoisDoPulso = () => performance.now() + DURACAO_PULSO * 1000 + 1
 
 describe('modo foco', () => {
   beforeEach(() => useStore.setState(inicial, true))
 
-  it('dura o pulso; o isolamento não expira', () => {
+  it('com a câmera mexida dura só o pulso; o isolamento não expira', () => {
     const d = { ids: ['a'], inicio: 1000 }
-    expect(idsEmFoco(null, d, 1000)).toEqual(['a'])
-    expect(idsEmFoco(null, d, 1000 + DURACAO_PULSO * 1000)).toBeNull()
-    expect(idsEmFoco(['b'], d, 1e9)).toEqual(['b'])
-    expect(idsEmFoco(null, null, 0)).toBeNull()
+    expect(idsEmFoco(null, d, 1000, true)).toEqual(['a'])
+    expect(idsEmFoco(null, d, 1000 + DURACAO_PULSO * 1000, true)).toBeNull()
+    expect(idsEmFoco(['b'], d, 1e9, true)).toEqual(['b'])
+    expect(idsEmFoco(null, null, 0, false)).toBeNull()
+  })
+
+  it('depois do pulso, as vizinhas seguem transparentes até a câmera se mexer', () => {
+    estado().verNo3D(['volante'])
+    expect(emFocoEm(depoisDoPulso() + 60_000)).toEqual(['volante'])
+    estado().soltarFoco()
+    // o movimento durante o pulso não o interrompe
+    expect(emFoco()).toEqual(['volante'])
+    expect(emFocoEm(depoisDoPulso())).toBeNull()
+    // um novo destaque volta a segurar o foco
+    estado().verNo3D(['radiador'])
+    expect(emFocoEm(depoisDoPulso())).toEqual(['radiador'])
+  })
+
+  it('Esc (mostrar tudo) encerra o foco que ficou depois do pulso', () => {
+    estado().verNo3D(['volante'])
+    estado().mostrarTudo()
+    expect(emFoco()).toBeNull()
   })
 
   it('transição gradual entre 1 e a opacidade esmaecida, sem passar do alvo', () => {
@@ -89,6 +109,16 @@ describe('enquadramento sem o elevador na frente', () => {
   it('câmera colada na coluna também não serve', () => {
     const { para } = escolherVista(olhar, 3, [peca], [poste(0.35, 3)])
     expect(para.x).not.toBeCloseTo(0)
+  })
+
+  it('o elevador desligado (invisível) não conta como obstáculo', () => {
+    const cena = new Group()
+    const parte = poste(0, 1.5)
+    parte.userData.elevador = true
+    cena.add(parte)
+    expect(partesDoElevador(cena)).toEqual([parte])
+    parte.visible = false
+    expect(partesDoElevador(cena)).toEqual([])
   })
 
   it('sem candidato livre, fica a direção atual e avisa', () => {

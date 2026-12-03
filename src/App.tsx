@@ -5,6 +5,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { PMREMGenerator } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { pecas } from './data'
+import { idsEmFoco } from './foco'
 import { Workshop } from './Workshop'
 import { Part } from './Part'
 import { PartPanel } from './PartPanel'
@@ -59,8 +60,11 @@ function Rig() {
     <OrbitControls
       ref={controls}
       makeDefault
-      // o usuário pegou a câmera: a animação de enquadramento para
-      onStart={cancelar}
+      // o usuário pegou a câmera: a animação de enquadramento para e o foco do destaque se solta
+      onStart={() => {
+        cancelar()
+        useStore.getState().soltarFoco()
+      }}
       target={CAR_CENTER}
       minPolarAngle={0}
       maxPolarAngle={Math.PI}
@@ -70,13 +74,13 @@ function Rig() {
   )
 }
 
-/** Esc desfaz o isolamento; com o visualizador de figuras aberto, o Esc é dele. */
+/** Esc desfaz o isolamento e o foco do destaque; com o visualizador de figuras aberto, o Esc é dele. */
 function useEscMostraTudo() {
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return
-      const { isolado, mostrarTudo } = useStore.getState()
-      if (isolado) mostrarTudo()
+      const { isolado, destaque, focoSolto, mostrarTudo } = useStore.getState()
+      if (idsEmFoco(isolado, destaque, performance.now(), focoSolto)) mostrarTudo()
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)

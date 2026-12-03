@@ -43,12 +43,12 @@ peca("motor", "cabo_bateria", "Cabo positivo da bateria", [1340, 590, 340], depo
 # numerado na figura: não é "estimado", embora o caminho até a bateria seja aproximado
 peca("motor", "cabo_terra", "Cabo terra da bateria", [1620, 605, 320], depois="cabo_bateria",
      ref_fig="324", itens_ref=["324:24"])
-peca("escapamento", "tubo_escape_diant", "Tubo do escapamento (dianteiro)", [300, 245, 280], estimado=True)
-peca("escapamento", "silenciador", "Silenciador", [-650, 224, 290], estimado=True)
-peca("escapamento", "tubo_escape_tras", "Tubo do escapamento (traseiro)", [-1700, 360, 360],
+peca("escapamento", "tubo_escape_diant", "Tubo do escapamento (dianteiro)", [300, 245, -280], estimado=True)
+peca("escapamento", "silenciador", "Silenciador", [-650, 224, -290], estimado=True)
+peca("escapamento", "tubo_escape_tras", "Tubo do escapamento (traseiro)", [-1700, 360, -360],
      depois="silenciador", estimado=True)
-peca("escapamento", "ponteira", "Ponteira", [-2530, 270, 518], estimado=True)
-peca("escapamento", "suportes_escape", "Suportes de borracha do escapamento", [-630, 260, 320],
+peca("escapamento", "ponteira", "Ponteira", [-2530, 270, -518], estimado=True)
+peca("escapamento", "suportes_escape", "Suportes de borracha do escapamento", [-1150, 300, -420],
      depois="ponteira", estimado=True)
 
 NOVAS = ["tanque", "barra_estab_diant", "bateria", "cabo_bateria", "cabo_terra", "tubo_escape_diant", "silenciador",
