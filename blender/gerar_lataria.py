@@ -10,8 +10,9 @@ O corpo é um loft de seções transversais e a cabine uma gaiola de colunas, os
 subdivisão (Catmull-Clark, com vincos); depois entram o recorte das caixas de roda, os paralamas
 internos, os adornos e o interior simples.
 O node "monobloco" tem um filho por grupo de material: lataria, janelas (translúcidas), vidros (fundos
-escuros da grade, dos faróis, da placa e os espelhos), cromados, lanternas, setas, borrachas (protetor
-lateral, juntas e ponteiras dos para-choques), caixas_roda e interior.
+escuros da grade, da placa e os espelhos), cromados, borrachas (protetor lateral, juntas e ponteiras
+dos para-choques), caixas_roda e interior. Faróis, faroletes, lanternas, faróis de ré e luz da placa são
+nodes próprios fora do monobloco, com o id da peça.
 Capô, tampa do porta-malas e as quatro portas (data/aberturas.json) são filhos vazios do monobloco,
 com a origem na dobradiça e uma malha por grupo ("<abertura>__<grupo>").
 
@@ -656,7 +657,8 @@ def moldura(m, pele, s, y, z, afastar, perfil):
 def adornos(pele, bm_cabine, portas):
     """Adornos da parte fixa. O que anda com uma porta (molduras, maçaneta, retrovisor) vai direto para
     as malhas dela; os frisos laterais saem inteiros, à parte, para serem cortados nas frestas."""
-    cromo, vidro, vermelho, ambar, fresta = Malha(), Malha(), Malha(), Malha(), Malha()
+    cromo, vidro, fresta = Malha(), Malha(), Malha()
+    lampadas = {i: {g: Malha() for g in GRUPOS_LAMPADA} for i in LAMPADAS}
     frisos_cromo, frisos_borracha = Malha(), Malha()
 
     # para-choques: os extremos deles são os do carro
@@ -679,15 +681,17 @@ def adornos(pele, bm_cabine, portas):
     # frente 88+: faróis retangulares nas quinas, grade horizontal larga entre eles e setas embaixo
     y_farol = (590, 718)
     for s in (1, -1):
+        lado = "d" if s > 0 else "e"
+        farol, farolete = lampadas[f"farol_{lado}"], lampadas[f"farolete_{lado}"]
         z = sorted((s * 450, s * 756))
-        painel_da_ponta(vidro, pele, 1, [y_farol[0], 654, y_farol[1]], z, 5, 6)
-        painel_da_ponta(cromo, pele, 1, [606, 654, 702], sorted((s * 466, s * 740)), 9, 5)  # refletor
-        moldura(cromo, pele, 1, y_farol, z, 12, retangulo(18, 14))
+        painel_da_ponta(farol["vidros"], pele, 1, [y_farol[0], 654, y_farol[1]], z, 5, 6)
+        painel_da_ponta(farol["cromados"], pele, 1, [606, 654, 702], sorted((s * 466, s * 740)), 9, 5)  # refletor
+        moldura(farol["cromados"], pele, 1, y_farol, z, 12, retangulo(18, 14))
         for zz in (535, 603, 671):  # frisos verticais da lente
-            cromo.varrer([((pele.ponta(yy, s * zz, 1) + 11, yy, s * zz), (1, 0, 0)) for yy in passos(604, 704, 33)],
+            farol["cromados"].varrer([((pele.ponta(yy, s * zz, 1) + 11, yy, s * zz), (1, 0, 0)) for yy in passos(604, 704, 33)],
                          retangulo(5, 4))
-        painel_da_ponta(ambar, pele, 1, [535, 556, 577], sorted((s * 450, s * 752)), 8, 6)
-        moldura(cromo, pele, 1, (532, 580), sorted((s * 446, s * 756)), 10, retangulo(9, 8))
+        painel_da_ponta(farolete["setas"], pele, 1, [535, 556, 577], sorted((s * 450, s * 752)), 8, 6)
+        moldura(farolete["cromados"], pele, 1, (532, 580), sorted((s * 446, s * 756)), 10, retangulo(9, 8))
 
     painel_da_ponta(vidro, pele, 1, [590, 654, 718], (-434, 434), 4, 10)
     for yy in (608, 631, 654, 677, 700):
@@ -698,18 +702,26 @@ def adornos(pele, bm_cabine, portas):
 
     # traseira 88+: lanternas horizontais até o recorte da placa, no centro (o bocal fica atrás dela)
     for s in (1, -1):
-        painel_da_ponta(vermelho, pele, -1, [642, 690, 740, 788], sorted((s * 280, s * 764)), 12, 8)
-        painel_da_ponta(cromo, pele, -1, [650, 686], sorted((s * 292, s * 400)), 14, 2)  # luz de ré
-        moldura(cromo, pele, -1, (638, 792), sorted((s * 276, s * 768)), 12, retangulo(14, 10))
+        lado = "d" if s > 0 else "e"
+        lanterna, re_ = lampadas[f"lanterna_tras_{lado}"], lampadas[f"farol_re_{lado}"]
+        painel_da_ponta(lanterna["lanternas"], pele, -1, [642, 690, 740, 788], sorted((s * 280, s * 764)), 12, 8)
+        painel_da_ponta(re_["cromados"], pele, -1, [650, 686], sorted((s * 292, s * 400)), 14, 2)  # luz de ré
+        moldura(lanterna["cromados"], pele, -1, (638, 792), sorted((s * 276, s * 768)), 12, retangulo(14, 10))
         for yy in (689, 739):
-            cromo.varrer([((pele.ponta(yy, s * z, -1) - 14, yy, s * z), (-1, 0, 0)) for z in passos(284, 760, 80)],
+            lanterna["cromados"].varrer([((pele.ponta(yy, s * z, -1) - 14, yy, s * z), (-1, 0, 0)) for z in passos(284, 760, 80)],
                          retangulo(4, 4))
-        cromo.varrer([((pele.ponta(yy, s * 400, -1) - 14, yy, s * 400), (-1, 0, 0)) for yy in passos(644, 786, 36)],
-                     retangulo(4, 6))
+        lanterna["cromados"].varrer(
+            [((pele.ponta(yy, s * 400, -1) - 14, yy, s * 400), (-1, 0, 0)) for yy in passos(644, 786, 36)],
+            retangulo(4, 6))
     painel_da_ponta(vidro, pele, -1, [640, 715, 790], (-264, 264), 3, 6)
     moldura(cromo, pele, -1, (638, 792), (-266, 266), 14, retangulo(16, 18))  # ressalto: o recorte fica fundo
     moldura(cromo, pele, -1, (658, 772), (-215, 215), 5, retangulo(7, 4))  # a placa
     cromo.varrer([((pele.ponta(812, z, -1) - 6, 812, z), (-1, 0, 0)) for z in passos(-756, 756, 90)], retangulo(9, 10))
+
+    # luz da placa, no alto do recorte
+    x = pele.ponta(783, 0, -1)
+    lampadas["luz_placa"]["cromados"].caixa((x - 14, x + 1), (776, 790), (-36, 36), 3)
+    lampadas["luz_placa"]["vidros"].caixa((x - 12, x - 4), (772, 777), (-28, 28))
 
     # maçanetas
     for s in (1, -1):
@@ -767,7 +779,7 @@ def adornos(pele, bm_cabine, portas):
                 caminho.append(((-367, y, s * (z - 32)), (0, 0, s)))
         colunas.varrer(caminho, retangulo(24, 62))
 
-    return cromo, vidro, vermelho, ambar, fresta, colunas, frisos_cromo, frisos_borracha
+    return cromo, vidro, lampadas, fresta, colunas, frisos_cromo, frisos_borracha
 
 
 # ---------------------------------------------------------------- aberturas
@@ -776,6 +788,9 @@ def adornos(pele, bm_cabine, portas):
 CAPO = (800.0, 2050.0, 668.0)
 TAMPA = (-2535.0, -1850.0, 640.0)
 GRUPOS_ABERTURA = ("lataria", "janelas", "vidros", "cromados", "borrachas")
+# lâmpadas separadas do monobloco (ids das peças): o app acende cada uma
+LAMPADAS = (*(f"{n}_{s}" for n in ("farol", "farolete", "lanterna_tras", "farol_re") for s in "ed"), "luz_placa")
+GRUPOS_LAMPADA = ("cromados", "vidros", "lanternas", "setas")
 # |z| mínimo do que pertence à porta, na chapa do corpo, na cabine e nos frisos
 PORTA_Z = {"corpo": 785.0, "cabine": 590.0, "frisos": 700.0}
 FRACAO_TETO = 0.945  # altura (fração cintura → teto) do contorno de cima das portas
@@ -901,12 +916,15 @@ def interior():
     for s in (1, -1):
         m.caixa((alavanca[0] - furo, alavanca[0] + furo), topo_tunel, sorted((s * furo, s * (TUNEL_MEIA + 8))))
 
-    # painel: dois blocos com a passagem da coluna de direção e a pala por cima dela
+    # painel: dois blocos, o nicho do quadro de instrumentos com a passagem da coluna, e a pala
     coluna = GEO["coluna_direcao"]["pos"][2]
     perfil = [(630, 782), (525, 790), (470, 850), (484, 898), (560, 910), (630, 910)]
-    for z in ((-760, coluna - 62), (coluna + 62, 760)):
+    for z in ((-760, coluna - 165), (coluna + 165, 760)):
         m.prisma(perfil, z, 8)
-    m.prisma([(556, 892), (630, 892), (630, 910), (560, 910)], (coluna - 62, coluna + 62))
+    nicho = [(630, 782), (525, 790), (470, 850), (480, 886), (560, 892), (630, 892)]
+    for z in ((coluna - 165, coluna - 62), (coluna + 62, coluna + 165)):
+        m.prisma(nicho, z, 6)
+    m.prisma([(566, 892), (630, 892), (630, 910), (572, 910)], (coluna - 165, coluna + 165))
 
     # banco dianteiro: assento acima do túnel, sobre dois pés, e encosto inclinado
     for s in (1, -1):
@@ -1037,7 +1055,7 @@ def main():
     fim_da_aba = recortar_arcos(bm_corpo)
     pele = Pele(bm_corpo, bm_cabine)
     portas = novas_portas()
-    cromo, vidro, vermelho, ambar, fresta, colunas, frisos_cromo, frisos_borracha = adornos(pele, bm_cabine, portas)
+    cromo, vidro, lampadas, fresta, colunas, frisos_cromo, frisos_borracha = adornos(pele, bm_cabine, portas)
 
     # dobradiças: portas na coluna da frente de cada uma; capô e tampa na base do para-brisa e do vigia
     pivos = {"capo": (CAPO[0], pele.altura(CAPO[0] + 5, 600), 0.0),
@@ -1086,13 +1104,19 @@ def main():
         "interior": material("interior_cinza_fosco", (0.12, 0.12, 0.125), 0.0, 0.92),
     }
     fixas = {"lataria": bm_corpo, "janelas": vidros_cabine, "vidros": vidro.bm, "cromados": cromo.bm,
-             "lanternas": vermelho.bm, "setas": ambar.bm, "borrachas": fresta.bm,
+             "borrachas": fresta.bm,
              "caixas_roda": caixas_de_roda(fim_da_aba).bm, "interior": interior().bm}
     grupos = [(nome, bm, mats[nome], pai, origem) for nome, bm in fixas.items()]
     for ident, malhas in pecas_moveis.items():
         pivo = para_blender(pivos[ident])
         no = vazio(ident, pivo - origem, pai)
         grupos += [(f"{ident}__{g}", m.bm, mats[g], no, pivo) for g, m in malhas.items() if m.bm.faces]
+    # lâmpadas: nodes próprios, fora do monobloco, na posição da peça de mesmo id (a "_d" espelha a "_e")
+    for ident, malhas in lampadas.items():
+        x, y, z = GEO[ident if ident in GEO else ident[:-2] + "_e"]["pos"]
+        centro = para_blender((x, y, -z if ident not in GEO else z))
+        no = vazio(ident, centro)
+        grupos += [(f"{ident}__{g}", m.bm, mats[g], no, centro) for g, m in malhas.items() if m.bm.faces]
     total = 0
     for nome, bm, mat, dono, centro in grupos:
         ob = objeto(nome, bm, mat, dono, centro)
@@ -1102,7 +1126,7 @@ def main():
         print(f"[{nome}] {n} triângulos")
 
     bpy.context.view_layer.update()
-    pontos = [do_blender(o.matrix_world @ v.co) for o in pai.children_recursive if o.type == "MESH"
+    pontos = [do_blender(o.matrix_world @ v.co) for o in bpy.context.scene.objects if o.type == "MESH"
               for v in o.data.vertices]
     mn = [min(p[i] for p in pontos) for i in range(3)]
     mx = [max(p[i] for p in pontos) for i in range(3)]

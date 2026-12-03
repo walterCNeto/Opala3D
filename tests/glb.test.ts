@@ -133,9 +133,10 @@ describe('modelos glb', () => {
       expect(t.lado).toBeLessThanOrEqual(1024)
     }
     expect(imagens.get(ARQUIVO_DETALHE)).toEqual([])
-    // sem textura própria, todo material do detalhe precisa existir no principal
+    // sem textura própria, todo material texturizado do detalhe precisa existir no principal
+    // (os lisos da parte elétrica, "el_" e "fio_", não dependem dele)
     const de = (a: string) => new Set([...nodes].filter(([k]) => k.startsWith(`${a}#`)).flatMap(([, n]) => n.materiais))
-    expect([...de(ARQUIVO_DETALHE)].filter((m) => !de(ARQUIVO_PRINCIPAL).has(m))).toEqual([])
+    expect([...de(ARQUIVO_DETALHE)].filter((m) => !/^(el|fio)_/.test(m) && !de(ARQUIVO_PRINCIPAL).has(m))).toEqual([])
   })
 
   it('os glb das peças somam menos de 6 MB', () => {
@@ -149,14 +150,26 @@ describe('lataria.glb', () => {
 
   it('node monobloco com um filho por grupo, sem deslocamento, na posição da geo', () => {
     const n = lataria()
-    const grupos = ['borrachas', 'caixas_roda', 'cromados', 'interior', 'janelas', 'lanternas', 'lataria', 'setas', 'vidros']
+    const grupos = ['borrachas', 'caixas_roda', 'cromados', 'interior', 'janelas', 'lataria', 'vidros']
     expect([...n.filhos].sort()).toEqual([...grupos, ...aberturas.map((a) => a.id)].sort())
     n.filhos.forEach((f, k) => grupos.includes(f) && expect(n.copias[k], f).toEqual([0, 0, 0]))
     const { pos } = pecas.find((p) => p.id === 'monobloco')!.geo
     pos.forEach((v, i) => expect(n.pos[i]).toBeCloseTo(v / 1000, 5))
     expect([...new Set(n.materiais)].sort()).toEqual(
-      ['borracha_preta', 'cromado', 'fundo_caixa_roda', 'interior_cinza_fosco', 'lanterna_ambar', 'lanterna_vermelha',
-        'pintura_preta_metalica', 'vidro_escuro', 'vidro_janela'])
+      ['borracha_preta', 'cromado', 'fundo_caixa_roda', 'interior_cinza_fosco', 'pintura_preta_metalica',
+        'vidro_escuro', 'vidro_janela'])
+  })
+
+  it('as lâmpadas são nodes próprios, com o id e na posição da peça', () => {
+    const lampadas = pecas.filter((p) => p.id !== 'monobloco' && p.glb_proprio)
+    expect(lampadas).toHaveLength(9)
+    for (const p of lampadas) {
+      const n = nodes.get(p.glb_proprio!)!
+      expect(n?.temMalha, p.id).toBe(true)
+      p.geo.pos.forEach((v, i) => expect(n.pos[i], `${p.id} pos[${i}]`).toBeCloseTo(v / 1000, 5))
+    }
+    expect(nodes.get('lataria.glb#lanterna_tras_d')!.materiais).toContain('lanterna_vermelha')
+    expect(nodes.get('lataria.glb#farolete_e')!.materiais).toContain('lanterna_ambar')
   })
 
   it('nas cotas do veículo', () => {

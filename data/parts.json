@@ -1702,11 +1702,12 @@
        ]
       }
      },
-     "ref_fig": "325A",
+     "ref_fig": "363",
      "espelhar": false,
      "glb": "opala.glb#distribuidor",
      "glb_transform": "node",
      "itens_ref": [
+      "363:1",
       "325A:4",
       "324:21",
       "324:20"
@@ -3909,6 +3910,885 @@
       ]
      },
      "glb": "opala.glb#roda_tras_e",
+     "glb_transform": "node"
+    }
+   ]
+  },
+  {
+   "id": "eletrica",
+   "nome": "Parte elétrica",
+   "pecas": [
+    {
+     "id": "caixa_fusiveis",
+     "nome": "Caixa de fusíveis",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       46,
+       96,
+       150
+      ],
+      "pos": [
+       578,
+       700,
+       -634
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#caixa_fusiveis",
+     "glb_transform": "node"
+    },
+    {
+     "id": "chave_ignicao",
+     "nome": "Chave de ignição",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       34,
+       34,
+       44
+      ],
+      "pos": [
+       480,
+       882,
+       -351
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#chave_ignicao",
+     "glb_transform": "node"
+    },
+    {
+     "id": "painel_instrumentos",
+     "nome": "Painel de instrumentos",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       55,
+       82,
+       300
+      ],
+      "pos": [
+       538,
+       936,
+       -382
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#painel_instrumentos",
+     "glb_transform": "node"
+    },
+    {
+     "id": "interruptor_luzes",
+     "nome": "Interruptor de luzes",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       46,
+       34,
+       34
+      ],
+      "pos": [
+       462,
+       848,
+       -585
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#interruptor_luzes",
+     "glb_transform": "node"
+    },
+    {
+     "id": "interruptor_limpador",
+     "nome": "Interruptor do limpador e do farol de neblina",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       46,
+       34,
+       34
+      ],
+      "pos": [
+       462,
+       848,
+       -645
+      ]
+     },
+     "espelhar": false,
+     "ref_fig": "362A",
+     "itens_ref": [
+      "362A:16"
+     ],
+     "glb": "opala_detalhe.glb#interruptor_limpador",
+     "glb_transform": "node"
+    },
+    {
+     "id": "acendedor",
+     "nome": "Acendedor de cigarros",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       46,
+       30,
+       30
+      ],
+      "pos": [
+       462,
+       848,
+       -90
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#acendedor",
+     "glb_transform": "node"
+    },
+    {
+     "id": "comutador_farol",
+     "nome": "Comutador de luz alta e baixa",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       52,
+       40,
+       52
+      ],
+      "pos": [
+       560,
+       334,
+       -625
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#comutador_farol",
+     "glb_transform": "node"
+    },
+    {
+     "id": "motor_limpador",
+     "nome": "Motor do limpador de para-brisa",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       76,
+       76,
+       150
+      ],
+      "pos": [
+       690,
+       862,
+       300
+      ]
+     },
+     "espelhar": false,
+     "ref_fig": "362A",
+     "itens_ref": [
+      "362A:17"
+     ],
+     "glb": "opala_detalhe.glb#motor_limpador",
+     "glb_transform": "node"
+    },
+    {
+     "id": "regulador",
+     "nome": "Regulador de voltagem",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       44,
+       80,
+       112
+      ],
+      "pos": [
+       690,
+       712,
+       560
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#regulador",
+     "glb_transform": "node"
+    },
+    {
+     "id": "interruptor_pressao_oleo",
+     "nome": "Interruptor de pressão do óleo",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       28,
+       28,
+       34
+      ],
+      "pos": [
+       1000,
+       540,
+       136
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#interruptor_pressao_oleo",
+     "glb_transform": "node"
+    },
+    {
+     "id": "bulbo_temperatura",
+     "nome": "Bulbo do medidor de temperatura",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       24,
+       24,
+       34
+      ],
+      "pos": [
+       1490,
+       712,
+       -120
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#bulbo_temperatura",
+     "glb_transform": "node"
+    },
+    {
+     "id": "boia_combustivel",
+     "nome": "Medidor de gasolina (boia)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       40,
+       12,
+       40
+      ],
+      "pos": [
+       -2090,
+       493,
+       -90
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#boia_combustivel",
+     "glb_transform": "node"
+    },
+    {
+     "id": "interruptor_luz_freio",
+     "nome": "Interruptor da luz de freio",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       40,
+       30,
+       30
+      ],
+      "pos": [
+       565,
+       768,
+       -425
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#interruptor_luz_freio",
+     "glb_transform": "node"
+    },
+    {
+     "id": "interruptor_re",
+     "nome": "Interruptor da marcha à ré",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       28,
+       28,
+       32
+      ],
+      "pos": [
+       430,
+       420,
+       -109
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#interruptor_re",
+     "glb_transform": "node"
+    },
+    {
+     "id": "pisca",
+     "nome": "Automático do pisca",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       44,
+       54,
+       44
+      ],
+      "pos": [
+       550,
+       754,
+       -575
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#pisca",
+     "glb_transform": "node"
+    },
+    {
+     "id": "chave_seta",
+     "nome": "Alavanca do indicador de direção",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       22,
+       22,
+       112
+      ],
+      "pos": [
+       440,
+       902,
+       -474
+      ]
+     },
+     "espelhar": false,
+     "ref_fig": "349",
+     "itens_ref": [
+      "349:11"
+     ],
+     "glb": "opala_detalhe.glb#chave_seta",
+     "glb_transform": "node"
+    },
+    {
+     "id": "rele_buzina",
+     "nome": "Relé da buzina",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       60,
+       55,
+       50
+      ],
+      "pos": [
+       1850,
+       748,
+       -568
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#rele_buzina",
+     "glb_transform": "node"
+    },
+    {
+     "id": "botao_buzina",
+     "nome": "Botão da buzina",
+     "geo": {
+      "tipo": "cyl",
+      "r": 56,
+      "h": 14,
+      "pos": [
+       330.0,
+       949.1,
+       -400.7
+      ],
+      "rot": [
+       -4.1791,
+       0,
+       65.5173
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#botao_buzina",
+     "glb_transform": "node"
+    },
+    {
+     "id": "buzina_e",
+     "nome": "Buzina E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       60,
+       104,
+       104
+      ],
+      "pos": [
+       1940,
+       510,
+       -330
+      ]
+     },
+     "espelhar": true,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#buzina_e",
+     "glb_transform": "node"
+    },
+    {
+     "id": "luz_cofre",
+     "nome": "Luz do cofre do motor",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       28,
+       30,
+       62
+      ],
+      "pos": [
+       672,
+       905,
+       120
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#luz_cofre",
+     "glb_transform": "node"
+    },
+    {
+     "id": "luz_porta_malas",
+     "nome": "Luz do porta-malas",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       40,
+       26,
+       70
+      ],
+      "pos": [
+       -1765,
+       876,
+       -250
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#luz_porta_malas",
+     "glb_transform": "node"
+    },
+    {
+     "id": "luz_teto",
+     "nome": "Luz do teto",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       130,
+       20,
+       80
+      ],
+      "pos": [
+       -420,
+       1346,
+       0
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#luz_teto",
+     "glb_transform": "node"
+    },
+    {
+     "id": "interruptor_porta_e",
+     "nome": "Interruptor de porta E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       24,
+       24,
+       30
+      ],
+      "pos": [
+       -367,
+       640,
+       -815
+      ]
+     },
+     "espelhar": true,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#interruptor_porta_e",
+     "glb_transform": "node"
+    },
+    {
+     "id": "cabo_fusivel",
+     "nome": "Cabo-fusível",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       60,
+       90,
+       55
+      ],
+      "pos": [
+       881,
+       505,
+       214
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#cabo_fusivel",
+     "glb_transform": "node"
+    },
+    {
+     "id": "farol_e",
+     "nome": "Farol E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       36,
+       140,
+       318
+      ],
+      "pos": [
+       2126,
+       654,
+       -603
+      ]
+     },
+     "espelhar": true,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#farol_e",
+     "glb_transform": "node",
+     "glb_proprio": "lataria.glb#farol_e"
+    },
+    {
+     "id": "farolete_e",
+     "nome": "Farolete e seta dianteira E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       32,
+       50,
+       316
+      ],
+      "pos": [
+       2127,
+       556,
+       -601
+      ]
+     },
+     "espelhar": true,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#farolete_e",
+     "glb_transform": "node",
+     "glb_proprio": "lataria.glb#farolete_e"
+    },
+    {
+     "id": "lanterna_tras_e",
+     "nome": "Lanterna traseira E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       28,
+       146,
+       362
+      ],
+      "pos": [
+       -2600,
+       715,
+       -584
+      ]
+     },
+     "espelhar": true,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#lanterna_tras_e",
+     "glb_transform": "node",
+     "glb_proprio": "lataria.glb#lanterna_tras_e"
+    },
+    {
+     "id": "farol_re_e",
+     "nome": "Farol de marcha à ré E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       24,
+       38,
+       108
+      ],
+      "pos": [
+       -2603,
+       668,
+       -346
+      ]
+     },
+     "espelhar": true,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#farol_re_e",
+     "glb_transform": "node",
+     "glb_proprio": "lataria.glb#farol_re_e"
+    },
+    {
+     "id": "luz_placa",
+     "nome": "Luz da placa",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       22,
+       16,
+       72
+      ],
+      "pos": [
+       -2598,
+       783,
+       0
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala_detalhe.glb#luz_placa",
+     "glb_transform": "node",
+     "glb_proprio": "lataria.glb#luz_placa"
+    }
+   ]
+  },
+  {
+   "id": "chicote",
+   "nome": "Chicote elétrico",
+   "pecas": [
+    {
+     "id": "chicote_A",
+     "nome": "Chicote do circuito A — Indicador da pressão de óleo",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       1294.0,
+       428.0,
+       1021.3
+      ],
+      "pos": [
+       1123.0,
+       715.0,
+       165.6
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "funcao": "Fios do circuito A (manual, p. 516). O trajeto é estimado.",
+     "glb": "opala_detalhe.glb#chicote_A",
+     "glb_transform": "node"
+    },
+    {
+     "id": "chicote_C",
+     "nome": "Chicote do circuito C — Indicador de gasolina",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       2720.5,
+       596.0,
+       650.6
+      ],
+      "pos": [
+       -733.8,
+       631.0,
+       -411.3
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "funcao": "Fios do circuito C (manual, p. 516). O trajeto é estimado.",
+     "glb": "opala_detalhe.glb#chicote_C",
+     "glb_transform": "node"
+    },
+    {
+     "id": "chicote_D",
+     "nome": "Chicote do circuito D — Medidor de temperatura",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       1018.0,
+       261.0,
+       360.8
+      ],
+      "pos": [
+       985.0,
+       798.5,
+       -163.6
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "funcao": "Fios do circuito D (manual, p. 516). O trajeto é estimado.",
+     "glb": "opala_detalhe.glb#chicote_D",
+     "glb_transform": "node"
+    },
+    {
+     "id": "chicote_E",
+     "nome": "Chicote do circuito E — Lâmpadas do painel e limpador de para-brisa",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       1288.0,
+       221.0,
+       1383.0
+      ],
+      "pos": [
+       1126.0,
+       818.5,
+       -32.1
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "funcao": "Fios do circuito E (manual, p. 517). O trajeto é estimado.",
+     "glb": "opala_detalhe.glb#chicote_E",
+     "glb_transform": "node"
+    },
+    {
+     "id": "chicote_F",
+     "nome": "Chicote do circuito F — Faróis e lanternas (faroletes)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       1626.0,
+       604.9,
+       1434.8
+      ],
+      "pos": [
+       1295.0,
+       626.5,
+       -23.4
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "funcao": "Fios do circuito F (manual, p. 517). O trajeto é estimado.",
+     "glb": "opala_detalhe.glb#chicote_F",
+     "glb_transform": "node"
+    },
+    {
+     "id": "chicote_G",
+     "nome": "Chicote do circuito G — Lanternas, luz do teto e da placa",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       3233.3,
+       1039.3,
+       1668.0
+      ],
+      "pos": [
+       -973.4,
+       838.4,
+       0.0
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "funcao": "Fios do circuito G (manual, p. 518). O trajeto é estimado.",
+     "glb": "opala_detalhe.glb#chicote_G",
+     "glb_transform": "node"
+    },
+    {
+     "id": "chicote_H",
+     "nome": "Chicote do circuito H — Lanterna de freio, setas e marcha à ré",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       4702.0,
+       578.3,
+       1408.6
+      ],
+      "pos": [
+       -243.0,
+       607.9,
+       -28.1
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "funcao": "Fios do circuito H (manual, p. 518). O trajeto é estimado.",
+     "glb": "opala_detalhe.glb#chicote_H",
+     "glb_transform": "node"
+    },
+    {
+     "id": "chicote_I",
+     "nome": "Chicote do circuito I — Buzinas",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       1640.0,
+       394.0,
+       1409.0
+      ],
+      "pos": [
+       1149.0,
+       755.0,
+       -24.1
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "funcao": "Fios do circuito I (manual, p. 519). O trajeto é estimado.",
+     "glb": "opala_detalhe.glb#chicote_I",
+     "glb_transform": "node"
+    },
+    {
+     "id": "chicote_J",
+     "nome": "Chicote do circuito J — Acendedor de cigarros, luz da mala e do cofre",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       3539.0,
+       579.3,
+       1391.8
+      ],
+      "pos": [
+       0.5,
+       608.4,
+       -40.7
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "funcao": "Fios do circuito J (manual, p. 519). O trajeto é estimado.",
+     "glb": "opala_detalhe.glb#chicote_J",
+     "glb_transform": "node"
+    },
+    {
+     "id": "chicote_L",
+     "nome": "Chicote do circuito L — Ignição e motor de arranque",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       576.0,
+       435.0,
+       653.4
+      ],
+      "pos": [
+       764.0,
+       668.5,
+       -17.3
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "funcao": "Fios do circuito L (manual, p. 519). O trajeto é estimado.",
+     "glb": "opala_detalhe.glb#chicote_L",
+     "glb_transform": "node"
+    },
+    {
+     "id": "chicote_M",
+     "nome": "Chicote do circuito M — Sistema de carga",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       1294.0,
+       413.0,
+       1388.0
+      ],
+      "pos": [
+       1123.0,
+       722.5,
+       -30.4
+      ]
+     },
+     "espelhar": false,
+     "estimado": true,
+     "funcao": "Fios do circuito M (manual, p. 520). O trajeto é estimado.",
+     "glb": "opala_detalhe.glb#chicote_M",
      "glb_transform": "node"
     }
    ]

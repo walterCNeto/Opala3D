@@ -8,7 +8,8 @@ Um Opala Diplomata 4 portas num elevador de oficina (2 colunas, carro a 1,8 m), 
 fica e como se chama cada peça: clique, foco, explosão, raio-X, plano de corte com seção preenchida,
 motor 250 girando por dentro e a ligação com as vistas explodidas do manual de mecânica.
 
-- `data/parts.json`: 101 peças (123 com os espelhos `_d`), em 10 sistemas;
+- `data/parts.json`: 141 peças (169 com os espelhos `_d`), em 12 sistemas;
+- `data/circuitos.json` e `data/chicote.json`: os 11 circuitos elétricos do manual e os fios gerados deles;
 - `data/catalogo_pecas.json`: listas de itens de 43 figuras do manual;
 - `pecas_cad/`: 53 malhas paramétricas em build123d;
 - `blender/`: geração dos glb das peças, da lataria própria e do cenário da oficina, preparo da carroceria escaneada e
@@ -55,6 +56,7 @@ npm run build:publico   # o build do GitHub Pages
 
 ```powershell
 python pecas_cad/gerar_todas.py                  # STL das peças paramétricas
+python tools/lote14.py                            # peças elétricas no parts.json e data/chicote.json
 blender -b -t 2 -P blender/preparar_carroceria.py     # carroceria.glb (opcional: precisa do modelo-fonte, fora do git)
 blender -b -t 2 -P blender/gerar_lataria.py           # lataria.glb
 blender -b -t 2 -P blender/gerar_pecas.py             # glb brutos das peças, em blender/_check/brutos/
@@ -181,8 +183,9 @@ malha vem de outro modelo. O corpo é um loft de seções transversais e a cabin
 alisados por subdivisão com vincos; depois vêm o recorte das caixas de roda, os paralamas internos, os
 adornos e um interior simples (assoalho, painel, dois bancos inteiriços e chapeleira). O node
 `monobloco` tem os filhos `lataria`, `janelas` (translúcidas), `vidros` (fundos escuros e espelhos),
-`cromados`, `lanternas`, `setas`, `borrachas` (protetor lateral, juntas e ponteiras dos para-choques),
-`caixas_roda` e `interior`, com ~37 mil triângulos (o script falha acima de 45 mil). O volante é a peça
+`cromados`, `borrachas` (protetor lateral, juntas e ponteiras dos para-choques),
+`caixas_roda` e `interior`, com ~37 mil triângulos (o script falha acima de 45 mil). Faróis, faroletes,
+lanternas, faróis de ré e luz da placa são nodes à parte, com o id da peça elétrica. O volante é a peça
 do simulador. Os paralamas internos têm um vão atrás do pneu, por onde passam braços e eixo; as rodas não
 esterçam no simulador, então não há folga para esterço. Renders de conferência saem em `blender/_check/lataria_*.png`. A malha é versionada.
 
@@ -440,6 +443,19 @@ Simplificações (as posições do `parts.json` são aproximadas):
 
 Funções puras em `src/chassi.ts` (testes em `tests/chassi.test.ts`); aplicação no 3D em
 `src/useChassi.ts`.
+
+## Parte elétrica e modo Circuitos
+
+`tools/lote14.py` guarda as posições das peças elétricas e as calhas do chicote (parede corta-fogo,
+para-lamas, assoalho e coluna A) e gera, a partir do `data/circuitos.json`, um fio por trecho no
+`data/chicote.json`, com uma cor para cada código do manual. Quem desenha as peças é o
+`blender/pecas_eletricas.py`. As peças sem figura numerada saem como estimadas, e as posições e rotas são
+estimativas do modelo.
+
+O botão **Circuitos** lista os 11 circuitos: o resto do carro esmaece, a corrente anima pelos fios da fonte
+até a massa, o fusível com corrente pisca e os interruptores do painel (chave, luzes, comutador, setas,
+freio, buzina etc.) ligam o que for do circuito. Regras puras em `src/circuitos.ts` (testes em
+`tests/eletrica.test.ts`). O manual é de uma edição antiga, e o painel avisa disso.
 
 ## Monte o sistema
 

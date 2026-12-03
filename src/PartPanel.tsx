@@ -6,6 +6,8 @@ import { corDe } from './scene'
 import { useStore } from './store'
 import { DICA_SEM_ABERTURAS, aberturaPorId } from './aberturas'
 import { useCarroceria } from './useCarroceria'
+import { circuitosDaPeca } from './circuitos'
+import { useCircuitos } from './useCircuitos'
 
 export function PartPanel() {
   const id = useStore((s) => s.selecionada)
@@ -50,6 +52,7 @@ export function PartPanel() {
           </p>
         ),
       )}
+      <NosCircuitos id={p.id} />
       {/* key: trocar de peça fecha o visualizador aberto por um link */}
       <NoManual key={`manual-${p.id}`} refs={p.itens_ref ?? []} />
       {p.ref_fig && (
@@ -65,6 +68,24 @@ export function PartPanel() {
         </section>
       )}
     </aside>
+  )
+}
+
+/** Os circuitos de que a peça participa; cada um abre o modo Circuitos. */
+function NosCircuitos({ id }: { id: string }) {
+  const lista = circuitosDaPeca(id)
+  if (!lista.length) return null
+  return (
+    <section>
+      <h3>Circuitos</h3>
+      {lista.map((c) => (
+        <p key={c.id}>
+          <button className="link" onClick={() => useCircuitos.getState().abrir(c.id)}>
+            {c.id} — {c.nome}
+          </button>
+        </p>
+      ))}
+    </section>
   )
 }
 

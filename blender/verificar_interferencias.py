@@ -91,6 +91,42 @@ ACOPLADAS = [
 ]
 
 
+# parte elétrica: o que se prende ou atravessa a chapa de propósito
+NA_CHAPA = (r"^(chicote_[A-M]|(farol|farolete|lanterna_tras|farol_re|buzina|interruptor_porta)_[ed]|luz_(placa|teto|porta_malas)"
+            r"|painel_instrumentos|interruptor_(luzes|limpador)|acendedor)$")
+ACOPLADAS += [
+    (r"^interruptor_pressao_oleo$", r"^bloco$", "roscado no bloco"),
+    (r"^bulbo_temperatura$", r"^cabecote$", "roscado no cabeçote"),
+    (r"^boia_combustivel$", r"^tanque$", "medidor no flange do tanque"),
+    (r"^interruptor_re$", r"^cambio$", "roscado na caixa de câmbio"),
+    (r"^cabo_fusivel$", r"^motor_partida$", "no borne do solenoide"),
+    (r"^(chave_ignicao|chave_seta|botao_buzina)$", r"^(coluna_direcao|volante)$", "montado na coluna e no volante"),
+    (r"^chicote_[A-M]$", r"^(longarina_[ed]|assoalho|assoalho_tras|travessa_diant)$", "presilhas e passa-fios na estrutura"),
+]
+
+
+def acoplar_chicote():
+    """Cada chicote encosta nas peças em que os fios dele terminam (e na massa ao lado delas)."""
+    fios = json.loads((RAIZ / "data" / "chicote.json").read_text(encoding="utf-8"))["fios"]
+    massa = {"interruptor_pressao_oleo": ("bloco",), "alternador": ("bloco",), "bulbo_temperatura": ("cabecote",),
+             "boia_combustivel": ("tanque",), "interruptor_re": ("cambio",), "motor_partida": ("cabo_bateria",),
+             "bateria": ("cabo_bateria", "cabo_terra"), "bobina": ("cabos_vela",), "distribuidor": ("cabos_vela",),
+             "botao_buzina": ("coluna_direcao", "volante"), "chave_ignicao": ("coluna_direcao",),
+             "chave_seta": ("coluna_direcao",)}
+    pares = set()
+    for f in fios:
+        if "peca" in f:
+            continue
+        for comp in (f["de"], f["para"]):
+            for outra in (comp, *massa.get(comp, ())):
+                pares.add((f["circuito"], outra))
+    for circuito, outra in sorted(pares):
+        ACOPLADAS.append((f"^chicote_{circuito}$", f"^{outra}$", "terminal do fio"))
+
+
+acoplar_chicote()
+
+
 def motivo_acoplamento(a, b):
     for ra, rb, motivo in ACOPLADAS:
         if (re.search(ra, a) and re.search(rb, b)) or (re.search(ra, b) and re.search(rb, a)):
@@ -370,7 +406,8 @@ def verificar(corpo_nome):
                      f"y {s.mn.y:.0f}..{s.mx.y:.0f}, z {s.mn.z:.0f}..{s.mx.z:.0f})"
         else:
             ajuste = ""
-        linha(pid, "carroceria", "monobloco", f, "penetra" if ruim else "ok", ajuste)
+        situacao = ("na_chapa" if re.search(NA_CHAPA, pid) else "penetra") if ruim else "ok"
+        linha(pid, "carroceria", "monobloco", f, situacao, ajuste)
 
     ids = list(solidos)
     for i, a in enumerate(ids):
@@ -451,7 +488,7 @@ def verificar(corpo_nome):
     for p in sorted(MOTOR | {"radiador", "bateria"}):
         f, _ = folga_capo(solidos[p], corpo)
         print(f"[capo] {p}: {f:.3f} mm  y {solidos[p].mn.y:.1f}..{solidos[p].mx.y:.1f}")
-    conta = {k: sum(l["situacao"] == k for l in linhas) for k in ("penetra", "conflito", "fora", "colide", "acoplada", "articulada", "so_caixa")}
+    conta = {k: sum(l["situacao"] == k for l in linhas) for k in ("penetra", "conflito", "fora", "colide", "acoplada", "articulada", "na_chapa", "so_caixa")}
     print(f"[ok] {len(linhas)} linhas em {saida}: {conta}")
     return 1 if ruins else 0
 

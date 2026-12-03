@@ -77,6 +77,7 @@ export function expandirEspelhos(pecas: Peca[]): Peca[] {
         nome: p.nome.replace(/E$/, 'D'),
         geo: { ...p.geo, pos: [pos[0], pos[1], -pos[2]], ...(rot && { rot: [-rot[0], -rot[1], rot[2]] }) },
         ...(p.glb_transform === 'node' && { glb: `${p.glb!.split('#')[0]}#${id}` }),
+        ...(p.glb_proprio && { glb_proprio: `${p.glb_proprio.split('#')[0]}#${id}` }),
       })
     }
   }

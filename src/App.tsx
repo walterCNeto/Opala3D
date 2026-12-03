@@ -17,12 +17,16 @@ import { useStore } from './store'
 import { AvisoDetalhes, Etapas } from './Carregamento'
 import { MarcaDoAlvo, useCameraDaBancada } from './Bancada'
 import { useMontagem } from './useMontagem'
+import { useCircuitos } from './useCircuitos'
 import { FOV } from './cenario'
 import { Ambiente, CargaOficina, Fundo, LimiteCamera, Sombra } from './Ambientacao'
 
 /** O painel do quiz só é baixado quando o quiz é aberto. */
 const QuizPanel = lazy(() => import('./QuizPanel').then((m) => ({ default: m.QuizPanel })))
 const MontagemPanel = lazy(() => import('./MontagemPanel').then((m) => ({ default: m.MontagemPanel })))
+/** O modo Circuitos (painel, fios e corrente) também só chega quando é aberto. */
+const CircuitosPanel = lazy(() => import('./CircuitosPanel').then((m) => ({ default: m.CircuitosPanel })))
+const CircuitosCamada = lazy(() => import('./CircuitosCamada').then((m) => ({ default: m.CircuitosCamada })))
 
 function Rig() {
   const controls = useRef<OrbitControlsImpl>(null)
@@ -70,6 +74,8 @@ function useEscMostraTudo() {
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return
+      // no modo Circuitos o foco é do circuito
+      if (useCircuitos.getState().aberto) return
       const { isolado, destaque, focoSolto, mostrarTudo } = useStore.getState()
       if (idsEmFoco(isolado, destaque, performance.now(), focoSolto)) mostrarTudo()
     }
@@ -82,6 +88,7 @@ export default function App() {
   const selecionar = useStore((s) => s.selecionar)
   const quiz = useQuiz((s) => s.fase !== 'fechado')
   const montagem = useMontagem((s) => s.fase !== 'fechado')
+  const circuitos = useCircuitos((s) => s.aberto)
   useEscMostraTudo()
   return (
     <>
@@ -103,6 +110,11 @@ export default function App() {
         <Workshop>
           <Faiscas />
           <MarcaDoAlvo />
+          {circuitos && (
+            <Suspense fallback={null}>
+              <CircuitosCamada />
+            </Suspense>
+          )}
           {pecas.map((p) => (
             <Part key={p.id} p={p} />
           ))}
@@ -114,9 +126,9 @@ export default function App() {
       </Canvas>
       <Controls />
       <AvisoDetalhes />
-      {quiz || montagem ? (
+      {quiz || montagem || circuitos ? (
         <Suspense fallback={null}>
-          {quiz ? <QuizPanel /> : <MontagemPanel />}
+          {quiz ? <QuizPanel /> : montagem ? <MontagemPanel /> : <CircuitosPanel />}
         </Suspense>
       ) : (
         <PartPanel />

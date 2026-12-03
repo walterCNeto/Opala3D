@@ -17,12 +17,15 @@ describe('escolha da carroceria', () => {
     expect(carroceriaAtual('escaneada', false)).toBe('propria')
   })
 
-  it('só o monobloco troca de malha, mantendo o id (raio-X, corte, foco e clique)', () => {
+  it('só as peças com malha própria trocam de glb, mantendo o id (raio-X, corte, foco e clique)', () => {
     expect(comCarroceria(monobloco, 'propria').glb).toBe('lataria.glb#monobloco')
     expect(comCarroceria(monobloco, 'propria').id).toBe('monobloco')
     expect(comCarroceria(monobloco, 'escaneada').glb).toBe('carroceria.glb#monobloco')
     expect(comCarroceria(monobloco, undefined).glb).toBeUndefined()
-    const outras = pecas.filter((p) => p !== monobloco)
+    const lampadas = pecas.filter((p) => p !== monobloco && p.glb_proprio)
+    expect(lampadas.map((p) => p.id)).toContain('farol_d')
+    for (const p of lampadas) expect(comCarroceria(p, 'propria').glb).toBe(`lataria.glb#${p.id}`)
+    const outras = pecas.filter((p) => !p.glb_proprio)
     expect(outras.every((p) => comCarroceria(p, 'propria') === p)).toBe(true)
   })
 })

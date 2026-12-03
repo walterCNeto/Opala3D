@@ -10,6 +10,7 @@ import { planoDeCorte } from './corte'
 import { ID_CASCA, OPACIDADE_RAIOX } from './enquadrar'
 import { useFoco } from './useFoco'
 import { usePulso } from './usePulso'
+import { useAcender } from './useBrilho'
 import { existeModelo } from './modelos'
 import { comCarroceria } from './carroceria'
 import { useCarroceria, urlModelo } from './useCarroceria'
@@ -231,7 +232,7 @@ function Ramo({ o, raiz, dentroDe, ...n }: { o: Object3D; raiz?: boolean; dentro
   const malha = o as Mesh
   if (!malha.isMesh)
     return (
-      <group ref={ref} {...transformacao}>
+      <group ref={ref} name={o.name} {...transformacao}>
         {filhos}
       </group>
     )
@@ -239,6 +240,7 @@ function Ramo({ o, raiz, dentroDe, ...n }: { o: Object3D; raiz?: boolean; dentro
   return (
     <mesh
       ref={ref}
+      name={o.name}
       {...transformacao}
       geometry={malha.geometry}
       material={n.proprios.get(malha)!.material}
@@ -334,6 +336,7 @@ export function Part({ p: peca }: { p: Peca }) {
   const arrasteVolante = useArrasteVolante(p.id)
   const arrasteMontagem = useArrasteMontagem(p.id)
   usePulso(grupo, p.id)
+  useAcender(grupo, p.id)
   useFoco(grupo, p.id)
 
   // com glb_transform "node" a posição/rotação vêm do glb: ali só entra o deslocamento do explodir

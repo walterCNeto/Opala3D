@@ -9,6 +9,7 @@ import { PainelChassi } from './PainelChassi'
 import { useMontagem } from './useMontagem'
 import { useStore } from './store'
 import { useQuiz } from './useQuiz'
+import { useCircuitos } from './useCircuitos'
 import { useCarroceria } from './useCarroceria'
 import { DICA_SEM_ABERTURAS, aberturas } from './aberturas'
 
@@ -21,6 +22,12 @@ export function Controls() {
   const dica = propria ? undefined : DICA_SEM_ABERTURAS
   const tudoAberto = aberturas.every((a) => s.abertas[a.id])
   const montagem = useMontagem((m) => m.fase !== 'fechado')
+  const circuitos = useCircuitos((c) => c.aberto)
+  /** o quiz e a montagem começam fora do modo Circuitos */
+  const semCircuitos = (abrir: () => void) => () => {
+    useCircuitos.getState().fechar()
+    abrir()
+  }
   // na montagem os controles saem da frente: mexer no carro desfaria a bancada
   if (montagem)
     return (
@@ -35,11 +42,18 @@ export function Controls() {
   return (
     <aside className="painel controles">
       <h1>Opala Diplomata 1989</h1>
-      <button className="foco" onClick={quiz ? useQuiz.getState().fechar : useQuiz.getState().abrir}>
+      <button className="foco" onClick={quiz ? useQuiz.getState().fechar : semCircuitos(useQuiz.getState().abrir)}>
         {quiz ? 'Sair do quiz' : 'Quiz'}
       </button>
-      <button className="foco" onClick={useMontagem.getState().abrir}>
+      <button className="foco" onClick={semCircuitos(useMontagem.getState().abrir)}>
         Monte o sistema
+      </button>
+      <button
+        className="foco"
+        disabled={quiz}
+        onClick={() => (circuitos ? useCircuitos.getState().fechar() : useCircuitos.getState().abrir())}
+      >
+        {circuitos ? 'Sair dos circuitos' : 'Circuitos'}
       </button>
 
       <h3>Sistemas</h3>

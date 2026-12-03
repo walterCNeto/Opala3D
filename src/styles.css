@@ -72,3 +72,19 @@ summary { cursor: pointer; color: #56ccf2; }
 .visor .area:active { cursor: grabbing; }
 .visor .area img { max-width: 100%; max-height: 100%; min-height: 0; }
 .visor .lateral { overflow: auto; padding: 4px 14px 14px; }
+.circuitos { width: 340px; }
+.circuitos .lista, .circuitos .fusiveis, .circuitos .legenda { list-style: none; margin: 4px 0; padding: 0; }
+.circuitos .lista button { margin: 4px 0 0; text-align: left; }
+.circuitos .dica { color: #9fb0bd; font-size: 11px; }
+.interruptor { margin-top: 6px; }
+.interruptor button { margin: 2px 0 0; }
+.interruptor button[aria-pressed=true] { background: #ffb000; color: #14181c; border: 1px solid #ffb000; border-radius: 3px; font-weight: 600; }
+.fusiveis li { padding: 2px 4px; border-radius: 3px; }
+.fusiveis li.vivo { background: #5c4a00; color: #ffe14d; }
+.fios { width: 100%; border-collapse: collapse; font-size: 11px; }
+.fios th, .fios td { text-align: left; vertical-align: top; padding: 2px 3px; border-bottom: 1px solid #333c45; }
+.fios th { color: #9fb0bd; font-weight: 600; }
+.fios tr.vivo td { background: #23424f; }
+.fios td:first-child { white-space: nowrap; }
+.fios .chip, .legenda .chip { margin: 0 4px 0 0; }
+.circuitos .legenda { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; font-size: 11px; }

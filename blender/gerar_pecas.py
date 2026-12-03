@@ -31,6 +31,8 @@ from mathutils.geometry import tessellate_polygon
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pecas_cad"))
 sys.dont_write_bytecode = True
 from _estrutura import LONG_FACE_DIANT, LONG_MEIA_L, LONGARINA  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pecas_eletricas  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 PARTS = RAIZ / "data" / "parts.json"
@@ -43,7 +45,8 @@ PECAS_DETALHE = re.compile(
     r"|valvulas_(adm|esc)|molas_valvulas|balancins|tuchos|varetas|velas|cabos_vela"
     r"|bobina|bomba_combustivel|filtro_oleo|cabo_(bateria|terra|embreagem|freio_estac)"
     r"|pivo_(inf|sup)_e|limitador_e|cilindro_roda_tras_e|garfo_embreagem|pedal_embreagem"
-    r"|braco_(pitman|intermediario|curvo_e)|suportes_escape)$")
+    r"|braco_(pitman|intermediario|curvo_e)|suportes_escape"
+    r"|" + pecas_eletricas.PECAS_DETALHE + r")$")
 TEXTURAS = RAIZ / "blender" / "textures"
 MANUAL = RAIZ / "blender" / "manual"  # malhas feitas à mão: <id>.blend
 CAD = RAIZ / "pecas_cad" / "out"  # malhas paramétricas: <id>.stl (pecas_cad/gerar_todas.py)
@@ -63,6 +66,7 @@ MATERIAIS = {
     "cromado": dict(asset="Metal049A", cor=True, tom=(1.0, 1.0, 1.0), metal=1.0, rug=None, normal=0.2),
     # fundo anticorrosivo da estrutura: grafite fosco, para não se confundir com a lataria preta
     "fundo_grafite": dict(asset="Metal027", cor=False, tom=(0.15, 0.16, 0.172), metal=0.15, rug=0.85, normal=0.35),
+    **pecas_eletricas.MATERIAIS,
 }
 
 # Material principal: primeiro por peça (id sem sufixo _e/_d ou id completo), senão por sistema.
@@ -77,6 +81,8 @@ MATERIAL_SISTEMA = {
     "transmissao": "aluminio",
     "escapamento": "aco_zincado",
     "rodas": "aco_zincado",
+    "eletrica": "el_plastico",
+    "chicote": "el_plastico",
 }
 MATERIAL_PECA = {
     "monobloco": "pintura_preta_metalica",
@@ -178,10 +184,15 @@ def arquivos_textura(asset):
 
 def criar_material(nome):
     cfg = MATERIAIS[nome]
-    mapas = arquivos_textura(cfg["asset"])
     mat = bpy.data.materials.new(nome)
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    if cfg["asset"] is None:  # liso, sem textura
+        bsdf.inputs["Base Color"].default_value = (*cfg["cor"], 1.0)
+        bsdf.inputs["Metallic"].default_value = cfg["metal"]
+        bsdf.inputs["Roughness"].default_value = cfg["rug"]
+        return mat
+    mapas = arquivos_textura(cfg["asset"])
 
     def imagem(mapa, dados):
         no = nt.nodes.new("ShaderNodeTexImage")
@@ -234,6 +245,7 @@ class Malha:
     def __init__(self):
         self.verts = []
         self.faces = []  # (indices, material)
+        self.filhos = {}  # sub-nodes: {nome: Malha}, na origem da peça
 
     def add(self, verts, faces, mat):
         n = len(self.verts)
@@ -1111,6 +1123,7 @@ GERADORES = [
     (r"^pedal_embreagem$", pedal),
     (r"^cabo_embreagem$", cabo_embreagem),
     (r"^garfo_embreagem$", garfo),
+    *pecas_eletricas.GERADORES,
 ]
 
 
@@ -1198,13 +1211,15 @@ def main():
         mat = MATERIAL_PECA.get(pid) or MATERIAL_PECA.get(p.get("malha", base)) or MATERIAL_SISTEMA[sistema]
         instancias = p.get("instancias")
         me = malha_manual(pid)
+        filhos = {}
         if me:
             origem = f"manual/{pid}.blend"
         else:
             gerador = escolher_gerador(pid, p.get("malha"))
             malha = Malha()
-            gerador(malha, geo, mat, {**ctx, "instancias": instancias})
+            gerador(malha, geo, mat, {**ctx, "instancias": instancias, "id": pid, "arredondar": arredondar})
             me = criar_malha(pid, malha, materiais)
+            filhos = {n: criar_malha(n, f, materiais) for n, f in malha.filhos.items()}
             origem = gerador.__name__
         pos_b = (C @ Vector(geo["pos"])) / 1000.0
         rot_b = C @ rot_app(geo) @ C.transposed()
@@ -1214,7 +1229,9 @@ def main():
                 filho = criar_objeto(f"{pid}__{k}", me, (C @ Vector(inst["pos"])) / 1000.0, Matrix.Identity(3))
                 filho.parent = pai
         else:
-            criar_objeto(pid, me, pos_b, rot_b)
+            pai = criar_objeto(pid, me, pos_b, rot_b)
+            for nome, malha_filho in filhos.items():
+                criar_objeto(nome, malha_filho, Vector((0, 0, 0)), Matrix.Identity(3)).parent = pai
         feitos = [pid]
         if p.get("espelhar") is not False and pid.endswith("_e"):
             outro = pid[:-2] + "_d"

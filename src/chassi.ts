@@ -271,6 +271,8 @@ export function posesChassi(volante: number, cursos: Cursos): Map<string, Matrix
       // o eixo aponta para o motorista: horário para ele é giro negativo
       poses.set(id, giro(a, b.clone().sub(a), -limitar(volante, -VOLANTE_MAX, VOLANTE_MAX) * RAD))
     }
+    // o botão da buzina gira com o volante
+    poses.set('botao_buzina', poses.get('volante')!)
     for (const id of ['braco_pitman', 'braco_intermediario']) {
       const { pos } = peca(id).geo
       poses.set(id, giro(V(PIVO_BRACO_X, pos[1], pos[2]), V(0, 1, 0), setor * RAD))
