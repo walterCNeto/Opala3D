@@ -6,6 +6,8 @@ import { acenderClaroes, mostrarClaroes } from './motor'
 import { MM } from './scene'
 import { useStore } from './store'
 import { useMotor } from './useMotor'
+import { useDetalhes } from './etapas'
+import { useCarroceria } from './useCarroceria'
 
 /** Avança o ângulo do virabrequim enquanto o motor gira. */
 export function Relogio() {
@@ -23,12 +25,15 @@ const semClique = () => null
 /** Clarão no eletrodo e no terminal da vela do cilindro que acabou de explodir. */
 export function Faiscas() {
   const grupos = useRef<(Group | null)[]>([])
+  const pronto = useDetalhes((s) => s.pronto)
+  const propria = useCarroceria().atual === 'propria'
   const visivel = useStore((s) =>
     mostrarClaroes({
+      capoAberto: propria && !!s.abertas.capo,
       raioX: s.raioX,
       corteAtivo: s.corteAtivo,
       explodir: s.explodir,
-      velasVisiveis: s.visiveis[velas.sistema],
+      velasVisiveis: pronto && s.visiveis[velas.sistema],
       carroceriaVisivel: s.visiveis[monobloco.sistema],
     }),
   )

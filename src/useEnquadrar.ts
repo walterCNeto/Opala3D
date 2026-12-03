@@ -14,6 +14,7 @@ import {
   partesDoElevador,
 } from './enquadrar'
 import { useStore } from './store'
+import { esperaDetalhe, useDetalhes } from './etapas'
 
 type Animacao = { inicio: number; altura: number; de: Vector3; para: Vector3; alvoDe: Vector3; alvoPara: Vector3 }
 
@@ -33,7 +34,8 @@ export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
     const { destaque, raioX, corteAtivo, ligarRaioXAuto } = useStore.getState()
 
     // dentro do quadro, e não num efeito: um sistema recém-religado já está na cena
-    if (destaque && destaque.n !== atendido.current) {
+    // peça que ainda está para chegar: o pedido espera por ela
+    if (destaque && destaque.n !== atendido.current && !esperaDetalhe(destaque.ids, useDetalhes.getState().pronto)) {
       atendido.current = destaque.n
       scene.updateMatrixWorld(true)
       const caixas = gruposDePecas(scene, new Set(destaque.ids)).map((g) => new Box3().setFromObject(g))

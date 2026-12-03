@@ -18,6 +18,7 @@ import {
   type Pergunta,
 } from './quiz'
 import { useStore } from './store'
+import { carregados, useDetalhes } from './etapas'
 
 export const todosAlvos = alvos(pecas)
 export const alvoPorChave = new Map(todosAlvos.map((a) => [a.chave, a]))
@@ -135,7 +136,11 @@ export const useQuiz = create<Estado>((set, get) => {
       set({ fase: 'config' })
     },
     setFiltros: (f) => set((s) => ({ filtros: { ...s.filtros, ...f } })),
-    comecar: () => iniciar(sortear(filtrarAlvos(todosAlvos, get().filtros), get().filtros.quantidade), false),
+    comecar: () => {
+      // só pergunta o que já está na cena
+      const alvos = carregados(todosAlvos, useDetalhes.getState().pronto)
+      iniciar(sortear(filtrarAlvos(alvos, get().filtros), get().filtros.quantidade), false)
+    },
     refazerErros: () => iniciar(embaralhar(erradas(get())), true),
     responder: (chave) => {
       const { fase, resposta, perguntas, atual, resultados } = get()

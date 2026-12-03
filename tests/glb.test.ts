@@ -1,11 +1,14 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { NodeIO } from '@gltf-transform/core'
-import { KHRDracoMeshCompression } from '@gltf-transform/extensions'
+import { NodeIO, type Node } from '@gltf-transform/core'
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import draco3d from 'draco3dgltf'
-import { Euler, Quaternion } from 'three'
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { aberturas, anguloDe } from '../src/aberturas'
 import { pecas } from '../src/data'
+import { ARQUIVO_DETALHE, ARQUIVO_PRINCIPAL, ehDetalhe } from '../src/etapas'
+import { ehMovelInterna } from '../src/motor'
 
 const caminho = (arquivo: string) => fileURLToPath(new URL(`../public/models/${arquivo}`, import.meta.url))
 // carroceria.glb deriva de um modelo licenciado e fica fora do git: sem ele o app usa o placeholder
@@ -13,27 +16,41 @@ const temCarroceria = existsSync(caminho('carroceria.glb'))
 const comGlb = pecas.filter((p) => p.glb && (temCarroceria || !p.glb.startsWith('carroceria.glb#')))
 const doNode = comGlb.filter((p) => p.glb_transform === 'node')
 
-type NoGlb = { pos: number[]; rot: number[]; escala: number[]; temMalha: boolean; filhos: string[]; copias: number[][]; materiais: string[]; min: number[]; max: number[]; tris: number }
+type NoGlb = { pos: number[]; rot: number[]; escala: number[]; temMalha: boolean; filhos: string[]; copias: number[][]; materiais: string[]; min: number[]; max: number[]; tris: number; vertices: Vector3[] }
 const nodes = new Map<string, NoGlb>()
+const imagens = new Map<string, { tipo: string; lado: number }[]>()
+const extensoes = new Map<string, string[]>()
+
+const local = (n: Node) =>
+  new Matrix4().compose(new Vector3(...n.getTranslation()), new Quaternion(...n.getRotation()), new Vector3(...n.getScale()))
+
+/** Malhas do node e de tudo abaixo dele, com a matriz relativa ao node. */
+function malhas(n: Node, m = new Matrix4()): { no: Node; m: Matrix4 }[] {
+  const aqui = n.getMesh() ? [{ no: n, m }] : []
+  return [...aqui, ...n.listChildren().flatMap((f) => malhas(f, m.clone().multiply(local(f))))]
+}
 
 beforeAll(async () => {
   const io = new NodeIO()
-    .registerExtensions([KHRDracoMeshCompression])
+    .registerExtensions(ALL_EXTENSIONS)
     .registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() })
   for (const arquivo of new Set([...comGlb.map((p) => p.glb!.split('#')[0]), 'lataria.glb'])) {
     const doc = await io.readBinary(new Uint8Array(readFileSync(caminho(arquivo))))
+    extensoes.set(arquivo, doc.getRoot().listExtensionsUsed().map((e) => e.extensionName))
+    imagens.set(arquivo, doc.getRoot().listTextures().map((t) => ({ tipo: t.getMimeType(), lado: Math.max(...t.getSize()!) })))
     for (const n of doc.getRoot().listNodes()) {
-      // peça com instâncias: um node sem malha e um filho por cópia
-      const filhos = n.listChildren()
-      const partes = n.getMesh() ? [{ no: n, desl: [0, 0, 0] }] : filhos.map((f) => ({ no: f, desl: f.getTranslation() }))
-      const prims = partes.flatMap(({ no, desl }) =>
-        (no.getMesh()?.listPrimitives() ?? []).map((p) => ({ p, desl })),
-      )
-      const limites = prims.map(({ p, desl }) => {
+      const prims = malhas(n).flatMap(({ no, m }) => no.getMesh()!.listPrimitives().map((p) => ({ p, m })))
+      // no referencial do pai do node (nas peças, o do carro); os filhos desfazem a quantização
+      const vertices: Vector3[] = []
+      for (const { p, m } of prims) {
         const a = p.getAttribute('POSITION')!
-        return { min: a.getMin([]).map((v, i) => v + desl[i]), max: a.getMax([]).map((v, i) => v + desl[i]) }
-      })
-      const t = n.getTranslation()
+        const total = local(n).multiply(m)
+        for (let i = 0; i < a.getCount(); i++)
+          vertices.push(new Vector3(...(a.getElement(i, [0, 0, 0]) as [number, number, number])).applyMatrix4(total))
+      }
+      const limite = (f: (a: number, b: number) => number) =>
+        (['x', 'y', 'z'] as const).map((e) => vertices.reduce((s, v) => f(s, v[e]), vertices[0]?.[e] ?? 0))
+      const filhos = n.listChildren()
       nodes.set(`${arquivo}#${n.getName()}`, {
         pos: n.getTranslation(),
         rot: n.getRotation(),
@@ -42,10 +59,10 @@ beforeAll(async () => {
         materiais: prims.map(({ p }) => p.getMaterial()?.getName() ?? ''),
         filhos: filhos.map((f) => f.getName()),
         copias: filhos.map((f) => f.getTranslation()),
-        // caixa no referencial do carro (os nodes não têm escala; a carroceria também não tem rotação)
-        min: t.map((v, i) => v + Math.min(...limites.map((l) => l.min[i]))),
-        max: t.map((v, i) => v + Math.max(...limites.map((l) => l.max[i]))),
+        min: limite(Math.min),
+        max: limite(Math.max),
         tris: prims.reduce((s, { p }) => s + (p.getIndices()?.getCount() ?? 0) / 3, 0),
+        vertices,
       })
     }
   }
@@ -81,7 +98,7 @@ describe('modelos glb', () => {
   })
 
   it('estrutura e chapas de suporte em grafite, distintas da lataria', () => {
-    const materiais = (id: string) => nodes.get(`opala.glb#${id}`)!.materiais
+    const materiais = (id: string) => nodes.get(pecas.find((p) => p.id === id)!.glb!)!.materiais
     for (const id of ['longarina_e', 'longarina_d', 'travessa_diant', 'assoalho', 'assoalho_tras'])
       expect(materiais(id), id).toEqual(['fundo_grafite'])
     for (const id of ['barra_estab_diant', 'suportes_escape', 'braco_intermediario']) {
@@ -90,8 +107,40 @@ describe('modelos glb', () => {
     }
   })
 
-  it('opala.glb tem menos de 25 MB', () => {
-    expect(statSync(caminho('opala.glb')).size).toBeLessThan(25 * 1024 * 1024)
+  it('os dois arquivos juntos têm todos os nodes das peças', () => {
+    const dasPecas = doNode.filter((p) => p.id !== 'monobloco')
+    expect(dasPecas.length).toBe(pecas.length - 1)
+    for (const p of dasPecas) expect([ARQUIVO_PRINCIPAL, ARQUIVO_DETALHE], p.id).toContain(p.glb!.split('#')[0])
+    expect(dasPecas.filter((p) => !nodes.get(p.glb!)?.temMalha).map((p) => p.id)).toEqual([])
+  })
+
+  it('o principal leva a primeira etapa; as internas do motor ficam no de detalhe', () => {
+    for (const id of ['travessa_diant', 'longarina_d', 'assoalho', 'tanque', 'bloco', 'cabecote', 'radiador', 'cambio',
+      'carcaca_eixo', 'roda_diant_e', 'roda_tras_d'])
+      expect(nodes.has(`${ARQUIVO_PRINCIPAL}#${id}`), id).toBe(true)
+    expect(pecas.filter(ehMovelInterna).filter((p) => !ehDetalhe(p)).map((p) => p.id)).toEqual([])
+    // cada node num arquivo só
+    for (const p of doNode.filter(ehDetalhe)) expect(nodes.has(`${ARQUIVO_PRINCIPAL}#${p.id}`), p.id).toBe(false)
+  })
+
+  it('malhas quantizadas com Draco; texturas WebP de no máximo 1024 px, só no principal', () => {
+    for (const a of [ARQUIVO_PRINCIPAL, ARQUIVO_DETALHE])
+      expect(extensoes.get(a), a).toEqual(expect.arrayContaining(['KHR_draco_mesh_compression', 'KHR_mesh_quantization']))
+    const texturas = imagens.get(ARQUIVO_PRINCIPAL)!
+    expect(texturas.length).toBeGreaterThan(0)
+    for (const t of texturas) {
+      expect(t.tipo).toBe('image/webp')
+      expect(t.lado).toBeLessThanOrEqual(1024)
+    }
+    expect(imagens.get(ARQUIVO_DETALHE)).toEqual([])
+    // sem textura própria, todo material do detalhe precisa existir no principal
+    const de = (a: string) => new Set([...nodes].filter(([k]) => k.startsWith(`${a}#`)).flatMap(([, n]) => n.materiais))
+    expect([...de(ARQUIVO_DETALHE)].filter((m) => !de(ARQUIVO_PRINCIPAL).has(m))).toEqual([])
+  })
+
+  it('os glb das peças somam menos de 6 MB', () => {
+    const total = [ARQUIVO_PRINCIPAL, ARQUIVO_DETALHE].reduce((s, a) => s + statSync(caminho(a)).size, 0)
+    expect(total).toBeLessThan(6 * 1024 * 1024)
   })
 })
 
@@ -100,12 +149,12 @@ describe('lataria.glb', () => {
 
   it('node monobloco com um filho por grupo, sem deslocamento, na posição da geo', () => {
     const n = lataria()
-    expect(n.filhos.sort()).toEqual(
-      ['borrachas', 'caixas_roda', 'cromados', 'interior', 'janelas', 'lanternas', 'lataria', 'setas', 'vidros'])
-    for (const c of n.copias) expect(c).toEqual([0, 0, 0])
+    const grupos = ['borrachas', 'caixas_roda', 'cromados', 'interior', 'janelas', 'lanternas', 'lataria', 'setas', 'vidros']
+    expect([...n.filhos].sort()).toEqual([...grupos, ...aberturas.map((a) => a.id)].sort())
+    n.filhos.forEach((f, k) => grupos.includes(f) && expect(n.copias[k], f).toEqual([0, 0, 0]))
     const { pos } = pecas.find((p) => p.id === 'monobloco')!.geo
     pos.forEach((v, i) => expect(n.pos[i]).toBeCloseTo(v / 1000, 5))
-    expect(n.materiais.sort()).toEqual(
+    expect([...new Set(n.materiais)].sort()).toEqual(
       ['borracha_preta', 'cromado', 'fundo_caixa_roda', 'interior_cinza_fosco', 'lanterna_ambar', 'lanterna_vermelha',
         'pintura_preta_metalica', 'vidro_escuro', 'vidro_janela'])
   })
@@ -124,6 +173,54 @@ describe('lataria.glb', () => {
     expect(lataria().tris).toBeGreaterThan(10_000)
     expect(lataria().tris).toBeLessThanOrEqual(45_000)
     expect(statSync(caminho('lataria.glb')).size).toBeLessThan(1024 * 1024)
+  })
+})
+
+describe('aberturas da lataria própria', () => {
+  const no = (id: string) => nodes.get(`lataria.glb#${id}`)!
+  const monobloco = pecas.find((p) => p.id === 'monobloco')!
+
+  /** Dobradiça e vértices (m, referencial do carro) da abertura na fração dada. */
+  function girada(id: string, fracao: number) {
+    const a = aberturas.find((x) => x.id === id)!
+    const base = new Vector3(...monobloco.geo.pos).multiplyScalar(0.001)
+    const pivo = base.clone().add(new Vector3(...(no(id).pos as [number, number, number])))
+    const eixo = new Vector3(+(a.eixo === 'x'), +(a.eixo === 'y'), +(a.eixo === 'z'))
+    const pontos = no(id).vertices.map((v) => v.clone().add(base).sub(pivo).applyAxisAngle(eixo, anguloDe(a, fracao)).add(pivo))
+    return { pivo, pontos }
+  }
+  const maximo = (v: Vector3[], f: (p: Vector3) => number) => v.reduce((s, p) => Math.max(s, f(p)), -Infinity)
+  const portas = aberturas.filter((a) => a.eixo === 'y')
+
+  it('cada uma é um node com malha, com o pivô na dobradiça', () => {
+    for (const a of aberturas) expect(no(a.id)?.temMalha, a.id).toBe(true)
+    // portas: na coluna da frente; tampa: na base do vigia (nada fica à frente delas)
+    for (const id of [...portas.map((a) => a.id), 'tampa_porta_malas']) {
+      const { pivo, pontos } = girada(id, 0)
+      expect(maximo(pontos, (p) => p.x) - pivo.x, id).toBeLessThan(0.03)
+    }
+    // capô: na base do para-brisa (nada fica atrás)
+    const capo = girada('capo', 0)
+    expect(maximo(capo.pontos, (p) => -p.x) + capo.pivo.x).toBeLessThan(0.03)
+    expect(girada('porta_diant_e', 0).pivo.z).toBeLessThan(-0.7)
+    expect(girada('porta_diant_d', 0).pivo.z).toBeGreaterThan(0.7)
+  })
+
+  it('capô e tampa sobem; portas vão para fora', () => {
+    for (const id of ['capo', 'tampa_porta_malas'])
+      expect(maximo(girada(id, 1).pontos, (p) => p.y), id).toBeGreaterThan(maximo(girada(id, 0).pontos, (p) => p.y) + 0.4)
+    for (const a of portas) {
+      const s = a.id.endsWith('_d') ? 1 : -1
+      expect(maximo(girada(a.id, 1).pontos, (p) => s * p.z), a.id)
+        .toBeGreaterThan(maximo(girada(a.id, 0).pontos, (p) => s * p.z) + 0.2)
+    }
+  })
+
+  it('portas abertas não entram nas colunas do elevador', () => {
+    // coluna em x = 0 e |z| = 1,45 m, com 0,22 × 0,30 (Workshop.tsx)
+    for (const a of portas)
+      for (const f of [0.25, 0.5, 0.75, 1])
+        expect(girada(a.id, f).pontos.filter((p) => Math.abs(p.x) < 0.11 && Math.abs(p.z) > 1.3).length, `${a.id} ${f}`).toBe(0)
   })
 })
 

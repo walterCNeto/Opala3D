@@ -1,7 +1,7 @@
-"""Verifica interferências entre as peças (opala.glb) e a carroceria.
+"""Verifica interferências entre as peças (opala.glb e opala_detalhe.glb) e a carroceria.
 
-Uso:  blender -b -P blender/verificar_interferencias.py          (Blender 5.x)
-      blender -b -P blender/verificar_interferencias.py -- --corpo=lataria
+Uso:  blender -b -t 2 -P blender/verificar_interferencias.py          (Blender 5.x)
+      blender -b -t 2 -P blender/verificar_interferencias.py -- --corpo=lataria
 
 Sem --corpo, confere a lataria própria (lataria.glb) e, se o arquivo existir, a carroceria
 escaneada (carroceria.glb), uma de cada vez.
@@ -11,19 +11,21 @@ Para cada peça de data/parts.json:
       raycast, e cruzamento de malhas com a carroceria;
   (b) sobreposição de bounding boxes acima de 5 mm com peças de outros sistemas, classificada em
       acoplada (de propósito, ver ACOPLADAS), so_caixa (as malhas não se tocam) ou conflito;
-  (c) vão: peça fora do volume previsto (vão do motor, túnel, parte de baixo do assoalho).
+  (c) vão: peça fora do volume previsto (vão do motor, túnel, parte de baixo do assoalho);
+  (d) aberturas (só a lataria própria): capô, tampa e portas girando até abertos não tocam peça.
 Saída: blender/_check/interferencias_<corpo>.csv. Termina com código 1 se sobrar algum problema.
 
 Tudo no referencial do app: mm, x frente, y cima, z direita.
 """
 import csv
 import json
+import math
 import re
 import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -33,6 +35,9 @@ from gerar_pecas import PARTS, RAIZ, CHAPA_E, CHAPA_X, CHAPA_Y, TRAVESSA_PERFIL,
 MODELOS = RAIZ / "public" / "models"
 SAIDA = RAIZ / "blender" / "_check"
 CORPOS = ("lataria", "carroceria")
+PECAS_GLB = ("opala.glb", "opala_detalhe.glb")
+ABERTURAS = json.loads((RAIZ / "data" / "aberturas.json").read_text(encoding="utf-8-sig"))
+PASSOS_ABERTURA = 8
 SOBREPOSICAO_MIN = 5.0
 FOLGA_CAPO = 30.0
 
@@ -97,7 +102,11 @@ class Solido:
             self.verts += [Vector((w.x, w.z, -w.y)) * 1000 for w in (m @ v.co for v in me.vertices)]
             me.calc_loop_triangles()
             tris += [[n + i for i in t.vertices] for t in me.loop_triangles]
-        self.arvore = BVHTree.FromPolygons(self.verts, tris)
+        self.tris = tris
+        self.refazer()
+
+    def refazer(self):
+        self.arvore = BVHTree.FromPolygons(self.verts, self.tris)
         self.mn = Vector([min(v[i] for v in self.verts) for i in range(3)])
         self.mx = Vector([max(v[i] for v in self.verts) for i in range(3)])
 
@@ -158,6 +167,22 @@ def margem(peca, x=None, y=None, z=None, so_x=None):
     return min(sobra)
 
 
+def malhas_de(ob):
+    """O objeto, se for malha, e todas as malhas abaixo dele (instâncias, aberturas, quantização)."""
+    return [o for o in (ob, *ob.children_recursive) if o.type == "MESH"]
+
+
+def girar_aberta(ob, abertura, fracao):
+    """Sólido da abertura girada `fracao` do curso em torno da dobradiça (a origem do node)."""
+    s = Solido(*malhas_de(ob))
+    w = ob.matrix_world.translation
+    pivo = Vector((w.x, w.z, -w.y)) * 1000
+    giro = Matrix.Rotation(math.radians(abertura["graus"] * fracao), 3, abertura["eixo"].upper())
+    s.verts = [pivo + giro @ (v - pivo) for v in s.verts]
+    s.refazer()
+    return s
+
+
 def regras_vao(pid, y_min_carter):
     vao_motor = dict(x=(630, 2050), y=(y_min_carter - 0.5, None), z=(-700, 700))
     tunel = (-(TUNEL_MEIA - CHAPA_E), TUNEL_MEIA - CHAPA_E)
@@ -203,22 +228,30 @@ def verificar(corpo_nome):
                 ids.append(p["id"][:-2] + "_d")
             for i in ids:
                 pecas[i] = dict(p, id=i, sistema=s["id"])
-    solidos, corpo = {}, None
-    for arquivo in ("opala.glb", arquivo_corpo):
+    solidos, corpo, abertas = {}, None, []
+    for arquivo in (*PECAS_GLB, arquivo_corpo):
         if not (MODELOS / arquivo).is_file():
             sys.exit(f"ERRO: falta {MODELOS / arquivo}")
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=str(MODELOS / arquivo))
         for ob in bpy.context.scene.objects:
             if ob.name == "monobloco":
-                # uma malha só (scan) ou um vazio com um filho por material (lataria)
-                malhas = [ob] if ob.type == "MESH" else [f for f in ob.children if f.type == "MESH"]
+                # uma malha só (scan) ou um vazio com um filho por material e por abertura (lataria)
+                malhas = malhas_de(ob)
                 if not malhas:
                     sys.exit("ERRO: o node monobloco não tem malha")
                 corpo = Solido(*malhas)
-            elif ob.name in pecas and (ob.type == "MESH" or "instancias" in pecas[ob.name]):
-                if pecas[ob.name]["glb"].startswith(arquivo + "#"):
-                    solidos[ob.name] = Solido(*([ob] if ob.type == "MESH" else ob.children))
+                if corpo_nome == "lataria":
+                    for a in ABERTURAS:
+                        no = bpy.context.scene.objects.get(a["id"])
+                        if no is None:
+                            sys.exit(f"ERRO: sem o node {a['id']} em {arquivo_corpo}")
+                        abertas += [(a, k / PASSOS_ABERTURA, girar_aberta(no, a, k / PASSOS_ABERTURA))
+                                    for k in range(1, PASSOS_ABERTURA + 1)]
+            elif ob.name in pecas and pecas[ob.name]["glb"].startswith(arquivo + "#"):
+                malhas = malhas_de(ob)
+                if malhas:
+                    solidos[ob.name] = Solido(*malhas)
     if corpo is None:
         sys.exit(f"ERRO: sem node monobloco em {arquivo_corpo}")
     pecas.pop("monobloco")
@@ -278,6 +311,24 @@ def verificar(corpo_nome):
             fora = f < -0.0005
             ajuste = f"mover {'+' if sentido > 0 else '-'}{-f:.1f} mm em {eixo}" if fora else ""
             linha(pid, "vao", nome, f, "fora" if fora else "ok", ajuste)
+
+    # aberturas: em nenhum ponto do curso a chapa que se move pode cruzar uma peça
+    piores = {}
+    for a, fracao, chapa in abertas:
+        for pid, s in solidos.items():
+            if s.arvore.overlap(chapa.arvore):
+                piores.setdefault((a["id"], pid), fracao)
+    for (ident, pid), fracao in piores.items():
+        linha(ident, "abertura", pid, 0.0, "conflito", f"toca a {fracao:.0%} do curso: reduzir o ângulo")
+    for a, fracao, chapa in abertas:
+        if a["id"] == "capo" and fracao == 1:
+            for pid in ("filtro_ar", "radiador"):
+                f, _ = folga_capo(solidos[pid], chapa)
+                if f is None:
+                    print(f"[aberto] capô a 100%: fora da vertical de {pid}")
+                    continue
+                linha("capo", "abertura", pid, f, "ok" if f > 0 else "conflito", "" if f > 0 else "capô abaixo da peça")
+                print(f"[aberto] capô a 100%: {f:.0f} mm acima de {pid}")
 
     SAIDA.mkdir(parents=True, exist_ok=True)
     with saida.open("w", newline="", encoding="utf-8-sig") as fh:

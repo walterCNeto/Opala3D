@@ -1,6 +1,6 @@
 # Licença do modelo 3D
 
-O modelo 3D gerado pelos scripts deste repositório, incluindo `public/models/opala.glb` e
+O modelo 3D gerado pelos scripts deste repositório, incluindo `public/models/opala.glb`, `public/models/opala_detalhe.glb` e
 `public/models/lataria.glb`, é licenciado sob a
 [Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
 

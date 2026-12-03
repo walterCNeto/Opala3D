@@ -1,9 +1,11 @@
-"""Gera as peças com forma real a partir de data/parts.json e exporta public/models/opala.glb.
+"""Gera as peças com forma real a partir de data/parts.json e exporta os glb brutos em blender/_check/;
+`npm run otimizar-glb` os transforma em public/models/opala.glb e opala_detalhe.glb.
 
 Cada peça sai, nesta ordem de precedência, de: blender/manual/<id>.blend, pecas_cad/out/<id>.stl,
 um gerador procedural daqui ou o primitivo de geo.
 
-Uso:  blender -b -P blender/gerar_pecas.py        (Blender 5.x)
+Uso:  blender -b -t 2 -P blender/gerar_pecas.py        (Blender 5.x)
+      npm run otimizar-glb
 
 A geometria de cada gerador é escrita no referencial LOCAL DO APP (mm; y é o eixo dos
 cilindros, igual a `geo`) e só é convertida para o Blender na criação da malha:
@@ -32,9 +34,17 @@ from _estrutura import LONG_FACE_DIANT, LONG_MEIA_L, LONGARINA  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 PARTS = RAIZ / "data" / "parts.json"
-SAIDA = RAIZ / "public" / "models" / "opala.glb"
+# as duas etapas do carregamento; os brutos saem em BRUTOS e o tools/otimizar_glb.mjs publica
+PRINCIPAL, DETALHE = "opala.glb", "opala_detalhe.glb"
+BRUTOS = RAIZ / "blender" / "_check" / "brutos"
+# segunda etapa: internas do motor, fixações e peças pequenas
+PECAS_DETALHE = re.compile(
+    r"^(virabrequim|arvore_comando|engrenagem_(virabrequim|comando)|(pistao|biela)_[1-6]"
+    r"|valvulas_(adm|esc)|molas_valvulas|balancins|tuchos|varetas|velas|cabos_vela"
+    r"|bobina|bomba_combustivel|filtro_oleo|cabo_(bateria|terra|embreagem|freio_estac)"
+    r"|pivo_(inf|sup)_e|limitador_e|cilindro_roda_tras_e|garfo_embreagem|pedal_embreagem"
+    r"|braco_(pitman|intermediario|curvo_e)|suportes_escape)$")
 TEXTURAS = RAIZ / "blender" / "textures"
-ARQUIVO_GLB = SAIDA.name
 MANUAL = RAIZ / "blender" / "manual"  # malhas feitas à mão: <id>.blend
 CAD = RAIZ / "pecas_cad" / "out"  # malhas paramétricas: <id>.stl (pecas_cad/gerar_todas.py)
 TOLERANCIA_ENVELOPE = 0.05
@@ -1171,9 +1181,10 @@ def main():
     ctx = {"pecas": {p["id"]: p for _, p in lista}}
     materiais = {}
     total = 0
+    etapas = {PRINCIPAL: [], DETALHE: []}
     for sistema, p in lista:
         pid, geo = p["id"], p["geo"]
-        if p.get("glb") and not p["glb"].startswith(ARQUIVO_GLB + "#"):
+        if p.get("glb") and p["glb"].split("#")[0] not in (PRINCIPAL, DETALHE):
             print(f"[pular] {pid}: usa modelo externo {p['glb']}")
             continue
         base = re.sub(r"_[ed]$", "", pid)
@@ -1204,24 +1215,36 @@ def main():
             feitos.append(outro)
         total += len(feitos)
         print(f"[peça] {', '.join(feitos)}: {origem}, {len(me.polygons)} faces")
-        p["glb"] = f"{ARQUIVO_GLB}#{pid}"
+        arquivo = DETALHE if PECAS_DETALHE.match(pid) else PRINCIPAL
+        p["glb"] = f"{arquivo}#{pid}"
         p["glb_transform"] = "node"
+        for nome in feitos:
+            ob = bpy.data.objects[nome]
+            for o in (ob, *ob.children):
+                etapas[arquivo].append(o)
 
-    SAIDA.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(
-        filepath=str(SAIDA),
-        export_format="GLB",
-        export_yup=True,
-        export_image_format="JPEG",
-        export_image_quality=80,
-        export_jpeg_quality=80,
-        export_draco_mesh_compression_enable=True,
-        export_draco_mesh_compression_level=6,
-    )
-    cab = SAIDA.read_bytes()
-    gltf = json.loads(cab[20:20 + int.from_bytes(cab[12:16], "little")])
-    if "KHR_draco_mesh_compression" not in gltf.get("extensionsUsed", []):
-        sys.exit("ERRO: o .glb saiu sem compressão Draco")
+    BRUTOS.mkdir(parents=True, exist_ok=True)
+    for arquivo, objetos in etapas.items():
+        saida = BRUTOS / arquivo
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in objetos:
+            o.select_set(True)
+        bpy.ops.export_scene.gltf(
+            filepath=str(saida),
+            export_format="GLB",
+            use_selection=True,
+            export_yup=True,
+            export_image_format="JPEG",
+            export_image_quality=80,
+            export_jpeg_quality=80,
+            export_draco_mesh_compression_enable=True,
+            export_draco_mesh_compression_level=6,
+        )
+        cab = saida.read_bytes()
+        gltf = json.loads(cab[20:20 + int.from_bytes(cab[12:16], "little")])
+        if "KHR_draco_mesh_compression" not in gltf.get("extensionsUsed", []):
+            sys.exit(f"ERRO: {arquivo} saiu sem compressão Draco")
+        print(f"[bruto] {saida} ({saida.stat().st_size / 1e6:.1f} MB)")
 
     texto = json.dumps(dados, ensure_ascii=False, indent=1)
     if bruto.endswith(b"\n"):
@@ -1229,7 +1252,7 @@ def main():
     if b"\r\n" in bruto:
         texto = texto.replace("\n", "\r\n")
     PARTS.write_bytes(texto.encode("utf-8"))
-    print(f"[ok] {total} objetos → {SAIDA} ({SAIDA.stat().st_size / 1e6:.1f} MB)")
+    print(f"[ok] {total} objetos; agora: npm run otimizar-glb")
 
 
 if __name__ == "__main__":

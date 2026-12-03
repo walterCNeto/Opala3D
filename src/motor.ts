@@ -63,11 +63,13 @@ type CenaDoClarao = {
   velasVisiveis: boolean
   /** o sistema do monobloco está ligado */
   carroceriaVisivel: boolean
+  /** o capô da lataria própria está aberto */
+  capoAberto?: boolean
 }
 
-/** O clarão só aparece quando dá para olhar dentro do carro: raio-X, corte ou carroceria escondida. */
+/** O clarão só aparece quando dá para olhar dentro do carro: raio-X, corte, carroceria escondida ou capô aberto. */
 export const mostrarClaroes = (c: CenaDoClarao) =>
-  c.velasVisiveis && c.explodir === 0 && (c.raioX || c.corteAtivo || !c.carroceriaVisivel)
+  c.velasVisiveis && c.explodir === 0 && (c.raioX || c.corteAtivo || !c.carroceriaVisivel || !!c.capoAberto)
 
 /** Altura (mm) do pino do pistão acima do eixo do virabrequim: biela-manivela exata. */
 export function alturaPino(alfa: number): number {

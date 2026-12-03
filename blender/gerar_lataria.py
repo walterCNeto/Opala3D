@@ -1,7 +1,7 @@
 """Gera a lataria própria (sedã 4 portas, linha 88+, estilizada) e exporta public/models/lataria.glb.
 
-Uso:  blender -b -P blender/gerar_lataria.py                  (Blender 5.x)
-      blender -b -P blender/gerar_lataria.py -- --sem-renders
+Uso:  blender -b -t 2 -P blender/gerar_lataria.py                  (Blender 5.x)
+      blender -b -t 2 -P blender/gerar_lataria.py -- --sem-renders
 
 A geometria sai só das cotas de data/parts.json (veículo e rodas) e das curvas deste script; nenhuma
 malha é lida de outro modelo. Licença CC BY 4.0, como o resto do modelo.
@@ -12,6 +12,8 @@ internos, os adornos e o interior simples.
 O node "monobloco" tem um filho por grupo de material: lataria, janelas (translúcidas), vidros (fundos
 escuros da grade, dos faróis, da placa e os espelhos), cromados, lanternas, setas, borrachas (protetor
 lateral, juntas e ponteiras dos para-choques), caixas_roda e interior.
+Capô, tampa do porta-malas e as quatro portas (data/aberturas.json) são filhos vazios do monobloco,
+com a origem na dobradiça e uma malha por grupo ("<abertura>__<grupo>").
 
 Tudo no referencial do app: mm, x frente, y cima, +z direita.
 """
@@ -30,6 +32,7 @@ sys.dont_write_bytecode = True
 from gerar_pecas import CHAPA_X, CHAPA_Y, PARTS, RAIZ, TUNEL_MEIA, TUNEL_TOPO, TUNEL_X  # noqa: E402
 
 SAIDA = RAIZ / "public" / "models" / "lataria.glb"
+ABERTURAS = json.loads((RAIZ / "data" / "aberturas.json").read_text(encoding="utf-8-sig"))
 CHECK = RAIZ / "blender" / "_check"
 LIMITE_TRIANGULOS = 45_000
 
@@ -636,23 +639,28 @@ def moldura(m, pele, s, y, z, afastar, perfil):
         m.varrer(caminho, perfil)
 
 
-def adornos(pele, bm_cabine):
+def adornos(pele, bm_cabine, portas):
+    """Adornos da parte fixa. O que anda com uma porta (molduras, maçaneta, retrovisor) vai direto para
+    as malhas dela; os frisos laterais saem inteiros, à parte, para serem cortados nas frestas."""
     cromo, vidro, vermelho, ambar, fresta = Malha(), Malha(), Malha(), Malha(), Malha()
+    frisos_cromo, frisos_borracha = Malha(), Malha()
 
     # para-choques: os extremos deles são os do carro
     para_choque(cromo, fresta, pele, FRENTE, 1, 462, 1765)
     para_choque(cromo, fresta, pele, TRAS, -1, 515, -1775)
 
     # protetor lateral (borracha com filete cromado), entre os para-choques
-    friso_lateral(cromo, pele, -1735, 1735, 566, 14, 10)
-    friso_lateral(fresta, pele, -1735, 1735, 540, 34, 12)
-    friso_lateral(cromo, pele, -1700, 640, lambda x: cintura(x) + 1, 12, 10, 130)
+    friso_lateral(frisos_cromo, pele, -1735, 1735, 566, 14, 10)
+    friso_lateral(frisos_borracha, pele, -1735, 1735, 540, 34, 12)
+    friso_lateral(frisos_cromo, pele, -1700, 640, lambda x: cintura(x) + 1, 12, 10, 130)
     friso_lateral(cromo, pele, -990, 640, 292, 22, 8, 160)  # soleira
 
     # molduras dos vidros
     for laco in contornos(bm_cabine, 1):
         m = [(tuple(p + n * 1.5), tuple(n)) for p, n in laco]
-        cromo.varrer(m, [(-4, -6), (5, -4), (5, 4), (-4, 6)], fechado=True)
+        centro = sum((p for p, _ in laco), Vector()) / len(laco)
+        porta = porta_em(portas, centro)
+        (porta["cromados"] if porta else cromo).varrer(m, [(-4, -6), (5, -4), (5, 4), (-4, 6)], fechado=True)
 
     # frente 88+: faróis retangulares nas quinas, grade horizontal larga entre eles e setas embaixo
     y_farol = (590, 718)
@@ -693,7 +701,8 @@ def adornos(pele, bm_cabine):
     for s in (1, -1):
         for x in (-235, -1065):
             z = pele.lado(x, 826, s)
-            cromo.caixa((x - 62, x + 62), (816, 840), sorted((s * (z - 3), s * (z + 15))), 5)
+            porta = porta_em(portas, Vector((x, 826, s * z)))
+            porta["cromados"].caixa((x - 62, x + 62), (816, 840), sorted((s * (z - 3), s * (z + 15))), 5)
 
     # juntas das portas, do capô e do porta-malas
     def junta_lateral(pontos):
@@ -708,11 +717,9 @@ def adornos(pele, bm_cabine):
                         caminho.append(((x, y, s * (z + 0.8)), (0, 0, s)))
             fresta.varrer(caminho, retangulo(2.4, 6), tampas=False)
 
-    yc = cintura(0) - 4
-    junta_lateral([(655, yc), (668, 700), (668, 360), (630, 302), (-365, 302), (-365, yc)])
-    arco = [(ARCOS[1] + (ARCO_RX + 48) * math.cos(a), RODA_Y + (ARCO_RY + 48) * math.sin(a))
-            for a in (math.radians(g) for g in (22, 36, 50, 64, 76))]
-    junta_lateral([(-365, 302), (-900, 302), *arco, (-1226, 800), (-1222, yc)])
+    for porta in portas:
+        if porta["lado"] == 1:  # o contorno é o mesmo dos dois lados
+            junta_lateral(porta["contorno"] + porta["contorno"][:1])
 
     def junta_de_cima(x0, x1, z):
         for s in (1, -1):
@@ -723,20 +730,141 @@ def adornos(pele, bm_cabine):
         caminho = [((x, pele.altura(x, zz) + 0.8, zz), (0, 1, 0)) for zz in passos(-z, z, 80)]
         fresta.varrer(caminho, retangulo(2.4, 6), tampas=False)
 
-    junta_de_cima(765, 2050, 668)  # capô
-    junta_atravessada(770, 668)
-    junta_atravessada(2050, 668)
-    junta_de_cima(-2535, -1850, 640)  # tampa do porta-malas
-    junta_atravessada(-1850, 640)
+    for x0, x1, z in (CAPO, TAMPA):
+        junta_de_cima(x0, x1, z)
+        junta_atravessada(x0, z)
+        junta_atravessada(x1, z)
 
     # retrovisores (ficam para fora da largura da lataria, como no carro)
-    espelhos = Malha()
     for s in (1, -1):
-        espelhos.caixa((528, 614), (958, 1058), sorted((s * 872, s * 986)), 30)
-        espelhos.caixa((560, 606), (938, 972), sorted((s * 786, s * 900)), 8)
-        vidro.caixa((524, 529), (972, 1044), sorted((s * 884, s * 972)))
+        porta = next(p for p in portas if p["id"] == f"porta_diant_{'d' if s > 0 else 'e'}")
+        porta["lataria"].caixa((528, 614), (958, 1058), sorted((s * 872, s * 986)), 30)
+        porta["lataria"].caixa((560, 606), (938, 972), sorted((s * 786, s * 900)), 8)
+        porta["vidros"].caixa((524, 529), (972, 1044), sorted((s * 884, s * 972)))
 
-    return cromo, vidro, vermelho, ambar, fresta, espelhos
+    # colunas B: ficam no carro quando as portas abrem
+    colunas = Malha()
+    for s in (1, -1):
+        caminho = []
+        topo_b = coluna(3, 1.0)[1]
+        for y in passos(300, topo_b - 12, 60):
+            z = pele.lado(-367, y, s)
+            if z is not None:
+                caminho.append(((-367, y, s * (z - 32)), (0, 0, s)))
+        colunas.varrer(caminho, retangulo(24, 62))
+
+    return cromo, vidro, vermelho, ambar, fresta, colunas, frisos_cromo, frisos_borracha
+
+
+# ---------------------------------------------------------------- aberturas
+
+# (x de trás, x da frente, meia largura) do capô e da tampa do porta-malas, em planta
+CAPO = (800.0, 2050.0, 668.0)
+TAMPA = (-2535.0, -1850.0, 640.0)
+GRUPOS_ABERTURA = ("lataria", "janelas", "vidros", "cromados", "borrachas")
+# |z| mínimo do que pertence à porta, na chapa do corpo, na cabine e nos frisos
+PORTA_Z = {"corpo": 785.0, "cabine": 590.0, "frisos": 700.0}
+FRACAO_TETO = 0.945  # altura (fração cintura → teto) do contorno de cima das portas
+
+
+def coluna(k, t):
+    """(x, y) da coluna k da cabine na fração t, já com o acerto de altura (ESCALA_TETO)."""
+    xb, xt, _, borda = COLUNAS[k]
+    yb = cintura(xb) - 8.0
+    y = yb + (borda - yb) * t
+    if y > PIVO_TETO:
+        y = PIVO_TETO + (y - PIVO_TETO) * ESCALA_TETO[0]
+    return xb + (xt - xb) * t, y
+
+
+def contornos_das_portas():
+    """Contorno (x, y) de lado das portas dianteira e traseira, da saia ao beiral do teto."""
+    yc = cintura(0) - 4
+    a, meio, c = (coluna(k, FRACAO_TETO) for k in (1, 2, 5))
+    b3, b4, fim = (coluna(k, FRACAO_TETO) for k in (3, 4, 6))
+    b = ((b3[0] + b4[0]) / 2, (b3[1] + b4[1]) / 2)
+    diant = [(668, 360), (668, 700), (655, yc), (a[0] + 38, a[1]), meio, b, (-365, yc), (-365, 302), (630, 302)]
+    arco = [(ARCOS[1] + (ARCO_RX + 48) * math.cos(g), RODA_Y + (ARCO_RY + 48) * math.sin(g))
+            for g in (math.radians(v) for v in (22, 36, 50, 64, 76))]
+    tras = [(-365, 302), (-900, 302), *arco, (-1226, 800), (-1262, yc), (fim[0] - 38, fim[1]), c, b, (-365, yc)]
+    return diant, tras
+
+
+def dentro_do_contorno(contorno, x, y):
+    dentro = False
+    for (x0, y0), (x1, y1) in zip(contorno, contorno[1:] + contorno[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (x1 - x0) * (y - y0) / (y1 - y0):
+            dentro = not dentro
+    return dentro
+
+
+def porta_em(portas, p):
+    return next((q for q in portas if q["lado"] * p.z > PORTA_Z["cabine"] and dentro_do_contorno(q["contorno"], p.x, p.y)),
+                None)
+
+
+def novas_portas():
+    return [{"id": f"porta_{nome}_{'d' if s > 0 else 'e'}", "lado": s, "contorno": contorno,
+             **{g: Malha() for g in GRUPOS_ABERTURA}}
+            for nome, contorno in zip(("diant", "tras"), contornos_das_portas()) for s in (1, -1)]
+
+
+def riscar(bm, ponto, normal, perto):
+    """Corta pelo plano (mm, referencial do app) só as faces cujos vértices passam no filtro `perto`."""
+    faces = [f for f in bm.faces if perto([do_blender(v.co) for v in f.verts])]
+    if not faces:
+        return
+    geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
+    bmesh.ops.bisect_plane(bm, geom=geom, dist=0.00002, plane_co=para_blender(ponto),
+                           plane_no=para_blender(normal) * 1000)
+
+
+def cruza(pontos, eixo, lo, hi):
+    vals = [getattr(p, eixo) for p in pontos]
+    return min(vals) <= hi and max(vals) >= lo
+
+
+def mover(origem, destino, escolhe):
+    """Passa de `origem` para a Malha `destino` as faces cujo centro (mm) passa em `escolhe`."""
+    ids = {f.index for f in origem.faces if escolhe(do_blender(f.calc_center_median()))}
+    if not ids:
+        return 0
+    copia = origem.copy()
+    copia.faces.ensure_lookup_table()
+    origem.faces.ensure_lookup_table()
+    bmesh.ops.delete(copia, geom=[f for f in copia.faces if f.index not in ids], context="FACES")
+    bmesh.ops.delete(origem, geom=[f for f in origem.faces if f.index in ids], context="FACES")
+    juntar(destino.bm, copia)
+    return len(ids)
+
+
+def cortar_portas(bm, portas, grupo, onde):
+    z_min = PORTA_Z[onde]
+    for porta in portas:
+        s, contorno = porta["lado"], porta["contorno"]
+        for (x0, y0), (x1, y1) in zip(contorno, contorno[1:] + contorno[:1]):
+            riscar(bm, (x0, y0, 0), (y1 - y0, x0 - x1, 0), lambda ps: (
+                all(s * p.z > z_min - 40 for p in ps)
+                and cruza(ps, "x", min(x0, x1) - 2, max(x0, x1) + 2)
+                and cruza(ps, "y", min(y0, y1) - 2, max(y0, y1) + 2)))
+        bm.faces.index_update()
+        mover(bm, porta[grupo], lambda c: s * c.z > z_min and dentro_do_contorno(contorno, c.x, c.y))
+
+
+def cortar_tampa(bm, limites):
+    """Recorta do corpo o retângulo (em planta) do capô ou da tampa do porta-malas."""
+    x0, x1, z = limites
+    alto = lambda ps: all(p.y > 650 for p in ps)
+    for x in (x0, x1):
+        riscar(bm, (x, 0, 0), (1, 0, 0), lambda ps: alto(ps) and cruza(ps, "x", x - 1, x + 1) and cruza(ps, "z", -z, z))
+    for s in (1, -1):
+        riscar(bm, (0, 0, s * z), (0, 0, 1),
+               lambda ps: alto(ps) and cruza(ps, "z", s * z - 1, s * z + 1) and cruza(ps, "x", x0, x1))
+    tampa = Malha()
+    bm.faces.index_update()
+    n = mover(bm, tampa, lambda c: c.y > 700 and x0 < c.x < x1 and abs(c.z) < z)
+    assert n, "recorte vazio"
+    return tampa
 
 
 # ---------------------------------------------------------------- interior
@@ -830,6 +958,10 @@ def separar(bm, indice):
     return nova
 
 
+PIVO_TETO = 960.0  # acima da cintura
+ESCALA_TETO = [1.0]  # fator de altura acima do pivô, definido em acertar_cotas
+
+
 def acertar_cotas(bm_corpo, bm_cabine):
     """A subdivisão encolhe a gaiola: devolve a largura e a altura exatas da ficha."""
     largura = max(abs(do_blender(v.co).z) for v in bm_corpo.verts)
@@ -837,11 +969,11 @@ def acertar_cotas(bm_corpo, bm_cabine):
         for v in bm.verts:
             v.co.y *= MEIA_LARGURA / largura
     teto = max(v.co.z for v in bm_cabine.verts) * 1000
-    pivo = 960.0  # acima da cintura
+    ESCALA_TETO[0] = (ALTURA - PIVO_TETO) / (teto - PIVO_TETO)
     for v in bm_cabine.verts:
         y = v.co.z * 1000
-        if y > pivo:
-            v.co.z = (pivo + (y - pivo) * (ALTURA - pivo) / (teto - pivo)) / 1000
+        if y > PIVO_TETO:
+            v.co.z = (PIVO_TETO + (y - PIVO_TETO) * ESCALA_TETO[0]) / 1000
     print(f"[cotas] largura {2 * largura:.1f} → {2 * MEIA_LARGURA:.0f}; teto {teto:.1f} → {ALTURA}")
 
 
@@ -890,39 +1022,74 @@ def main():
     acertar_cotas(bm_corpo, bm_cabine)
     fim_da_aba = recortar_arcos(bm_corpo)
     pele = Pele(bm_corpo, bm_cabine)
-    cromo, vidro, vermelho, ambar, fresta, espelhos = adornos(pele, bm_cabine)
+    portas = novas_portas()
+    cromo, vidro, vermelho, ambar, fresta, colunas, frisos_cromo, frisos_borracha = adornos(pele, bm_cabine, portas)
+
+    # dobradiças: portas na coluna da frente de cada uma; capô e tampa na base do para-brisa e do vigia
+    pivos = {"capo": (CAPO[0], pele.altura(CAPO[0] + 5, 600), 0.0),
+             "tampa_porta_malas": (TAMPA[1], pele.altura(TAMPA[1] - 5, 600), 0.0)}
+    for porta in portas:
+        x = max(p[0] for p in porta["contorno"])
+        pivos[porta["id"]] = (x, 600.0, porta["lado"] * pele.lado(x - 8, 600, porta["lado"]))
 
     vidros_cabine = separar(bm_cabine, 1)
     pintura_cabine = separar(bm_cabine, 0)
     bm_cabine.free()
-    juntar(bm_corpo, pintura_cabine, espelhos.bm)
+    capo, tampa = cortar_tampa(bm_corpo, CAPO), cortar_tampa(bm_corpo, TAMPA)
+    cortar_portas(bm_corpo, portas, "lataria", "corpo")
+    cortar_portas(pintura_cabine, portas, "lataria", "cabine")
+    cortar_portas(vidros_cabine, portas, "janelas", "cabine")
+    cortar_portas(frisos_cromo.bm, portas, "cromados", "frisos")
+    cortar_portas(frisos_borracha.bm, portas, "borrachas", "frisos")
+    juntar(bm_corpo, pintura_cabine, colunas.bm)
+    juntar(cromo.bm, frisos_cromo.bm)
+    juntar(fresta.bm, frisos_borracha.bm)
+    pecas_moveis = {"capo": {"lataria": capo}, "tampa_porta_malas": {"lataria": tampa},
+                    **{p["id"]: {g: p[g] for g in GRUPOS_ABERTURA} for p in portas}}
+    assert set(pecas_moveis) == {a["id"] for a in ABERTURAS}, "aberturas.json não bate com o script"
 
     geo = GEO["monobloco"]
     origem = para_blender(geo["pos"])
-    pai = bpy.data.objects.new("monobloco", None)
-    bpy.context.scene.collection.objects.link(pai)
-    pai.location = origem
-    grupos = [
-        ("lataria", bm_corpo, material("pintura_preta_metalica", (0.012, 0.013, 0.017), 0.65, 0.28)),
-        ("janelas", vidros_cabine, material("vidro_janela", (0.035, 0.065, 0.075), 0.4, 0.08, 0.55)),
-        ("vidros", vidro.bm, material("vidro_escuro", (0.035, 0.055, 0.064), 0.4, 0.08)),
-        ("cromados", cromo.bm, material("cromado", (0.78, 0.79, 0.81), 1.0, 0.18)),
-        ("lanternas", vermelho.bm, material("lanterna_vermelha", (0.55, 0.008, 0.006), 0.1, 0.2, 0.82)),
-        ("setas", ambar.bm, material("lanterna_ambar", (0.8, 0.27, 0.004), 0.1, 0.2)),
-        ("borrachas", fresta.bm, material("borracha_preta", (0.004, 0.004, 0.004), 0.0, 0.8)),
-        ("caixas_roda", caixas_de_roda(fim_da_aba).bm, material("fundo_caixa_roda", (0.012, 0.012, 0.012), 0.0, 0.95)),
-        ("interior", interior().bm, material("interior_cinza_fosco", (0.12, 0.12, 0.125), 0.0, 0.92)),
-    ]
+
+    def vazio(nome, local, pai=None):
+        ob = bpy.data.objects.new(nome, None)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.parent = pai
+        ob.location = local
+        assert ob.name == nome
+        return ob
+
+    pai = vazio("monobloco", origem)
+    mats = {
+        "lataria": material("pintura_preta_metalica", (0.012, 0.013, 0.017), 0.65, 0.28),
+        "janelas": material("vidro_janela", (0.035, 0.065, 0.075), 0.4, 0.08, 0.55),
+        "vidros": material("vidro_escuro", (0.035, 0.055, 0.064), 0.4, 0.08),
+        "cromados": material("cromado", (0.78, 0.79, 0.81), 1.0, 0.18),
+        "lanternas": material("lanterna_vermelha", (0.55, 0.008, 0.006), 0.1, 0.2, 0.82),
+        "setas": material("lanterna_ambar", (0.8, 0.27, 0.004), 0.1, 0.2),
+        "borrachas": material("borracha_preta", (0.004, 0.004, 0.004), 0.0, 0.8),
+        "caixas_roda": material("fundo_caixa_roda", (0.012, 0.012, 0.012), 0.0, 0.95),
+        "interior": material("interior_cinza_fosco", (0.12, 0.12, 0.125), 0.0, 0.92),
+    }
+    fixas = {"lataria": bm_corpo, "janelas": vidros_cabine, "vidros": vidro.bm, "cromados": cromo.bm,
+             "lanternas": vermelho.bm, "setas": ambar.bm, "borrachas": fresta.bm,
+             "caixas_roda": caixas_de_roda(fim_da_aba).bm, "interior": interior().bm}
+    grupos = [(nome, bm, mats[nome], pai, origem) for nome, bm in fixas.items()]
+    for ident, malhas in pecas_moveis.items():
+        pivo = para_blender(pivos[ident])
+        no = vazio(ident, pivo - origem, pai)
+        grupos += [(f"{ident}__{g}", m.bm, mats[g], no, pivo) for g, m in malhas.items() if m.bm.faces]
     total = 0
-    for nome, bm, mat in grupos:
-        ob = objeto(nome, bm, mat, pai, origem)
+    for nome, bm, mat, dono, centro in grupos:
+        ob = objeto(nome, bm, mat, dono, centro)
         ob.data.calc_loop_triangles()
         n = len(ob.data.loop_triangles)
         total += n
         print(f"[{nome}] {n} triângulos")
 
     bpy.context.view_layer.update()
-    pontos = [do_blender(o.matrix_world @ v.co) for o in pai.children for v in o.data.vertices]
+    pontos = [do_blender(o.matrix_world @ v.co) for o in pai.children_recursive if o.type == "MESH"
+              for v in o.data.vertices]
     mn = [min(p[i] for p in pontos) for i in range(3)]
     mx = [max(p[i] for p in pontos) for i in range(3)]
     print(f"[caixa] x {mn[0]:.1f}..{mx[0]:.1f}  y {mn[1]:.1f}..{mx[1]:.1f}  z {mn[2]:.1f}..{mx[2]:.1f}")

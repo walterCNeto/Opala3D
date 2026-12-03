@@ -5,7 +5,7 @@ import type { Plugin } from 'vite'
 export const BASE_PUBLICA = '/Opala3D/'
 
 /** Os únicos modelos que podem sair no site: os gerados pelos scripts daqui (CC BY 4.0). */
-const MODELOS_PUBLICOS = new Set(['opala.glb', 'lataria.glb'])
+const MODELOS_PUBLICOS = new Set(['opala.glb', 'opala_detalhe.glb', 'lataria.glb'])
 
 /**
  * Caminhos (relativos a dir) que não podem ser publicados: as figuras do manual e qualquer modelo

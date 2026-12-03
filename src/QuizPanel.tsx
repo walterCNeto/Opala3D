@@ -3,6 +3,7 @@ import { AvisoCorte, NoManual } from './PartPanel'
 import { chaveFiltros, filtrarAlvos, formatarTempo, lerMelhor, placar, type Marca, type Quantidade } from './quiz'
 import { corDe } from './scene'
 import { useStore } from './store'
+import { carregados, useDetalhes } from './etapas'
 import { alvoPorChave, erradas, todosAlvos, useQuiz } from './useQuiz'
 
 export function QuizPanel() {
@@ -25,7 +26,8 @@ const textoMarca = (m: Marca) => `${m.acertos} de ${m.total} em ${formatarTempo(
 
 function Config() {
   const { filtros, setFiltros, comecar } = useQuiz()
-  const disponiveis = filtrarAlvos(todosAlvos, filtros).length
+  const pronto = useDetalhes((s) => s.pronto)
+  const disponiveis = filtrarAlvos(carregados(todosAlvos, pronto), filtros).length
   const melhor = lerMelhor(chaveFiltros(filtros))
   const alternar = (id: string) =>
     setFiltros({

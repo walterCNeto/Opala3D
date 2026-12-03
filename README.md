@@ -11,7 +11,7 @@ motor 250 girando por dentro e a ligação com as vistas explodidas do manual de
 - `data/parts.json`: 101 peças (123 com os espelhos `_d`), em 10 sistemas;
 - `data/catalogo_pecas.json`: listas de itens de 43 figuras do manual;
 - `pecas_cad/`: 53 malhas paramétricas em build123d;
-- `blender/`: geração do `opala.glb` e da lataria própria, preparo da carroceria escaneada e
+- `blender/`: geração dos glb das peças e da lataria própria, preparo da carroceria escaneada e
   verificação de interferências;
 - `src/`: app em React, three.js e react-three-fiber.
 
@@ -22,6 +22,7 @@ motor 250 girando por dentro e a ligação com as vistas explodidas do manual de
 | | Site (GitHub Pages) | Local |
 |---|---|---|
 | Peças, motor animado, corte, raio-X, quiz | sim | sim |
+| Capô, portas e porta-malas que abrem (lataria própria) | sim | sim |
 | Lista de itens do catálogo | sim | sim |
 | Carroceria própria (`lataria.glb`) | sim | sim |
 | Carroceria escaneada (`carroceria.glb`) | não | sim, se o arquivo for gerado (é o padrão) |
@@ -30,7 +31,7 @@ motor 250 girando por dentro e a ligação com as vistas explodidas do manual de
 ## Licenças
 
 - **Código** (app, scripts, testes): [MIT](LICENSE).
-- **Modelo 3D** gerado pelos scripts daqui, incluindo `opala.glb` e `lataria.glb`:
+- **Modelo 3D** gerado pelos scripts daqui, incluindo `opala.glb`, `opala_detalhe.glb` e `lataria.glb`:
   [CC BY 4.0](LICENSE-MODELO.md). As texturas embutidas no `opala.glb` são CC0, do ambientCG.
 - **O manual não é distribuído**: nem o PDF nem as figuras. O repositório tem só as listas de nomes e
   números de itens (`data/catalogo_pecas.json`).
@@ -41,7 +42,7 @@ motor 250 girando por dentro e a ligação com as vistas explodidas do manual de
 ```bash
 npm i
 npm run dev      # servidor de desenvolvimento (Vite)
-npm test         # vitest: dados, opala.glb, lataria.glb, build público e STL de pecas_cad/out
+npm test         # vitest: dados, glb das peças, lataria.glb, build público e STL de pecas_cad/out
 npm run build    # checagem de tipos + build local
 npm run build:publico   # o build do GitHub Pages
 ```
@@ -50,10 +51,11 @@ npm run build:publico   # o build do GitHub Pages
 
 ```powershell
 python pecas_cad/gerar_todas.py                  # STL das peças paramétricas
-blender -b -P blender/preparar_carroceria.py     # carroceria.glb (opcional: precisa do modelo-fonte, fora do git)
-blender -b -P blender/gerar_lataria.py           # lataria.glb
-blender -b -P blender/gerar_pecas.py             # opala.glb
-blender -b -P blender/verificar_interferencias.py
+blender -b -t 2 -P blender/preparar_carroceria.py     # carroceria.glb (opcional: precisa do modelo-fonte, fora do git)
+blender -b -t 2 -P blender/gerar_lataria.py           # lataria.glb
+blender -b -t 2 -P blender/gerar_pecas.py             # glb brutos das peças, em blender/_check/brutos/
+npm run otimizar-glb                                  # opala.glb e opala_detalhe.glb
+blender -b -t 2 -P blender/verificar_interferencias.py
 npm test
 npm run build
 ```
@@ -64,7 +66,8 @@ muda de tamanho: rode o do lote antes e depois do `gerar_todas.py`.
 ## Gerar peças no Blender
 
 ```powershell
-blender -b -P blender/gerar_pecas.py
+blender -b -t 2 -P blender/gerar_pecas.py
+npm run otimizar-glb
 ```
 
 De onde sai a malha de cada peça, em ordem de precedência:
@@ -75,10 +78,15 @@ De onde sai a malha de cada peça, em ordem de precedência:
 3. gerador procedural do `gerar_pecas.py`;
 4. primitivo de `geo` com chanfro.
 
-Requer Blender 5.x no PATH. O script lê `data/parts.json`, gera cada peça, exporta
-`public/models/opala.glb` (glTF binário, +Y up, texturas embutidas, Draco) e grava
-`"glb": "opala.glb#<id>"` e `"glb_transform": "node"` em cada peça gerada. Rode de novo
-sempre que mudar a `geo` de uma peça, e depois `npm test`.
+Requer Blender 5.x no PATH. O script lê `data/parts.json`, gera cada peça, exporta dois glb brutos
+(glTF binário, +Y up, texturas embutidas, Draco) e grava `"glb": "<arquivo>#<id>"` e
+`"glb_transform": "node"` em cada peça gerada: `opala.glb` (peças grandes, estrutura e rodas) ou
+`opala_detalhe.glb` (internas do motor, fixações e peças pequenas, lista em `PECAS_DETALHE`). O
+`tools/otimizar_glb.mjs` publica os dois em `public/models/`: texturas em WebP com no máximo 1024 px,
+malhas quantizadas (`KHR_mesh_quantization`; a escala fica num filho `<node>__q`, para o node manter a
+transformação de `geo`) e Draco. O arquivo de detalhe não repete as texturas: o app usa os materiais
+do principal, pelo nome. Rode os dois comandos sempre que mudar a `geo` de uma peça, e depois
+`npm test`.
 
 - **Formas**: há geradores para mola, amortecedor, disco, tambor, pinça, roda, cardan, bandeja e
   braços de controle, carcaça e tampa do eixo, semiárvore, ventilador, bomba d'água e alternador (com polia), volante do motor, direção em paralelogramo
@@ -90,7 +98,7 @@ sempre que mudar a `geo` de uma peça, e depois `npm test`.
   a posição do node é `geo.pos / 1000` e a rotação é `geo.rot` (graus, ordem XYZ do three.js).
 - **Peças `_d`**: o `.glb` já traz o node `_d` pronto (malha espelhada no script, sem escala negativa).
   Só a `_e` existe no `parts.json`; o app cria a `_d` ao expandir os espelhos e aponta `glb` para
-  `opala.glb#<id>_d`.
+  `<arquivo>#<id>_d`.
 - Um modelo externo (`glb` apontando para outro arquivo) não é sobrescrito pelo script.
 - **Materiais**: PBR CC0 1K do [ambientCG](https://ambientcg.com), baixados na primeira execução para
   `blender/textures/` (cache ignorado pelo git). O decoder Draco do three.js está em `public/draco/`.
@@ -159,7 +167,7 @@ foco e clique valem nas duas. Se o `carroceria.glb` existir, a escaneada é o pa
 ### Própria (`lataria.glb`)
 
 ```powershell
-blender -b -P blender/gerar_lataria.py
+blender -b -t 2 -P blender/gerar_lataria.py
 ```
 
 Casca estilizada de sedã 4 portas da linha 88+, gerada só a partir das cotas de `data/parts.json`
@@ -169,9 +177,19 @@ alisados por subdivisão com vincos; depois vêm o recorte das caixas de roda, o
 adornos e um interior simples (assoalho, painel, dois bancos inteiriços e chapeleira). O node
 `monobloco` tem os filhos `lataria`, `janelas` (translúcidas), `vidros` (fundos escuros e espelhos),
 `cromados`, `lanternas`, `setas`, `borrachas` (protetor lateral, juntas e ponteiras dos para-choques),
-`caixas_roda` e `interior`, com ~33 mil triângulos (o script falha acima de 45 mil). O volante é a peça
+`caixas_roda` e `interior`, com ~37 mil triângulos (o script falha acima de 45 mil). O volante é a peça
 do simulador. Os paralamas internos têm um vão atrás do pneu, por onde passam braços e eixo; as rodas não
 esterçam no simulador, então não há folga para esterço. Renders de conferência saem em `blender/_check/lataria_*.png`. A malha é versionada.
+
+#### Aberturas
+
+Capô, tampa do porta-malas e as quatro portas são nodes filhos do `monobloco`, com a origem na
+dobradiça (portas na coluna da frente de cada uma, capô na base do para-brisa, tampa na base do
+vigia); nome, eixo e ângulo de cada uma estão em `data/aberturas.json`, lido pelo script, pelo app e
+pela verificação de interferências. No app: clique na abertura e use **Abrir/fechar** no painel, ou
+**Alt+clique** nela; **Abrir capô** e **Abrir tudo** ficam nos controles. Com o capô aberto o motor
+aparece (e o clarão das velas também) sem raio-X. As portas dianteiras abrem só 28° por causa das
+colunas do elevador. Na carroceria escaneada, de malha única, os botões ficam desativados.
 
 ### Escaneada (`carroceria.glb`, só local)
 
@@ -196,16 +214,18 @@ largos das portas e do capô continuam visíveis. Renders de conferência saem e
 ## Interferências
 
 ```powershell
-blender -b -P blender/verificar_interferencias.py
+blender -b -t 2 -P blender/verificar_interferencias.py
 ```
 
-Lê `data/parts.json`, `opala.glb` e a carroceria (a própria e, se existir, a escaneada, uma de cada
+Lê `data/parts.json`, os dois glb das peças e a carroceria (a própria e, se existir, a escaneada, uma de cada
 vez; `-- --corpo=lataria` confere só uma) e grava `blender/_check/interferencias_<corpo>.csv`:
 folga de cada peça até a chapa da carroceria (o conjunto do motor exige 30 mm sob o capô),
 sobreposições de bounding box entre sistemas (`acoplada`: contato de propósito, listado no script;
 `so_caixa`: as caixas se cruzam mas as malhas não; `conflito`) e peças fora do vão do motor, do
-túnel ou de baixo do assoalho. Sai com código 1 se houver penetração, conflito ou peça fora do vão.
-Ciclo ao mexer numa `geo`: `gerar_pecas.py` → `verificar_interferencias.py` → `npm test`.
+túnel ou de baixo do assoalho. Na lataria própria, gira cada abertura em oito passos até o fim do
+curso e não aceita que cruze uma peça. Sai com código 1 se houver penetração, conflito ou peça fora do vão.
+Ciclo ao mexer numa `geo`: `gerar_pecas.py` → `npm run otimizar-glb` → `verificar_interferencias.py` →
+`npm test`.
 
 ### Motor e assoalho
 
@@ -285,12 +305,17 @@ o primeiro quadro saiu em ~2,0 s e o carro completo em ~5,7 s, antes e depois da
 20 Mbps): a diferença fica dentro da variação entre execuções. O ganho é o cache das bibliotecas entre
 publicações.
 
+Os glb das peças chegam em duas etapas: o `opala.glb` com a carroceria e, em segundo plano, o
+`opala_detalhe.glb`, com o aviso "carregando detalhes". Até ele chegar, as peças dele não aparecem
+nem entram no quiz, e um **ver no 3D** nelas espera. Com texturas em WebP e malhas quantizadas, os
+dois somam 4,3 MB (3,3 + 1,0); o `opala.glb` único anterior tinha 12,4 MB. KTX2 não é usado.
+
 ## Publicação
 
 `.github/workflows/pages.yml`: a cada push em `main`, `npm ci`, `npm test`, `npm run build:publico` e
 deploy no GitHub Pages. O build público (`--mode publico` ou `PUBLICO=1`) usa a base `/Opala3D/` e, no
 fim, o plugin de `vite.publico.ts` apaga do `dist` as figuras e qualquer modelo que não seja o
-`opala.glb` ou o `lataria.glb`; `tests/publico.test.ts` faz esse build e falha se sobrar algum. No CI não
+`opala.glb`, o `opala_detalhe.glb` ou o `lataria.glb`; `tests/publico.test.ts` faz esse build e falha se sobrar algum. No CI não
 existem os STL, o `carroceria.glb` nem as figuras, e os testes que dependem deles são pulados.
 
 O modelo-fonte e o `carroceria.glb` ficam **fora do git** por causa da licença do modelo.
@@ -372,5 +397,5 @@ publicado, avisa que as figuras ficam só na versão local. A lista de itens apa
 - Peças com id terminado em `_e` (e `espelhar !== false`) geram a cópia `_d` (z invertido, nome "… E" → "… D").
 - `peca.itens_ref` (lista de `"fig:item"`): itens do catálogo que a peça representa; a `_d` herda os da `_e`.
 - `peca.glb` (`arquivo.glb#Node`): carregado de `public/models/`; se faltar o arquivo ou o node, cai no placeholder.
-  - com `glb_transform: "node"`: usa posição, rotação e escala do próprio node (é o caso do `opala.glb`);
+  - com `glb_transform: "node"`: usa posição, rotação e escala do próprio node (é o caso das peças geradas aqui);
   - sem ele: o node é ajustado à bounding box de `geo` (para modelos externos avulsos).

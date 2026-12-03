@@ -16,6 +16,7 @@ import { Secoes } from './Secoes'
 import { useEnquadrar } from './useEnquadrar'
 import { CAR_CENTER, LIFT_H } from './scene'
 import { useStore } from './store'
+import { AvisoDetalhes, Etapas } from './Carregamento'
 
 /** O painel do quiz só é baixado quando o quiz é aberto. */
 const QuizPanel = lazy(() => import('./QuizPanel').then((m) => ({ default: m.QuizPanel })))
@@ -110,6 +111,7 @@ export default function App() {
         <directionalLight position={[4, 8, 5]} intensity={1.6} />
         <directionalLight position={[-5, 3, -4]} intensity={0.6} />
         <Relogio />
+        <Etapas />
         <Workshop>
           <Faiscas />
           {pecas.map((p) => (
@@ -120,6 +122,7 @@ export default function App() {
         <Rig />
       </Canvas>
       <Controls />
+      <AvisoDetalhes />
       {quiz ? (
         <Suspense fallback={null}>
           <QuizPanel />

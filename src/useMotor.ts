@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import type { Group, Mesh, Object3D } from 'three'
+import type { Group, Object3D } from 'three'
 import { create } from 'zustand'
 import type { Peca } from './data'
 import { CICLO, poseInstancia, posePeca } from './motor'
@@ -48,11 +48,11 @@ export function useMovimento(id: string) {
 }
 
 /**
- * Peça com instâncias: devolve, para cada malha do node ("<id>__<k>"), a ref que a move em torno da
+ * Peça com instâncias: devolve, para cada cópia do node ("<id>__<k>"), a ref que a move em torno da
  * posição que ela tem no glb.
  */
 export function useMovimentoInstancias(p: Peca) {
-  const malhas = useRef(new Map<number, { alvo: Object3D; base: Mesh }>())
+  const malhas = useRef(new Map<number, { alvo: Object3D; base: Object3D }>())
   useFrame(() => {
     if (!p.instancias) return
     const { angulo } = useMotor.getState()
@@ -68,7 +68,7 @@ export function useMovimentoInstancias(p: Peca) {
     }
   })
   return useCallback(
-    (base: Mesh) => {
+    (base: Object3D) => {
       if (!p.instancias) return undefined
       const k = Number(base.name.split('__')[1])
       return (alvo: Object3D | null) => {

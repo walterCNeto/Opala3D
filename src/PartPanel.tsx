@@ -4,6 +4,8 @@ import { FiguraPeca, VisorItem } from './FiguraPeca'
 import { ListaItens } from './ListaItens'
 import { corDe } from './scene'
 import { useStore } from './store'
+import { DICA_SEM_ABERTURAS, aberturaPorId } from './aberturas'
+import { useCarroceria } from './useCarroceria'
 
 export function PartPanel() {
   const id = useStore((s) => s.selecionada)
@@ -39,6 +41,7 @@ export function PartPanel() {
       </div>
       {p.estimado && <p className="aviso">Forma estimada: o manual não tem figura numerada desta peça.</p>}
       <AvisoCorte />
+      {p.id === 'monobloco' && <BotaoAbertura />}
       <BotaoFoco />
       {campos.map(([k, v]) =>
         v === undefined ? null : (
@@ -62,6 +65,34 @@ export function PartPanel() {
         </section>
       )}
     </aside>
+  )
+}
+
+/** Abrir/fechar a abertura clicada; na carroceria escaneada, de malha única, fica desativado. */
+function BotaoAbertura() {
+  const abertura = useStore((s) => (s.abertura ? aberturaPorId.get(s.abertura) : undefined))
+  const aberta = useStore((s) => !!(s.abertura && s.abertas[s.abertura]))
+  const alternar = useStore((s) => s.alternarAbertura)
+  const escaneada = useCarroceria().atual === 'escaneada'
+  if (escaneada)
+    return (
+      <>
+        <button className="abrir" disabled title={DICA_SEM_ABERTURAS}>
+          Abrir/fechar
+        </button>
+        <p className="aviso">Aberturas: {DICA_SEM_ABERTURAS}.</p>
+      </>
+    )
+  if (!abertura) return <p>Clique no capô, na tampa do porta-malas ou numa porta para abrir (ou Alt+clique).</p>
+  return (
+    <>
+      <p>
+        <b>Abertura:</b> {abertura.nome}
+      </p>
+      <button className="abrir" onClick={() => alternar(abertura.id)} aria-pressed={aberta} title="Alt+clique">
+        Abrir/fechar
+      </button>
+    </>
   )
 }
 

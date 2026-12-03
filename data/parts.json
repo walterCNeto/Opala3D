@@ -345,7 +345,7 @@
       ]
      },
      "ref_fig": "350",
-     "glb": "opala.glb#pivo_inf_e",
+     "glb": "opala_detalhe.glb#pivo_inf_e",
      "glb_transform": "node",
      "itens_ref": [
       "350:19"
@@ -364,7 +364,7 @@
       ]
      },
      "ref_fig": "350",
-     "glb": "opala.glb#pivo_sup_e",
+     "glb": "opala_detalhe.glb#pivo_sup_e",
      "glb_transform": "node",
      "itens_ref": [
       "350:28"
@@ -451,7 +451,7 @@
       ]
      },
      "ref_fig": "350",
-     "glb": "opala.glb#limitador_e",
+     "glb": "opala_detalhe.glb#limitador_e",
      "glb_transform": "node",
      "itens_ref": [
       "350:29"
@@ -550,7 +550,7 @@
      },
      "ref_fig": "349",
      "espelhar": false,
-     "glb": "opala.glb#braco_pitman",
+     "glb": "opala_detalhe.glb#braco_pitman",
      "glb_transform": "node",
      "itens_ref": [
       "349:5",
@@ -575,7 +575,7 @@
      },
      "ref_fig": "349",
      "espelhar": false,
-     "glb": "opala.glb#braco_intermediario",
+     "glb": "opala_detalhe.glb#braco_intermediario",
      "glb_transform": "node",
      "itens_ref": [
       "349:3",
@@ -653,7 +653,7 @@
       ]
      },
      "ref_fig": "349",
-     "glb": "opala.glb#braco_curvo_e",
+     "glb": "opala_detalhe.glb#braco_curvo_e",
      "glb_transform": "node",
      "itens_ref": [
       "349:1",
@@ -1099,7 +1099,7 @@
       ]
      },
      "ref_fig": "354",
-     "glb": "opala.glb#cilindro_roda_tras_e",
+     "glb": "opala_detalhe.glb#cilindro_roda_tras_e",
      "glb_transform": "node",
      "itens_ref": [
       "353:16"
@@ -1194,7 +1194,7 @@
      },
      "ref_fig": "358",
      "espelhar": false,
-     "glb": "opala.glb#cabo_freio_estac",
+     "glb": "opala_detalhe.glb#cabo_freio_estac",
      "glb_transform": "node",
      "itens_ref": [
       "358:17",
@@ -1376,7 +1376,7 @@
      },
      "ref_fig": "324",
      "espelhar": false,
-     "glb": "opala.glb#filtro_oleo",
+     "glb": "opala_detalhe.glb#filtro_oleo",
      "glb_transform": "node",
      "itens_ref": [
       "324:22"
@@ -1414,7 +1414,7 @@
      },
      "ref_fig": "326",
      "espelhar": false,
-     "glb": "opala.glb#virabrequim",
+     "glb": "opala_detalhe.glb#virabrequim",
      "glb_transform": "node",
      "itens_ref": [
       "326:18"
@@ -1727,7 +1727,7 @@
      },
      "ref_fig": "324",
      "espelhar": false,
-     "glb": "opala.glb#bobina",
+     "glb": "opala_detalhe.glb#bobina",
      "glb_transform": "node",
      "itens_ref": [
       "324:8"
@@ -1751,7 +1751,7 @@
      },
      "ref_fig": "327",
      "espelhar": false,
-     "glb": "opala.glb#bomba_combustivel",
+     "glb": "opala_detalhe.glb#bomba_combustivel",
      "glb_transform": "node",
      "itens_ref": [
       "324:23"
@@ -1896,7 +1896,7 @@
      },
      "espelhar": false,
      "estimado": true,
-     "glb": "opala.glb#cabo_bateria",
+     "glb": "opala_detalhe.glb#cabo_bateria",
      "glb_transform": "node"
     },
     {
@@ -1932,7 +1932,7 @@
      "itens_ref": [
       "324:24"
      ],
-     "glb": "opala.glb#cabo_terra",
+     "glb": "opala_detalhe.glb#cabo_terra",
      "glb_transform": "node"
     },
     {
@@ -1967,7 +1967,7 @@
       "325A:7"
      ],
      "malha": "pistao",
-     "glb": "opala.glb#pistao_1",
+     "glb": "opala_detalhe.glb#pistao_1",
      "glb_transform": "node"
     },
     {
@@ -2009,7 +2009,7 @@
       "325A:9"
      ],
      "malha": "biela",
-     "glb": "opala.glb#biela_1",
+     "glb": "opala_detalhe.glb#biela_1",
      "glb_transform": "node"
     },
     {
@@ -2044,7 +2044,7 @@
       "325A:7"
      ],
      "malha": "pistao",
-     "glb": "opala.glb#pistao_2",
+     "glb": "opala_detalhe.glb#pistao_2",
      "glb_transform": "node"
     },
     {
@@ -2086,7 +2086,7 @@
       "325A:9"
      ],
      "malha": "biela",
-     "glb": "opala.glb#biela_2",
+     "glb": "opala_detalhe.glb#biela_2",
      "glb_transform": "node"
     },
     {
@@ -2121,7 +2121,7 @@
       "325A:7"
      ],
      "malha": "pistao",
-     "glb": "opala.glb#pistao_3",
+     "glb": "opala_detalhe.glb#pistao_3",
      "glb_transform": "node"
     },
     {
@@ -2163,7 +2163,7 @@
       "325A:9"
      ],
      "malha": "biela",
-     "glb": "opala.glb#biela_3",
+     "glb": "opala_detalhe.glb#biela_3",
      "glb_transform": "node"
     },
     {
@@ -2198,7 +2198,7 @@
       "325A:7"
      ],
      "malha": "pistao",
-     "glb": "opala.glb#pistao_4",
+     "glb": "opala_detalhe.glb#pistao_4",
      "glb_transform": "node"
     },
     {
@@ -2240,7 +2240,7 @@
       "325A:9"
      ],
      "malha": "biela",
-     "glb": "opala.glb#biela_4",
+     "glb": "opala_detalhe.glb#biela_4",
      "glb_transform": "node"
     },
     {
@@ -2275,7 +2275,7 @@
       "325A:7"
      ],
      "malha": "pistao",
-     "glb": "opala.glb#pistao_5",
+     "glb": "opala_detalhe.glb#pistao_5",
      "glb_transform": "node"
     },
     {
@@ -2317,7 +2317,7 @@
       "325A:9"
      ],
      "malha": "biela",
-     "glb": "opala.glb#biela_5",
+     "glb": "opala_detalhe.glb#biela_5",
      "glb_transform": "node"
     },
     {
@@ -2352,7 +2352,7 @@
       "325A:7"
      ],
      "malha": "pistao",
-     "glb": "opala.glb#pistao_6",
+     "glb": "opala_detalhe.glb#pistao_6",
      "glb_transform": "node"
     },
     {
@@ -2394,7 +2394,7 @@
       "325A:9"
      ],
      "malha": "biela",
-     "glb": "opala.glb#biela_6",
+     "glb": "opala_detalhe.glb#biela_6",
      "glb_transform": "node"
     },
     {
@@ -2430,7 +2430,7 @@
      "itens_ref": [
       "325A:23"
      ],
-     "glb": "opala.glb#arvore_comando",
+     "glb": "opala_detalhe.glb#arvore_comando",
      "glb_transform": "node"
     },
     {
@@ -2466,7 +2466,7 @@
      "itens_ref": [
       "325A:20"
      ],
-     "glb": "opala.glb#engrenagem_comando",
+     "glb": "opala_detalhe.glb#engrenagem_comando",
      "glb_transform": "node"
     },
     {
@@ -2502,7 +2502,7 @@
      "itens_ref": [
       "326:8"
      ],
-     "glb": "opala.glb#engrenagem_virabrequim",
+     "glb": "opala_detalhe.glb#engrenagem_virabrequim",
      "glb_transform": "node"
     },
     {
@@ -2595,7 +2595,7 @@
       "325B:18",
       "325B:27"
      ],
-     "glb": "opala.glb#valvulas_adm",
+     "glb": "opala_detalhe.glb#valvulas_adm",
      "glb_transform": "node"
     },
     {
@@ -2687,7 +2687,7 @@
      "itens_ref": [
       "325B:16"
      ],
-     "glb": "opala.glb#valvulas_esc",
+     "glb": "opala_detalhe.glb#valvulas_esc",
      "glb_transform": "node"
     },
     {
@@ -2833,7 +2833,7 @@
      "itens_ref": [
       "325B:23"
      ],
-     "glb": "opala.glb#molas_valvulas",
+     "glb": "opala_detalhe.glb#molas_valvulas",
      "glb_transform": "node"
     },
     {
@@ -2979,7 +2979,7 @@
      "itens_ref": [
       "325B:21"
      ],
-     "glb": "opala.glb#balancins",
+     "glb": "opala_detalhe.glb#balancins",
      "glb_transform": "node"
     },
     {
@@ -3125,7 +3125,7 @@
      "itens_ref": [
       "325A:6"
      ],
-     "glb": "opala.glb#tuchos",
+     "glb": "opala_detalhe.glb#tuchos",
      "glb_transform": "node"
     },
     {
@@ -3271,7 +3271,7 @@
      "itens_ref": [
       "325B:17"
      ],
-     "glb": "opala.glb#varetas",
+     "glb": "opala_detalhe.glb#varetas",
      "glb_transform": "node"
     },
     {
@@ -3364,7 +3364,7 @@
       "325B:1",
       "324:3"
      ],
-     "glb": "opala.glb#velas",
+     "glb": "opala_detalhe.glb#velas",
      "glb_transform": "node"
     },
     {
@@ -3400,7 +3400,7 @@
      "itens_ref": [
       "324:5"
      ],
-     "glb": "opala.glb#cabos_vela",
+     "glb": "opala_detalhe.glb#cabos_vela",
      "glb_transform": "node"
     },
     {
@@ -3488,7 +3488,7 @@
      },
      "ref_fig": "339",
      "espelhar": false,
-     "glb": "opala.glb#garfo_embreagem",
+     "glb": "opala_detalhe.glb#garfo_embreagem",
      "glb_transform": "node",
      "itens_ref": [
       "339:32",
@@ -3513,7 +3513,7 @@
      },
      "ref_fig": "339",
      "espelhar": false,
-     "glb": "opala.glb#pedal_embreagem",
+     "glb": "opala_detalhe.glb#pedal_embreagem",
      "glb_transform": "node",
      "itens_ref": [
       "339:19"
@@ -3537,7 +3537,7 @@
      },
      "ref_fig": "339",
      "espelhar": false,
-     "glb": "opala.glb#cabo_embreagem",
+     "glb": "opala_detalhe.glb#cabo_embreagem",
      "glb_transform": "node",
      "itens_ref": [
       "339:3"
@@ -3860,7 +3860,7 @@
      },
      "espelhar": false,
      "estimado": true,
-     "glb": "opala.glb#suportes_escape",
+     "glb": "opala_detalhe.glb#suportes_escape",
      "glb_transform": "node"
     }
    ]

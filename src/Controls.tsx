@@ -6,11 +6,15 @@ import { PainelMotor } from './PainelMotor'
 import { useStore } from './store'
 import { useQuiz } from './useQuiz'
 import { useCarroceria } from './useCarroceria'
+import { DICA_SEM_ABERTURAS, aberturas } from './aberturas'
 
 export function Controls() {
   const s = useStore()
   const quiz = useQuiz((q) => q.fase !== 'fechado')
   const carroceria = useCarroceria()
+  const propria = carroceria.atual === 'propria'
+  const dica = propria ? undefined : DICA_SEM_ABERTURAS
+  const tudoAberto = aberturas.every((a) => s.abertas[a.id])
   return (
     <aside className="painel controles">
       <h1>Opala Diplomata 1989</h1>
@@ -38,6 +42,16 @@ export function Controls() {
         </option>
         <option value="propria">Carroceria: própria</option>
       </select>
+
+      <div className="par">
+        <button disabled={!propria} title={dica} onClick={() => s.alternarAbertura('capo')}>
+          {s.abertas.capo ? 'Fechar capô' : 'Abrir capô'}
+        </button>
+        <button disabled={!propria} title={dica} onClick={() => s.abrirTudo(!tudoAberto)}>
+          {tudoAberto ? 'Fechar tudo' : 'Abrir tudo'}
+        </button>
+      </div>
+      {carroceria.atual === 'escaneada' && <p className="dica">Aberturas: {DICA_SEM_ABERTURAS}.</p>}
 
       <h3>Explodir: {s.explodir.toFixed(2)}</h3>
       <input

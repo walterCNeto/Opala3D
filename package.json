@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "build:publico": "tsc --noEmit && vite build --mode publico",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "otimizar-glb": "node tools/otimizar_glb.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@types/draco3dgltf": "^1.4.3",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
@@ -29,6 +31,7 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "draco3dgltf": "^1.5.9",
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

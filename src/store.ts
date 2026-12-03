@@ -1,11 +1,19 @@
 import type { Box3 } from 'three'
 import { create } from 'zustand'
+import { aberturas } from './aberturas'
 import type { Carroceria } from './carroceria'
 import { ajustarCorte, type EixoCorte } from './corte'
 import { pecas, sistemas } from './data'
 
 type State = {
   selecionada: string | null
+  /** Abertura da lataria própria selecionada junto com o monobloco. */
+  abertura: string | null
+  /** Aberturas que estão (ou vão ficar) abertas. */
+  abertas: Record<string, boolean>
+  selecionarAbertura: (id: string) => void
+  alternarAbertura: (id: string) => void
+  abrirTudo: (v: boolean) => void
   visiveis: Record<string, boolean>
   explodir: number
   raioX: boolean
@@ -61,6 +69,11 @@ type State = {
 
 export const useStore = create<State>((set) => ({
   selecionada: null,
+  abertura: null,
+  abertas: {},
+  selecionarAbertura: (abertura) => set({ selecionada: 'monobloco', abertura, avisoCorte: 0 }),
+  alternarAbertura: (id) => set((s) => ({ abertas: { ...s.abertas, [id]: !s.abertas[id] } })),
+  abrirTudo: (v) => set({ abertas: Object.fromEntries(aberturas.map((a) => [a.id, v])) }),
   visiveis: Object.fromEntries(sistemas.map((s) => [s.id, true])),
   explodir: 0,
   raioX: false,
@@ -104,6 +117,7 @@ export const useStore = create<State>((set) => ({
       for (const p of pecas) if (ids.includes(p.id)) visiveis[p.sistema] = true
       return {
         selecionada: ids[0],
+        abertura: null,
         visiveis,
         destaque: { ids, n: (s.destaque?.n ?? 0) + 1, inicio: performance.now() },
         focoSolto: false,
@@ -112,7 +126,7 @@ export const useStore = create<State>((set) => ({
         avisoCorte: 0,
       }
     }),
-  selecionar: (id) => set({ selecionada: id, avisoCorte: 0 }),
+  selecionar: (id) => set({ selecionada: id, abertura: null, avisoCorte: 0 }),
   toggleSistema: (id) => set((s) => ({ visiveis: { ...s.visiveis, [id]: !s.visiveis[id] } })),
   setExplodir: (explodir) => set({ explodir }),
   setRaioX: (raioX) => set({ raioX, raioXAuto: false }),
