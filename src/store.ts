@@ -2,6 +2,7 @@ import type { Box3 } from 'three'
 import { create } from 'zustand'
 import { aberturas } from './aberturas'
 import type { Carroceria } from './carroceria'
+import { gravarCenario, lerCenario, type Cenario } from './cenario'
 import { ajustarCorte, type EixoCorte } from './corte'
 import { pecas, sistemas } from './data'
 
@@ -32,6 +33,9 @@ type State = {
   /** null = sem escolha: a escaneada se o arquivo existir, senão a própria. */
   carroceria: Carroceria | null
   setCarroceria: (v: Carroceria) => void
+  /** Cenário escolhido (guardado no navegador). */
+  cenario: Cenario
+  setCenario: (v: Cenario) => void
   /** Elevador ligado: carro erguido. Desligado: no chão, sobre as rodas. */
   elevador: boolean
   setElevador: (v: boolean) => void
@@ -86,6 +90,11 @@ export const useStore = create<State>((set) => ({
   porBaixo: 0,
   carroceria: null,
   setCarroceria: (carroceria) => set({ carroceria }),
+  cenario: lerCenario(),
+  setCenario: (cenario) => {
+    gravarCenario(cenario)
+    set({ cenario })
+  },
   elevador: true,
   avisoChao: false,
   porBaixoPendente: false,

@@ -15,6 +15,8 @@ import {
 } from './enquadrar'
 import { useStore } from './store'
 import { esperaDetalhe, useDetalhes } from './etapas'
+import { cenarioNaTela, limitarAoGalpao } from './cenario'
+import { useOficina } from './useOficina'
 
 type Animacao = { inicio: number; altura: number; de: Vector3; para: Vector3; alvoDe: Vector3; alvoPara: Vector3 }
 
@@ -46,7 +48,8 @@ export function useEnquadrar(controls: RefObject<OrbitControls | null>) {
       const { fov } = camera as PerspectiveCamera
       const dir = camera.position.clone().sub(c.target).normalize()
       const dist = distanciaEnquadrar(esfera.radius, fov, size.width / size.height)
-      const { para } = escolherVista(dir, dist, caixas, partesDoElevador(scene))
+      const naOficina = cenarioNaTela(useStore.getState().cenario, !!useOficina.getState().partes) === 'oficina'
+      const { para } = escolherVista(dir, dist, caixas, partesDoElevador(scene), naOficina ? limitarAoGalpao : undefined)
       animacao.current = {
         inicio: performance.now(),
         altura: alturaDoCarro(),

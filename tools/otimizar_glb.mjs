@@ -1,11 +1,13 @@
 // Publica os glb das peças: lê os brutos do gerar_pecas.py (blender/_check/brutos/), reduz as
 // texturas a no máximo 1024 px em WebP, quantiza as malhas e recomprime com Draco.
-// Uso: npm run otimizar-glb     (um arquivo e uma etapa por vez, para não pesar na máquina)
-import { statSync } from 'node:fs'
+// Também publica o cenário (gerar_oficina.py), juntando os objetos repetidos em instâncias.
+// Uso: npm run otimizar-glb              todos (um arquivo e uma etapa por vez, para não pesar na máquina)
+//      npm run otimizar-glb -- oficina   só o cenário
+import { existsSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
-import { draco, prune, quantize, textureCompress } from '@gltf-transform/functions'
+import { draco, instance, prune, quantize, textureCompress } from '@gltf-transform/functions'
 import draco3d from 'draco3dgltf'
 import sharp from 'sharp'
 import { Matrix4, Quaternion, Vector3 } from 'three'
@@ -49,7 +51,9 @@ async function quantizar(doc) {
 /** Materiais que o principal já leva: no de detalhe ficam sem textura, e o app usa os do principal. */
 const doPrincipal = new Set()
 
-for (const arquivo of ['opala.glb', 'opala_detalhe.glb']) {
+const soOficina = process.argv.includes('oficina')
+
+for (const arquivo of soOficina ? [] : ['opala.glb', 'opala_detalhe.glb']) {
   const bruto = caminho(`blender/_check/brutos/${arquivo}`)
   const saida = caminho(`public/models/${arquivo}`)
   const doc = await io.read(bruto)
@@ -70,3 +74,17 @@ for (const arquivo of ['opala.glb', 'opala_detalhe.glb']) {
   await io.write(saida, doc)
   console.log(`[otimizar] ${arquivo}: ${(statSync(bruto).size / 1e6).toFixed(2)} MB → ${(statSync(saida).size / 1e6).toFixed(2)} MB`)
 }
+
+const cenario = caminho('blender/_check/brutos/oficina.glb')
+if (existsSync(cenario)) {
+  const doc = await io.read(cenario)
+  await doc.transform(
+    instance({ min: 3 }),
+    prune({ keepLeaves: true }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [LADO_MAX, LADO_MAX], quality: 82, limitInputPixels: true }),
+    draco({ method: 'edgebreaker' }),
+  )
+  const saida = caminho('public/models/oficina.glb')
+  await io.write(saida, doc)
+  console.log(`[otimizar] oficina.glb: ${(statSync(cenario).size / 1e6).toFixed(2)} MB → ${(statSync(saida).size / 1e6).toFixed(2)} MB`)
+} else if (soOficina) throw new Error('falta blender/_check/brutos/oficina.glb: rode blender/gerar_oficina.py')

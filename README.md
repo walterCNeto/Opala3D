@@ -11,7 +11,7 @@ motor 250 girando por dentro e a ligação com as vistas explodidas do manual de
 - `data/parts.json`: 101 peças (123 com os espelhos `_d`), em 10 sistemas;
 - `data/catalogo_pecas.json`: listas de itens de 43 figuras do manual;
 - `pecas_cad/`: 53 malhas paramétricas em build123d;
-- `blender/`: geração dos glb das peças e da lataria própria, preparo da carroceria escaneada e
+- `blender/`: geração dos glb das peças, da lataria própria e do cenário da oficina, preparo da carroceria escaneada e
   verificação de interferências;
 - `src/`: app em React, three.js e react-three-fiber.
 
@@ -23,6 +23,7 @@ motor 250 girando por dentro e a ligação com as vistas explodidas do manual de
 |---|---|---|
 | Peças, motor animado, corte, raio-X, quiz | sim | sim |
 | Direção e suspensão em movimento, quiz de montagem | sim | sim |
+| Cenário: oficina, simples ou estúdio | sim | sim |
 | Capô, portas e porta-malas que abrem (lataria própria) | sim | sim |
 | Lista de itens do catálogo | sim | sim |
 | Carroceria própria (`lataria.glb`) | sim | sim |
@@ -32,8 +33,10 @@ motor 250 girando por dentro e a ligação com as vistas explodidas do manual de
 ## Licenças
 
 - **Código** (app, scripts, testes): [MIT](LICENSE).
-- **Modelo 3D** gerado pelos scripts daqui, incluindo `opala.glb`, `opala_detalhe.glb` e `lataria.glb`:
-  [CC BY 4.0](LICENSE-MODELO.md). As texturas embutidas no `opala.glb` são CC0, do ambientCG.
+- **Modelo 3D** gerado pelos scripts daqui, incluindo `opala.glb`, `opala_detalhe.glb`, `lataria.glb` e
+  `oficina.glb`: [CC BY 4.0](LICENSE-MODELO.md). As texturas embutidas no `opala.glb` são CC0, do
+  ambientCG; as do `oficina.glb` são geradas pelo script.
+- `public/hdri/armazem.hdr`: HDRI "empty warehouse 01" 1K, do [Poly Haven](https://polyhaven.com/a/empty_warehouse_01), CC0.
 - **O manual não é distribuído**: nem o PDF nem as figuras. O repositório tem só as listas de nomes e
   números de itens (`data/catalogo_pecas.json`).
 - A carroceria escaneada e o modelo-fonte dela não são distribuídos nem cobertos por essas licenças.
@@ -55,7 +58,8 @@ python pecas_cad/gerar_todas.py                  # STL das peças paramétricas
 blender -b -t 2 -P blender/preparar_carroceria.py     # carroceria.glb (opcional: precisa do modelo-fonte, fora do git)
 blender -b -t 2 -P blender/gerar_lataria.py           # lataria.glb
 blender -b -t 2 -P blender/gerar_pecas.py             # glb brutos das peças, em blender/_check/brutos/
-npm run otimizar-glb                                  # opala.glb e opala_detalhe.glb
+blender -b -t 2 -P blender/gerar_oficina.py           # glb bruto do cenário
+npm run otimizar-glb                                  # opala.glb, opala_detalhe.glb e oficina.glb
 blender -b -t 2 -P blender/verificar_interferencias.py
 npm test
 npm run build
@@ -225,7 +229,18 @@ folga de cada peça até a chapa da carroceria (o conjunto do motor exige 30 mm 
 sobreposições de bounding box entre sistemas (`acoplada`: contato de propósito, listado no script;
 `so_caixa`: as caixas se cruzam mas as malhas não; `conflito`) e peças fora do vão do motor, do
 túnel ou de baixo do assoalho. Na lataria própria, gira cada abertura em oito passos até o fim do
-curso e não aceita que cruze uma peça. Sai com código 1 se houver penetração, conflito ou peça fora do vão.
+curso e não aceita que cruze uma peça.
+
+**Movimento** (só na lataria própria, que tem as caixas de roda): `tools/poses_chassi.mjs` calcula com
+`src/chassi.ts` as poses do volante (batentes, meio e centro) combinadas com cada roda nos extremos e no
+meio do curso (94 casos), e o script acusa `colide` quando duas peças, ou uma peça e a carroceria, passam
+a se cruzar sem se cruzar em repouso (juntas de propósito saem como `articulada`). Para zerar a varredura
+mudaram as caixas de roda internas, a travessa dianteira, a barra estabilizadora, a perna da caixa de
+direção, a altura da barra lateral e os limites: roda de dentro em 33°, curso de −40 a +70 mm na frente e
+de −50 a +60 mm atrás.
+
+Sai com código 1 se houver penetração, conflito, colisão em movimento ou peça fora do vão. Precisa do
+Node (`npm i`) para as poses.
 Ciclo ao mexer numa `geo`: `gerar_pecas.py` → `npm run otimizar-glb` → `verificar_interferencias.py` →
 `npm test`.
 
@@ -298,6 +313,15 @@ GPU a cada quadro (`readPixels`, um limite superior mais duro), o pior caso dá 
 motor de perto com seção o percentil 90 chegou a 39,6 ms. Se precisar, o primeiro candidato é um LOD
 do radiador (60 mil triângulos) ou desligar a **Seção preenchida**.
 
+**Cenários** (03/12/2026, mesma máquina, 1280 × 720, vsync desligado, carro inteiro, lataria própria,
+câmera girando; mediana / percentil 90 em ms):
+
+| Cenário | Carro no elevador | Carro no chão | Chamadas de desenho |
+|---|---|---|---|
+| oficina | 14,2 / 21,5 | 15,0 / 20,7 | ~340 |
+| simples | 11,4 / 13,9 | 11,9 / 15,2 | ~285 |
+| estúdio | 9,8 / 12,6 | 10,8 / 14,8 | ~285 |
+
 ## Carregamento
 
 O build separa o three.js (dois chunks), o `@react-three` e o catálogo (`codeSplitting` no
@@ -317,7 +341,7 @@ dois somam 4,3 MB (3,3 + 1,0); o `opala.glb` único anterior tinha 12,4 MB. KTX2
 `.github/workflows/pages.yml`: a cada push em `main`, `npm ci`, `npm test`, `npm run build:publico` e
 deploy no GitHub Pages. O build público (`--mode publico` ou `PUBLICO=1`) usa a base `/Opala3D/` e, no
 fim, o plugin de `vite.publico.ts` apaga do `dist` as figuras e qualquer modelo que não seja o
-`opala.glb`, o `opala_detalhe.glb` ou o `lataria.glb`; `tests/publico.test.ts` faz esse build e falha se sobrar algum. No CI não
+`opala.glb`, o `opala_detalhe.glb`, o `lataria.glb` ou o `oficina.glb`; `tests/publico.test.ts` faz esse build e falha se sobrar algum. No CI não
 existem os STL, o `carroceria.glb` nem as figuras, e os testes que dependem deles são pulados.
 
 O modelo-fonte e o `carroceria.glb` ficam **fora do git** por causa da licença do modelo.
@@ -358,7 +382,7 @@ e testa de novo. Sem a proteção ele não publica.
 - O clarão da vela só aparece com o raio-X ou o corte ligados, ou com a carroceria (sistema Estrutura)
   escondida; as peças na frente dele o encobrem.
 - Clique numa peça: outline + painel com nome, id, sistema, campos opcionais e a figura do catálogo.
-- Painel esquerdo: sistemas visíveis, **carroceria**, **explodir** (0–1), **raio-X** (monobloco e assoalhos), **plano de corte** transversal (x) ou longitudinal (z) (mexer no slider já liga o corte), **seção preenchida**, **elevador**, **ver por baixo**.
+- Painel esquerdo: sistemas visíveis, **cenário**, **carroceria**, **explodir** (0–1), **raio-X** (monobloco e assoalhos), **plano de corte** transversal (x) ou longitudinal (z) (mexer no slider já liga o corte), **seção preenchida**, **elevador**, **ver por baixo**.
 - **Elevador** desligado: ele some e o carro desce até as rodas tocarem o chão, com a câmera junto.
   Com o carro no chão, **ver por baixo** avisa e oferece religar.
 - No **ver no 3D** de um item, se o plano de corte ativo corta a peça, o plano vai para logo além dela
@@ -373,15 +397,33 @@ e testa de novo. Sem a proteção ele não publica.
   pulsam as ligadas (`_e` e `_d`) por 2 s, enquadram a câmera e ligam o raio-X se a carroceria as esconder.
   Itens sem peça ficam em cinza. O painel da peça tem os links "No manual: Fig. … item …".
 
+## Cenário
+
+Seletor **Cenário** no painel, guardado no navegador:
+
+- **oficina** (padrão): galpão com piso epóxi e faixas, paredes de bloco, porta de enrolar, treliças e
+  telhas translúcidas, elevador de 2 colunas com cabos, correntes, painel e braços telescópicos com as
+  sapatas sob as longarinas, coletor de óleo sob o motor e mobiliário encostado nas paredes. A câmera
+  fica dentro das paredes, também no **ver no 3D**.
+- **simples**: o piso quadriculado e o elevador esquemático. É o que aparece enquanto a oficina carrega,
+  ou se ela falhar.
+- **estúdio**: fundo neutro em gradiente.
+
+O cenário não recebe clique, não entra nos quizzes e fica fora do corte e do raio-X. Não há sombra
+dinâmica: a oclusão ambiente vem calculada do `gerar_oficina.py` e a sombra sob o carro (oficina e
+estúdio) é refeita só quando algo muda. O `oficina.glb` (0,33 MB, Draco e WebP até 1024 px, repetidos
+em instâncias) e o HDRI (1,7 MB) são baixados depois do carro, só se a oficina for escolhida. Depois de
+mudar o script: `blender -b -t 2 -P blender/gerar_oficina.py` e `npm run otimizar-glb -- oficina`.
+
 ## Direção e suspensão
 
 **Volante** (−540° a +540°, cerca de 3 voltas de batente a batente): pelo controle ou arrastando o
 volante no 3D. Movem-se coluna, braço Pitman (com o setor da caixa), barra central, braço
 intermediário, tirantes, braços curvos, pontas de eixo, discos, pinças e rodas, no eixo dos pinos
-(pivôs). A roda de dentro chega a 35° e a de fora segue Ackermann (entre-eixos e distância entre os
-pinos), cerca de 27°.
+(pivôs). A roda de dentro chega a 33° e a de fora segue Ackermann (entre-eixos e distância entre os
+pinos), cerca de 26°.
 
-**Curso** de cada roda (−60 a +80 mm) e **Passar numa lombada** (as quatro em sequência). Na frente, as
+**Curso** de cada roda (−40 a +70 mm na frente, −50 a +60 mm atrás; até onde nada se toca) e **Passar numa lombada** (as quatro em sequência). Na frente, as
 bandejas giram nos eixos, os pivôs acompanham, a mola comprime, o amortecedor encurta e a barra
 estabilizadora torce. Atrás, o eixo rígido sobe, desce e inclina, com os quatro braços de controle, a
 barra lateral, molas, amortecedores e o cardã.
@@ -391,7 +433,7 @@ Simplificações (as posições do `parts.json` são aproximadas):
 - Com as juntas do modelo, o paralelogramo rígido daria a roda de fora esterçando mais que a de dentro
   e travaria perto de 15°. Os ângulos das rodas são os de Ackermann e os tirantes têm comprimento
   constante, presos ao braço curvo; a rótula de dentro **desliza ao longo da barra central** (até
-  28 mm no batente, 60 mm com a suspensão no fim do curso).
+  26 mm no batente, cerca de 30 mm com a suspensão no fim do curso).
 - No eixo traseiro, os cinco elos mudam menos de 3 mm de comprimento para o eixo poder inclinar.
 - Mola e amortecedor são uma malha cada: encurtam por escala no próprio eixo.
 - Com o carro no chão, o curso mexe a roda em relação à carroceria, sem apoiar o carro nela.

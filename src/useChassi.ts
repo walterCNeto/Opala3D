@@ -4,13 +4,12 @@ import { useFrame } from '@react-three/fiber'
 import { BufferAttribute, Matrix4, Vector3, type Group, type Mesh } from 'three'
 import { create } from 'zustand'
 import {
-  CURSO_MAX,
-  CURSO_MIN,
   DURACAO_LOMBADA,
   SEM_CURSO,
   VOLANTE_MAX,
   cursosEfetivos,
   limitar,
+  limitarCurso,
   posesChassi,
   subidaDaBarra,
   type Canto,
@@ -36,7 +35,7 @@ export const useChassi = create<Estado>((set) => ({
   cursos: SEM_CURSO,
   lombada: null,
   setVolante: (v) => set({ volante: limitar(v, -VOLANTE_MAX, VOLANTE_MAX) }),
-  setCurso: (c, v) => set((s) => ({ cursos: { ...s.cursos, [c]: limitar(v, CURSO_MIN, CURSO_MAX) } })),
+  setCurso: (c, v) => set((s) => ({ cursos: { ...s.cursos, [c]: limitarCurso(c, v) } })),
   passarLombada: () => set({ lombada: performance.now() }),
   zerar: () => set({ volante: 0, cursos: SEM_CURSO, lombada: null }),
 }))

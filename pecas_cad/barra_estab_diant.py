@@ -15,8 +15,9 @@ from _estrutura import LONGARINA
 # ---------------------------------------------------------------- parâmetros (mm)
 P = Vector(*geo_de("barra_estab_diant")["pos"])
 BARRA_R, CURVA = 11.5, 70.0
-FRENTE_X, PONTA_X, ALTURA = 1590.0, 1378.0, 215.0
-MEIA_FRENTE, MEIA_PONTA = 440.0, 572.0
+FRENTE_X, PONTA_X, ALTURA = 1590.0, 1390.0, 200.0
+# os cantos e as pontas ficam por dentro do pneu esterçado e abaixo dos tirantes no fim do curso
+MEIA_FRENTE, MEIA_PONTA = 385.0, 540.0
 BRACO_Y = geo_de("bandeja_inf_e")["pos"][1] - 4.0  # face de baixo da alma do braço inferior
 BUCHA_Z = LONGARINA[0][1]  # sob a longarina
 TOPO_SUPORTE = LONGARINA[0][2] + 1.0
@@ -35,24 +36,24 @@ def bieleta(z):
     """Olhal na ponta da barra, parafuso até o braço inferior e os coxins."""
     x = PONTA_X
     peca = cil(19, L((x, ALTURA - 7, z)), L((x, ALTURA + 7, z)))
+    # a porca de cima fica rente ao braço: o tirante esterçado passa logo acima
     for y0, y1 in ((ALTURA - 17, ALTURA - 6), (ALTURA + 6, ALTURA + 16), (BRACO_Y - 11, BRACO_Y + 0.5)):
         peca += cil(15, L((x, y0, z)), L((x, y1, z)))
-    peca += cil(6, L((x, ALTURA - 23, z)), L((x, BRACO_Y + 18, z)))
+    peca += cil(6, L((x, ALTURA - 23, z)), L((x, BRACO_Y + 7, z)))
     peca += tubo(10, 5, L((x, ALTURA + 15, z)), L((x, BRACO_Y - 10, z)))
     peca += sextavado(L((x, ALTURA - 16.5, z)), (0, -1, 0), 17, 8)
-    return peca + sextavado(L((x, BRACO_Y + 10, z)), (0, 1, 0), 17, 9)
+    return peca + sextavado(L((x, BRACO_Y + 0.5, z)), (0, 1, 0), 17, 5)
 
 
 def suporte(z):
     """Bucha de borracha, cinta em U, haste e a aba parafusada na longarina."""
     x = FRENTE_X
     peca = bloco((x - 20, x + 15), (ALTURA - 19, ALTURA + 20), (z - 20, z + 20))
-    peca += bloco((x - 25, x + 16), (ALTURA + 17, ALTURA + 25), (z - 14, z + 14))  # cinta
-    peca += bloco((x - 25, x - 18), (ALTURA - 20, TOPO_SUPORTE - 5), (z - 14, z + 14))
-    peca += bloco((x - 62, x - 18), (TOPO_SUPORTE - 7, TOPO_SUPORTE), (z - 24, z + 24))
-    for dz in (-14, 14):
-        peca += sextavado(L((x - 46, TOPO_SUPORTE - 6.5, z + dz)), (0, -1, 0), 13, 7)
-    return peca
+    peca += bloco((x - 25, x + 59), (ALTURA + 17, ALTURA + 25), (z - 14, z + 14))  # cinta
+    # a haste sobe à frente da barra central: atrás dela passam os tirantes esterçados
+    peca += bloco((x + 52, x + 59), (ALTURA + 24, TOPO_SUPORTE - 3), (z - 14, z + 14))
+    # aba fina e sem cabeças por baixo: o terminal interno do tirante passa logo ali
+    return peca + bloco((x + 14, x + 59), (TOPO_SUPORTE - 4, TOPO_SUPORTE), (z - 24, z + 24))
 
 
 def construir():

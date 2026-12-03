@@ -42,13 +42,13 @@ CAMARA_X, CAMARA_Y, CAMARA_Z = (-28.0, 52.0), (6.0, 72.0), (-14.0, 66.0)
 FLANGE_Y, TAMPA_SUP_Y = (70.0, 79.0), 90.0
 TOPO_CX, TOPO_CZ, TOPO_MEIA = 12.0, 26.0, (44.0, 46.0)
 # perna do eixo do setor
-PERNA_R, PERNA_Y0, FUNDO_Y = 24.0, -72.0, -83.0
+PERNA_R, PERNA_Y0, FUNDO_Y = 24.0, -34.0, -45.0  # curta: o tirante passa por baixo com a roda no alto
 R_EIXO_SETOR = 15.0
 # flange de fixação na longarina (plano xy, face de fora da perna): três furos
 ABA_Z, ABA_E = -25.0, 11.0
-ABA_FUROS = [(14.0, -14.0), (-27.0, -40.0), (14.0, -62.0)]
-ABA_CONTORNO = [(26, -4), (28, -20), (22, -34), (22, -46), (28, -56), (26, -70), (16, -75), (3, -73),
-                (-12, -58), (-32, -52), (-39, -44), (-39, -33), (-30, -27), (-12, -24), (0, -7), (12, -2)]
+ABA_FUROS = [(14.0, -9.7), (-27.0, -24.5), (14.0, -37.0)]
+ABA_CONTORNO = [(26, -4), (28, -13), (22, -21), (22, -28), (28, -34), (26, -42), (16, -45), (3, -44),
+                (-12, -35), (-32, -31), (-39, -27), (-39, -21), (-30, -17), (-12, -15), (0, -6), (12, -2)]
 ABA_FURO_D, ABA_ESCAREADO = 11.0, 18.0
 
 
@@ -139,7 +139,7 @@ def construir():
     peca = setor() + sem_fim()
     plano = Plane(origin=(0, 0, ABA_Z), x_dir=(1, 0, 0), z_dir=(0, 0, 1))
     peca += aba(ABA_CONTORNO, ABA_E, plano)
-    peca += prisma([(24, -6), (24, -68), (0, -68), (-8, -52), (-8, -28), (2, -8)], SETOR_Z - 10 - (ABA_Z + ABA_E - 1),
+    peca += prisma([(24, -5), (24, -40), (0, -40), (-8, -31), (-8, -18), (2, -6)], SETOR_Z - 10 - (ABA_Z + ABA_E - 1),
                    plano.offset(ABA_E - 1))
     return furar_aba(peca, plano, ABA_E, ABA_FUROS, ABA_FURO_D, ABA_ESCAREADO)
 

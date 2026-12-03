@@ -67,15 +67,23 @@ function obstruida(olho: Vector3, pontos: Vector3[], malhas: Mesh[]): boolean {
 
 /**
  * Posição da câmera a `dist` do centro das peças: a direção atual ou o primeiro giro dela sem o
- * elevador na frente. Se nenhum servir, fica a direção atual com livre = false.
+ * elevador na frente. Se nenhum servir, fica a direção atual com livre = false. `limitar` traz cada
+ * posição candidata para dentro das paredes do cenário.
  */
-export function escolherVista(dir: Vector3, dist: number, pecas: Box3[], obstaculos: Object3D[]) {
+export function escolherVista(
+  dir: Vector3,
+  dist: number,
+  pecas: Box3[],
+  obstaculos: Object3D[],
+  limitar?: (camera: Vector3, alvo: Vector3) => void,
+) {
   const centro = pecas.reduce((u, b) => u.union(b), new Box3()).getCenter(new Vector3())
   const pontos = [centro, ...pecas.flatMap((b) => amostras(b, 0.4))]
   const malhas = malhasDe(obstaculos)
   const posicao = (giro: number) => {
     const p = centro.clone().addScaledVector(dir.clone().applyAxisAngle(CIMA, (giro * Math.PI) / 180), dist)
     p.y = Math.max(p.y, 0.15) // acima do piso
+    limitar?.(p, centro.clone())
     return p
   }
   for (const giro of GIROS_CANDIDATOS) {

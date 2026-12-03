@@ -2,8 +2,6 @@ import { Suspense, lazy, useEffect, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { PMREMGenerator } from 'three'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { pecas } from './data'
 import { idsEmFoco } from './foco'
 import { Workshop } from './Workshop'
@@ -19,28 +17,12 @@ import { useStore } from './store'
 import { AvisoDetalhes, Etapas } from './Carregamento'
 import { MarcaDoAlvo, useCameraDaBancada } from './Bancada'
 import { useMontagem } from './useMontagem'
+import { FOV } from './cenario'
+import { Ambiente, CargaOficina, Fundo, LimiteCamera, Sombra } from './Ambientacao'
 
 /** O painel do quiz só é baixado quando o quiz é aberto. */
 const QuizPanel = lazy(() => import('./QuizPanel').then((m) => ({ default: m.QuizPanel })))
 const MontagemPanel = lazy(() => import('./MontagemPanel').then((m) => ({ default: m.MontagemPanel })))
-
-/** Ambiente de estúdio gerado em memória: sem ele os metais PBR ficam pretos. */
-function Ambiente() {
-  const gl = useThree((s) => s.gl)
-  const scene = useThree((s) => s.scene)
-  useEffect(() => {
-    const pmrem = new PMREMGenerator(gl)
-    const alvo = pmrem.fromScene(new RoomEnvironment(), 0.04)
-    scene.environment = alvo.texture
-    scene.environmentIntensity = 0.6
-    return () => {
-      scene.environment = null
-      alvo.dispose()
-      pmrem.dispose()
-    }
-  }, [gl, scene])
-  return null
-}
 
 function Rig() {
   const controls = useRef<OrbitControlsImpl>(null)
@@ -104,19 +86,20 @@ export default function App() {
   return (
     <>
       <Canvas
-        camera={{ position: [5.5, 3.6, 5.5], fov: 45, near: 0.05, far: 100 }}
+        camera={{ position: [5.5, 3.6, 5.5], fov: FOV, near: 0.05, far: 100 }}
         dpr={[1, 1.5]}
         gl={{ localClippingEnabled: true, stencil: true }}
         // no quiz, clicar no vazio não pode apagar o contorno da peça perguntada
         onPointerMissed={() => !quiz && !montagem && selecionar(null)}
       >
-        <color attach="background" args={['#cfd6dc']} />
+        <Fundo />
         <Ambiente />
         <hemisphereLight args={['#ffffff', '#6b6f73', 0.7]} />
         <directionalLight position={[4, 8, 5]} intensity={1.6} />
         <directionalLight position={[-5, 3, -4]} intensity={0.6} />
         <Relogio />
         <Etapas />
+        <CargaOficina />
         <Workshop>
           <Faiscas />
           <MarcaDoAlvo />
@@ -126,6 +109,8 @@ export default function App() {
         </Workshop>
         <Secoes />
         <Rig />
+        <LimiteCamera />
+        <Sombra />
       </Canvas>
       <Controls />
       <AvisoDetalhes />

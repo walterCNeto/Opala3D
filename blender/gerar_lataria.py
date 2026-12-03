@@ -57,11 +57,16 @@ ARCO_Z_MIN = 600.0  # por dentro disto não há chapa de arco
 ARCO_ABA = 28.0
 # paralama interno: túnel na curva do arco, da aba até CAIXA_Z (logo por dentro da face interna das
 # rodas), e a parede do fundo com um vão que o próprio pneu esconde, por onde passam braços e eixo
-CAIXA_Z = 594.0
-CAIXA_VAO_RX, CAIXA_VAO_RY = 245.0, 295.0
-assert max(CAIXA_VAO_RX, CAIXA_VAO_RY) < RODA["r"], "o vão da parede apareceria por fora do pneu"
-assert all(CAIXA_Z < abs(GEO[i]["pos"][2]) - GEO[i]["h"] / 2 for i in ("roda_diant_e", "roda_tras_e")), \
-    "o paralama interno entraria na roda"
+# Por arco (dianteiro, traseiro): o túnel abre além da aba para o pneu esterçado e no fim do curso
+# (verificar_interferencias.py, item "movimento"); (|z| do fundo, raios do túnel, raios do vão)
+CAIXAS = {
+    ARCOS[0]: (430.0, (348.0, 436.0), (296.0, 306.0)),
+    ARCOS[1]: (590.0, (348.0, 436.0), (262.0, 306.0)),
+}
+CAIXA_DEGRAU = 18.0  # quanto o túnel entra em z, depois da aba, antes de atingir os raios maiores
+for cx, (fundo, _, vao) in CAIXAS.items():
+    assert max(vao) < RODA["r"], "o vão da parede apareceria por fora do pneu"
+    assert fundo < abs(GEO["roda_diant_e"]["pos"][2]) - RODA["h"] / 2, "o paralama interno entraria na roda"
 
 # pontas da casca (os para-choques completam o comprimento)
 X_BICO, X_RABO = FRENTE - 66.0, TRAS + 68.0
@@ -293,15 +298,17 @@ def recortar_arcos(bm):
 
 
 def caixas_de_roda(fim_da_aba):
-    """Paralamas internos: continuam a aba para dentro e fecham o fundo em volta do pneu."""
+    """Paralamas internos: continuam a aba para dentro, abrem-se num túnel maior que o arco (o pneu
+    esterça e sobe lá dentro) e fecham o fundo em volta do vão dos braços."""
     m = Malha()
 
-    def no_vao(x, y):
+    def na_elipse(x, y, raios):
         cx = min(ARCOS, key=lambda c: abs(c - x))
+        rx, ry = raios(CAIXAS[cx])
         if y < RODA_Y:
-            return cx + math.copysign(CAIXA_VAO_RX, x - cx), y
+            return cx + math.copysign(rx, x - cx), y
         a = math.atan2((y - RODA_Y) / ARCO_RY, (x - cx) / ARCO_RX)
-        return cx + CAIXA_VAO_RX * math.cos(a), RODA_Y + CAIXA_VAO_RY * math.sin(a)
+        return cx + rx * math.cos(a), RODA_Y + ry * math.sin(a)
 
     piso = CHAPA_Y + 3.0  # abaixo da chapa do assoalho estão as soleiras: ali não há paralama
     for a, b in fim_da_aba:
@@ -309,9 +316,16 @@ def caixas_de_roda(fim_da_aba):
             continue
         a, b = ((x, max(y, piso), z) for x, y, z in (a, b))
         s = math.copysign(1.0, a[2])
-        fa, fb = (a[0], a[1], s * CAIXA_Z), (b[0], b[1], s * CAIXA_Z)
-        m.face([a, b, fb, fa])
-        m.face([fa, fb, (*no_vao(*fb[:2]), s * CAIXA_Z), (*no_vao(*fa[:2]), s * CAIXA_Z)])
+        fundo = s * CAIXAS[min(ARCOS, key=lambda c: abs(c - a[0]))][0]
+        degrau = a[2] - s * CAIXA_DEGRAU, b[2] - s * CAIXA_DEGRAU
+        tunel = [(*na_elipse(p[0], p[1], lambda c: c[1]), z) for p, z in zip((a, b), degrau)]
+        tunel = [(x, max(y, piso), z) for x, y, z in tunel]
+        no_fundo = [(x, y, fundo) for x, y, _ in tunel]
+        vao = [(*na_elipse(p[0], p[1], lambda c: c[2]), fundo) for p in (a, b)]
+        vao = [(x, max(y, piso), z) for x, y, z in vao]
+        m.face([a, b, tunel[1], tunel[0]])
+        m.face([tunel[0], tunel[1], no_fundo[1], no_fundo[0]])
+        m.face([no_fundo[0], no_fundo[1], vao[1], vao[0]])
     return m
 
 

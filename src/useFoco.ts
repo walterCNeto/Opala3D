@@ -52,7 +52,8 @@ export function useFoco(grupo: RefObject<Object3D | null>, id: string) {
 /** Esmaece o elevador em todo foco, junto com as demais peças, e o apaga quando é desligado. */
 export function useFocoElevador(grupo: RefObject<Object3D | null>) {
   const fator = useRef(1)
-  const aplicada = useRef(1)
+  // NaN: ao montar aplica de novo, porque os materiais do glb guardam o estado da montagem anterior
+  const aplicada = useRef(Number.NaN)
 
   useFrame((_, dt) => {
     const { isolado, destaque, focoSolto } = useStore.getState()

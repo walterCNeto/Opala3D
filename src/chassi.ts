@@ -13,11 +13,17 @@ import { Euler, Matrix4, Quaternion, Vector3 } from 'three'
 import { pecas, rawVeiculo, type Peca } from './data'
 
 export const VOLANTE_MAX = 540 // graus para cada lado (cerca de 3 voltas de batente a batente)
-export const RODA_DENTRO_MAX = 35 // graus
+export const RODA_DENTRO_MAX = 33 // graus; acima disso o braço de direção e a pinça tocam peças no alto do curso
 /** Giro do setor (braço Pitman) no batente; escolhido para o menor deslizamento das rótulas. */
-export const SETOR_MAX = 41.5 // graus
-export const CURSO_MIN = -60
-export const CURSO_MAX = 80
+export const SETOR_MAX = 39 // graus
+/**
+ * Curso (mm) das rodas de cada eixo, até onde a varredura do verificar_interferencias.py passa sem
+ * toque. Na frente, abaixo de -40 o braço de direção encontra a bandeja inferior e acima de +70, a
+ * caixa de direção; atrás, com o eixo inclinado, abaixo de -50 a barra lateral encontra o braço
+ * superior e acima de +60 o pneu encontra o paralama interno.
+ */
+export const CURSO_DIANT: [number, number] = [-40, 70]
+export const CURSO_TRAS: [number, number] = [-50, 60]
 
 export type Canto = 'de' | 'dd' | 'te' | 'td'
 export type Cursos = Record<Canto, number>
@@ -25,6 +31,8 @@ export const CANTOS: Canto[] = ['de', 'dd', 'te', 'td']
 export const SEM_CURSO: Cursos = { de: 0, dd: 0, te: 0, td: 0 }
 
 export const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
+export const limitesDe = (c: Canto) => (c[0] === 'd' ? CURSO_DIANT : CURSO_TRAS)
+export const limitarCurso = (c: Canto, v: number) => limitar(v, ...limitesDe(c))
 
 const RAD = Math.PI / 180
 const peca = (id: string): Peca => pecas.find((p) => p.id === id)!
@@ -85,7 +93,7 @@ const ENTRE_EIXOS = rawVeiculo.entre_eixos_mm
 /** Giro do setor (graus; positivo = esquerda) para o volante (graus; positivo = horário, direita). */
 export const setorDoVolante = (volante: number) => (-limitar(volante, -VOLANTE_MAX, VOLANTE_MAX) / VOLANTE_MAX) * SETOR_MAX
 
-/** Ângulo das rodas dianteiras (graus; positivo = esquerda): Ackermann, com a de dentro em até 35°. */
+/** Ângulo das rodas dianteiras (graus; positivo = esquerda): Ackermann, com a de dentro em até RODA_DENTRO_MAX. */
 export function angulosRodas(setor: number): { e: number; d: number } {
   if (!setor) return { e: 0, d: 0 }
   const dentro = (Math.min(Math.abs(setor), SETOR_MAX) / SETOR_MAX) * RODA_DENTRO_MAX
@@ -109,7 +117,7 @@ const lado = (v: Vector3, s: number) => V(v.x, v.y, s < 0 ? v.z : -v.z)
 
 export function suspensaoDianteira(l: Lado, curso: number) {
   const s = sinal(l)
-  const c = limitar(curso, CURSO_MIN, CURSO_MAX)
+  const c = limitar(curso, ...CURSO_DIANT)
   const A = V(pivoInf.x, EIXO_BANDEJA_INF[0], -s * EIXO_BANDEJA_INF[1])
   const B = V(pivoInf.x, EIXO_BANDEJA_SUP[0], -s * EIXO_BANDEJA_SUP[1])
   const L0 = lado(pivoInf, s)
@@ -212,8 +220,8 @@ function resolver(A: number[][], b: number[]) {
  * os giros pequenos (arfagem e guinada) são os que menos mudam o comprimento dos cinco elos.
  */
 export function eixoTraseiro(e: number, d: number) {
-  const ce = limitar(e, CURSO_MIN, CURSO_MAX)
-  const cd = limitar(d, CURSO_MIN, CURSO_MAX)
+  const ce = limitar(e, ...CURSO_TRAS)
+  const cd = limitar(d, ...CURSO_TRAS)
   const altura = (ce + cd) / 2
   const rolagem = Math.asin((ce - cd) / BITOLA_TRAS)
   const montar = ([tx, tz, arfagem, guinada]: number[]) =>
@@ -300,8 +308,8 @@ export function posesChassi(volante: number, cursos: Cursos): Map<string, Matrix
 // ---------------------------------------------------------------- barra estabilizadora e lombada
 
 /** x (mm) da ponta da barra estabilizadora dianteira, presa à bandeja, e do trecho que não se mexe. */
-const BARRA_PONTA = { x: 1378, y: 215, z: 572 }
-const BARRA_FIXA_X = 1560
+export const BARRA_PONTA = { x: 1390, y: 200, z: 540 }
+export const BARRA_FIXA_X = 1560
 
 /**
  * Torção da barra estabilizadora: quanto sobe um ponto dela (mm). O trecho da frente fica nos
@@ -323,11 +331,11 @@ export const DURACAO_LOMBADA = ATRASO_LOMBADA * (CANTOS.length - 1) + 2 * SUBIDA
 export function lombada(t: number, canto: Canto) {
   const u = t - CANTOS.indexOf(canto) * ATRASO_LOMBADA
   if (u <= 0 || u >= 2 * SUBIDA) return 0
-  return u < SUBIDA ? CURSO_MAX * Math.sin((Math.PI * u) / SUBIDA) : -30 * Math.sin((Math.PI * (u - SUBIDA)) / SUBIDA)
+  return u < SUBIDA ? limitesDe(canto)[1] * Math.sin((Math.PI * u) / SUBIDA) : -30 * Math.sin((Math.PI * (u - SUBIDA)) / SUBIDA)
 }
 
 /** Cursos dos controles somados à lombada em andamento, dentro dos limites. */
 export function cursosEfetivos(cursos: Cursos, t: number | null): Cursos {
   if (t === null) return cursos
-  return Object.fromEntries(CANTOS.map((c) => [c, limitar(cursos[c] + lombada(t, c), CURSO_MIN, CURSO_MAX)])) as Cursos
+  return Object.fromEntries(CANTOS.map((c) => [c, limitarCurso(c, cursos[c] + lombada(t, c))])) as Cursos
 }

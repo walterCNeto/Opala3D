@@ -1,12 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import type { Group } from 'three'
+import type { Group, Object3D } from 'three'
 import { precompilarTransparentes } from './precompilar'
 import type { OrbitControls } from 'three-stdlib'
 import { alturaDoCarro, curso, passoElevador, seguirCarro } from './elevador'
+import { LIFT_H } from './scene'
 import { useStore } from './store'
 import { useFocoElevador } from './useFoco'
 import { chao, passoAbertura, portaNoCaminho } from './aberturas'
+import { useCenario, useOficina } from './useOficina'
+import { useMontagem } from './useMontagem'
 
 const COL_Z = 1.45
 const aco = '#5d6670'
@@ -47,6 +50,17 @@ function Elevador({ children }: { children: ReactNode }) {
   )
 }
 
+const FOLGA_PISO = 0.004 // m
+const SUBIDA_DO_FUNIL = 1.4 / LIFT_H // do chão a ~1,6 m de boca com o carro no alto
+
+/** O funil do coletor de óleo sobe atrás do cárter; a haste dele fica escondida sob o piso. */
+function Funil({ objeto }: { objeto: Object3D }) {
+  useFrame(() => {
+    objeto.position.y = alturaDoCarro() * SUBIDA_DO_FUNIL
+  })
+  return <primitive object={objeto} />
+}
+
 /** Sobe e desce o grupo do carro conforme o checkbox, levando a câmera e o alvo dela junto. */
 function useElevador(carro: RefObject<Group | null>) {
   useLayoutEffect(() => {
@@ -63,7 +77,8 @@ function useElevador(carro: RefObject<Group | null>) {
       // o limite evita um salto grande quando a aba volta de segundo plano
       curso.valor = passoElevador(curso.valor, elevador, Math.min(dt, 0.1))
       const c = controls as OrbitControls | null
-      if (c) {
+      // na montagem a câmera já olha o chão, para onde o carro vai
+      if (c && useMontagem.getState().fase === 'fechado') {
         seguirCarro(camera.position, c.target, alturaDoCarro() - antes)
         c.update()
       }
@@ -73,19 +88,39 @@ function useElevador(carro: RefObject<Group | null>) {
   })
 }
 
-/** Piso + elevador de 2 colunas; os filhos (o carro) ficam no grupo que o elevador ergue. */
+/** Cenário + elevador de 2 colunas; os filhos (o carro) ficam no grupo que o elevador ergue. */
 export function Workshop({ children }: { children: ReactNode }) {
   const carro = useRef<Group>(null)
   useElevador(carro)
+  const modo = useCenario()
+  const partes = useOficina((s) => s.partes)
+  const oficina = modo === 'oficina' ? partes : null
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[16, 16]} />
-        <meshStandardMaterial color="#8a8d90" roughness={0.95} />
-      </mesh>
-      <gridHelper args={[16, 32, '#6c6f72', '#7b7e81']} position={[0, 0.002, 0]} />
+      {modo === 'simples' && (
+        <>
+          <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[16, 16]} />
+            <meshStandardMaterial color="#8a8d90" roughness={0.95} />
+          </mesh>
+          <gridHelper args={[16, 32, '#6c6f72', '#7b7e81']} position={[0, 0.002, 0]} />
+        </>
+      )}
+      {oficina && (
+        <>
+          {/* o piso fica 4 mm abaixo do zero: a sombra de contato precisa desse vão */}
+          <group position={[0, -FOLGA_PISO, 0]}>
+            <primitive object={oficina.cenario} />
+          </group>
+          <Funil objeto={oficina.funil} />
+          <Elevador key="oficina">
+            <primitive object={oficina.elevFixo} />
+          </Elevador>
+        </>
+      )}
 
-      <Elevador>
+      {!oficina && (
+      <Elevador key="simples">
         {[-1, 1].map((s) => (
           <group key={s} position={[0, 0, s * COL_Z]}>
             <mesh position={[0, 0.02, 0]}>
@@ -99,10 +134,17 @@ export function Workshop({ children }: { children: ReactNode }) {
           </group>
         ))}
       </Elevador>
+      )}
 
       {/* grupo do carro: a altura é do useElevador */}
       <group ref={carro}>
-        <Elevador>
+        {oficina && (
+          <Elevador key="oficina">
+            <primitive object={oficina.elevCarro} />
+          </Elevador>
+        )}
+        {!oficina && (
+        <Elevador key="simples">
           {[-1, 1].map((s) => (
             <group key={s}>
               <mesh position={[0, 0.1, s * COL_Z]}>
@@ -114,6 +156,7 @@ export function Workshop({ children }: { children: ReactNode }) {
             </group>
           ))}
         </Elevador>
+        )}
         {children}
       </group>
     </group>

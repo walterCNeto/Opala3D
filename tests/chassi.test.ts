@@ -1,9 +1,10 @@
 import { Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import {
+  BARRA_PONTA,
   CANTOS,
-  CURSO_MAX,
-  CURSO_MIN,
+  CURSO_DIANT,
+  CURSO_TRAS,
   DURACAO_LOMBADA,
   ELOS,
   RODA_DENTRO_MAX,
@@ -29,7 +30,8 @@ import { pecas } from '../src/data'
 import { quadroDoChassi, useChassi } from '../src/useChassi'
 
 const pos = (id: string) => new Vector3(...pecas.find((p) => p.id === id)!.geo.pos)
-const CURSOS = [CURSO_MIN, -30, 0, 40, CURSO_MAX]
+const CURSOS = [CURSO_DIANT[0], -20, 0, 40, CURSO_DIANT[1]]
+const CURSOS_TRAS = [CURSO_TRAS[0], -30, 0, 30, CURSO_TRAS[1]]
 const VOLANTES = [-VOLANTE_MAX, -300, -90, 0, 90, 300, VOLANTE_MAX]
 const LADOS = ['e', 'd'] as const
 
@@ -41,7 +43,7 @@ describe('direção', () => {
     expect(setorDoVolante(2000)).toBeCloseTo(-SETOR_MAX)
   })
 
-  it('a roda de dentro esterça mais, até 35°, e os dois lados são simétricos', () => {
+  it('a roda de dentro esterça mais, até o batente (~33°), e os dois lados são simétricos', () => {
     const esq = angulosRodas(setorDoVolante(-VOLANTE_MAX))
     expect(esq.e).toBeCloseTo(RODA_DENTRO_MAX)
     expect(esq.d).toBeGreaterThan(25)
@@ -102,10 +104,10 @@ describe('suspensão dianteira', () => {
       expect(suspensaoDianteira(l, 0).anguloSup).toBeCloseTo(0)
       for (const c of CURSOS) expect(suspensaoDianteira(l, c).pivoInf.y).toBeCloseTo(250 + c, 3)
     }
-    const alto = suspensaoDianteira('e', CURSO_MAX)
-    expect(Math.abs(alto.anguloInf)).toBeCloseTo(Math.asin(80 / 420), 4)
+    const alto = suspensaoDianteira('e', CURSO_DIANT[1])
+    expect(Math.abs(alto.anguloInf)).toBeCloseTo(Math.asin(CURSO_DIANT[1] / 420), 4)
     expect(Math.abs(alto.anguloSup)).toBeGreaterThan(Math.abs(alto.anguloInf)) // bandeja de cima é mais curta
-    expect(suspensaoDianteira('d', CURSO_MAX).anguloInf).toBeCloseTo(-alto.anguloInf)
+    expect(suspensaoDianteira('d', CURSO_DIANT[1]).anguloInf).toBeCloseTo(-alto.anguloInf)
   })
 
   it('pivôs sem separação: bandejas, ponta de eixo e roda ficam juntos, com qualquer esterço', () => {
@@ -139,17 +141,19 @@ describe('suspensão dianteira', () => {
   })
 
   it('a ponta da barra estabilizadora acompanha a bandeja do lado; o trecho dos mancais fica', () => {
-    const cursos = { ...SEM_CURSO, de: 80 }
+    const cursos = { ...SEM_CURSO, de: CURSO_DIANT[1] }
     expect(subidaDaBarra(1590, -400, cursos)).toBe(0)
-    expect(subidaDaBarra(1378, -572, cursos)).toBeCloseTo(60, 0)
-    expect(subidaDaBarra(1378, 572, cursos)).toBeCloseTo(0)
+    const { x, z } = BARRA_PONTA
+    expect(subidaDaBarra(x, -z, cursos)).toBeGreaterThan(0.6 * CURSO_DIANT[1])
+    expect(subidaDaBarra(x, -z, cursos)).toBeLessThan(0.75 * CURSO_DIANT[1])
+    expect(subidaDaBarra(x, z, cursos)).toBeCloseTo(0)
   })
 })
 
 describe('suspensão traseira', () => {
   it('o eixo sobe e desce rígido, e os cinco elos quase não mudam de comprimento', () => {
-    for (const e of CURSOS)
-      for (const d of CURSOS) {
+    for (const e of CURSOS_TRAS)
+      for (const d of CURSOS_TRAS) {
         const { matriz, erros } = eixoTraseiro(e, d)
         for (const [i, erro] of erros.entries()) expect(Math.abs(erro), `${e}/${d} elo ${i}`).toBeLessThan(3)
         expect(pos('roda_tras_e').applyMatrix4(matriz).y - 314, `${e}/${d}`).toBeCloseTo(e, -1)
@@ -167,10 +171,10 @@ describe('suspensão traseira', () => {
   })
 
   it('molas e amortecedores comprimem', () => {
-    const eixo = eixoTraseiro(80, 80).matriz
+    const eixo = eixoTraseiro(CURSO_TRAS[1], CURSO_TRAS[1]).matriz
     for (const id of ['mola_tras', 'amort_tras'] as const) {
       const c = colunaTraseira(id, 'e', eixo)
-      expect(c.livre - c.comprimento).toBeGreaterThan(70)
+      expect(c.livre - c.comprimento).toBeGreaterThan(0.85 * CURSO_TRAS[1])
     }
   })
 })
@@ -202,7 +206,7 @@ describe('conjunto', () => {
     })
     expect([...pico].sort((a, b) => a - b)).toEqual(pico)
     for (const c of CANTOS) expect(lombada(DURACAO_LOMBADA, c)).toBe(0)
-    expect(cursosEfetivos({ ...SEM_CURSO, de: 50 }, 0.2).de).toBe(CURSO_MAX)
+    expect(cursosEfetivos({ ...SEM_CURSO, de: 50 }, 0.2).de).toBe(CURSO_DIANT[1])
     expect(cursosEfetivos(SEM_CURSO, null)).toBe(SEM_CURSO)
   })
 })

@@ -1,10 +1,11 @@
 ﻿refs/manuais/*.pdf
-# só o opala.glb, o opala_detalhe.glb e o lataria.glb (gerados aqui) vão para o git; Opala92.glb e carroceria.glb
+# só o opala.glb, o opala_detalhe.glb, o lataria.glb e o oficina.glb (gerados aqui) vão para o git; Opala92.glb e carroceria.glb
 # (derivado dele) ficam fora por causa da licença do modelo
 public/models/*.glb
 !public/models/opala.glb
 !public/models/opala_detalhe.glb
 !public/models/lataria.glb
+!public/models/oficina.glb
 blender/_check/
 blender/textures/
 __pycache__/

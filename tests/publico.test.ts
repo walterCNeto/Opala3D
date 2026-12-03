@@ -22,7 +22,7 @@ function criar(dir: string, arquivos: string[]) {
 describe('build público', () => {
   it('a limpeza tira a carroceria, o modelo-fonte e as figuras, e só eles', () => {
     const dir = join(temp, 'falso')
-    const ficam = ['index.html', 'models/opala.glb', 'models/opala_detalhe.glb', 'models/lataria.glb', 'draco/draco_decoder.wasm']
+    const ficam = ['index.html', 'models/opala.glb', 'models/opala_detalhe.glb', 'models/lataria.glb', 'models/oficina.glb', 'hdri/armazem.hdr', 'draco/draco_decoder.wasm']
     criar(dir, [...ficam, 'models/carroceria.glb', 'Opala92.glb', 'models/Opala92.glb', 'figs/indice.json', 'figs/325A.jpg'])
     expect(limparDist(dir).sort()).toEqual(['Opala92.glb', 'figs', 'models/Opala92.glb', 'models/carroceria.glb'])
     expect(proibidos(dir)).toEqual([])
@@ -40,7 +40,7 @@ describe('build público', () => {
     })
     expect(proibidos(saida)).toEqual([])
     expect(readFileSync(join(saida, 'index.html'), 'utf-8')).toContain(`${BASE_PUBLICA}assets/`)
-    for (const a of ['models/opala.glb', 'models/opala_detalhe.glb', 'models/lataria.glb', 'draco/draco_decoder.wasm'])
+    for (const a of ['models/opala.glb', 'models/opala_detalhe.glb', 'models/lataria.glb', 'models/oficina.glb', 'hdri/armazem.hdr', 'draco/draco_decoder.wasm'])
       expect(existsSync(join(saida, a)), a).toBe(true)
   }, 180_000)
 

@@ -1,4 +1,4 @@
-import { CANTOS, CURSO_MAX, CURSO_MIN, VOLANTE_MAX, angulosRodas, setorDoVolante, type Canto } from './chassi'
+import { CANTOS, VOLANTE_MAX, angulosRodas, limitesDe, setorDoVolante, type Canto } from './chassi'
 import { useChassi } from './useChassi'
 
 const NOMES: Record<Canto, string> = {
@@ -40,8 +40,8 @@ export function PainelChassi() {
             Curso {NOMES[c]}: {cursos[c]} mm
             <input
               type="range"
-              min={CURSO_MIN}
-              max={CURSO_MAX}
+              min={limitesDe(c)[0]}
+              max={limitesDe(c)[1]}
               step={1}
               value={cursos[c]}
               aria-label={`Curso ${NOMES[c]}`}

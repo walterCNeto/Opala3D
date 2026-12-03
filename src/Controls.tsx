@@ -2,6 +2,8 @@ import type { Carroceria } from './carroceria'
 import { CURSO_CORTE, type EixoCorte } from './corte'
 import { sistemas } from './data'
 import { corDe } from './scene'
+import { CENARIOS, type Cenario } from './cenario'
+import { useOficina } from './useOficina'
 import { PainelMotor } from './PainelMotor'
 import { PainelChassi } from './PainelChassi'
 import { useMontagem } from './useMontagem'
@@ -14,6 +16,7 @@ export function Controls() {
   const s = useStore()
   const quiz = useQuiz((q) => q.fase !== 'fechado')
   const carroceria = useCarroceria()
+  const oficina = useOficina()
   const propria = carroceria.atual === 'propria'
   const dica = propria ? undefined : DICA_SEM_ABERTURAS
   const tudoAberto = aberturas.every((a) => s.abertas[a.id])
@@ -47,6 +50,18 @@ export function Controls() {
           {sis.nome}
         </label>
       ))}
+
+      <h3>Cenário</h3>
+      <select value={s.cenario} aria-label="Cenário" onChange={(e) => s.setCenario(e.target.value as Cenario)}>
+        {CENARIOS.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.nome}
+          </option>
+        ))}
+      </select>
+      {s.cenario === 'oficina' && !oficina.partes && (
+        <p className="dica">{oficina.falhou ? 'A oficina não carregou; fica o cenário simples.' : 'carregando a oficina…'}</p>
+      )}
 
       <h3>Carroceria</h3>
       <select

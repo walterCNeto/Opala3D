@@ -713,13 +713,20 @@ def assoalho(m, geo, mat, ctx):
 TRAVESSA_PERFIL = [(185, 214, 180), (300, 360, 240), (550, 360, 240)]
 
 
+# em planta, as pontas estreitam: é o espaço do pneu, da pinça e do braço de direção esterçados
+TRAVESSA_ESTREITA = (375.0, 455.0, 42.0)  # |z| onde começa e onde termina de estreitar, meia largura em x
+
+
 def travessa(m, geo, mat, ctx):
     _, oy, _ = geo["pos"]
-    dx = geo["dim"][0]
-    perfil = [(-z, t, f) for z, t, f in reversed(TRAVESSA_PERFIL)] + TRAVESSA_PERFIL
-    contorno = [(t, z) for z, t, _ in perfil] + [(f, z) for z, _, f in reversed(perfil)]
-    # eixo "x": u = y local, v = -z local
-    m.placa([(y - oy, -z) for y, z in contorno], [], -dx / 2, dx / 2, mat, "x")
+    meia = geo["dim"][0] / 2
+    z0, z1, ponta = TRAVESSA_ESTREITA
+    fim, topo_fim, fundo_fim = TRAVESSA_PERFIL[-1]
+    perfil = [*TRAVESSA_PERFIL[:-1], (z0, topo_fim, fundo_fim), (z1, topo_fim, fundo_fim), (fim, topo_fim, fundo_fim)]
+    metade = [(z, t, f, ponta if z >= z1 else meia) for z, t, f in perfil]
+    secoes = [(-z, t, f, x) for z, t, f, x in reversed(metade)] + metade
+    m.grade([[Vector((-x, f - oy, z)), Vector((x, f - oy, z)), Vector((x, t - oy, z)), Vector((-x, t - oy, z))]
+             for z, t, f, x in secoes], mat, tampas=True)
 
 
 # ---------------------------------------------------------------- direção (paralelogramo, figs. 347 e 349)

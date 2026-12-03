@@ -1,9 +1,11 @@
 /** Parte 3D da montagem: a marca do lugar da peça na mão e a câmera sobre a bancada. */
 import { useEffect, type RefObject } from 'react'
 import { useThree } from '@react-three/fiber'
-import { Box3, Vector3 } from 'three'
+import { Box3, Vector3, type PerspectiveCamera } from 'three'
 import type { OrbitControls } from 'three-stdlib'
-import { alturaDoCarro } from './elevador'
+import { FOV, cenarioNaTela, fovParaCaber, limitarAoGalpao } from './cenario'
+import { useStore } from './store'
+import { useOficina } from './useOficina'
 import { caixaDe, encaixa, montagemPorId, pecaPorId, pecasDe } from './montagem'
 import { MM } from './scene'
 import { useMontagem } from './useMontagem'
@@ -24,7 +26,14 @@ export function MarcaDoAlvo() {
 /** A cada rodada, olha a bancada e o lado esquerdo do carro (já no chão) de cima. */
 export function useCameraDaBancada(controls: RefObject<OrbitControls | null>, cancelar: () => void) {
   const rodada = useMontagem((s) => s.rodada)
-  const camera = useThree((s) => s.camera)
+  const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const fechada = useMontagem((s) => s.fase === 'fechado')
+  // fora da bancada, a abertura volta ao normal
+  useEffect(() => {
+    if (!fechada || camera.fov === FOV) return
+    camera.fov = FOV
+    camera.updateProjectionMatrix()
+  }, [fechada, camera])
   useEffect(() => {
     const c = controls.current
     if (!rodada || !c) return
@@ -39,10 +48,18 @@ export function useCameraDaBancada(controls: RefObject<OrbitControls | null>, ca
     }
     const meio = caixa.getCenter(new Vector3())
     const raio = Math.max(1.1, caixa.getSize(new Vector3()).length() / 2)
-    // o carro ainda pode estar no alto: o elevador, ao descer, leva a câmera junto
-    meio.y += alturaDoCarro()
+    // enquadra já o chão: o carro, se estiver no alto, desce para dentro da vista
     c.target.copy(meio)
     camera.position.copy(meio).add(new Vector3(0.25, 0.95, -1).normalize().multiplyScalar(raio * 2.6))
+    // na oficina as treliças e as paredes encurtam a distância: a lente abre para caber o mesmo
+    let fov = FOV
+    if (cenarioNaTela(useStore.getState().cenario, !!useOficina.getState().partes) === 'oficina') {
+      const antes = camera.position.distanceTo(c.target)
+      limitarAoGalpao(camera.position, c.target)
+      fov = fovParaCaber(antes, camera.position.distanceTo(c.target))
+    }
+    camera.fov = fov
+    camera.updateProjectionMatrix()
     c.update()
   }, [rodada, controls, camera, cancelar])
 }

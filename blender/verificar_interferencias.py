@@ -12,7 +12,10 @@ Para cada peça de data/parts.json:
   (b) sobreposição de bounding boxes acima de 5 mm com peças de outros sistemas, classificada em
       acoplada (de propósito, ver ACOPLADAS), so_caixa (as malhas não se tocam) ou conflito;
   (c) vão: peça fora do volume previsto (vão do motor, túnel, parte de baixo do assoalho);
-  (d) aberturas (só a lataria própria): capô, tampa e portas girando até abertos não tocam peça.
+  (d) aberturas (só a lataria própria): capô, tampa e portas girando até abertos não tocam peça;
+  (e) movimento (só a lataria própria): com o volante e os cursos nos extremos e no meio (poses de
+      src/chassi.ts, escritas por tools/poses_chassi.mjs), nenhuma peça que se mexe passa a cruzar a
+      lataria ou outra peça que não tocava parada, fora as juntas listadas em ARTICULADAS.
 Saída: blender/_check/interferencias_<corpo>.csv. Termina com código 1 se sobrar algum problema.
 
 Tudo no referencial do app: mm, x frente, y cima, z direita.
@@ -21,6 +24,7 @@ import csv
 import json
 import math
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -38,6 +42,7 @@ CORPOS = ("lataria", "carroceria")
 PECAS_GLB = ("opala.glb", "opala_detalhe.glb")
 ABERTURAS = json.loads((RAIZ / "data" / "aberturas.json").read_text(encoding="utf-8-sig"))
 PASSOS_ABERTURA = 8
+POSES = RAIZ / "blender" / "_check" / "poses_chassi.json"
 SOBREPOSICAO_MIN = 5.0
 FOLGA_CAPO = 30.0
 
@@ -181,6 +186,92 @@ def girar_aberta(ob, abertura, fracao):
     s.verts = [pivo + giro @ (v - pivo) for v in s.verts]
     s.refazer()
     return s
+
+
+# (regex A, regex B, motivo): juntas que se encontram de formas diferentes conforme a posição
+ARTICULADAS = [
+    (r"^bandeja_inf" + _L, r"^(mola_diant|ponta_eixo)" + _L, "assento da mola e junta do pivô inferior"),
+    (r"^longarina" + _L, r"^mola_tras" + _L, "assento de cima da mola traseira"),
+    (r"^cardan$", r"^diferencial$", "junta universal no pinhão"),
+]
+
+
+def articulada(a, b):
+    for ra, rb, motivo in ARTICULADAS:
+        if (re.search(ra, a) and re.search(rb, b)) or (re.search(ra, b) and re.search(rb, a)):
+            return motivo
+    return None
+
+
+def poses_do_app():
+    subprocess.run(["node", str(RAIZ / "tools" / "poses_chassi.mjs"), str(POSES)], check=True, cwd=RAIZ)
+    return json.loads(POSES.read_text(encoding="utf-8"))
+
+
+def copia(solido, verts):
+    s = Solido.__new__(Solido)
+    s.verts, s.tris = verts, solido.tris
+    s.refazer()
+    return s
+
+
+def posar(solido, e):
+    """`e`: os 16 elementos (por coluna) da Matrix4 do app, em mm."""
+    m = Matrix([[e[c * 4 + r] for c in range(4)] for r in range(4)])
+    return copia(solido, [m @ v for v in solido.verts])
+
+
+def torcer_barra(solido, barra, extremos_x):
+    """A barra estabilizadora torce: o mesmo peso de subidaDaBarra (src/chassi.ts)."""
+    fixa, ponta = extremos_x
+    verts = []
+    for v in solido.verts:
+        peso = min(1.0, max(0.0, (fixa - v.x) / (fixa - ponta)))
+        verts.append(v + Vector((0, peso * barra[0 if v.z < 0 else 1], 0)))
+    return copia(solido, verts)
+
+
+def caixas_cruzam(a, b):
+    return all(a.mn[k] <= b.mx[k] and b.mn[k] <= a.mx[k] for k in range(3))
+
+
+def varrer_movimento(solidos, corpo, casos, barra_x):
+    """{(peça, outra): (casos em que passam a se cruzar, total)}; "monobloco" é a lataria."""
+    cruzam = lambda a, b: caixas_cruzam(a, b) and bool(a.arvore.overlap(b.arvore))
+    todos = dict(solidos, monobloco=corpo)
+    em_repouso = {}
+
+    def parado(a, b):
+        chave = tuple(sorted((a, b)))
+        if chave not in em_repouso:
+            em_repouso[chave] = cruzam(todos[a], todos[b])
+        return em_repouso[chave]
+
+    achados = {}
+    for n, caso in enumerate(casos):
+        movidas = {pid: posar(solidos[pid], e) for pid, e in caso["poses"].items()}
+        if any(caso["barra"]):
+            movidas["barra_estab_diant"] = torcer_barra(solidos["barra_estab_diant"], caso["barra"], barra_x)
+        vistos = set()
+        for pid, s in movidas.items():
+            for outra, fixa in todos.items():
+                if outra == pid or (outra, pid) in vistos:
+                    continue
+                # o que se move junto, pela mesma matriz, não muda de posição relativa
+                if outra in movidas and caso["poses"].get(pid) is not None                         and caso["poses"].get(pid) == caso["poses"].get(outra):
+                    continue
+                vistos.add((pid, outra))
+                if cruzam(s, movidas.get(outra, fixa)) and not parado(pid, outra):
+                    chave = tuple(sorted((pid, outra), key=lambda x: (x == "monobloco", x)))
+                    achados.setdefault(chave, []).append(caso)
+        if n % 20 == 0:
+            print(f"[movimento] caso {n + 1} de {len(casos)}", flush=True)
+    return achados
+
+
+def descrever(caso):
+    c = caso["cursos"]
+    return f"volante {caso['volante']:+.0f}, curso de {c['de']:+.0f} dd {c['dd']:+.0f} te {c['te']:+.0f} td {c['td']:+.0f}"
 
 
 def regras_vao(pid, y_min_carter):
@@ -330,13 +421,22 @@ def verificar(corpo_nome):
                 linha("capo", "abertura", pid, f, "ok" if f > 0 else "conflito", "" if f > 0 else "capô abaixo da peça")
                 print(f"[aberto] capô a 100%: {f:.0f} mm acima de {pid}")
 
+    if corpo_nome == "lataria":
+        poses = poses_do_app()
+        for (a, b), onde in sorted(varrer_movimento(solidos, corpo, poses["casos"], poses["barraX"]).items()):
+            motivo = articulada(a, b)
+            # o caso mais brando em que o toque aparece diz quanto o curso aguenta
+            brando = min(onde, key=lambda c: abs(c["volante"]) / 540 + sum(map(abs, c["cursos"].values())) / 80)
+            linha(a, "movimento", b, 0.0, "articulada" if motivo else "colide",
+                  motivo or f"{len(onde)} casos; o mais brando: {descrever(brando)}")
+
     SAIDA.mkdir(parents=True, exist_ok=True)
     with saida.open("w", newline="", encoding="utf-8-sig") as fh:
         w = csv.DictWriter(fh, fieldnames=["id", "tipo", "outra", "folga_mm", "situacao", "ajuste"])
         w.writeheader()
         w.writerows(linhas)
 
-    ruins = [l for l in linhas if l["situacao"] in ("penetra", "conflito", "fora")]
+    ruins = [l for l in linhas if l["situacao"] in ("penetra", "conflito", "fora", "colide")]
     for l in ruins:
         print(f"[problema] {l['id']} | {l['tipo']} | {l['outra']} | {l['folga_mm']} | {l['ajuste']}")
     for l in linhas:
@@ -351,7 +451,7 @@ def verificar(corpo_nome):
     for p in sorted(MOTOR | {"radiador", "bateria"}):
         f, _ = folga_capo(solidos[p], corpo)
         print(f"[capo] {p}: {f:.3f} mm  y {solidos[p].mn.y:.1f}..{solidos[p].mx.y:.1f}")
-    conta = {k: sum(l["situacao"] == k for l in linhas) for k in ("penetra", "conflito", "fora", "acoplada", "so_caixa")}
+    conta = {k: sum(l["situacao"] == k for l in linhas) for k in ("penetra", "conflito", "fora", "colide", "acoplada", "articulada", "so_caixa")}
     print(f"[ok] {len(linhas)} linhas em {saida}: {conta}")
     return 1 if ruins else 0
 
