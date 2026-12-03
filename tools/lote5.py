@@ -1,4 +1,4 @@
-"""Lote 5: frente do motor e suspensões no data/parts.json (peças novas, geo e envelopes).
+﻿"""Lote 5: frente do motor e suspensões no data/parts.json (peças novas, geo e envelopes).
 
 Uso:  python tools/lote5.py                       cria/atualiza as peças
       python pecas_cad/gerar_todas.py
@@ -41,7 +41,7 @@ peca("motor", "carburador", "Carburador DFV")
 peca("motor", "distribuidor", "Distribuidor com avanço a vácuo", itens_ref=["325A:4", "324:21", "324:20"])
 peca("motor", "cabos_vela", "Cabos de vela", pos=[1150, 735, 170], ref_fig="324", itens_ref=["324:5"])
 peca("motor", "radiador", "Radiador")
-peca("motor", "mangueiras", "Mangueiras do radiador", pos=[1590, 575, 0], ref_fig="335", itens_ref=["323:8", "323:12"])
+peca("motor", "mangueiras", "Mangueiras do radiador", pos=[1590, 575, 0], ref_fig="335", estimado=True)
 peca("freios", "cilindro_mestre")
 peca("freios", "servo_freio", "Servo-freio", estimado=True)
 peca("susp_diant", "bandeja_inf_e")
