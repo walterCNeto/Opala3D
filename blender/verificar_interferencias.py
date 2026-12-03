@@ -177,7 +177,7 @@ def girar_aberta(ob, abertura, fracao):
     s = Solido(*malhas_de(ob))
     w = ob.matrix_world.translation
     pivo = Vector((w.x, w.z, -w.y)) * 1000
-    giro = Matrix.Rotation(math.radians(abertura["graus"] * fracao), 3, abertura["eixo"].upper())
+    giro = Matrix.Rotation(math.radians(abertura.get("graus_chao", abertura["graus"]) * fracao), 3, abertura["eixo"].upper())
     s.verts = [pivo + giro @ (v - pivo) for v in s.verts]
     s.refazer()
     return s

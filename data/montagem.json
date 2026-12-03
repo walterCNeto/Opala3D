@@ -1,0 +1,55 @@
+[
+ {
+  "id": "susp_diant_e",
+  "nome": "Suspensão dianteira (lado esquerdo)",
+  "base": ["travessa_diant", "longarina_e"],
+  "passos": [
+   ["bandeja_inf_e", "bandeja_sup_e"],
+   ["limitador_e", "pivo_inf_e", "pivo_sup_e"],
+   ["mola_diant_e"],
+   ["ponta_eixo_e"],
+   ["amort_diant_e"],
+   ["barra_estab_diant"]
+  ]
+ },
+ {
+  "id": "direcao",
+  "nome": "Direção",
+  "base": ["travessa_diant", "longarina_e", "longarina_d", "ponta_eixo_e", "ponta_eixo_d"],
+  "passos": [
+   ["caixa_direcao"],
+   ["coluna_direcao"],
+   ["volante"],
+   ["braco_pitman", "braco_intermediario"],
+   ["barra_central"],
+   ["braco_curvo_e", "braco_curvo_d"],
+   ["tirante_ext_e", "tirante_ext_d"]
+  ]
+ },
+ {
+  "id": "freio_diant_e",
+  "nome": "Freio dianteiro (lado esquerdo)",
+  "base": ["travessa_diant", "longarina_e", "bandeja_inf_e", "bandeja_sup_e", "ponta_eixo_e"],
+  "passos": [
+   ["disco_diant_e"],
+   ["pinca_e"],
+   ["roda_diant_e"]
+  ]
+ },
+ {
+  "id": "susp_tras",
+  "nome": "Eixo e suspensão traseira",
+  "base": ["longarina_e", "longarina_d", "assoalho_tras"],
+  "passos": [
+   ["carcaca_eixo"],
+   ["diferencial", "semi_arvore_e", "semi_arvore_d"],
+   ["tampa_diferencial"],
+   ["braco_ctrl_inf_e", "braco_ctrl_inf_d", "braco_ctrl_sup_e", "braco_ctrl_sup_d"],
+   ["barra_lateral"],
+   ["mola_tras_e", "mola_tras_d"],
+   ["amort_tras_e", "amort_tras_d"],
+   ["tambor_tras_e", "tambor_tras_d"],
+   ["roda_tras_e", "roda_tras_d"]
+  ]
+ }
+]

@@ -8,6 +8,8 @@ export type Abertura = {
   eixo: 'x' | 'y' | 'z'
   /** Giro com a abertura toda aberta. */
   graus: number
+  /** Giro maior com o carro no chão, sem as colunas do elevador. */
+  graus_chao?: number
 }
 
 export const aberturas = dados as Abertura[]
@@ -21,5 +23,15 @@ export function passoAbertura(atual: number, aberta: boolean, dt: number): numbe
   return aberta ? Math.min(1, atual + passo) : Math.max(0, atual - passo)
 }
 
-/** Giro (rad) na fração dada, com partida e chegada suaves. */
-export const anguloDe = (a: Abertura, fracao: number) => (a.graus * Math.PI * fracao * fracao * (3 - 2 * fracao)) / 180
+/** Quanto do limite de chão vale agora (0 = elevador ligado, 1 = carro no chão). Fora do React. */
+export const chao = { valor: 0 }
+
+const suave = (t: number) => t * t * (3 - 2 * t)
+
+/** Giro (rad) na fração dada, com partida e chegada suaves; `noChao`: fração do limite de chão. */
+export const anguloDe = (a: Abertura, fracao: number, noChao = 0) =>
+  ((a.graus + ((a.graus_chao ?? a.graus) - a.graus) * suave(noChao)) * Math.PI * suave(fracao)) / 180
+
+/** true enquanto alguma porta aberta ainda passa do limite do elevador: ele espera para subir. */
+export const portaNoCaminho = (abertas: Record<string, boolean>, noChao: number) =>
+  noChao > 0 && aberturas.some((a) => a.graus_chao !== undefined && abertas[a.id])

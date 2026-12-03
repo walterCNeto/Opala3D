@@ -22,6 +22,7 @@ motor 250 girando por dentro e a ligação com as vistas explodidas do manual de
 | | Site (GitHub Pages) | Local |
 |---|---|---|
 | Peças, motor animado, corte, raio-X, quiz | sim | sim |
+| Direção e suspensão em movimento, quiz de montagem | sim | sim |
 | Capô, portas e porta-malas que abrem (lataria própria) | sim | sim |
 | Lista de itens do catálogo | sim | sim |
 | Carroceria própria (`lataria.glb`) | sim | sim |
@@ -188,8 +189,9 @@ dobradiça (portas na coluna da frente de cada uma, capô na base do para-brisa,
 vigia); nome, eixo e ângulo de cada uma estão em `data/aberturas.json`, lido pelo script, pelo app e
 pela verificação de interferências. No app: clique na abertura e use **Abrir/fechar** no painel, ou
 **Alt+clique** nela; **Abrir capô** e **Abrir tudo** ficam nos controles. Com o capô aberto o motor
-aparece (e o clarão das velas também) sem raio-X. As portas dianteiras abrem só 28° por causa das
-colunas do elevador. Na carroceria escaneada, de malha única, os botões ficam desativados.
+aparece (e o clarão das velas também) sem raio-X. Com o elevador ligado as portas dianteiras abrem só
+28°, por causa das colunas; com o carro no chão (`graus_chao`) vão a 60°, e para o elevador voltar a
+subir elas primeiro recolhem. Na carroceria escaneada, de malha única, os botões ficam desativados.
 
 ### Escaneada (`carroceria.glb`, só local)
 
@@ -370,6 +372,40 @@ e testa de novo. Sem a proteção ele não publica.
 - Nas listas de itens, os ligados a uma peça (`itens_ref`) têm o ícone **ver no 3D**: selecionam a peça,
   pulsam as ligadas (`_e` e `_d`) por 2 s, enquadram a câmera e ligam o raio-X se a carroceria as esconder.
   Itens sem peça ficam em cinza. O painel da peça tem os links "No manual: Fig. … item …".
+
+## Direção e suspensão
+
+**Volante** (−540° a +540°, cerca de 3 voltas de batente a batente): pelo controle ou arrastando o
+volante no 3D. Movem-se coluna, braço Pitman (com o setor da caixa), barra central, braço
+intermediário, tirantes, braços curvos, pontas de eixo, discos, pinças e rodas, no eixo dos pinos
+(pivôs). A roda de dentro chega a 35° e a de fora segue Ackermann (entre-eixos e distância entre os
+pinos), cerca de 27°.
+
+**Curso** de cada roda (−60 a +80 mm) e **Passar numa lombada** (as quatro em sequência). Na frente, as
+bandejas giram nos eixos, os pivôs acompanham, a mola comprime, o amortecedor encurta e a barra
+estabilizadora torce. Atrás, o eixo rígido sobe, desce e inclina, com os quatro braços de controle, a
+barra lateral, molas, amortecedores e o cardã.
+
+Simplificações (as posições do `parts.json` são aproximadas):
+
+- Com as juntas do modelo, o paralelogramo rígido daria a roda de fora esterçando mais que a de dentro
+  e travaria perto de 15°. Os ângulos das rodas são os de Ackermann e os tirantes têm comprimento
+  constante, presos ao braço curvo; a rótula de dentro **desliza ao longo da barra central** (até
+  28 mm no batente, 60 mm com a suspensão no fim do curso).
+- No eixo traseiro, os cinco elos mudam menos de 3 mm de comprimento para o eixo poder inclinar.
+- Mola e amortecedor são uma malha cada: encurtam por escala no próprio eixo.
+- Com o carro no chão, o curso mexe a roda em relação à carroceria, sem apoiar o carro nela.
+
+Funções puras em `src/chassi.ts` (testes em `tests/chassi.test.ts`); aplicação no 3D em
+`src/useChassi.ts`.
+
+## Monte o sistema
+
+O botão **Monte o sistema** desce o carro, mostra só o sistema escolhido (e algumas peças de
+referência) e espalha as peças ao lado dele. Arraste cada uma até o lugar: perto o bastante (150 mm,
+a marca fica verde) ela encaixa, desde que as dos passos anteriores já estejam montadas; senão volta,
+e a dica diz o que vem antes. Há contador, tempo, botão **Dica** e o melhor tempo por sistema no
+`localStorage`. Sistemas, peças de referência e ordem ficam em `data/montagem.json`.
 
 ## Quiz
 

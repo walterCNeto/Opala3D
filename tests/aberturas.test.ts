@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { DURACAO_ABERTURA, aberturas, anguloDe, passoAbertura } from '../src/aberturas'
+import { DURACAO_ABERTURA, aberturaPorId, aberturas, anguloDe, passoAbertura, portaNoCaminho } from '../src/aberturas'
 import { pecas } from '../src/data'
 import { carregados, ehDetalhe, esperaDetalhe } from '../src/etapas'
 import { mostrarClaroes } from '../src/motor'
@@ -15,6 +15,20 @@ describe('aberturas', () => {
     expect(passoAbertura(0.1, false, 1)).toBe(0)
     expect(anguloDe(aberturas[0], 0)).toBeCloseTo(0)
     expect(anguloDe(aberturas[0], 1)).toBeCloseTo((aberturas[0].graus * Math.PI) / 180)
+  })
+
+  it('no chão as portas dianteiras vão a 60°; com o elevador, 28°', () => {
+    for (const id of ['porta_diant_e', 'porta_diant_d']) {
+      const a = aberturaPorId.get(id)!
+      expect(Math.abs(anguloDe(a, 1))).toBeCloseTo((28 * Math.PI) / 180)
+      expect(Math.abs(anguloDe(a, 1, 1))).toBeCloseTo((60 * Math.PI) / 180)
+      expect(Math.sign(anguloDe(a, 1, 1))).toBe(Math.sign(anguloDe(a, 1)))
+    }
+    expect(anguloDe(aberturaPorId.get('capo')!, 1, 1)).toBeCloseTo(anguloDe(aberturaPorId.get('capo')!, 1))
+    // o elevador só espera por porta dianteira aberta além do limite dele
+    expect(portaNoCaminho({ porta_diant_e: true }, 0.5)).toBe(true)
+    expect(portaNoCaminho({ porta_diant_e: true }, 0)).toBe(false)
+    expect(portaNoCaminho({ capo: true, porta_tras_e: true }, 1)).toBe(false)
   })
 
   it('selecionar uma abertura leva o monobloco; trocar de peça a solta', () => {

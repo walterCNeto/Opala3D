@@ -3,6 +3,8 @@ import { CURSO_CORTE, type EixoCorte } from './corte'
 import { sistemas } from './data'
 import { corDe } from './scene'
 import { PainelMotor } from './PainelMotor'
+import { PainelChassi } from './PainelChassi'
+import { useMontagem } from './useMontagem'
 import { useStore } from './store'
 import { useQuiz } from './useQuiz'
 import { useCarroceria } from './useCarroceria'
@@ -15,11 +17,26 @@ export function Controls() {
   const propria = carroceria.atual === 'propria'
   const dica = propria ? undefined : DICA_SEM_ABERTURAS
   const tudoAberto = aberturas.every((a) => s.abertas[a.id])
+  const montagem = useMontagem((m) => m.fase !== 'fechado')
+  // na montagem os controles saem da frente: mexer no carro desfaria a bancada
+  if (montagem)
+    return (
+      <aside className="painel controles">
+        <h1>Opala Diplomata 1989</h1>
+        <button className="foco" onClick={useMontagem.getState().fechar}>
+          Sair da montagem
+        </button>
+        <p className="dica">Arraste as peças soltas até o lugar. Arraste o fundo para girar a câmera.</p>
+      </aside>
+    )
   return (
     <aside className="painel controles">
       <h1>Opala Diplomata 1989</h1>
       <button className="foco" onClick={quiz ? useQuiz.getState().fechar : useQuiz.getState().abrir}>
         {quiz ? 'Sair do quiz' : 'Quiz'}
+      </button>
+      <button className="foco" onClick={useMontagem.getState().abrir}>
+        Monte o sistema
       </button>
 
       <h3>Sistemas</h3>
@@ -110,6 +127,8 @@ export function Controls() {
           <button onClick={s.religarEVerPorBaixo}>Religar o elevador</button>
         </div>
       )}
+
+      <PainelChassi />
 
       <PainelMotor />
     </aside>

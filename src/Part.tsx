@@ -16,6 +16,9 @@ import { useCarroceria, urlModelo } from './useCarroceria'
 import { precompilarTransparentes } from './precompilar'
 import { ehMovelInterna } from './motor'
 import { useMovimento, useMovimentoInstancias } from './useMotor'
+import { useBarraTorcida, usePoseChassi } from './useChassi'
+import { useArrasteVolante } from './useVolante'
+import { aVista, desvioDe, naBancada, useArrasteMontagem, useMontagem } from './useMontagem'
 import { aberturaPorId, type Abertura } from './aberturas'
 import { useDobradica } from './useAberturas'
 import { ARQUIVO_DETALHE, ARQUIVO_PRINCIPAL, ehDetalhe, useDetalhes } from './etapas'
@@ -313,7 +316,11 @@ class Fallback extends Component<{ fallback: ReactNode; children: ReactNode; id:
 export function Part({ p: peca }: { p: Peca }) {
   const carroceria = useCarroceria().atual
   const p = useMemo(() => comCarroceria(peca, carroceria), [peca, carroceria])
-  const visivel = useStore((s) => s.visiveis[p.sistema])
+  const sistemaVisivel = useStore((s) => s.visiveis[p.sistema])
+  // na bancada só aparecem o sistema que se monta e as peças de referência
+  const bancada = useMontagem((s) => (naBancada(s.fase) ? aVista(s.sistema, p.id) : null))
+  const visivel = bancada ?? sistemaVisivel
+  const solta = useMontagem((s) => desvioDe(s, p.id))
   const explodir = useStore((s) => s.explodir)
   const selecionada = useStore((s) => s.selecionada === p.id)
   const selecionar = useStore((s) => s.selecionar)
@@ -322,6 +329,10 @@ export function Part({ p: peca }: { p: Peca }) {
   const pendente = useDetalhes((s) => !s.pronto && ehDetalhe(p))
   const grupo = useRef<Group>(null)
   const movimento = useMovimento(p.id)
+  usePoseChassi(p.id, movimento)
+  useBarraTorcida(p.id, movimento)
+  const arrasteVolante = useArrasteVolante(p.id)
+  const arrasteMontagem = useArrasteMontagem(p.id)
   usePulso(grupo, p.id)
   useFoco(grupo, p.id)
 
@@ -329,8 +340,9 @@ export function Part({ p: peca }: { p: Peca }) {
   const { posicao, desloc, base } = useMemo(() => {
     const base = new Vector3(...p.geo.pos).multiplyScalar(MM)
     const desloc = base.clone().sub(centroSistema[p.sistema]).multiplyScalar(explodir * 1.5)
+    if (solta) desloc.add(new Vector3(...solta).multiplyScalar(MM))
     return { base, desloc, posicao: base.clone().add(desloc) }
-  }, [p, explodir])
+  }, [p, explodir, solta])
   const rot = useMemo(() => {
     const r = p.geo.rot ?? [0, 0, 0]
     return new Euler(r[0] * RAD, r[1] * RAD, r[2] * RAD)
@@ -343,9 +355,12 @@ export function Part({ p: peca }: { p: Peca }) {
     const cortada = corteAtivo && !(poupaMoveis && ehMovelInterna(p))
     if (cortada && planoDeCorte(corteX, corteEixo).distanceToPoint(e.point) < 0) return
     e.stopPropagation()
+    if (useMontagem.getState().fase !== 'fechado') return
     const abertura = e.object.userData.abertura as string | undefined
     const { alternarAbertura, selecionarAbertura } = useStore.getState()
     const quiz = useQuiz.getState()
+    // o fim de um arraste do volante não é clique
+    if (p.id === 'volante' && e.delta > ARRASTO_MAX) return
     // Alt+clique abre ou fecha, também no quiz (sem contar como resposta)
     if (abertura && e.nativeEvent.altKey) {
       if (e.delta > ARRASTO_MAX) return
@@ -358,6 +373,10 @@ export function Part({ p: peca }: { p: Peca }) {
     // no quiz o clique é resposta; arrastar para girar a câmera não é
     else if (e.delta <= ARRASTO_MAX) quiz.clicar(p.id)
   }
+  const apertar = (e: ThreeEvent<PointerEvent>) => {
+    if (useMontagem.getState().fase !== 'fechado') arrasteMontagem(e)
+    else arrasteVolante?.(e)
+  }
   const placeholder = <Placeholder p={p} selecionada={selecionada} />
   if (p.glb && p.glb_transform === 'node') {
     // o placeholder (carregando ou erro) precisa da transformação de geo; o node do glb, não
@@ -367,7 +386,7 @@ export function Part({ p: peca }: { p: Peca }) {
       </group>
     )
     return (
-      <group ref={grupo} userData={{ pecaId: p.id }} position={desloc} onClick={clique}>
+      <group ref={grupo} userData={{ pecaId: p.id }} position={desloc} onClick={clique} onPointerDown={apertar}>
         <group ref={movimento}>
           {temGlb ? (
             <Fallback key={p.glb} id={p.id} fallback={reserva}>
@@ -383,7 +402,7 @@ export function Part({ p: peca }: { p: Peca }) {
     )
   }
   return (
-    <group ref={grupo} userData={{ pecaId: p.id }} position={posicao} rotation={rot} onClick={clique}>
+    <group ref={grupo} userData={{ pecaId: p.id }} position={posicao} rotation={rot} onClick={clique} onPointerDown={apertar}>
       {temGlb ? (
         <Fallback id={p.id} fallback={placeholder}>
           <Suspense fallback={placeholder}>

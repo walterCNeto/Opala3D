@@ -6,6 +6,7 @@ import type { OrbitControls } from 'three-stdlib'
 import { alturaDoCarro, curso, passoElevador, seguirCarro } from './elevador'
 import { useStore } from './store'
 import { useFocoElevador } from './useFoco'
+import { chao, passoAbertura, portaNoCaminho } from './aberturas'
 
 const COL_Z = 1.45
 const aco = '#5d6670'
@@ -53,9 +54,11 @@ function useElevador(carro: RefObject<Group | null>) {
   }, [carro])
 
   useFrame(({ camera, controls }, dt) => {
-    const { elevador, carroErguido } = useStore.getState()
+    const { elevador, abertas, carroErguido } = useStore.getState()
     const alvo = elevador ? 1 : 0
-    if (curso.valor !== alvo) {
+    // no chão as portas dianteiras ganham curso; para subir, o elevador espera elas voltarem
+    chao.valor = passoAbertura(chao.valor, !elevador && curso.valor === 0, Math.min(dt, 0.1))
+    if (curso.valor !== alvo && !(elevador && portaNoCaminho(abertas, chao.valor))) {
       const antes = alturaDoCarro()
       // o limite evita um salto grande quando a aba volta de segundo plano
       curso.valor = passoElevador(curso.valor, elevador, Math.min(dt, 0.1))

@@ -50,6 +50,8 @@ button { margin-top: 12px; width: 100%; padding: 6px; cursor: pointer; }
 button:disabled { cursor: default; }
 .carregando { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(20, 24, 28, 0.88); color: #e8ecef; border-radius: 8px; padding: 6px 14px; pointer-events: none; }
 .motor button { margin: 2px 0 6px; }
+.controles label { display: block; }
+.controles label.linha { display: flex; }
 .cilindros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0; padding: 0; list-style: none; }
 .cilindros li { border-radius: 4px; padding: 3px 0; text-align: center; font-size: 11px; background: #2b333b; }
 .cilindros b { display: block; font-size: 13px; }

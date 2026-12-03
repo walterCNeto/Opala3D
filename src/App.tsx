@@ -17,9 +17,12 @@ import { useEnquadrar } from './useEnquadrar'
 import { CAR_CENTER, LIFT_H } from './scene'
 import { useStore } from './store'
 import { AvisoDetalhes, Etapas } from './Carregamento'
+import { MarcaDoAlvo, useCameraDaBancada } from './Bancada'
+import { useMontagem } from './useMontagem'
 
 /** O painel do quiz só é baixado quando o quiz é aberto. */
 const QuizPanel = lazy(() => import('./QuizPanel').then((m) => ({ default: m.QuizPanel })))
+const MontagemPanel = lazy(() => import('./MontagemPanel').then((m) => ({ default: m.MontagemPanel })))
 
 /** Ambiente de estúdio gerado em memória: sem ele os metais PBR ficam pretos. */
 function Ambiente() {
@@ -51,6 +54,7 @@ function Rig() {
   }, [get])
 
   const cancelar = useEnquadrar(controls)
+  useCameraDaBancada(controls, cancelar)
 
   useEffect(() => {
     if (!porBaixo || !controls.current) return
@@ -95,6 +99,7 @@ function useEscMostraTudo() {
 export default function App() {
   const selecionar = useStore((s) => s.selecionar)
   const quiz = useQuiz((s) => s.fase !== 'fechado')
+  const montagem = useMontagem((s) => s.fase !== 'fechado')
   useEscMostraTudo()
   return (
     <>
@@ -103,7 +108,7 @@ export default function App() {
         dpr={[1, 1.5]}
         gl={{ localClippingEnabled: true, stencil: true }}
         // no quiz, clicar no vazio não pode apagar o contorno da peça perguntada
-        onPointerMissed={() => !quiz && selecionar(null)}
+        onPointerMissed={() => !quiz && !montagem && selecionar(null)}
       >
         <color attach="background" args={['#cfd6dc']} />
         <Ambiente />
@@ -114,6 +119,7 @@ export default function App() {
         <Etapas />
         <Workshop>
           <Faiscas />
+          <MarcaDoAlvo />
           {pecas.map((p) => (
             <Part key={p.id} p={p} />
           ))}
@@ -123,9 +129,9 @@ export default function App() {
       </Canvas>
       <Controls />
       <AvisoDetalhes />
-      {quiz ? (
+      {quiz || montagem ? (
         <Suspense fallback={null}>
-          <QuizPanel />
+          {quiz ? <QuizPanel /> : <MontagemPanel />}
         </Suspense>
       ) : (
         <PartPanel />
