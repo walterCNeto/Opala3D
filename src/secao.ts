@@ -22,7 +22,7 @@ import {
 } from 'three'
 import type { EixoCorte } from './corte'
 
-/** Sem tampa: a carroceria é uma casca aberta (scan), sem interior a preencher. */
+/** Sem tampa: as duas carrocerias são cascas abertas, sem interior a preencher. */
 export const SEM_TAMPA = new Set(['monobloco'])
 
 /**

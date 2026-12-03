@@ -11,6 +11,8 @@ import { ID_CASCA, OPACIDADE_RAIOX } from './enquadrar'
 import { useFoco } from './useFoco'
 import { usePulso } from './usePulso'
 import { existeModelo } from './modelos'
+import { comCarroceria } from './carroceria'
+import { useCarroceria, urlModelo } from './useCarroceria'
 import { precompilarTransparentes } from './precompilar'
 import { ehMovelInterna } from './motor'
 import { useMovimento, useMovimentoInstancias } from './useMotor'
@@ -22,9 +24,13 @@ const ARRASTO_MAX = 5
 
 type Proprio = { material: Material; lado: Side }
 
+/** Opacidade que o material traz do arquivo (lanternas translúcidas); raio-X e foco voltam a ela. */
+const opacidadeBase = (m: Material) => (m.userData.opacidadeBase as number | undefined) ?? 1
+
 /** Cópia exclusiva da peça (o glb compartilha materiais entre peças), guardando o lado original. */
 function clonarMaterial(origem: Material): Proprio {
   const material = origem.clone()
+  material.userData.opacidadeBase = origem.transparent ? origem.opacity : 1
   return { material, lado: material.side }
 }
 
@@ -50,9 +56,10 @@ function useAparencia(materiais: Proprio[], casca: boolean, movel = false) {
   useLayoutEffect(() => {
     for (const { material, lado } of materiais) {
       material.clippingPlanes = planos
-      material.transparent = transp
-      material.opacity = transp ? OPACIDADE_RAIOX : 1
-      material.depthWrite = !transp
+      const opacidade = transp ? OPACIDADE_RAIOX : opacidadeBase(material)
+      material.transparent = opacidade < 1
+      material.opacity = opacidade
+      material.depthWrite = opacidade === 1
       material.side = planos || casca ? DoubleSide : lado
       material.needsUpdate = true
     }
@@ -73,25 +80,25 @@ function usePrecompilar(materiais: Proprio[]) {
 
 /** Decoder Draco servido localmente (public/draco), sem depender de CDN. */
 const DRACO = `${import.meta.env.BASE_URL}draco/`
-const urlModelo = (arquivo: string) => `${import.meta.env.BASE_URL}models/${arquivo}`
 
 // um download por arquivo: o useGLTF guarda em cache e todas as peças compartilham a mesma cena
-for (const arquivo of new Set(pecas.flatMap((p) => (p.glb ? [p.glb.split('#')[0]] : [])))) {
+for (const arquivo of new Set(pecas.flatMap((p) => [p.glb, p.glb_proprio].flatMap((g) => (g ? [g.split('#')[0]] : []))))) {
   const url = urlModelo(arquivo)
   void existeModelo(url).then((existe) => existe && useGLTF.preload(url, DRACO))
 }
 
 /** true só depois de confirmado que o arquivo do glb está no servidor. */
 function useModeloDisponivel(glb: string | undefined) {
-  const [disponivel, setDisponivel] = useState(false)
+  // guarda qual glb foi confirmado: ao trocar de carroceria, o novo ainda não está
+  const [confirmado, setConfirmado] = useState<string>()
   useEffect(() => {
     let ativo = true
-    if (glb) void existeModelo(urlModelo(glb.split('#')[0])).then((existe) => ativo && setDisponivel(existe))
+    if (glb) void existeModelo(urlModelo(glb.split('#')[0])).then((existe) => ativo && existe && setConfirmado(glb))
     return () => {
       ativo = false
     }
   }, [glb])
-  return disponivel
+  return !!glb && confirmado === glb
 }
 
 function Forma({ geo }: { geo: Peca['geo'] }) {
@@ -250,7 +257,9 @@ class Fallback extends Component<{ fallback: ReactNode; children: ReactNode; id:
   }
 }
 
-export function Part({ p }: { p: Peca }) {
+export function Part({ p: peca }: { p: Peca }) {
+  const carroceria = useCarroceria().atual
+  const p = useMemo(() => comCarroceria(peca, carroceria), [peca, carroceria])
   const visivel = useStore((s) => s.visiveis[p.sistema])
   const explodir = useStore((s) => s.explodir)
   const selecionada = useStore((s) => s.selecionada === p.id)
@@ -296,7 +305,7 @@ export function Part({ p }: { p: Peca }) {
       <group ref={grupo} userData={{ pecaId: p.id }} position={desloc} onClick={clique}>
         <group ref={movimento}>
           {temGlb ? (
-            <Fallback id={p.id} fallback={reserva}>
+            <Fallback key={p.glb} id={p.id} fallback={reserva}>
               <Suspense fallback={reserva}>
                 <NodePeca p={p} selecionada={selecionada} />
               </Suspense>

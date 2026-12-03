@@ -23,6 +23,8 @@ export type PecaRaw = {
   torque_nm?: number
   manutencao?: string
   glb?: string
+  /** Malha própria (versionada) que substitui `glb` quando a carroceria escolhida é a "própria". */
+  glb_proprio?: string
   /** "node": o node do glb já traz posição, rotação e escala finais (não encaixar na bbox de geo). */
   glb_transform?: 'node'
   /** Nome da malha paramétrica quando várias peças compartilham a mesma. */

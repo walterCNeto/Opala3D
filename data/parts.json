@@ -110,6 +110,7 @@
      },
      "espelhar": false,
      "glb": "carroceria.glb#monobloco",
+     "glb_proprio": "lataria.glb#monobloco",
      "glb_transform": "node"
     },
     {

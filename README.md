@@ -1,5 +1,7 @@
 # Opala Diplomata 1989 — simulador 3D de estudo
 
+**No ar: <https://waltercneto.github.io/Opala3D/>**
+
 ## Visão geral
 
 Um Opala Diplomata 4 portas num elevador de oficina (2 colunas, carro a 1,8 m), para estudar onde
@@ -9,25 +11,47 @@ motor 250 girando por dentro e a ligação com as vistas explodidas do manual de
 - `data/parts.json`: 101 peças (123 com os espelhos `_d`), em 10 sistemas;
 - `data/catalogo_pecas.json`: listas de itens de 43 figuras do manual;
 - `pecas_cad/`: 53 malhas paramétricas em build123d;
-- `blender/`: geração do `opala.glb`, preparo da carroceria e verificação de interferências;
+- `blender/`: geração do `opala.glb` e da lataria própria, preparo da carroceria escaneada e
+  verificação de interferências;
 - `src/`: app em React, three.js e react-three-fiber.
 
 É um modelo de estudo: serve para localizar e identificar, não para tirar medida.
+
+## Site publicado e versão local
+
+| | Site (GitHub Pages) | Local |
+|---|---|---|
+| Peças, motor animado, corte, raio-X, quiz | sim | sim |
+| Lista de itens do catálogo | sim | sim |
+| Carroceria própria (`lataria.glb`) | sim | sim |
+| Carroceria escaneada (`carroceria.glb`) | não | sim, se o arquivo for gerado (é o padrão) |
+| Figuras do manual (vistas explodidas) | não | sim, se geradas |
+
+## Licenças
+
+- **Código** (app, scripts, testes): [MIT](LICENSE).
+- **Modelo 3D** gerado pelos scripts daqui, incluindo `opala.glb` e `lataria.glb`:
+  [CC BY 4.0](LICENSE-MODELO.md). As texturas embutidas no `opala.glb` são CC0, do ambientCG.
+- **O manual não é distribuído**: nem o PDF nem as figuras. O repositório tem só as listas de nomes e
+  números de itens (`data/catalogo_pecas.json`).
+- A carroceria escaneada e o modelo-fonte dela não são distribuídos nem cobertos por essas licenças.
 
 ## Como rodar
 
 ```bash
 npm i
 npm run dev      # servidor de desenvolvimento (Vite)
-npm test         # vitest: validação dos dados, do opala.glb e dos STL de pecas_cad/out
-npm run build    # checagem de tipos + build de produção
+npm test         # vitest: dados, opala.glb, lataria.glb, build público e STL de pecas_cad/out
+npm run build    # checagem de tipos + build local
+npm run build:publico   # o build do GitHub Pages
 ```
 
 ## Gerar tudo, na ordem
 
 ```powershell
 python pecas_cad/gerar_todas.py                  # STL das peças paramétricas
-blender -b -P blender/preparar_carroceria.py     # carroceria.glb (precisa do modelo-fonte, fora do git)
+blender -b -P blender/preparar_carroceria.py     # carroceria.glb (opcional: precisa do modelo-fonte, fora do git)
+blender -b -P blender/gerar_lataria.py           # lataria.glb
 blender -b -P blender/gerar_pecas.py             # opala.glb
 blender -b -P blender/verificar_interferencias.py
 npm test
@@ -127,7 +151,26 @@ os valores em `veiculo.motor` do `parts.json` são estimativas para o modelo. As
 criadas por `python tools/lote4.py` (rodar antes e depois do `gerar_todas.py`, que acerta os
 envelopes pelas malhas).
 
-## Carroceria
+## Carrocerias
+
+O seletor **Carroceria: escaneada / própria** do painel troca a malha do monobloco; raio-X, corte,
+foco e clique valem nas duas. Se o `carroceria.glb` existir, a escaneada é o padrão; sem ele, a própria.
+
+### Própria (`lataria.glb`)
+
+```powershell
+blender -b -P blender/gerar_lataria.py
+```
+
+Casca estilizada de sedã 4 portas da linha 88+, gerada só a partir das cotas de `data/parts.json`
+(comprimento, largura, altura, entre-eixos, balanços e rodas) e das curvas do próprio script; nenhuma
+malha vem de outro modelo. O corpo é um loft de seções transversais e a cabine uma gaiola de colunas,
+alisados por subdivisão com vincos; depois vêm o recorte das caixas de roda e os adornos. O node
+`monobloco` tem os filhos `lataria`, `vidros`, `cromados`, `lanternas` e `borrachas` (protetor lateral e
+juntas), com ~30 mil triângulos (o script falha acima de 40 mil). Não há interior nem caixas de roda
+internas. Renders de conferência saem em `blender/_check/lataria_*.png`. A malha é versionada.
+
+### Escaneada (`carroceria.glb`, só local)
 
 ```powershell
 blender -b -P blender/preparar_carroceria.py
@@ -153,7 +196,8 @@ largos das portas e do capô continuam visíveis. Renders de conferência saem e
 blender -b -P blender/verificar_interferencias.py
 ```
 
-Lê `data/parts.json`, `opala.glb` e `carroceria.glb` e grava `blender/_check/interferencias.csv`:
+Lê `data/parts.json`, `opala.glb` e a carroceria (a própria e, se existir, a escaneada, uma de cada
+vez; `-- --corpo=lataria` confere só uma) e grava `blender/_check/interferencias_<corpo>.csv`:
 folga de cada peça até a chapa da carroceria (o conjunto do motor exige 30 mm sob o capô),
 sobreposições de bounding box entre sistemas (`acoplada`: contato de propósito, listado no script;
 `so_caixa`: as caixas se cruzam mas as malhas não; `conflito`) e peças fora do vão do motor, do
@@ -229,15 +273,20 @@ GPU a cada quadro (`readPixels`, um limite superior mais duro), o pior caso dá 
 motor de perto com seção o percentil 90 chegou a 39,6 ms. Se precisar, o primeiro candidato é um LOD
 do radiador (60 mil triângulos) ou desligar a **Seção preenchida**.
 
-## Licença da carroceria
+## Publicação
 
-O modelo-fonte e o `carroceria.glb` ficam **fora do git** até a licença do modelo ser confirmada. Sem o
-`carroceria.glb`, o app mostra o placeholder (caixa) do monobloco e o teste dele é pulado.
+`.github/workflows/pages.yml`: a cada push em `main`, `npm ci`, `npm test`, `npm run build:publico` e
+deploy no GitHub Pages. O build público (`--mode publico` ou `PUBLICO=1`) usa a base `/Opala3D/` e, no
+fim, o plugin de `vite.publico.ts` apaga do `dist` as figuras e qualquer modelo que não seja o
+`opala.glb` ou o `lataria.glb`; `tests/publico.test.ts` faz esse build e falha se sobrar algum. No CI não
+existem os STL, o `carroceria.glb` nem as figuras, e os testes que dependem deles são pulados.
+
+O modelo-fonte e o `carroceria.glb` ficam **fora do git** por causa da licença do modelo.
 
 ## Uso
 
 - Clique numa peça: outline + painel com nome, id, sistema, campos opcionais e a figura do catálogo.
-- Painel esquerdo: sistemas visíveis, **explodir** (0–1), **raio-X** (monobloco e assoalhos), **plano de corte** transversal (x) ou longitudinal (z) (mexer no slider já liga o corte), **seção preenchida**, **elevador**, **ver por baixo**.
+- Painel esquerdo: sistemas visíveis, **carroceria**, **explodir** (0–1), **raio-X** (monobloco e assoalhos), **plano de corte** transversal (x) ou longitudinal (z) (mexer no slider já liga o corte), **seção preenchida**, **elevador**, **ver por baixo**.
 - **Elevador** desligado: ele some e o carro desce até as rodas tocarem o chão, com a câmera junto.
   Com o carro no chão, **ver por baixo** avisa e oferece religar.
 - No **ver no 3D** de um item, se o plano de corte ativo corta a peça, o plano vai para logo além dela
@@ -269,7 +318,8 @@ python tools/extrair_figuras.py   # requer pymupdf, pillow e o PDF em refs/manua
 
 Gera `public/figs/` (fora do git). O painel da peça mostra a miniatura da `ref_fig`; o clique abre o
 visualizador (roda do mouse: zoom; arraste; duplo clique: ajustar; Esc ou ×: fechar) com a lista de
-itens e busca por nome. Sem `public/figs/indice.json`, o painel avisa para rodar o script.
+itens e busca por nome. Sem `public/figs/indice.json`, o painel avisa para rodar o script; no site
+publicado, avisa que as figuras ficam só na versão local. A lista de itens aparece nos dois casos.
 
 ## Dados e convenções
 

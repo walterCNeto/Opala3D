@@ -13,14 +13,14 @@ const temCarroceria = existsSync(caminho('carroceria.glb'))
 const comGlb = pecas.filter((p) => p.glb && (temCarroceria || !p.glb.startsWith('carroceria.glb#')))
 const doNode = comGlb.filter((p) => p.glb_transform === 'node')
 
-type NoGlb = { pos: number[]; rot: number[]; escala: number[]; temMalha: boolean; copias: number[][]; materiais: string[]; min: number[]; max: number[]; tris: number }
+type NoGlb = { pos: number[]; rot: number[]; escala: number[]; temMalha: boolean; filhos: string[]; copias: number[][]; materiais: string[]; min: number[]; max: number[]; tris: number }
 const nodes = new Map<string, NoGlb>()
 
 beforeAll(async () => {
   const io = new NodeIO()
     .registerExtensions([KHRDracoMeshCompression])
     .registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() })
-  for (const arquivo of new Set(comGlb.map((p) => p.glb!.split('#')[0]))) {
+  for (const arquivo of new Set([...comGlb.map((p) => p.glb!.split('#')[0]), 'lataria.glb'])) {
     const doc = await io.readBinary(new Uint8Array(readFileSync(caminho(arquivo))))
     for (const n of doc.getRoot().listNodes()) {
       // peça com instâncias: um node sem malha e um filho por cópia
@@ -40,6 +40,7 @@ beforeAll(async () => {
         escala: n.getScale(),
         temMalha: prims.length > 0,
         materiais: prims.map(({ p }) => p.getMaterial()?.getName() ?? ''),
+        filhos: filhos.map((f) => f.getName()),
         copias: filhos.map((f) => f.getTranslation()),
         // caixa no referencial do carro (os nodes não têm escala; a carroceria também não tem rotação)
         min: t.map((v, i) => v + Math.min(...limites.map((l) => l.min[i]))),
@@ -91,6 +92,36 @@ describe('modelos glb', () => {
 
   it('opala.glb tem menos de 25 MB', () => {
     expect(statSync(caminho('opala.glb')).size).toBeLessThan(25 * 1024 * 1024)
+  })
+})
+
+describe('lataria.glb', () => {
+  const lataria = () => nodes.get('lataria.glb#monobloco')!
+
+  it('node monobloco com um filho por grupo, sem deslocamento, na posição da geo', () => {
+    const n = lataria()
+    expect(n.filhos.sort()).toEqual(['borrachas', 'cromados', 'lanternas', 'lataria', 'vidros'])
+    for (const c of n.copias) expect(c).toEqual([0, 0, 0])
+    const { pos } = pecas.find((p) => p.id === 'monobloco')!.geo
+    pos.forEach((v, i) => expect(n.pos[i]).toBeCloseTo(v / 1000, 5))
+    expect(n.materiais.sort()).toEqual(
+      ['borracha_preta', 'cromado', 'lanterna_vermelha', 'pintura_preta_metalica', 'vidro_escuro'])
+  })
+
+  it('nas cotas do veículo', () => {
+    const n = lataria()
+    expect(n.min[0]).toBeCloseTo(-2.6585, 2) // balanço traseiro
+    expect(n.max[0]).toBeCloseTo(2.1855, 2) // balanço dianteiro
+    expect(n.max[1]).toBeCloseTo(1.388, 2)
+    expect(n.max[2]).toBeCloseTo(-n.min[2], 2)
+    expect(n.max[2] - n.min[2]).toBeGreaterThan(1.766) // retrovisores para fora
+    expect(n.max[2] - n.min[2]).toBeLessThan(2.05)
+  })
+
+  it('malha leve, versionada no git', () => {
+    expect(lataria().tris).toBeGreaterThan(10_000)
+    expect(lataria().tris).toBeLessThanOrEqual(40_000)
+    expect(statSync(caminho('lataria.glb')).size).toBeLessThan(1024 * 1024)
   })
 })
 

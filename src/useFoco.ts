@@ -13,7 +13,6 @@ const semRaycast = () => {}
  * trocam os materiais.
  */
 function aplicar(grupo: Object3D | null, opacidade: number, semClique: boolean) {
-  const transparente = opacidade < 1
   grupo?.traverse((o) => {
     const malha = o as Mesh
     if (!malha.isMesh) return
@@ -21,10 +20,12 @@ function aplicar(grupo: Object3D | null, opacidade: number, semClique: boolean) 
     const materiais = [malha.material].flat().filter((m) => 'emissive' in m)
     if (!materiais.length) return
     for (const m of materiais) {
-      if (m.transparent !== transparente) m.needsUpdate = true
-      m.transparent = transparente
-      m.opacity = opacidade
-      m.depthWrite = !transparente
+      // material já translúcido no arquivo (lanternas) não fica opaco quando o foco passa
+      const alvo = Math.min(opacidade, (m.userData.opacidadeBase as number | undefined) ?? 1)
+      if (m.transparent !== alvo < 1) m.needsUpdate = true
+      m.transparent = alvo < 1
+      m.opacity = alvo
+      m.depthWrite = alvo === 1
     }
     malha.raycast = semClique ? semRaycast : Mesh.prototype.raycast
   })

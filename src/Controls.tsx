@@ -1,13 +1,16 @@
+import type { Carroceria } from './carroceria'
 import { CURSO_CORTE, type EixoCorte } from './corte'
 import { sistemas } from './data'
 import { corDe } from './scene'
 import { PainelMotor } from './PainelMotor'
 import { useStore } from './store'
 import { useQuiz } from './useQuiz'
+import { useCarroceria } from './useCarroceria'
 
 export function Controls() {
   const s = useStore()
   const quiz = useQuiz((q) => q.fase !== 'fechado')
+  const carroceria = useCarroceria()
   return (
     <aside className="painel controles">
       <h1>Opala Diplomata 1989</h1>
@@ -23,6 +26,18 @@ export function Controls() {
           {sis.nome}
         </label>
       ))}
+
+      <h3>Carroceria</h3>
+      <select
+        value={carroceria.atual ?? 'propria'}
+        aria-label="Carroceria"
+        onChange={(e) => s.setCarroceria(e.target.value as Carroceria)}
+      >
+        <option value="escaneada" disabled={!carroceria.temEscaneada}>
+          Carroceria: escaneada{carroceria.temEscaneada === false ? ' (só na versão local)' : ''}
+        </option>
+        <option value="propria">Carroceria: própria</option>
+      </select>
 
       <h3>Explodir: {s.explodir.toFixed(2)}</h3>
       <input

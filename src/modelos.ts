@@ -8,13 +8,19 @@ export function respostaEhModelo(ok: boolean, tipo: string | null): boolean {
   return ok && !tipo?.includes('text/html')
 }
 
+/** O build público não leva a carroceria escaneada nem as figuras do manual (ver vite.publico.ts). */
+export const soLocal = (url: string) => /(^|\/)(models\/carroceria\.glb$|figs\/)/.test(url)
+
 const consultas = new Map<string, Promise<boolean>>()
 
 /** Uma consulta por URL, compartilhada entre as peças. */
 export function existeModelo(url: string): Promise<boolean> {
   let c = consultas.get(url)
   if (!c) {
-    c = fetch(url, { method: 'HEAD' })
+    // no site publicado nem pergunta: o 404 só sujaria o console
+    c = __PUBLICO__ && soLocal(url)
+      ? Promise.resolve(false)
+      : fetch(url, { method: 'HEAD' })
       .then((r) => respostaEhModelo(r.ok, r.headers.get('content-type')))
       .catch(() => false)
     consultas.set(url, c)

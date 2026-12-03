@@ -1,5 +1,6 @@
 import type { Box3 } from 'three'
 import { create } from 'zustand'
+import type { Carroceria } from './carroceria'
 import { ajustarCorte, type EixoCorte } from './corte'
 import { pecas, sistemas } from './data'
 
@@ -20,6 +21,9 @@ type State = {
   secaoPreenchida: boolean
   setSecaoPreenchida: (v: boolean) => void
   porBaixo: number
+  /** null = sem escolha: a escaneada se o arquivo existir, senão a própria. */
+  carroceria: Carroceria | null
+  setCarroceria: (v: Carroceria) => void
   /** Elevador ligado: carro erguido. Desligado: no chão, sobre as rodas. */
   elevador: boolean
   setElevador: (v: boolean) => void
@@ -67,6 +71,8 @@ export const useStore = create<State>((set) => ({
   poupaMoveis: true,
   secaoPreenchida: true,
   porBaixo: 0,
+  carroceria: null,
+  setCarroceria: (carroceria) => set({ carroceria }),
   elevador: true,
   avisoChao: false,
   porBaixoPendente: false,

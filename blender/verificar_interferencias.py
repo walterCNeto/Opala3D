@@ -1,6 +1,10 @@
-"""Verifica interferências entre as peças (opala.glb) e a carroceria (carroceria.glb).
+"""Verifica interferências entre as peças (opala.glb) e a carroceria.
 
 Uso:  blender -b -P blender/verificar_interferencias.py          (Blender 5.x)
+      blender -b -P blender/verificar_interferencias.py -- --corpo=lataria
+
+Sem --corpo, confere a lataria própria (lataria.glb) e, se o arquivo existir, a carroceria
+escaneada (carroceria.glb), uma de cada vez.
 
 Para cada peça de data/parts.json:
   (a) carroceria: folga vertical dos vértices até a chapa de cima (capô/carroceria), medida por
@@ -8,7 +12,7 @@ Para cada peça de data/parts.json:
   (b) sobreposição de bounding boxes acima de 5 mm com peças de outros sistemas, classificada em
       acoplada (de propósito, ver ACOPLADAS), so_caixa (as malhas não se tocam) ou conflito;
   (c) vão: peça fora do volume previsto (vão do motor, túnel, parte de baixo do assoalho).
-Saída: blender/_check/interferencias.csv. Termina com código 1 se sobrar algum problema.
+Saída: blender/_check/interferencias_<corpo>.csv. Termina com código 1 se sobrar algum problema.
 
 Tudo no referencial do app: mm, x frente, y cima, z direita.
 """
@@ -27,7 +31,8 @@ sys.dont_write_bytecode = True
 from gerar_pecas import PARTS, RAIZ, CHAPA_E, CHAPA_X, CHAPA_Y, TRAVESSA_PERFIL, TUNEL_MEIA, TUNEL_TOPO, TUNEL_X  # noqa: E402
 
 MODELOS = RAIZ / "public" / "models"
-SAIDA = RAIZ / "blender" / "_check" / "interferencias.csv"
+SAIDA = RAIZ / "blender" / "_check"
+CORPOS = ("lataria", "carroceria")
 SOBREPOSICAO_MIN = 5.0
 FOLGA_CAPO = 30.0
 
@@ -173,7 +178,22 @@ def regras_vao(pid, y_min_carter):
     return []
 
 
-def main():
+def corpos_pedidos():
+    pedido = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--corpo=")), None)
+    if pedido:
+        if pedido not in CORPOS or not (MODELOS / f"{pedido}.glb").is_file():
+            sys.exit(f"ERRO: corpo desconhecido ou sem arquivo: {pedido}")
+        return [pedido]
+    if not (MODELOS / "lataria.glb").is_file():
+        sys.exit("ERRO: falta public/models/lataria.glb (blender -b -P blender/gerar_lataria.py)")
+    return [c for c in CORPOS if (MODELOS / f"{c}.glb").is_file()]
+
+
+def verificar(corpo_nome):
+    """Confere todas as peças contra o node "monobloco" de <corpo_nome>.glb."""
+    arquivo_corpo = f"{corpo_nome}.glb"
+    saida = SAIDA / f"interferencias_{corpo_nome}.csv"
+    print(f"===== corpo: {arquivo_corpo}")
     dados = json.loads(PARTS.read_text(encoding="utf-8-sig"))
     pecas = {}
     for s in dados["sistemas"]:
@@ -183,24 +203,28 @@ def main():
                 ids.append(p["id"][:-2] + "_d")
             for i in ids:
                 pecas[i] = dict(p, id=i, sistema=s["id"])
-    for arquivo in ("opala.glb", "carroceria.glb"):
+    solidos, corpo = {}, None
+    for arquivo in ("opala.glb", arquivo_corpo):
         if not (MODELOS / arquivo).is_file():
             sys.exit(f"ERRO: falta {MODELOS / arquivo}")
-
-    solidos = {}
-    for arquivo in ("opala.glb", "carroceria.glb"):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=str(MODELOS / arquivo))
         for ob in bpy.context.scene.objects:
-            if ob.name in pecas and (ob.type == "MESH" or "instancias" in pecas[ob.name]):
+            if ob.name == "monobloco":
+                # uma malha só (scan) ou um vazio com um filho por material (lataria)
+                malhas = [ob] if ob.type == "MESH" else [f for f in ob.children if f.type == "MESH"]
+                if not malhas:
+                    sys.exit("ERRO: o node monobloco não tem malha")
+                corpo = Solido(*malhas)
+            elif ob.name in pecas and (ob.type == "MESH" or "instancias" in pecas[ob.name]):
                 if pecas[ob.name]["glb"].startswith(arquivo + "#"):
                     solidos[ob.name] = Solido(*([ob] if ob.type == "MESH" else ob.children))
-            elif ob.name == "monobloco":  # com dois materiais o importador pode criar um vazio com filhos
-                sys.exit("ERRO: o node monobloco não é uma malha")
+    if corpo is None:
+        sys.exit(f"ERRO: sem node monobloco em {arquivo_corpo}")
+    pecas.pop("monobloco")
     faltam = sorted(set(pecas) - set(solidos))
     if faltam:
         sys.exit(f"ERRO: peças sem malha nos .glb: {faltam}")
-    corpo = solidos.pop("monobloco")
     y_min = CARTER_Y_MIN
 
     linhas = []
@@ -255,8 +279,8 @@ def main():
             ajuste = f"mover {'+' if sentido > 0 else '-'}{-f:.1f} mm em {eixo}" if fora else ""
             linha(pid, "vao", nome, f, "fora" if fora else "ok", ajuste)
 
-    SAIDA.parent.mkdir(parents=True, exist_ok=True)
-    with SAIDA.open("w", newline="", encoding="utf-8-sig") as fh:
+    SAIDA.mkdir(parents=True, exist_ok=True)
+    with saida.open("w", newline="", encoding="utf-8-sig") as fh:
         w = csv.DictWriter(fh, fieldnames=["id", "tipo", "outra", "folga_mm", "situacao", "ajuste"])
         w.writeheader()
         w.writerows(linhas)
@@ -277,8 +301,12 @@ def main():
         f, _ = folga_capo(solidos[p], corpo)
         print(f"[capo] {p}: {f:.3f} mm  y {solidos[p].mn.y:.1f}..{solidos[p].mx.y:.1f}")
     conta = {k: sum(l["situacao"] == k for l in linhas) for k in ("penetra", "conflito", "fora", "acoplada", "so_caixa")}
-    print(f"[ok] {len(linhas)} linhas em {SAIDA}: {conta}")
+    print(f"[ok] {len(linhas)} linhas em {saida}: {conta}")
     return 1 if ruins else 0
+
+
+def main():
+    return max(verificar(c) for c in corpos_pedidos())
 
 
 if __name__ == "__main__":

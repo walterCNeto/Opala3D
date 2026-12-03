@@ -4,7 +4,11 @@ import { existeModelo } from './modelos'
 /** public/figs/indice.json, gerado por tools/extrair_figuras.py (fica fora do git). */
 export type IndiceFiguras = Record<string, { arquivo: string; pdf_pag: number; titulo: string }>
 
-export const AVISO_SEM_FIGURAS = 'Figuras não geradas — rode python tools/extrair_figuras.py'
+export const avisoSemFiguras = (publico: boolean) =>
+  publico
+    ? 'As vistas explodidas do manual ficam só na versão local; a lista de itens está abaixo'
+    : 'Figuras não geradas — rode python tools/extrair_figuras.py'
+export const AVISO_SEM_FIGURAS = avisoSemFiguras(__PUBLICO__)
 
 /** URL da imagem de uma ref_fig (`arquivo` é relativo a public/); undefined se não está no índice. */
 export function urlFigura(refFig: string, indice: IndiceFiguras, base = import.meta.env.BASE_URL): string | undefined {
