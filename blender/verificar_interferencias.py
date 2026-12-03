@@ -36,7 +36,7 @@ MOTOR = {"bloco", "cabecote", "tampa_valvulas", "carter", "virabrequim", "volant
          "coletor_escape", "carburador", "filtro_ar", "distribuidor", "bomba_combustivel", "alternador",
          "motor_partida", "bomba_agua", "ventilador", "filtro_oleo", "bobina", "polia_virabrequim", "correia",
          "arvore_comando", "engrenagem_comando", "engrenagem_virabrequim", "valvulas_adm", "valvulas_esc",
-         "molas_valvulas", "balancins", "tuchos", "varetas", "velas", "cabos_vela", "mangueiras",
+         "molas_valvulas", "balancins", "tuchos", "varetas", "velas", "cabos_vela", "mangueiras", "cabo_terra",
          *(f"{p}_{i}" for p in ("pistao", "biela") for i in range(1, 7))}
 
 
@@ -48,6 +48,7 @@ CARTER_Y_MIN = TRAVESSA_PERFIL[-1][2] - 20.0
 _L = r"(_[ed])?$"
 ACOPLADAS = [
     (r"^coletor_escape$", r"^tubo_escape_diant$", "flange do escapamento no coletor"),
+    (r"^suportes_escape$", r"^assoalho$", "chapas dos suportes parafusadas no assoalho"),
     (r"^bloco$", r"^travessa_diant$", "coxins do motor assentados na travessa"),
     (r"^coletor_(admissao|escape)$", r"^(cabecote|carburador)$",
      "coletores aparafusados no cabeçote; carburador na base da admissão"),
@@ -154,15 +155,15 @@ def regras_vao(pid, y_min_carter):
     vao_motor = dict(x=(630, 2050), y=(y_min_carter - 0.5, None), z=(-700, 700))
     tunel = (-(TUNEL_MEIA - CHAPA_E), TUNEL_MEIA - CHAPA_E)
     sob_chapa = dict(y=(None, CHAPA_Y - CHAPA_E), so_x=CHAPA_X)
-    if pid in MOTOR or pid in ("radiador", "bateria"):
+    if pid in MOTOR or pid in ("radiador", "bateria", "cabo_bateria"):
         return [("vão do motor", vao_motor)]
     if pid in ("embreagem", "cambio"):
         return [("sob o túnel", dict(y=(None, TUNEL_TOPO - CHAPA_E), z=tunel, so_x=TUNEL_X))]
     if pid == "cardan":
         return [("dentro do túnel", dict(y=(270, TUNEL_TOPO - CHAPA_E), z=tunel, so_x=TUNEL_X))]
-    if pid in ("tubo_escape_diant", "silenciador", "ponteira"):
+    if pid in ("tubo_escape_diant", "silenciador", "tubo_escape_tras", "ponteira"):
         regras = [("sob o assoalho", sob_chapa)]
-        if pid != "ponteira":
+        if pid in ("tubo_escape_diant", "silenciador"):
             regras.append(("lado direito do túnel", dict(z=(0, None), so_x=(-900, 250))))
         return regras
     return []

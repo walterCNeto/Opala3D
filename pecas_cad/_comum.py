@@ -8,7 +8,8 @@ import math
 import struct
 from pathlib import Path
 
-from build123d import (Align, Box, Compound, Edge, Face, GeomType, Plane, Pos, Solid, Vector, Wire, extrude, loft)
+from build123d import (Align, Box, Compound, Edge, Face, FilletPolyline, GeomType, Plane, Pos, Solid, Vector, Wire,
+                       extrude, loft)
 
 RAIZ = Path(__file__).resolve().parent.parent
 PARTS = RAIZ / "data" / "parts.json"
@@ -74,6 +75,17 @@ def secoes(*lista):
 def varrido(pontos, r, ri=None):
     """Cabo ou mangueira: seção circular (anular com `ri`) varrida por uma curva suave."""
     curva = Edge.make_spline([Vector(*p) for p in pontos])
+    plano = Plane(origin=curva @ 0, z_dir=curva % 0)
+
+    def solido(raio):
+        return Solid.sweep(Face(Wire.make_circle(raio, plano)), curva)
+
+    return solido(r) - solido(ri) if ri else solido(r)
+
+
+def dobrado(pontos, raio_curva, r, ri=None):
+    """Tubo ou barra dobrada: trechos retos entre os pontos 3D, com curvas de raio `raio_curva`."""
+    curva = FilletPolyline(*pontos, radius=raio_curva)
     plano = Plane(origin=curva @ 0, z_dir=curva % 0)
 
     def solido(raio):

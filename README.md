@@ -1,8 +1,18 @@
 # Opala Diplomata 1989 — simulador 3D de estudo
 
-Opala num elevador de oficina (2 colunas, carro a 1,8 m), com peças geradas no Blender
-a partir de `data/parts.json` e listas de peças das vistas explodidas do manual
-(`data/catalogo_pecas.json`).
+## Visão geral
+
+Um Opala Diplomata 4 portas num elevador de oficina (2 colunas, carro a 1,8 m), para estudar onde
+fica e como se chama cada peça: clique, foco, explosão, raio-X, plano de corte com seção preenchida,
+motor 250 girando por dentro e a ligação com as vistas explodidas do manual de mecânica.
+
+- `data/parts.json`: 99 peças (120 com os espelhos `_d`), em 10 sistemas;
+- `data/catalogo_pecas.json`: listas de itens de 43 figuras do manual;
+- `pecas_cad/`: 51 malhas paramétricas em build123d;
+- `blender/`: geração do `opala.glb`, preparo da carroceria e verificação de interferências;
+- `src/`: app em React, three.js e react-three-fiber.
+
+É um modelo de estudo: serve para localizar e identificar, não para tirar medida.
 
 ## Como rodar
 
@@ -12,6 +22,20 @@ npm run dev      # servidor de desenvolvimento (Vite)
 npm test         # vitest: validação dos dados, do opala.glb e dos STL de pecas_cad/out
 npm run build    # checagem de tipos + build de produção
 ```
+
+## Gerar tudo, na ordem
+
+```powershell
+python pecas_cad/gerar_todas.py                  # STL das peças paramétricas
+blender -b -P blender/preparar_carroceria.py     # carroceria.glb (precisa do modelo-fonte, fora do git)
+blender -b -P blender/gerar_pecas.py             # opala.glb
+blender -b -P blender/verificar_interferencias.py
+npm test
+npm run build
+```
+
+Os scripts `tools/lote4.py`, `lote5.py` e `lote6.py` só são necessários quando uma peça paramétrica
+muda de tamanho: rode o do lote antes e depois do `gerar_todas.py`.
 
 ## Gerar peças no Blender
 
@@ -33,8 +57,7 @@ Requer Blender 5.x no PATH. O script lê `data/parts.json`, gera cada peça, exp
 sempre que mudar a `geo` de uma peça, e depois `npm test`.
 
 - **Formas**: há geradores para mola, amortecedor, disco, tambor, pinça, roda, cardan, bandeja e
-  braços de controle, barra estabilizadora, carcaça e tampa do eixo, semiárvore, escapamento,
-  ventilador, bomba d'água e alternador (com polia), volante do motor, direção em paralelogramo
+  braços de controle, carcaça e tampa do eixo, semiárvore, ventilador, bomba d'água e alternador (com polia), volante do motor, direção em paralelogramo
   (braços planos e tirantes com terminal esférico; as juntas saem da `geo` das peças), filtro de óleo,
   bobina e pedal, cabo e garfo da embreagem. As demais peças saem como
   o primitivo de `geo` com chanfro. O mapa sistema/peça → material está no topo do script.
@@ -76,7 +99,10 @@ quebrando pandas, numba e outros. O `gerar_todas.py` acha o venv sozinho.
 - Frente do motor e suspensões (carburador, distribuidor, cabos de vela, radiador, mangueiras,
   cilindro-mestre, servo-freio, bandejas, ponta de eixo e braços traseiros): `python tools/lote5.py`
   antes e depois do `gerar_todas.py`.
-- `"estimado": true` marca a forma sem figura numerada no manual (servo-freio); o painel da peça avisa.
+- Fechamento (tanque, bateria e cabos, barra estabilizadora dianteira, escapamento depois do coletor e
+  suportes): `python tools/lote6.py` antes e depois do `gerar_todas.py`. O traçado do escapamento está
+  em `pecas_cad/_escape.py`.
+- `"estimado": true` marca a forma sem figura numerada no manual; o painel da peça avisa.
 
 ## Motor: interior e animação
 
@@ -101,11 +127,19 @@ envelopes pelas malhas).
 blender -b -P blender/preparar_carroceria.py
 ```
 
-Converte `public/models/Opala92.glb` em `public/models/carroceria.glb` (node `monobloco`): orienta,
-escala para as dimensões do veículo (a largura de 1766 mm é a da lataria; os retrovisores ficam
-para fora), separa os vidros pela cor da textura original, **remove as rodas e o fundo fechado do
-scan** (para não duplicar as rodas do simulador nem esconder a mecânica) e reduz para ~120 mil
-triângulos. Renders de conferência saem em `blender/_check/`.
+Converte `blender/fontes/Opala92.glb` em `public/models/carroceria.glb` (node `monobloco`):
+
+1. orienta e escala para as dimensões do veículo (a largura de 1766 mm é a da lataria; os
+   retrovisores ficam para fora);
+2. separa os vidros pela cor da textura original;
+3. remove o miolo das rodas e o fundo fechado do scan, para não duplicar as rodas do simulador nem
+   esconder a mecânica, e reduz a malha;
+4. alisa a ondulação dos painéis grandes (bi-laplaciano); vincos, frestas, molduras, a divisa do
+   vidro e a faixa do friso lateral ficam parados, e o capô quase não desce, por causa da folga do motor;
+5. recorta as caixas de roda numa curva contínua e dobra a borda para dentro.
+
+O resultado tem ~118 mil triângulos. O alisamento reduz a ondulação miúda do scan; os amassados
+largos das portas e do capô continuam visíveis. Renders de conferência saem em `blender/_check/`.
 
 ## Interferências
 
@@ -131,9 +165,67 @@ Ciclo ao mexer numa `geo`: `gerar_pecas.py` → `verificar_interferencias.py` �
 - `assoalho` e `travessa_diant` têm geradores próprios: chapa em y = 300 com soleiras e túnel até o
   diferencial; travessa com o centro rebaixado para o cárter.
 
+## O que vem do manual e o que é estimado
+
+O manual dá os nomes, os itens numerados, a disposição dos conjuntos e a ficha do veículo e do motor
+(`veiculo` no `parts.json`). Ele **não dá as cotas das peças**: tamanhos e posições no modelo são
+estimativas ajustadas para as peças caberem entre si e dentro da carroceria.
+
+**Com item numerado no manual** (`itens_ref`: nome e identificação vêm da figura; o painel liga a
+peça ao item):
+
+- motor: bloco, cabeçote, tampa, cárter, virabrequim, polia, volante, pistões, bielas, comando,
+  engrenagens da distribuição, válvulas, molas, balancins, tuchos, varetas, velas, cabos de vela,
+  distribuidor, bobina, carburador, filtro de ar, filtro de óleo, bombas d'água e de combustível,
+  ventilador, correia, radiador, alternador, motor de partida e cabo terra (Fig. 324 item 24; o
+  caminho dele até a bateria é aproximado);
+- coletores de admissão e escapamento;
+- transmissão: embreagem, garfo, pedal, cabo, câmbio, alavanca e cardã;
+- direção: caixa, coluna, volante, braços e tirantes;
+- suspensões: travessa, braços, pivôs, ponta de eixo, limitador, molas e amortecedores traseiros,
+  barra lateral;
+- eixo traseiro e freios: carcaça, diferencial, tampa, semiárvores, pinça, tambor, cilindro de roda,
+  cilindro-mestre e cabo do freio de estacionamento.
+
+**Forma estimada, sem figura numerada** (`estimado: true`; o painel avisa):
+
+- tanque de combustível;
+- bateria e cabo positivo;
+- barra estabilizadora dianteira (os suportes sobem até uma longarina que não está modelada);
+- tubo dianteiro, silenciador, tubo traseiro, ponteira e suportes de borracha do escapamento (só há
+  suportes no assoalho; atrás do eixo ele não está modelado);
+- servo-freio;
+- mangueiras do radiador.
+
+**Sem ligação com item do catálogo** (forma genérica ou de scan): monobloco, assoalho, molas e
+amortecedores dianteiros, discos dianteiros e rodas.
+
+**Valores estimados do motor** (`veiculo.motor`): comprimento da biela, diagrama de válvulas, levante
+e posição do comando.
+
+## Desempenho
+
+Medido em 02/12/2026 na máquina de desenvolvimento: Intel HD Graphics 520 integrada (Direct3D 11),
+i7-6600U, Chrome headless com a GPU real, 1366 × 700, vsync desligado, carro inteiro com todos os
+sistemas (~1,10 milhão de triângulos e ~250 chamadas de desenho; com a seção preenchida, ~1,55 milhão
+e ~345). Mediana do tempo de quadro, em ms:
+
+| Vista | Sem corte | Corte sem seção | Corte com seção |
+|---|---|---|---|
+| inicial | 9,5 | 8,7 | 13,5 |
+| lado (corte z) | 11,2 | 11,3 | 18,9 |
+| por baixo | 15,0 | 12,6 | 24,5 |
+| motor de perto | 14,9 | 20,4 | 27,4 |
+| traseira | 9,1 | 8,9 | 15,3 |
+
+Todas as medianas abaixo de 33 ms, então nenhuma otimização foi aplicada. Forçando a sincronia com a
+GPU a cada quadro (`readPixels`, um limite superior mais duro), o pior caso dá 33,0 ms. A folga é pequena no pior caso: no
+motor de perto com seção o percentil 90 chegou a 39,6 ms. Se precisar, o primeiro candidato é um LOD
+do radiador (60 mil triângulos) ou desligar a **Seção preenchida**.
+
 ## Licença da carroceria
 
-Os dois arquivos ficam **fora do git** até a licença do modelo ser confirmada. Sem o
+O modelo-fonte e o `carroceria.glb` ficam **fora do git** até a licença do modelo ser confirmada. Sem o
 `carroceria.glb`, o app mostra o placeholder (caixa) do monobloco e o teste dele é pulado.
 
 ## Uso

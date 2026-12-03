@@ -162,19 +162,32 @@
      "geo": {
       "tipo": "box",
       "dim": [
-       450,
-       220,
-       900
+       536.83,
+       401.98,
+       1315.0
       ],
       "pos": [
        -2150,
        380,
        0
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        536.83,
+        401.98,
+        1315.0
+       ],
+       "centro": [
+        6.41,
+        96.99,
+        -193.5
+       ]
+      }
      },
      "espelhar": false,
      "glb": "opala.glb#tanque",
-     "glb_transform": "node"
+     "glb_transform": "node",
+     "estimado": true
     }
    ]
   },
@@ -381,23 +394,34 @@
      "id": "barra_estab_diant",
      "nome": "Barra estabilizadora diant.",
      "geo": {
-      "tipo": "cyl",
-      "r": 12,
-      "h": 1150,
+      "tipo": "box",
+      "dim": [
+       246.96,
+       106.5,
+       1181.98
+      ],
       "pos": [
        1590,
        215,
        0
       ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
+      "envelope": {
+       "dim": [
+        246.96,
+        106.5,
+        1181.98
+       ],
+       "centro": [
+        -107.48,
+        28.75,
+        0.0
+       ]
+      }
      },
      "espelhar": false,
      "glb": "opala.glb#barra_estab_diant",
-     "glb_transform": "node"
+     "glb_transform": "node",
+     "estimado": true
     }
    ]
   },
@@ -1748,18 +1772,100 @@
      "geo": {
       "tipo": "box",
       "dim": [
-       240,
-       200,
-       170
+       240.0,
+       197.0,
+       170.0
       ],
       "pos": [
        1850,
        640,
        550
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        240.0,
+        197.0,
+        170.0
+       ],
+       "centro": [
+        0.0,
+        -1.5,
+        0.0
+       ]
+      }
      },
      "espelhar": false,
      "glb": "opala.glb#bateria",
+     "glb_transform": "node",
+     "estimado": true
+    },
+    {
+     "id": "cabo_bateria",
+     "nome": "Cabo positivo da bateria",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       890.48,
+       318.51,
+       349.38
+      ],
+      "pos": [
+       1340,
+       590,
+       340
+      ],
+      "envelope": {
+       "dim": [
+        890.48,
+        318.51,
+        349.38
+       ],
+       "centro": [
+        9.24,
+        -6.33,
+        11.72
+       ]
+      }
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala.glb#cabo_bateria",
+     "glb_transform": "node"
+    },
+    {
+     "id": "cabo_terra",
+     "nome": "Cabo terra da bateria",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       674.51,
+       280.65,
+       417.69
+      ],
+      "pos": [
+       1620,
+       605,
+       320
+      ],
+      "envelope": {
+       "dim": [
+        674.51,
+        280.65,
+        417.69
+       ],
+       "centro": [
+        4.28,
+        0.33,
+        -2.16
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "324",
+     "itens_ref": [
+      "324:24"
+     ],
+     "glb": "opala.glb#cabo_terra",
      "glb_transform": "node"
     },
     {
@@ -3529,66 +3635,165 @@
      "id": "tubo_escape_diant",
      "nome": "Tubo do escapamento (dianteiro)",
      "geo": {
-      "tipo": "cyl",
-      "r": 28,
-      "h": 1400,
+      "tipo": "box",
+      "dim": [
+       1347.98,
+       406.9,
+       583.37
+      ],
       "pos": [
        300,
        245,
        280
       ],
-      "rot": [
-       0,
-       0,
-       90
-      ]
+      "envelope": {
+       "dim": [
+        1347.98,
+        406.9,
+        583.37
+       ],
+       "centro": [
+        28.99,
+        145.95,
+        -252.68
+       ]
+      }
      },
      "espelhar": false,
      "glb": "opala.glb#tubo_escape_diant",
-     "glb_transform": "node"
+     "glb_transform": "node",
+     "estimado": true
     },
     {
      "id": "silenciador",
      "nome": "Silenciador",
      "geo": {
-      "tipo": "cyl",
-      "r": 90,
-      "h": 600,
+      "tipo": "box",
+      "dim": [
+       670.0,
+       139.97,
+       246.0
+      ],
       "pos": [
        -650,
        224,
        290
       ],
-      "rot": [
-       0,
-       0,
-       90
-      ]
+      "envelope": {
+       "dim": [
+        670.0,
+        139.97,
+        246.0
+       ],
+       "centro": [
+        0.0,
+        -0.01,
+        0.0
+       ]
+      }
      },
      "espelhar": false,
      "glb": "opala.glb#silenciador",
+     "glb_transform": "node",
+     "estimado": true
+    },
+    {
+     "id": "tubo_escape_tras",
+     "nome": "Tubo do escapamento (traseiro)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       1486.01,
+       342.49,
+       373.12
+      ],
+      "pos": [
+       -1700,
+       360,
+       360
+      ],
+      "envelope": {
+       "dim": [
+        1486.01,
+        342.49,
+        373.12
+       ],
+       "centro": [
+        3.0,
+        -1.25,
+        -2.56
+       ]
+      }
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala.glb#tubo_escape_tras",
      "glb_transform": "node"
     },
     {
      "id": "ponteira",
-     "nome": "Tubo traseiro / ponteira",
+     "nome": "Ponteira",
      "geo": {
-      "tipo": "cyl",
-      "r": 25,
-      "h": 700,
-      "pos": [
-       -2200,
-       230,
-       450
+      "tipo": "box",
+      "dim": [
+       209.0,
+       80.72,
+       66.0
       ],
-      "rot": [
-       0,
-       0,
-       90
-      ]
+      "pos": [
+       -2530,
+       270,
+       518
+      ],
+      "envelope": {
+       "dim": [
+        209.0,
+        80.72,
+        66.0
+       ],
+       "centro": [
+        -6.5,
+        3.37,
+        1.0
+       ]
+      }
      },
      "espelhar": false,
      "glb": "opala.glb#ponteira",
+     "glb_transform": "node",
+     "estimado": true
+    },
+    {
+     "id": "suportes_escape",
+     "nome": "Suportes de borracha do escapamento",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       724.0,
+       102.98,
+       117.0
+      ],
+      "pos": [
+       -630,
+       260,
+       320
+      ],
+      "envelope": {
+       "dim": [
+        724.0,
+        102.98,
+        117.0
+       ],
+       "centro": [
+        0.0,
+        -13.49,
+        -1.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "estimado": true,
+     "glb": "opala.glb#suportes_escape",
      "glb_transform": "node"
     }
    ]

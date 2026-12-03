@@ -50,6 +50,16 @@ VISTAS = {
     "braco_ctrl_inf_e": {"figura": (0.35, 0.6, -1), "lado": (0, 0, -1), "baixo": (0.3, -1, -0.5)},
     "braco_ctrl_sup_e": {"figura": (0.35, 0.5, -1), "lado": (0, 0, -1), "topo": (0, 1, 0)},
     "barra_lateral": {"figura": (0.8, 0.5, -0.45), "frente": (1, 0, 0), "topo": (0, 1, 0)},
+    "tanque": {"figura": (0.6, 0.7, -1), "lado": (1, 0, 0), "topo": (0, 1, 0)},
+    "bateria": {"figura": (-0.6, 0.7, -1), "lado": (0, 0, -1), "topo": (0, 1, 0)},
+    "cabo_bateria": {"figura": (-0.3, 0.7, -1), "lado": (0, 0, -1), "topo": (0, 1, 0)},
+    "cabo_terra": {"figura": (-0.3, 0.7, -1), "lado": (0, 0, -1), "topo": (0, 1, 0)},
+    "barra_estab_diant": {"figura": (-0.7, 0.8, 0.7), "frente": (1, 0, 0), "topo": (0, 1, 0)},
+    "tubo_escape_diant": {"figura": (0.5, 0.5, 1), "lado": (0, 0, 1), "topo": (0, 1, 0)},
+    "silenciador": {"figura": (0.7, 0.5, 1), "lado": (0, 0, 1), "frente": (1, 0.15, 0)},
+    "tubo_escape_tras": {"figura": (-0.5, 0.5, 1), "lado": (0, 0, 1), "topo": (0, 1, 0)},
+    "ponteira": {"figura": (-0.7, 0.45, 1), "lado": (0, 0, 1), "topo": (0, 1, 0)},
+    "suportes_escape": {"figura": (0.5, 0.4, 1), "lado": (0, 0, 1), "frente": (1, 0, 0)},
 }
 PADRAO = {"figura": (1, 0.6, -1), "lado": (0, 0, -1), "topo": (0, 1, 0)}
 

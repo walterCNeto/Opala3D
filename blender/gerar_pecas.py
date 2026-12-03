@@ -115,6 +115,11 @@ MATERIAL_PECA = {
     "velas": "aluminio",
     "motor_partida": "aco_pintado_preto",
     "bateria": "borracha",
+    "cabo_bateria": "borracha",
+    "cabo_terra": "borracha",
+    "ponteira": "cromado",
+    "suportes_escape": "borracha",
+    "barra_estab_diant": "aco_pintado_preto",
     "alavanca_cambio": "cromado",
     "cardan": "aco_pintado_preto",
     "coletor_admissao": "aluminio",
@@ -523,17 +528,6 @@ def braco_controle(m, geo, mat, ctx):
     viga_u(m, (-xb + rb, 0, 0), (xb - rb, 0, 0), dz * 0.85, dy * 0.82, mat)
 
 
-def barra_estabilizadora(m, geo, mat, ctx):
-    r, h = geo["r"], geo["h"]
-    m_ = h / 2
-    pts = arredondar([(-185, -m_ + r, 0), (-120, -m_ + 25, 0), (0, -m_ + 120, 0),
-                      (0, m_ - 120, 0), (-120, m_ - 25, 0), (-185, m_ - r, 0)], 75)
-    m.tubo(pts, r, mat, seg=12)
-    for s in (-1, 1):
-        m.anel(5, r * 1.8, -r * 0.7, r * 0.7, mat, "z", (-190, s * (m_ - r), 0), 18)
-        m.anel(r, r * 2.1, -20, 20, "borracha", "y", (0, s * h * 0.27, 0), 18)
-
-
 def carcaca_eixo(m, geo, mat, ctx):
     """Tubos + bojo central (boca da frente aberta para ver o diferencial) + flange da tampa atrás."""
     r, h = geo["r"], geo["h"]
@@ -580,57 +574,6 @@ def semi_arvore(m, geo, mat, ctx):
 def local_de(ctx, geo, p_app):
     """Ponto no referencial do carro (mm) → referencial local da peça."""
     return rot_app(geo).transposed() @ (Vector(p_app) - Vector(geo["pos"]))
-
-
-def extremos_silenciador(ctx):
-    g = ctx["pecas"]["silenciador"]["geo"]
-    x, y, z = g["pos"]
-    return V(x + g["h"] / 2, y, z), V(x - g["h"] / 2, y, z)
-
-
-def tubo_escape_dianteiro(m, geo, mat, ctx):
-    """Sai por baixo do coletor (lado esquerdo), passa atrás do motor, cruza sob a chapa à frente do
-    cabo do freio e segue pelo lado direito do túnel (y e z de geo.pos) até o silenciador."""
-    r = geo["r"]
-    _, y, z = geo["pos"]
-    col = ctx["pecas"]["coletor_escape"]["geo"]
-    base = col["pos"][1] - col["dim"][1] / 2
-    zc = col["pos"][2]
-    ent, _ = extremos_silenciador(ctx)
-    pts = [(960, base, zc - 20), (960, base - 45, zc - 20), (954, base - 115, zc - 68), (890, 275, -235), (780, y, -235),
-           (590, y, -235), (330, y, z), (-120, y, z), (ent.x + 150, ent.y, ent.z), (ent.x - 25, ent.y, ent.z)]
-    curva = arredondar([local_de(ctx, geo, p) for p in pts], 110)
-    m.tubo(curva, r, mat, seg=14)
-    m.tubo([curva[0], curva[0] + (curva[1] - curva[0]).normalized() * 16], r * 1.7, "ferro_fundido", seg=20)
-
-
-def silenciador(m, geo, mat, ctx):
-    r, h = geo["r"], geo["h"]  # eixo y local; x local = altura, z local = largura
-    est = [(-h / 2, 0.38), (-h / 2 + 18, 0.78), (-h / 2 + 50, 1.0), (h / 2 - 50, 1.0),
-           (h / 2 - 18, 0.78), (h / 2, 0.38)]
-    ra, rb = r * 0.75, r * 1.3
-    aneis = [[V(ra * s * math.cos(2 * math.pi * i / 36), y, -rb * s * math.sin(2 * math.pi * i / 36))
-              for i in range(36)] for y, s in est]
-    m.grade(aneis, mat, tampas=True)
-    for y in (-h / 2 + 60, h / 2 - 60):  # frisos
-        m.tubo([V(ra * math.cos(2 * math.pi * i / 36), y, rb * math.sin(2 * math.pi * i / 36)) for i in range(36)],
-               4, mat, seg=6, fechado=True)
-    for s in (-1, 1):
-        m.tubo([(0, s * (h / 2 - 12), 0), (0, s * (h / 2 + 35), 0)], 33, mat, seg=18)
-
-
-def ponteira(m, geo, mat, ctx):
-    r, h = geo["r"], geo["h"]
-    x, y, z = geo["pos"]
-    _, sai = extremos_silenciador(ctx)
-    fim = x - h / 2
-    alto = 505  # passa por cima do eixo traseiro, por dentro do braço superior (entre ele e o diferencial)
-    pts = [(sai.x + 25, sai.y, sai.z), (sai.x - 45, sai.y, sai.z - 10), (-1075, 390, 240),
-           (-1180, alto, 195), (-1480, alto, 205), (-1720, y, z), (fim, y, z)]
-    curva = arredondar([local_de(ctx, geo, p) for p in pts], 80)
-    m.tubo(curva, r, mat, seg=14)
-    d = (curva[-1] - curva[-2]).normalized()
-    m.tubo([curva[-1] - d * 110, curva[-1] + d * 6], r * 1.22, "cromado", seg=20)
 
 
 def ventilador(m, geo, mat, ctx):
@@ -1093,13 +1036,9 @@ GERADORES = [
     (r"^cardan$", cardan),
     (r"^bandeja_", bandeja),
     (r"^braco_ctrl_", braco_controle),
-    (r"^barra_estab_", barra_estabilizadora),
     (r"^carcaca_eixo$", carcaca_eixo),
     (r"^tampa_diferencial$", tampa),
     (r"^semi_arvore_", semi_arvore),
-    (r"^tubo_escape_diant$", tubo_escape_dianteiro),
-    (r"^silenciador$", silenciador),
-    (r"^ponteira$", ponteira),
     (r"^ventilador$", ventilador),
     (r"^bomba_agua$", bomba_agua),  # corpo + polia
     (r"^alternador$", alternador),  # corpo + polia

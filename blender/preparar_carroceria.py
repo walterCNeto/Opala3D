@@ -6,6 +6,7 @@ Uso:  blender -b -P blender/preparar_carroceria.py                  (Blender 5.x
 Passos: importar, orientar (comprimento em X, frente em +X), centrar e escalar para as dimensões
 de data/parts.json, separar os vidros pela cor da textura original, remover as rodas e o fundo
 fechado do scan (o simulador tem rodas e mecânica próprias), reduzir para ~120 mil triângulos,
+suavizar a ondulação dos painéis grandes, recortar as caixas de roda numa curva contínua com aba,
 aplicar os materiais e exportar o node "monobloco". Renders de conferência em blender/_check/.
 """
 import json
@@ -17,21 +18,41 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.kdtree import KDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 from gerar_pecas import PARTS, RAIZ, TILE_MM, criar_material  # noqa: E402
 
-FONTE = RAIZ / "public" / "models" / "Opala92.glb"
+FONTE = RAIZ / "blender" / "fontes" / "Opala92.glb"  # fora de public/: não vai para o build
 SAIDA = RAIZ / "public" / "models" / "carroceria.glb"
 CHECK = RAIZ / "blender" / "_check"
 TRIANGULOS = 120_000
 
-# rodas fundidas no scan (m, já escalado)
-RODA_RAIO_X = 0.350
-RODA_CENTRO_Z = 0.305
-RODA_RAIO_Z = 0.340
-RODA_Y_MIN = 0.48
+# caixas de roda (m, já escalado): contorno do arco = semielipse em cima, lados verticais embaixo,
+# esticada entre o centro da roda do scan e o da ficha (uma curva só, sem o bico das duas elipses)
+ARCO_RAIO_X = 0.365
+ARCO_CENTRO_Z = 0.305
+ARCO_RAIO_Z = 0.345
+ARCO_Y_MIN = 0.45  # por dentro disto não há chapa de arco
+ARCO_Y_PELE = 0.795  # na faixa em volta do arco, o que fica por dentro disto é resto do paralama do scan
+ARCO_FAIXA = 1.2
+ARCO_ABA = 0.022  # dobra da borda para dentro
+# antes da redução sai só o miolo (com folga): a borda final é cortada depois, na malha já reduzida
+ARCO_FOLGA_MIOLO = 0.04
+
+# suavização dos painéis (m)
+VINCO_GRAUS = 28.0  # diedro acima disto pode ser vinco, friso ou fresta
+VINCO_COMPRIMENTO = 0.18  # só conta se as arestas vivas encadeadas se estendem por mais que isto (m)
+VINCO_FOLGA = (0.006, 0.032)  # peso 0 → 1 conforme se afasta do vinco
+# faixa do friso lateral (relevo baixo demais para o critério do diedro): (altura, meia largura mínima)
+FRISO_Z = (0.485, 0.605)
+FRISO_Y = 0.80
+ALISAR_FORCA = 150.0  # peso da curvatura contra a fidelidade ao scan (bi-laplaciano)
+ALISAR_PASSOS = 400  # gradiente conjugado
+ALISAR_LIMITE = 0.010  # deslocamento máximo
+ALISAR_LIMITE_CAPO = 0.002  # quanto o capô pode descer: o motor passa 30 mm abaixo dele
+
 # fundo fechado do scan: tudo abaixo de FUNDO_Z, por dentro das soleiras e entre os para-choques
 FUNDO_Z = 0.50
 FUNDO_Y = 0.74
@@ -214,33 +235,40 @@ def marcar_vidros(ob):
     return area > 0.5
 
 
-def limpar(ob, frente, tras, entre_eixos):
-    """Remove rodas, fundo fechado e fragmentos soltos."""
+def centros_dos_arcos(me, entre_eixos):
+    """[(xa, xb)] por eixo: do centro da roda do scan (pelo contato com o chão) ao centro da ficha,
+    onde ficam as rodas do simulador."""
+    co = coords(me)
+    chao = co[co[:, 2] < 0.015]
+    arcos = []
+    for nome, lado in (("dianteira", 1), ("traseira", -1)):
+        xs = chao[chao[:, 0] * lado > 0, 0]
+        if not len(xs):
+            sys.exit(f"ERRO: não achei o pneu da roda {nome} no chão")
+        scan = (xs.min() + xs.max()) / 2
+        print(f"[rodas] {nome} do scan em x = {scan:+.3f} m")
+        arcos.append(tuple(sorted((float(scan), lado * entre_eixos / 2))))
+    return arcos
+
+
+def dentro_do_arco(c, arcos):
+    """Raio normalizado do ponto em relação ao contorno do arco mais próximo (< 1 = dentro)."""
+    dz = max(0.0, c[2] - ARCO_CENTRO_Z) / ARCO_RAIO_Z
+    return min(math.hypot(max(0.0, xa - c[0], c[0] - xb) / ARCO_RAIO_X, dz) for xa, xb in arcos)
+
+
+def limpar(ob, frente, tras, arcos):
+    """Remove o miolo das rodas, o fundo fechado e fragmentos soltos."""
     me = ob.data
     bm = bmesh.new()
     bm.from_mesh(me)
-
-    # centros das rodas do scan (não coincidem ao milímetro com a ficha), pelo contato com o chão
-    chao = [v.co for v in bm.verts if v.co.z < 0.015]
-    centros = []
-    for nome, lado in (("dianteira", 1), ("traseira", -1)):
-        xs = [c.x for c in chao if c.x * lado > 0]
-        if not xs:
-            sys.exit(f"ERRO: não achei o pneu da roda {nome} no chão")
-        centros.append((min(xs) + max(xs)) / 2)
-        print(f"[rodas] {nome} do scan em x = {centros[-1]:+.3f} m")
-
-    # os arcos são abertos nos centros do scan e também nos da ficha, onde ficam as rodas do simulador
-    centros_arco = centros + [entre_eixos / 2, -entre_eixos / 2]
+    centros = [(xa + xb) / 2 for xa, xb in arcos]
 
     def roda(c):
-        if abs(c.y) < RODA_Y_MIN:
-            return False
-        return any(((c.x - x) / RODA_RAIO_X) ** 2 + ((c.z - RODA_CENTRO_Z) / RODA_RAIO_Z) ** 2 < 1
-                   for x in centros_arco)
+        return abs(c.y) > ARCO_Y_MIN and dentro_do_arco(c, arcos) < 1 - ARCO_FOLGA_MIOLO / ARCO_RAIO_Z
 
     def fundo(c):
-        if any(abs(c.x - x) < 0.42 and abs(c.y) < 0.60 and c.z < 0.69 for x in centros_arco):
+        if any(abs(c.x - x) < 0.42 and abs(c.y) < 0.60 and c.z < 0.69 for x in centros):
             return True  # miolo das caixas de roda
         return c.z < FUNDO_Z and abs(c.y) < FUNDO_Y and tras + FUNDO_FOLGA_TRAS < c.x < frente - FUNDO_FOLGA_FRENTE
 
@@ -291,6 +319,211 @@ def reduzir(ob):
     ob.data.validate()
     ob.data.calc_loop_triangles()
     print(f"[decimate] {antes} → {len(ob.data.loop_triangles)} triângulos")
+
+
+def suavizar(ob):
+    """Tira a ondulação do scan só nos painéis grandes. Arestas com diedro de vinco (frisos, frestas,
+    molduras), troca de material e bordas abertas ficam paradas e separam os painéis; nos vértices
+    livres minimiza |x − x0|² + força·|L x|² (L = laplaciano), o que apaga as ondas curtas sem
+    achatar a curvatura larga."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.verts.ensure_lookup_table()
+    bm.verts.index_update()
+    bm.normal_update()
+    n = len(bm.verts)
+    fixo = np.zeros(n, dtype=bool)
+    barreira = set()
+    limite = math.radians(VINCO_GRAUS)
+    vivas = set()
+    for e in bm.edges:
+        if len(e.link_faces) != 2 or e.link_faces[0].material_index != e.link_faces[1].material_index:
+            barreira.add(e)
+        elif e.calc_face_angle(0.0) > limite:
+            vivas.add(e)
+    # aresta viva solta é amassado do scan; vinco e friso formam correntes compridas
+    resto = set(vivas)
+    while resto:
+        cadeia, pilha = [], [resto.pop()]
+        while pilha:
+            e = pilha.pop()
+            cadeia.append(e)
+            for v in e.verts:
+                for o in v.link_edges:
+                    if o in resto:
+                        resto.remove(o)
+                        pilha.append(o)
+        pts = np.array([v.co for e in cadeia for v in e.verts])
+        if np.linalg.norm(np.ptp(pts, axis=0)) > VINCO_COMPRIMENTO:
+            barreira.update(cadeia)
+    for e in barreira:
+        for v in e.verts:
+            fixo[v.index] = True
+    for v in bm.verts:
+        if abs(v.co.y) > FRISO_Y and FRISO_Z[0] < v.co.z < FRISO_Z[1]:
+            fixo[v.index] = True
+
+    def aspereza():
+        """Diedro médio (graus) nas arestas fora dos vincos."""
+        bm.normal_update()
+        a = [e.calc_face_angle(0.0) for e in bm.edges if e not in barreira and len(e.link_faces) == 2]
+        return math.degrees(sum(a) / len(a))
+
+    antes = aspereza()
+    # painéis: componentes dos vértices livres
+    painel = np.full(n, -1)
+    area = []
+    for v in bm.verts:
+        if fixo[v.index] or painel[v.index] >= 0:
+            continue
+        k, pilha = len(area), [v]
+        painel[v.index], soma = k, 0.0
+        while pilha:
+            w = pilha.pop()
+            soma += sum(f.calc_area() / 3 for f in w.link_faces)
+            for e in w.link_edges:
+                o = e.other_vert(w)
+                if not fixo[o.index] and painel[o.index] < 0:
+                    painel[o.index] = k
+                    pilha.append(o)
+        area.append(soma)
+    grandes = {k for k, a in enumerate(area) if a > 0.04}
+    parados = np.flatnonzero(fixo)
+    arvore_fixos = KDTree(len(parados))
+    for i in parados:
+        arvore_fixos.insert(bm.verts[i].co, int(i))
+    arvore_fixos.balance()
+    d0, d1 = VINCO_FOLGA
+    peso = np.zeros(n)
+    for v in bm.verts:
+        if painel[v.index] in grandes:
+            t = min(1.0, max(0.0, (arvore_fixos.find(v.co)[2] - d0) / (d1 - d0)))
+            peso[v.index] = t * t * (3 - 2 * t)
+    original = np.array([v.co for v in bm.verts])
+    normais = np.array([v.normal for v in bm.verts])
+    arestas = np.array([[v.index for v in e.verts] for e in bm.edges])
+    de = np.concatenate([arestas[:, 0], arestas[:, 1]])
+    para = np.concatenate([arestas[:, 1], arestas[:, 0]])
+    grau = np.maximum(np.bincount(de, minlength=n), 1)
+    livre = peso > 0
+
+    def lap(x):
+        media = np.stack([np.bincount(de, x[para, k], n) for k in range(3)], axis=1) / grau[:, None]
+        return (x - media) * livre[:, None]
+
+    def lap_t(r):
+        r = r * livre[:, None]
+        soma = np.stack([np.bincount(para, (r[:, k] / grau)[de], n) for k in range(3)], axis=1)
+        return r - soma
+
+    def matriz(d):
+        return (d + ALISAR_FORCA * lap_t(lap(d))) * livre[:, None]
+
+    # incógnita: o deslocamento (zero nos vértices parados)
+    d = np.zeros_like(original)
+    r = -ALISAR_FORCA * lap_t(lap(original)) * livre[:, None]
+    q = r.copy()
+    rr = (r * r).sum()
+    for _ in range(ALISAR_PASSOS):
+        aq = matriz(q)
+        passo = rr / max((q * aq).sum(), 1e-30)
+        d += passo * q
+        r -= passo * aq
+        novo = (r * r).sum()
+        q = r + novo / max(rr, 1e-30) * q
+        rr = novo
+    norma = np.linalg.norm(d, axis=1)
+    d *= (np.minimum(norma, ALISAR_LIMITE) / np.maximum(norma, 1e-12) * peso)[:, None]
+    capo = (original[:, 0] > 0.6) & (original[:, 2] > 0.75) & (normais[:, 2] > 0.5)
+    d[capo, 2] = np.maximum(d[capo, 2], -ALISAR_LIMITE_CAPO)
+    pos = original + d
+    ativos = np.flatnonzero(livre)
+    for v in bm.verts:
+        v.co = pos[v.index]
+    d = np.linalg.norm(pos - original, axis=1)[ativos]
+    print(f"[suavizar] {len(grandes)} painéis, {len(ativos)} de {n} vértices; deslocamento médio "
+          f"{d.mean() * 1000:.2f} mm, máximo {d.max() * 1000:.2f} mm; diedro médio fora dos vincos "
+          f"{antes:.2f}° → {aspereza():.2f}°")
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def recortar_arcos(ob, arcos):
+    """Corta a malha exatamente na curva do arco (as arestas que a cruzam são divididas nela), tira o
+    resto do paralama do scan por dentro da pele e dobra a borda para dentro."""
+
+    def campo(c):
+        """Negativo = removido."""
+        d = (dentro_do_arco(c, arcos) - 1) * ARCO_RAIO_Z
+        resto = max(d - (ARCO_FAIXA - 1) * ARCO_RAIO_Z, abs(c[1]) - ARCO_Y_PELE)
+        return max(min(d, resto), ARCO_Y_MIN - abs(c[1]))
+
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    novos = []
+    for e in list(bm.edges):
+        a, b = e.verts
+        fa, fb = campo(a.co), campo(b.co)
+        if min(fa, fb) > -1e-4 or max(fa, fb) < 1e-4:
+            continue
+        lo, hi = 0.0, 1.0
+        for _ in range(30):
+            t = (lo + hi) / 2
+            if (campo(a.co.lerp(b.co, t)) < 0) == (fa < 0):
+                lo = t
+            else:
+                hi = t
+        novos.append(bmesh.utils.edge_split(e, a, min(0.999, max(0.001, lo)))[1])
+    bmesh.ops.connect_verts(bm, verts=novos)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    fora = [f for f in bm.faces if campo(f.calc_center_median()) < 0]
+    bmesh.ops.delete(bm, geom=fora, context="FACES")
+
+    # lascas soltas que o corte deixou
+    bm.faces.index_update()
+    visto, soltas = set(), []
+    for f in bm.faces:
+        if f.index in visto:
+            continue
+        ilha, pilha = [], [f]
+        visto.add(f.index)
+        while pilha:
+            g = pilha.pop()
+            ilha.append(g)
+            for e in g.edges:
+                for k in e.link_faces:
+                    if k.index not in visto:
+                        visto.add(k.index)
+                        pilha.append(k)
+        if len(ilha) < 60 and dentro_do_arco(ilha[0].calc_center_median(), arcos) < 1.4:
+            soltas += ilha
+    bmesh.ops.delete(bm, geom=soltas, context="FACES")
+
+    def no_arco(v):
+        return abs(v.co.y) > ARCO_Y_PELE - 0.02 and abs(dentro_do_arco(v.co, arcos) - 1) * ARCO_RAIO_Z < 0.0015
+
+    borda = [e for e in bm.edges if e.is_boundary and all(no_arco(v) for v in e.verts)]
+    vizinhos = {}
+    for e in borda:
+        a, b = e.verts
+        vizinhos.setdefault(a, []).append(b)
+        vizinhos.setdefault(b, []).append(a)
+    for _ in range(12):  # a profundidade da borda segue a pele, sem os dentes do scan
+        y = {v: (v.co.y + sum(o.co.y for o in vz) / len(vz)) / 2 for v, vz in vizinhos.items() if len(vz) == 2}
+        for v, valor in y.items():
+            v.co.y = valor
+    aba = bmesh.ops.extrude_edge_only(bm, edges=borda)["geom"]
+    for v in (g for g in aba if isinstance(g, bmesh.types.BMVert)):
+        v.co.y -= math.copysign(ARCO_ABA, v.co.y)
+    faces = [g for g in aba if isinstance(g, bmesh.types.BMFace)]
+    bmesh.ops.triangulate(bm, faces=faces)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    print(f"[arcos] {len(novos)} arestas divididas, {len(fora)} faces removidas, {len(soltas)} em lascas, "
+          f"aba em {len(borda)} arestas")
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.calc_loop_triangles()
+    print(f"[ok] {len(ob.data.loop_triangles)} triângulos na carroceria")
 
 
 def vidro_escuro():
@@ -344,8 +577,11 @@ def main():
     frente, tras = escalar(ob, veiculo)
     soldar(ob)
     tem_vidro = marcar_vidros(ob)
-    limpar(ob, frente, tras, veiculo["entre_eixos_mm"] / 1000)
+    arcos = centros_dos_arcos(ob.data, veiculo["entre_eixos_mm"] / 1000)
+    limpar(ob, frente, tras, arcos)
     reduzir(ob)
+    suavizar(ob)
+    recortar_arcos(ob, arcos)
     vestir(ob, tem_vidro)
 
     # origem do node em geo.pos: blender = (x, -z, y) / 1000
