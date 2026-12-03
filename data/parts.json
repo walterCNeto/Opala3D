@@ -3260,12 +3260,9 @@
      },
      "espelhar": false,
      "ref_fig": "335",
-     "itens_ref": [
-      "323:8",
-      "323:12"
-     ],
      "glb": "opala.glb#mangueiras",
-     "glb_transform": "node"
+     "glb_transform": "node",
+     "estimado": true
     }
    ]
   },
