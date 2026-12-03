@@ -56,6 +56,13 @@ def levante_valvula(alfa, tipo):
     x = ((alfa - (abre + fecha) / 2 + 360) % 720 - 360) / ((fecha - abre) / 2)
     return LEVANTE * math.cos(math.pi * x / 2) ** 2 if abs(x) < 1 else 0.0
 
+# ---------------------------------------------------------------- carburador sobre o coletor de admissão
+CARB_Z = -222.0  # z (no carro) do eixo da passagem
+PRISIONEIRO = 48.0  # os dois prisioneiros da flange, em x, de cada lado da passagem
+
+# ---------------------------------------------------------------- distribuidor
+DISTRIB_ASSENTO = 80.0  # a torre do bloco termina esta altura abaixo de geo.pos do distribuidor
+
 # ---------------------------------------------------------------- correia
 PLANO_CORREIA = 1562.0  # x (no carro) do plano médio das três polias
 CANAL_LARGURA, CANAL_FUNDO = 20.0, 11.0

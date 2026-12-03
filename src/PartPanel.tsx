@@ -37,6 +37,7 @@ export function PartPanel() {
         <span className="chip" style={{ background: corDe(p.sistema) }} />
         {p.sistemaNome}
       </div>
+      {p.estimado && <p className="aviso">Forma estimada: o manual não tem figura numerada desta peça.</p>}
       <AvisoCorte />
       <BotaoFoco />
       {campos.map(([k, v]) =>

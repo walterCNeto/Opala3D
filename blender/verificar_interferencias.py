@@ -36,7 +36,7 @@ MOTOR = {"bloco", "cabecote", "tampa_valvulas", "carter", "virabrequim", "volant
          "coletor_escape", "carburador", "filtro_ar", "distribuidor", "bomba_combustivel", "alternador",
          "motor_partida", "bomba_agua", "ventilador", "filtro_oleo", "bobina", "polia_virabrequim", "correia",
          "arvore_comando", "engrenagem_comando", "engrenagem_virabrequim", "valvulas_adm", "valvulas_esc",
-         "molas_valvulas", "balancins", "tuchos", "varetas", "velas",
+         "molas_valvulas", "balancins", "tuchos", "varetas", "velas", "cabos_vela", "mangueiras",
          *(f"{p}_{i}" for p in ("pistao", "biela") for i in range(1, 7))}
 
 

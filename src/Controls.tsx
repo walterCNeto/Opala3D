@@ -56,6 +56,10 @@ export function Controls() {
         <option value="z">Corte longitudinal (z)</option>
       </select>
       <label className="linha">
+        <input type="checkbox" checked={s.secaoPreenchida} onChange={(e) => s.setSecaoPreenchida(e.target.checked)} />
+        Seção preenchida
+      </label>
+      <label className="linha">
         <input type="checkbox" checked={s.poupaMoveis} onChange={(e) => s.setPoupaMoveis(e.target.checked)} />
         Corte poupa as peças móveis do motor
       </label>

@@ -10,6 +10,7 @@ import { Part } from './Part'
 import { PartPanel } from './PartPanel'
 import { Controls } from './Controls'
 import { Faiscas, Relogio } from './Faiscas'
+import { Secoes } from './Secoes'
 import { useEnquadrar } from './useEnquadrar'
 import { CAR_CENTER, LIFT_H } from './scene'
 import { useStore } from './store'
@@ -90,7 +91,7 @@ export default function App() {
       <Canvas
         camera={{ position: [5.5, 3.6, 5.5], fov: 45, near: 0.05, far: 100 }}
         dpr={[1, 1.5]}
-        gl={{ localClippingEnabled: true }}
+        gl={{ localClippingEnabled: true, stencil: true }}
         onPointerMissed={() => selecionar(null)}
       >
         <color attach="background" args={['#cfd6dc']} />
@@ -105,6 +106,7 @@ export default function App() {
             <Part key={p.id} p={p} />
           ))}
         </Workshop>
+        <Secoes />
         <Rig />
       </Canvas>
       <Controls />

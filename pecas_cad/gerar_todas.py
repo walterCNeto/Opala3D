@@ -40,7 +40,8 @@ def main():
     for script in sorted(AQUI.glob("*.py")):
         if script.name.startswith("_") or script.name == Path(__file__).name:
             continue
-        r = comum.principal(script.stem, importlib.import_module(script.stem).construir)
+        modulo = importlib.import_module(script.stem)
+        r = comum.principal(script.stem, modulo.construir, getattr(modulo, "VARIOS_SOLIDOS", False))
         manifesto[r.pop("id")] = r
     (comum.SAIDA / "manifesto.json").write_text(json.dumps(manifesto, indent=1), encoding="utf-8")
     print(f"[ok] {len(manifesto)} peças em {comum.SAIDA}")

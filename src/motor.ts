@@ -47,6 +47,14 @@ export const tempoCilindro = (angulo: number, cil: number): Tempo =>
 export const DURACAO_FAISCA = 40
 export const faiscando = (angulo: number, cil: number) => faseCilindro(angulo, cil) < DURACAO_FAISCA
 
+/** Acende no 3D os clarões (um por vela) dos mesmos cilindros que o painel marca, girando ou parado. */
+export function acenderClaroes(claroes: ({ visible: boolean } | null)[], velas: { cil: number }[], angulo: number) {
+  velas.forEach((v, k) => {
+    const c = claroes[k]
+    if (c) c.visible = faiscando(angulo, v.cil)
+  })
+}
+
 /** Altura (mm) do pino do pistão acima do eixo do virabrequim: biela-manivela exata. */
 export function alturaPino(alfa: number): number {
   const a = alfa * RAD

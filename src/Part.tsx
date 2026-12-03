@@ -25,6 +25,20 @@ function clonarMaterial(origem: Material): Proprio {
   return { material, lado: material.side }
 }
 
+/**
+ * Um conjunto de clones por node do glb e peça, guardado enquanto o glb viver e nunca descartado:
+ * descartar um material logo depois da pré-compilação (a montagem dupla do StrictMode faz isso)
+ * apaga um programa ainda linkando, e o navegador reclama no console (glGetProgramiv). Guardados,
+ * religar um sistema também não recompila nada.
+ */
+const clones = new WeakMap<Object3D, Map<string, unknown>>()
+function clonesDe<T>(node: Object3D, id: string, criar: () => T): T {
+  let porPeca = clones.get(node)
+  if (!porPeca) clones.set(node, (porPeca = new Map()))
+  if (!porPeca.has(id)) porPeca.set(id, criar())
+  return porPeca.get(id) as T
+}
+
 /** Aplica corte e raio-X aos materiais próprios de uma peça; no corte, os dois lados mostram o interior. */
 function useAparencia(materiais: Proprio[], casca: boolean, movel = false) {
   const planos = useClipping(movel)
@@ -40,7 +54,6 @@ function useAparencia(materiais: Proprio[], casca: boolean, movel = false) {
       material.needsUpdate = true
     }
   }, [materiais, planos, transp, casca])
-  useEffect(() => () => materiais.forEach((m) => m.material.dispose()), [materiais])
   return { planos, transp }
 }
 
@@ -131,30 +144,32 @@ function GlbPeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
   const { obj, escala, offset, materiais } = useMemo(() => {
     const alvo = node ? scene.getObjectByName(node) : scene
     if (!alvo) throw new Error(`node ${node} não encontrado em ${arquivo}`)
-    const o = alvo.clone(true)
-    o.position.set(0, 0, 0)
-    o.rotation.set(0, 0, 0)
-    o.scale.set(1, 1, 1)
-    o.updateMatrixWorld(true)
-    const box = new Box3().setFromObject(o)
-    const size = box.getSize(new Vector3())
-    const centro = box.getCenter(new Vector3())
-    const alvoTam = tamanhoGeo(p.geo)
-    const esc = new Vector3(
-      size.x > 1e-9 ? alvoTam[0] / size.x : 1,
-      size.y > 1e-9 ? alvoTam[1] / size.y : 1,
-      size.z > 1e-9 ? alvoTam[2] / size.z : 1,
-    )
-    const materiais: Proprio[] = []
-    o.traverse((c) => {
-      const m = c as Mesh
-      if (!m.isMesh) return
-      const proprios = [m.material].flat().map(clonarMaterial)
-      materiais.push(...proprios)
-      m.material = Array.isArray(m.material) ? proprios.map((x) => x.material) : proprios[0].material
+    return clonesDe(alvo, p.id, () => {
+      const o = alvo.clone(true)
+      o.position.set(0, 0, 0)
+      o.rotation.set(0, 0, 0)
+      o.scale.set(1, 1, 1)
+      o.updateMatrixWorld(true)
+      const box = new Box3().setFromObject(o)
+      const size = box.getSize(new Vector3())
+      const centro = box.getCenter(new Vector3())
+      const alvoTam = tamanhoGeo(p.geo)
+      const esc = new Vector3(
+        size.x > 1e-9 ? alvoTam[0] / size.x : 1,
+        size.y > 1e-9 ? alvoTam[1] / size.y : 1,
+        size.z > 1e-9 ? alvoTam[2] / size.z : 1,
+      )
+      const materiais: Proprio[] = []
+      o.traverse((c) => {
+        const m = c as Mesh
+        if (!m.isMesh) return
+        const proprios = [m.material].flat().map(clonarMaterial)
+        materiais.push(...proprios)
+        m.material = Array.isArray(m.material) ? proprios.map((x) => x.material) : proprios[0].material
+      })
+      return { obj: o, escala: esc, offset: centro.multiply(esc).negate(), materiais }
     })
-    return { obj: o, escala: esc, offset: centro.multiply(esc).negate(), materiais }
-  }, [scene, node, arquivo, p.geo])
+  }, [scene, node, arquivo, p.id, p.geo])
 
   const { planos } = useAparencia(materiais, ID_CASCA.has(p.id), ehMovelInterna(p))
   const ref = usePrecompilar(materiais)
@@ -182,11 +197,15 @@ function NodePeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
   if (!node) throw new Error(`node ${nome} não encontrado em ${arquivo}`)
 
   // um mesh por material
-  const { malhas, materiais } = useMemo(() => {
-    const filhos = (node as Mesh).isMesh ? [node as Mesh] : (node.children as Mesh[]).filter((c) => c.isMesh)
-    const malhas = filhos.map((mesh) => ({ mesh, proprio: clonarMaterial(mesh.material as Material) }))
-    return { malhas, materiais: malhas.map((m) => m.proprio) }
-  }, [node])
+  const { malhas, materiais } = useMemo(
+    () =>
+      clonesDe(node, p.id, () => {
+        const filhos = (node as Mesh).isMesh ? [node as Mesh] : (node.children as Mesh[]).filter((c) => c.isMesh)
+        const malhas = filhos.map((mesh) => ({ mesh, proprio: clonarMaterial(mesh.material as Material) }))
+        return { malhas, materiais: malhas.map((m) => m.proprio) }
+      }),
+    [node, p.id],
+  )
   const { planos, transp } = useAparencia(materiais, ID_CASCA.has(p.id), ehMovelInterna(p))
   const ref = usePrecompilar(materiais)
   const copias = useMovimentoInstancias(p)

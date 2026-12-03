@@ -31,6 +31,8 @@ export type PecaRaw = {
   instancias?: Instancia[]
   /** Itens do catálogo que a peça representa, como "fig:item"; a "_d" herda os da "_e". */
   itens_ref?: string[]
+  /** Forma estimada: o manual não tem figura numerada da peça. */
+  estimado?: boolean
 }
 
 export type Instancia = { pos: [number, number, number]; cil: number; valvula: 'adm' | 'esc' | 'vela' }

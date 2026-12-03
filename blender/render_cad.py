@@ -37,6 +37,19 @@ VISTAS = {
     "pinca_e": {"figura": (0.35, 0.3, 1), "lado": (0, 0, 1), "radial": (-0.77, 0.63, 0.12)},
     "carcaca_eixo": {"figura": (-1, 0.55, 0.65), "traseira": (-1, 0, 0), "topo": (0, 1, 0)},
     "cambio": {"figura": (0.45, 0.45, -1), "lado": (0, 0, -1), "topo": (0, 1, 0)},
+    "carburador": {"figura": (0.6, 0.55, -1), "lado": (0, 0, -1), "topo": (0, 1, 0)},
+    "distribuidor": {"figura": (0.35, 0.45, 1), "lado": (0, 0, 1), "topo": (0, 1, 0)},
+    "cabos_vela": {"figura": (0.35, 0.55, 1), "lado": (0, 0, 1), "topo": (0, 1, 0)},
+    "radiador": {"figura": (-0.8, 0.35, 0.6), "traseira": (-1, 0, 0), "lado": (0, 0, 1)},
+    "mangueiras": {"figura": (0.5, 0.45, 1), "frente": (1, 0, 0), "topo": (0, 1, 0)},
+    "cilindro_mestre": {"figura": (0.55, 0.5, -1), "lado": (0, 0, -1), "topo": (0, 1, 0)},
+    "servo_freio": {"figura": (0.8, 0.4, -0.7), "lado": (0, 0, -1), "painel": (-1, 0.25, -0.4)},
+    "bandeja_inf_e": {"figura": (0.6, 0.8, -0.7), "topo": (0, 1, 0), "baixo": (0.3, -1, -0.4)},
+    "bandeja_sup_e": {"figura": (0.6, 0.75, -0.6), "topo": (0, 1, 0), "baixo": (0.3, -1, 0.4)},
+    "ponta_eixo_e": {"figura": (0.7, 0.3, -0.75), "lado": (1, 0, 0), "traseira": (-0.7, 0.3, 0.75)},
+    "braco_ctrl_inf_e": {"figura": (0.35, 0.6, -1), "lado": (0, 0, -1), "baixo": (0.3, -1, -0.5)},
+    "braco_ctrl_sup_e": {"figura": (0.35, 0.5, -1), "lado": (0, 0, -1), "topo": (0, 1, 0)},
+    "barra_lateral": {"figura": (0.8, 0.5, -0.45), "frente": (1, 0, 0), "topo": (0, 1, 0)},
 }
 PADRAO = {"figura": (1, 0.6, -1), "lado": (0, 0, -1), "topo": (0, 1, 0)}
 

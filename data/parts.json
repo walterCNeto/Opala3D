@@ -188,15 +188,27 @@
      "geo": {
       "tipo": "box",
       "dim": [
-       330,
-       45,
-       420
+       170.0,
+       47.99,
+       475.97
       ],
       "pos": [
        1333.5,
        250,
        -470
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        170.0,
+        47.99,
+        475.97
+       ],
+       "centro": [
+        -5.0,
+        0.01,
+        -3.99
+       ]
+      }
      },
      "ref_fig": "350",
      "glb": "opala.glb#bandeja_inf_e",
@@ -211,15 +223,27 @@
      "geo": {
       "tipo": "box",
       "dim": [
-       230,
-       40,
-       260
+       230.0,
+       39.99,
+       262.0
       ],
       "pos": [
        1333.5,
        540,
        -530
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        230.0,
+        39.99,
+        262.0
+       ],
+       "centro": [
+        0.0,
+        0.0,
+        -1.0
+       ]
+      }
      },
      "ref_fig": "350",
      "glb": "opala.glb#bandeja_sup_e",
@@ -270,19 +294,29 @@
      "id": "ponta_eixo_e",
      "nome": "Ponta de eixo E",
      "geo": {
-      "tipo": "cyl",
-      "r": 30,
-      "h": 120,
+      "tipo": "box",
+      "dim": [
+       88.0,
+       310.0,
+       172.97
+      ],
       "pos": [
        1333.5,
        314,
        -690
       ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
+      "envelope": {
+       "dim": [
+        88.0,
+        310.0,
+        172.97
+       ],
+       "centro": [
+        0.0,
+        91.0,
+        8.48
+       ]
+      }
      },
      "ref_fig": "350",
      "glb": "opala.glb#ponta_eixo_e",
@@ -602,15 +636,27 @@
      "geo": {
       "tipo": "box",
       "dim": [
-       560,
-       50,
-       50
+       559.98,
+       57.0,
+       72.0
       ],
       "pos": [
        -1050,
        240,
        -520
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        559.98,
+        57.0,
+        72.0
+       ],
+       "centro": [
+        0.0,
+        -3.5,
+        0.0
+       ]
+      }
      },
      "ref_fig": "351A",
      "glb": "opala.glb#braco_ctrl_inf_e",
@@ -626,9 +672,9 @@
      "geo": {
       "tipo": "box",
       "dim": [
-       380,
-       45,
-       45
+       380.96,
+       45.0,
+       48.0
       ],
       "pos": [
        -1150,
@@ -639,7 +685,19 @@
        0,
        20,
        0
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        380.96,
+        45.0,
+        48.0
+       ],
+       "centro": [
+        0.02,
+        0.0,
+        3.0
+       ]
+      }
      },
      "ref_fig": "351A",
      "glb": "opala.glb#braco_ctrl_sup_e",
@@ -653,19 +711,29 @@
      "id": "barra_lateral",
      "nome": "Barra estabilizadora lateral",
      "geo": {
-      "tipo": "cyl",
-      "r": 15,
-      "h": 1150,
+      "tipo": "box",
+      "dim": [
+       44.0,
+       59.97,
+       1149.94
+      ],
       "pos": [
        -1250,
-       400,
+       372,
        0
       ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
+      "envelope": {
+       "dim": [
+        44.0,
+        59.97,
+        1149.94
+       ],
+       "centro": [
+        0.0,
+        0.0,
+        0.03
+       ]
+      }
      },
      "ref_fig": "351B",
      "espelhar": false,
@@ -950,19 +1018,29 @@
      "id": "cilindro_mestre",
      "nome": "Cilindro-mestre duplo",
      "geo": {
-      "tipo": "cyl",
-      "r": 25,
-      "h": 200,
+      "tipo": "box",
+      "dim": [
+       173.0,
+       141.0,
+       96.0
+      ],
       "pos": [
        1050,
        755,
        -550
       ],
-      "rot": [
-       0,
-       0,
-       90
-      ]
+      "envelope": {
+       "dim": [
+        173.0,
+        141.0,
+        96.0
+       ],
+       "centro": [
+        11.5,
+        37.5,
+        0.0
+       ]
+      }
      },
      "ref_fig": "355",
      "espelhar": false,
@@ -976,23 +1054,34 @@
      "id": "servo_freio",
      "nome": "Servo-freio",
      "geo": {
-      "tipo": "cyl",
-      "r": 115,
-      "h": 150,
+      "tipo": "box",
+      "dim": [
+       150.0,
+       229.89,
+       229.78
+      ],
       "pos": [
        900,
        755,
        -550
       ],
-      "rot": [
-       0,
-       0,
-       90
-      ]
+      "envelope": {
+       "dim": [
+        150.0,
+        229.89,
+        229.78
+       ],
+       "centro": [
+        0.0,
+        0.0,
+        0.11
+       ]
+      }
      },
      "espelhar": false,
      "glb": "opala.glb#servo_freio",
-     "glb_transform": "node"
+     "glb_transform": "node",
+     "estimado": true
     },
     {
      "id": "cabo_freio_estac",
@@ -1404,15 +1493,27 @@
      "geo": {
       "tipo": "box",
       "dim": [
-       60,
-       450,
-       650
+       78.0,
+       450.0,
+       650.0
       ],
       "pos": [
        1720,
        575,
        0
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        78.0,
+        450.0,
+        650.0
+       ],
+       "centro": [
+        -11.0,
+        0.0,
+        0.0
+       ]
+      }
      },
      "ref_fig": "335",
      "espelhar": false,
@@ -1424,19 +1525,31 @@
     },
     {
      "id": "carburador",
-     "nome": "Carburador",
+     "nome": "Carburador DFV",
      "geo": {
       "tipo": "box",
       "dim": [
-       130,
-       75,
-       130
+       149.67,
+       75.0,
+       88.95
       ],
       "pos": [
        1150,
        736.9,
        -230
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        149.67,
+        75.0,
+        88.95
+       ],
+       "centro": [
+        14.84,
+        0.0,
+        3.47
+       ]
+      }
      },
      "ref_fig": "329",
      "espelhar": false,
@@ -1472,16 +1585,31 @@
     },
     {
      "id": "distribuidor",
-     "nome": "Distribuidor",
+     "nome": "Distribuidor com avanço a vácuo",
      "geo": {
-      "tipo": "cyl",
-      "r": 40,
-      "h": 160,
+      "tipo": "box",
+      "dim": [
+       135.51,
+       198.0,
+       85.19
+      ],
       "pos": [
        1050,
        703.4,
        200
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        135.51,
+        198.0,
+        85.19
+       ],
+       "centro": [
+        23.76,
+        -19.0,
+        -0.59
+       ]
+      }
      },
      "ref_fig": "325A",
      "espelhar": false,
@@ -1489,7 +1617,8 @@
      "glb_transform": "node",
      "itens_ref": [
       "325A:4",
-      "324:21"
+      "324:21",
+      "324:20"
      ]
     },
     {
@@ -3064,6 +3193,79 @@
      ],
      "glb": "opala.glb#velas",
      "glb_transform": "node"
+    },
+    {
+     "id": "cabos_vela",
+     "nome": "Cabos de vela",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       575.79,
+       131.94,
+       115.66
+      ],
+      "pos": [
+       1150,
+       735,
+       170
+      ],
+      "envelope": {
+       "dim": [
+        575.79,
+        131.94,
+        115.66
+       ],
+       "centro": [
+        0.0,
+        4.38,
+        7.67
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "324",
+     "itens_ref": [
+      "324:5"
+     ],
+     "glb": "opala.glb#cabos_vela",
+     "glb_transform": "node"
+    },
+    {
+     "id": "mangueiras",
+     "nome": "Mangueiras do radiador",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       199.56,
+       434.36,
+       485.82
+      ],
+      "pos": [
+       1590,
+       575,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        199.56,
+        434.36,
+        485.82
+       ],
+       "centro": [
+        3.78,
+        -2.01,
+        9.71
+       ]
+      }
+     },
+     "espelhar": false,
+     "ref_fig": "335",
+     "itens_ref": [
+      "323:8",
+      "323:12"
+     ],
+     "glb": "opala.glb#mangueiras",
+     "glb_transform": "node"
     }
    ]
   },
@@ -3455,6 +3657,7 @@
   "glb": "str? (arquivo.glb#Node)",
   "glb_transform": "str? ('node': o node do glb traz posição/rotação/escala finais)",
   "espelhar": "bool?",
-  "itens_ref": "list? de 'fig:item' no catálogo (peça _d herda da _e)"
+  "itens_ref": "list? de 'fig:item' no catálogo (peça _d herda da _e)",
+  "estimado": "bool? (forma estimada: o manual não tem figura numerada da peça)"
  }
 }

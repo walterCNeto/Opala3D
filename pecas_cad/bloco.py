@@ -15,7 +15,7 @@ from build123d import Plane, Vector
 
 from _comum import caixa, cil, filete, geo_de, prisma, principal, retangulo_chanfrado, sextavado, tubo
 from _distribuicao import MODULO, RAIOS
-from _motor import (ADMISSAO_X, CILINDROS, COMANDO_BASE, COMANDO_Y, COMANDO_Z, DIAMETRO, EIXO_TUCHO, EIXO_Y,
+from _motor import (DISTRIB_ASSENTO, ADMISSAO_X, CILINDROS, COMANDO_BASE, COMANDO_Y, COMANDO_Z, DIAMETRO, EIXO_TUCHO, EIXO_Y,
                     ENGRENAGEM_X, ESCAPE_X, MANCAIS, local)
 from bomba_agua import FACE_BLOCO, ORELHAS
 
@@ -80,7 +80,7 @@ def lado_direito():
         peca = base if peca is None else peca + base
     # distribuidor: torre sob a peça, com o furo da árvore
     d = geo_de("distribuidor")
-    dx, dy, dz = L(d["pos"][0], d["pos"][1] - d["h"] / 2, d["pos"][2])
+    dx, dy, dz = L(d["pos"][0], d["pos"][1] - DISTRIB_ASSENTO, d["pos"][2])
     torre = cil(30, (dx, dy - 46, dz), (dx, dy, dz)) + cil(37, (dx, dy - 9, dz), (dx, dy, dz))
     torre += caixa((dx - 24, dx + 24), (dy - 56, dy - 16), (CILINDRO_Z[1] - 6, dz))
     torre -= cil(14, (dx, dy - 40, dz), (dx, dy + 1, dz))

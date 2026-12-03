@@ -16,6 +16,9 @@ type State = {
   poupaMoveis: boolean
   setCorteEixo: (v: EixoCorte) => void
   setPoupaMoveis: (v: boolean) => void
+  /** Preenche e hachura as faces cortadas (capping por stencil). */
+  secaoPreenchida: boolean
+  setSecaoPreenchida: (v: boolean) => void
   porBaixo: number
   /** Último pedido de "ver no 3D": n distingue pedidos repetidos; inicio em ms (performance.now). */
   destaque: { ids: string[]; n: number; inicio: number } | null
@@ -46,6 +49,7 @@ export const useStore = create<State>((set) => ({
   corteX: 0,
   corteEixo: 'x',
   poupaMoveis: true,
+  secaoPreenchida: true,
   porBaixo: 0,
   destaque: null,
   isolado: null,
@@ -89,5 +93,6 @@ export const useStore = create<State>((set) => ({
   // cada eixo tem o próprio curso: trocar volta o plano para o meio
   setCorteEixo: (corteEixo) => set({ corteEixo, corteX: 0, corteAtivo: true, avisoCorte: 0 }),
   setPoupaMoveis: (poupaMoveis) => set({ poupaMoveis }),
+  setSecaoPreenchida: (secaoPreenchida) => set({ secaoPreenchida }),
   verPorBaixo: () => set((s) => ({ porBaixo: s.porBaixo + 1 })),
 }))

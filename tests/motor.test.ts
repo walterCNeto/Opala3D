@@ -4,6 +4,7 @@ import { pecas, pecasDoItem, rawVeiculo } from '../src/data'
 import {
   BIELA,
   CILINDROS,
+  acenderClaroes,
   EIXO_TUCHO,
   LEVANTE_VALVULA,
   ORDEM_IGNICAO,
@@ -20,6 +21,7 @@ import {
   tempoCilindro,
   type Pose,
 } from '../src/motor'
+import { useMotor } from '../src/useMotor'
 
 const peca = (id: string) => pecas.find((p) => p.id === id)!
 const EIXO_Y = peca('virabrequim').geo.pos[1]
@@ -55,6 +57,20 @@ describe('fases dos cilindros', () => {
     expect(ORDEM_IGNICAO).toEqual([1, 5, 3, 6, 2, 4])
     const ordem = [0, 120, 240, 360, 480, 600].map((a) => CILINDROS.filter((c) => faiscando(a, c)))
     expect(ordem).toEqual(ORDEM_IGNICAO.map((c) => [c]))
+  })
+
+  it('parado, o 3D acende exatamente as velas que o painel marca, inclusive em 0°', () => {
+    const velas = peca('velas').instancias!
+    const claroes = velas.map(() => ({ visible: false }))
+    const acesas = () => velas.filter((_, k) => claroes[k].visible).map((v) => v.cil)
+    useMotor.getState().setAngulo(0)
+    expect(useMotor.getState().girando).toBe(false)
+    acenderClaroes(claroes, velas, useMotor.getState().angulo)
+    expect(acesas()).toEqual([1])
+    for (const a of [0, 20, 40, 119, 120, 600, 719]) {
+      acenderClaroes(claroes, velas, a)
+      expect(acesas(), `${a}°`).toEqual(velas.map((v) => v.cil).filter((c) => faiscando(a, c)))
+    }
   })
 
   it('cada cilindro passa por explosão, escape, admissão e compressão', () => {

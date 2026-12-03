@@ -8,7 +8,7 @@ import math
 import struct
 from pathlib import Path
 
-from build123d import (Align, Box, Compound, Face, GeomType, Plane, Pos, Solid, Vector, Wire, extrude, loft)
+from build123d import (Align, Box, Compound, Edge, Face, GeomType, Plane, Pos, Solid, Vector, Wire, extrude, loft)
 
 RAIZ = Path(__file__).resolve().parent.parent
 PARTS = RAIZ / "data" / "parts.json"
@@ -69,6 +69,27 @@ def secoes(*lista):
     """Casca reta (loft) entre contornos [(pontos 3D)] consecutivos."""
     faces = [Face(Wire.make_polygon([Vector(*p) for p in pts], close=True)) for pts in lista]
     return loft(faces, ruled=True)
+
+
+def varrido(pontos, r, ri=None):
+    """Cabo ou mangueira: seção circular (anular com `ri`) varrida por uma curva suave."""
+    curva = Edge.make_spline([Vector(*p) for p in pontos])
+    plano = Plane(origin=curva @ 0, z_dir=curva % 0)
+
+    def solido(raio):
+        return Solid.sweep(Face(Wire.make_circle(raio, plano)), curva)
+
+    return solido(r) - solido(ri) if ri else solido(r)
+
+
+def contorno(pontos, y, h):
+    """Contorno [(x, z)] em planta, a partir da altura y, com h mm para cima."""
+    return prisma([(x, -z) for x, z in pontos], h, Plane(origin=(0, y, 0), x_dir=(1, 0, 0), z_dir=(0, 1, 0)))
+
+
+def perfil(pontos, z, largura):
+    """Contorno [(x, y)] de lado, extrudado `largura` mm para a direita a partir de z."""
+    return prisma(pontos, largura, Plane(origin=(0, 0, z), x_dir=(1, 0, 0), z_dir=(0, 0, 1)))
 
 
 # ---------------------------------------------------------------- elementos de fixação
@@ -174,18 +195,23 @@ def arestas_abertas(faces):
     return sum(1 for (a, b), n in conta.items() if n != 1 or conta.get((b, a)) != 1)
 
 
-def exportar_stl(peca, pid):
-    """Grava out/<pid>.stl (binário, mm; o cabeçalho leva o id) e devolve o resumo para o manifesto."""
-    solidos = peca.solids()
-    if len(solidos) != 1:
+def exportar_stl(peca, pid, varios=False):
+    """Grava out/<pid>.stl (binário, mm; o cabeçalho leva o id) e devolve o resumo para o manifesto.
+    `varios`: a peça é um conjunto de corpos soltos (cabos, mangueiras), cada um fechado."""
+    solidos = peca if isinstance(peca, list) else peca.solids()
+    if len(solidos) != 1 and not varios:
         volumes = ", ".join(f"{s.volume:.0f} mm³ em {tuple(round(c) for c in s.center())}" for s in solidos)
         raise ValueError(f"{pid}: esperava um sólido, saíram {len(solidos)} ({volumes})")
-    if not solidos[0].is_valid:
-        raise ValueError(f"{pid}: sólido inválido")
-    verts, faces = malha_de(solidos[0])
-    ruins = arestas_abertas(faces)
-    if ruins:
-        raise ValueError(f"{pid}: malha não manifold ({ruins} arestas)")
+    verts, faces = [], []
+    for i, s in enumerate(solidos):
+        if not s.is_valid:
+            raise ValueError(f"{pid}: sólido {i} inválido")
+        v, f = malha_de(s)
+        ruins = arestas_abertas(f)
+        if ruins:
+            raise ValueError(f"{pid}: sólido {i}: malha não manifold ({ruins} arestas)")
+        faces += [tuple(len(verts) + k for k in t) for t in f]
+        verts += v
     SAIDA.mkdir(exist_ok=True)
     dados = bytearray(f"opala3d {pid}".encode().ljust(80, b"\0"))
     dados += struct.pack("<I", len(faces))
@@ -201,7 +227,7 @@ def exportar_stl(peca, pid):
             "dim": [round(mx[i] - mn[i], 3) for i in range(3)]}
 
 
-def principal(pid, construir):
-    r = exportar_stl(construir(), pid)
+def principal(pid, construir, varios=False):
+    r = exportar_stl(construir(), pid, varios)
     print(f"[ok] {pid}: {r['triangulos']} triângulos, bbox {r['dim']} mm")
     return r

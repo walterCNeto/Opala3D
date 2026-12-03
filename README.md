@@ -67,11 +67,16 @@ quebrando pandas, numba e outros. O `gerar_todas.py` acha o venv sozinho.
   `"instancias"` é uma peça só com várias cópias (válvulas, molas, balancins, tuchos, varetas, velas):
   o STL é de um elemento, o `.glb` tem um filho por cópia e o app anima cada um.
 - Os STL saem em mm no referencial local de `geo`, um sólido manifold por peça (o export falha se não
-  for). `pecas_cad/out/` fica fora do git: **rode o `gerar_todas.py` antes do `gerar_pecas.py`**, senão
+  for); os conjuntos de elementos soltos (`cabos_vela`, `mangueiras`) declaram `VARIOS_SOLIDOS = True` e
+  cada sólido é validado. `pecas_cad/out/` fica fora do git: **rode o `gerar_todas.py` antes do `gerar_pecas.py`**, senão
   essas peças voltam ao gerador procedural ou ao primitivo.
 - O envelope é a forma de `geo`, ou `geo.envelope` (`dim` e `centro` locais) quando a peça passa muito
   dela, como a carcaça do eixo ou a caixa de direção. Se um lado da malha diferir mais de 5% do envelope, o `gerar_pecas.py`
   escala aquele eixo.
+- Frente do motor e suspensões (carburador, distribuidor, cabos de vela, radiador, mangueiras,
+  cilindro-mestre, servo-freio, bandejas, ponta de eixo e braços traseiros): `python tools/lote5.py`
+  antes e depois do `gerar_todas.py`.
+- `"estimado": true` marca a forma sem figura numerada no manual (servo-freio); o painel da peça avisa.
 
 ## Motor: interior e animação
 
@@ -81,7 +86,9 @@ de cada cilindro na ordem 1-5-3-6-2-4 e o clarão na vela que explodiu. As funç
 `src/motor.ts` (testes em `tests/motor.test.ts`).
 
 Para ver por dentro, use o corte **longitudinal (z)** em 0. Por padrão o corte poupa as peças móveis,
-que aparecem inteiras.
+que aparecem inteiras. Com **Seção preenchida** (ligada por padrão) as faces cortadas saem maciças, na
+cor do material e com hachura diagonal (`src/secao.ts` e `src/Secoes.tsx`, por stencil; a carroceria
+fica de fora). Desligue se a taxa de quadros cair em vídeo integrado.
 
 O manual não dá o comprimento da biela, o diagrama de válvulas, o levante nem a posição do comando:
 os valores em `veiculo.motor` do `parts.json` são estimativas para o modelo. As peças do lote são
@@ -132,7 +139,7 @@ Os dois arquivos ficam **fora do git** até a licença do modelo ser confirmada.
 ## Uso
 
 - Clique numa peça: outline + painel com nome, id, sistema, campos opcionais e a figura do catálogo.
-- Painel esquerdo: sistemas visíveis, **explodir** (0–1), **raio-X** (monobloco/assoalho), **plano de corte em x** (-2,7 a +2,2 m; mexer no slider já liga o corte e as peças mostram o interior), **ver por baixo**.
+- Painel esquerdo: sistemas visíveis, **explodir** (0–1), **raio-X** (monobloco/assoalho), **plano de corte** transversal (x) ou longitudinal (z) (mexer no slider já liga o corte), **seção preenchida**, **ver por baixo**.
 - No **ver no 3D** de um item, se o plano de corte ativo corta a peça, o plano vai para logo além dela
   e o painel avisa "corte ajustado para mostrar a peça". O clique direto no 3D não mexe no corte.
 - A câmera do **ver no 3D** mantém a direção do olhar; se o elevador ficar entre ela e a peça, gira em

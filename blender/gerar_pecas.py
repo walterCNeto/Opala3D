@@ -81,6 +81,8 @@ MATERIAL_PECA = {
     "garfo_embreagem": "aco_zincado",
     "pedal_embreagem": "aco_pintado_preto",
     "cabo_embreagem": "borracha",
+    "cabos_vela": "borracha",
+    "mangueiras": "borracha",
     "semi_arvore": "aco_zincado",
     "tampa_diferencial": "aco_pintado_preto",
     "pinca": "aco_zincado",
@@ -889,7 +891,7 @@ def braco_curvo(m, geo, mat, ctx):
     ponta = ctx["pecas"]["ponta_eixo_e"]["geo"]
     junta = extremos_cyl(ctx["pecas"]["tirante_ext_e"]["geo"])[0]
     y = geo["pos"][1]
-    z0 = ponta["pos"][2] + ponta["h"] / 2 + 16
+    z0 = ponta["pos"][2] + 76  # olhal do braço, no ressalto da ponta de eixo
     pts = [(ponta["pos"][0], z0), (1405, z0 - 8), (1465, z0 + 16), (junta.x, junta.z)]
     loc = [local_de(ctx, geo, (x, y, z)) for x, z in pts]
     chapa_pivos(m, [(p.x, p.z) for p in loc], 22, RAIO_PONTA, geo["dim"][1], mat)

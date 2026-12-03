@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import { pecas } from './data'
-import { faiscando } from './motor'
+import { acenderClaroes } from './motor'
 import { MM } from './scene'
 import { useStore } from './store'
 import { useMotor } from './useMotor'
@@ -24,14 +24,7 @@ export function Faiscas() {
   const grupos = useRef<(Group | null)[]>([])
   const visivel = useStore((s) => s.visiveis[velas.sistema] && s.explodir === 0)
 
-  useFrame(() => {
-    const { angulo, girando } = useMotor.getState()
-    velas.instancias!.forEach((v, k) => {
-      const g = grupos.current[k]
-      // parado no zero, o motor não mostra faísca; posicionado à mão, mostra
-      if (g) g.visible = (girando || angulo !== 0) && faiscando(angulo, v.cil)
-    })
-  })
+  useFrame(() => acenderClaroes(grupos.current, velas.instancias!, useMotor.getState().angulo))
 
   if (!visivel) return null
   return (
