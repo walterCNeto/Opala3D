@@ -55,6 +55,20 @@ export function acenderClaroes(claroes: ({ visible: boolean } | null)[], velas: 
   })
 }
 
+type CenaDoClarao = {
+  raioX: boolean
+  corteAtivo: boolean
+  explodir: number
+  /** o sistema das velas está ligado */
+  velasVisiveis: boolean
+  /** o sistema do monobloco está ligado */
+  carroceriaVisivel: boolean
+}
+
+/** O clarão só aparece quando dá para olhar dentro do carro: raio-X, corte ou carroceria escondida. */
+export const mostrarClaroes = (c: CenaDoClarao) =>
+  c.velasVisiveis && c.explodir === 0 && (c.raioX || c.corteAtivo || !c.carroceriaVisivel)
+
 /** Altura (mm) do pino do pistão acima do eixo do virabrequim: biela-manivela exata. */
 export function alturaPino(alfa: number): number {
   const a = alfa * RAD

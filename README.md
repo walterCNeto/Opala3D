@@ -165,10 +165,13 @@ blender -b -P blender/gerar_lataria.py
 Casca estilizada de sedã 4 portas da linha 88+, gerada só a partir das cotas de `data/parts.json`
 (comprimento, largura, altura, entre-eixos, balanços e rodas) e das curvas do próprio script; nenhuma
 malha vem de outro modelo. O corpo é um loft de seções transversais e a cabine uma gaiola de colunas,
-alisados por subdivisão com vincos; depois vêm o recorte das caixas de roda e os adornos. O node
-`monobloco` tem os filhos `lataria`, `vidros`, `cromados`, `lanternas` e `borrachas` (protetor lateral e
-juntas), com ~30 mil triângulos (o script falha acima de 40 mil). Não há interior nem caixas de roda
-internas. Renders de conferência saem em `blender/_check/lataria_*.png`. A malha é versionada.
+alisados por subdivisão com vincos; depois vêm o recorte das caixas de roda, os paralamas internos, os
+adornos e um interior simples (assoalho, painel, dois bancos inteiriços e chapeleira). O node
+`monobloco` tem os filhos `lataria`, `janelas` (translúcidas), `vidros` (fundos escuros e espelhos),
+`cromados`, `lanternas`, `setas`, `borrachas` (protetor lateral, juntas e ponteiras dos para-choques),
+`caixas_roda` e `interior`, com ~33 mil triângulos (o script falha acima de 45 mil). O volante é a peça
+do simulador. Os paralamas internos têm um vão atrás do pneu, por onde passam braços e eixo; as rodas não
+esterçam no simulador, então não há folga para esterço. Renders de conferência saem em `blender/_check/lataria_*.png`. A malha é versionada.
 
 ### Escaneada (`carroceria.glb`, só local)
 
@@ -273,6 +276,15 @@ GPU a cada quadro (`readPixels`, um limite superior mais duro), o pior caso dá 
 motor de perto com seção o percentil 90 chegou a 39,6 ms. Se precisar, o primeiro candidato é um LOD
 do radiador (60 mil triângulos) ou desligar a **Seção preenchida**.
 
+## Carregamento
+
+O build separa o three.js (dois chunks), o `@react-three` e o catálogo (`codeSplitting` no
+`vite.config.ts`); o painel do quiz e o visualizador de figuras só são baixados quando abertos. Em
+03/12/2026, na máquina de desenvolvimento (Chrome headless com a GPU real, `vite preview`, cache vazio),
+o primeiro quadro saiu em ~2,0 s e o carro completo em ~5,7 s, antes e depois da divisão (~9,7–10 s a
+20 Mbps): a diferença fica dentro da variação entre execuções. O ganho é o cache das bibliotecas entre
+publicações.
+
 ## Publicação
 
 `.github/workflows/pages.yml`: a cada push em `main`, `npm ci`, `npm test`, `npm run build:publico` e
@@ -316,6 +328,8 @@ e testa de novo. Sem a proteção ele não publica.
 
 ## Uso
 
+- O clarão da vela só aparece com o raio-X ou o corte ligados, ou com a carroceria (sistema Estrutura)
+  escondida; as peças na frente dele o encobrem.
 - Clique numa peça: outline + painel com nome, id, sistema, campos opcionais e a figura do catálogo.
 - Painel esquerdo: sistemas visíveis, **carroceria**, **explodir** (0–1), **raio-X** (monobloco e assoalhos), **plano de corte** transversal (x) ou longitudinal (z) (mexer no slider já liga o corte), **seção preenchida**, **elevador**, **ver por baixo**.
 - **Elevador** desligado: ele some e o carro desce até as rodas tocarem o chão, com a câmera junto.

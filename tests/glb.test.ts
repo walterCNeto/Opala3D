@@ -100,12 +100,14 @@ describe('lataria.glb', () => {
 
   it('node monobloco com um filho por grupo, sem deslocamento, na posição da geo', () => {
     const n = lataria()
-    expect(n.filhos.sort()).toEqual(['borrachas', 'cromados', 'lanternas', 'lataria', 'vidros'])
+    expect(n.filhos.sort()).toEqual(
+      ['borrachas', 'caixas_roda', 'cromados', 'interior', 'janelas', 'lanternas', 'lataria', 'setas', 'vidros'])
     for (const c of n.copias) expect(c).toEqual([0, 0, 0])
     const { pos } = pecas.find((p) => p.id === 'monobloco')!.geo
     pos.forEach((v, i) => expect(n.pos[i]).toBeCloseTo(v / 1000, 5))
     expect(n.materiais.sort()).toEqual(
-      ['borracha_preta', 'cromado', 'lanterna_vermelha', 'pintura_preta_metalica', 'vidro_escuro'])
+      ['borracha_preta', 'cromado', 'fundo_caixa_roda', 'interior_cinza_fosco', 'lanterna_ambar', 'lanterna_vermelha',
+        'pintura_preta_metalica', 'vidro_escuro', 'vidro_janela'])
   })
 
   it('nas cotas do veículo', () => {
@@ -120,7 +122,7 @@ describe('lataria.glb', () => {
 
   it('malha leve, versionada no git', () => {
     expect(lataria().tris).toBeGreaterThan(10_000)
-    expect(lataria().tris).toBeLessThanOrEqual(40_000)
+    expect(lataria().tris).toBeLessThanOrEqual(45_000)
     expect(statSync(caminho('lataria.glb')).size).toBeLessThan(1024 * 1024)
   })
 })

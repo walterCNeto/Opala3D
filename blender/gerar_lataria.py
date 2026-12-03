@@ -7,9 +7,11 @@ A geometria sai só das cotas de data/parts.json (veículo e rodas) e das curvas
 malha é lida de outro modelo. Licença CC BY 4.0, como o resto do modelo.
 
 O corpo é um loft de seções transversais e a cabine uma gaiola de colunas, os dois alisados por
-subdivisão (Catmull-Clark, com vincos); depois entram o recorte das caixas de roda e os adornos.
-O node "monobloco" tem um filho por grupo de material: lataria, vidros, cromados, lanternas e
-borrachas (protetor lateral e juntas das portas e das tampas).
+subdivisão (Catmull-Clark, com vincos); depois entram o recorte das caixas de roda, os paralamas
+internos, os adornos e o interior simples.
+O node "monobloco" tem um filho por grupo de material: lataria, janelas (translúcidas), vidros (fundos
+escuros da grade, dos faróis, da placa e os espelhos), cromados, lanternas, setas, borrachas (protetor
+lateral, juntas e ponteiras dos para-choques), caixas_roda e interior.
 
 Tudo no referencial do app: mm, x frente, y cima, +z direita.
 """
@@ -25,11 +27,11 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
-from gerar_pecas import PARTS, RAIZ  # noqa: E402
+from gerar_pecas import CHAPA_X, CHAPA_Y, PARTS, RAIZ, TUNEL_MEIA, TUNEL_TOPO, TUNEL_X  # noqa: E402
 
 SAIDA = RAIZ / "public" / "models" / "lataria.glb"
 CHECK = RAIZ / "blender" / "_check"
-LIMITE_TRIANGULOS = 40_000
+LIMITE_TRIANGULOS = 45_000
 
 DADOS = json.loads(PARTS.read_text(encoding="utf-8-sig"))
 VEICULO = DADOS["veiculo"]
@@ -50,6 +52,13 @@ ARCO_RX = RODA["r"] + 66.0
 ARCO_RY = RODA["r"] + 60.0
 ARCO_Z_MIN = 600.0  # por dentro disto não há chapa de arco
 ARCO_ABA = 28.0
+# paralama interno: túnel na curva do arco, da aba até CAIXA_Z (logo por dentro da face interna das
+# rodas), e a parede do fundo com um vão que o próprio pneu esconde, por onde passam braços e eixo
+CAIXA_Z = 594.0
+CAIXA_VAO_RX, CAIXA_VAO_RY = 245.0, 295.0
+assert max(CAIXA_VAO_RX, CAIXA_VAO_RY) < RODA["r"], "o vão da parede apareceria por fora do pneu"
+assert all(CAIXA_Z < abs(GEO[i]["pos"][2]) - GEO[i]["h"] / 2 for i in ("roda_diant_e", "roda_tras_e")), \
+    "o paralama interno entraria na roda"
 
 # pontas da casca (os para-choques completam o comprimento)
 X_BICO, X_RABO = FRENTE - 66.0, TRAS + 68.0
@@ -97,12 +106,12 @@ def secao(x):
     w, yb, t, c, v = meia(x), base(x), topo(x), cintura(x), vinco(x)
     baixa = max(545.0, yb + 90)
     return [(yb, w - 62), (yb + 32, w - 22), ((yb + 32 + baixa) / 2, w - 8), (baixa, w - 1), (baixa + 58, w),
-            (v - 62, w - 7), (v, w - 1), (v + 16, w - 20), (c - 14, w - 36), (c + 4, w - 70),
+            (v - 62, w - 9), (v, w - 1), (v + 13, w - 24), (c - 14, w - 37), (c + 4, w - 70),
             (c + (t - c) * 0.62 + 3, w - 150), (t - 5, w * 0.45), (t, 0.0)]
 
 
 N = 13  # pontos da meia seção
-VINCOS_LOFT = {0: 1.0, 6: 0.85, 7: 0.35, 9: 0.65}  # índice na meia seção → vinco da aresta longitudinal
+VINCOS_LOFT = {0: 1.0, 5: 0.3, 6: 1.0, 7: 0.7, 9: 0.65}  # índice na meia seção → vinco da aresta longitudinal
 OMBRO = 9
 
 
@@ -266,11 +275,41 @@ def recortar_arcos(bm):
         return abs(p.z) > ARCO_Z_MIN and abs(dentro_do_arco(p.x, p.y) - 1) * ARCO_RY < 6
 
     borda = [e for e in bm.edges if e.is_boundary and all(no_arco(v) for v in e.verts)]
+    fim_da_aba = []  # arestas (mm) de onde o paralama interno continua
+    for e in borda:
+        a, b = (do_blender(v.co) for v in e.verts)
+        for p in (a, b):
+            p.z -= math.copysign(ARCO_ABA, p.z)
+        fim_da_aba.append((tuple(a), tuple(b)))
     aba = bmesh.ops.extrude_edge_only(bm, edges=borda)["geom"]
     for v in (g for g in aba if isinstance(g, bmesh.types.BMVert)):
         v.co.y -= math.copysign(ARCO_ABA / 1000, v.co.y)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
     assert borda, "o recorte das caixas de roda não achou borda"
+    return fim_da_aba
+
+
+def caixas_de_roda(fim_da_aba):
+    """Paralamas internos: continuam a aba para dentro e fecham o fundo em volta do pneu."""
+    m = Malha()
+
+    def no_vao(x, y):
+        cx = min(ARCOS, key=lambda c: abs(c - x))
+        if y < RODA_Y:
+            return cx + math.copysign(CAIXA_VAO_RX, x - cx), y
+        a = math.atan2((y - RODA_Y) / ARCO_RY, (x - cx) / ARCO_RX)
+        return cx + CAIXA_VAO_RX * math.cos(a), RODA_Y + CAIXA_VAO_RY * math.sin(a)
+
+    piso = CHAPA_Y + 3.0  # abaixo da chapa do assoalho estão as soleiras: ali não há paralama
+    for a, b in fim_da_aba:
+        if max(a[1], b[1]) <= piso:
+            continue
+        a, b = ((x, max(y, piso), z) for x, y, z in (a, b))
+        s = math.copysign(1.0, a[2])
+        fa, fb = (a[0], a[1], s * CAIXA_Z), (b[0], b[1], s * CAIXA_Z)
+        m.face([a, b, fb, fa])
+        m.face([fa, fb, (*no_vao(*fb[:2]), s * CAIXA_Z), (*no_vao(*fa[:2]), s * CAIXA_Z)])
+    return m
 
 
 class Pele:
@@ -313,8 +352,8 @@ COLUNAS = [
     (-315, -330, 645, 1313),  # 3 fim do vidro dianteiro
     (-405, -415, 645, 1313),  # 4 início do vidro traseiro (coluna B entre 3 e 4)
     (-830, -735, 640, 1310),
-    (-1285, -1030, 630, 1300),  # 6 fim do vidro traseiro
-    (-1735, -1180, 612, 1285),  # 7 traseira da coluna C
+    (-1230, -985, 632, 1302),  # 6 fim do vidro traseiro
+    (-1755, -1150, 612, 1285),  # 7 traseira da coluna C (larga) e pé do vigia
 ]
 Z_CINTURA = 820.0
 VIDROS_LATERAIS = {1, 2, 4, 5}  # vãos entre colunas que levam vidro
@@ -470,6 +509,19 @@ class Malha:
                 pontos = [do_blender(v.co) for v in linha[:-1]]
                 self.face(pontos)
 
+    def prisma(self, contorno, z, chanfro=0.0):
+        """Contorno (x, y) de lado, extrudado entre z[0] e z[1]."""
+        antes = set(self.bm.verts)
+        lados = [[self.bm.verts.new(para_blender((x, y, zz))) for x, y in contorno] for zz in z]
+        faces = [self.bm.faces.new(lado) for lado in lados]
+        n = len(contorno)
+        faces += [self.bm.faces.new([lados[0][i], lados[0][(i + 1) % n], lados[1][(i + 1) % n], lados[1][i]])
+                  for i in range(n)]
+        bmesh.ops.recalc_face_normals(self.bm, faces=faces)
+        if chanfro:
+            arestas = [e for e in self.bm.edges if all(v not in antes for v in e.verts)]
+            bmesh.ops.bevel(self.bm, geom=arestas, offset=chanfro / 1000, segments=2, affect="EDGES", profile=0.5)
+
     def caixa(self, x, y, z, chanfro=0.0):
         antes = set(self.bm.verts)
         r = bmesh.ops.create_cube(self.bm, size=1.0)
@@ -525,10 +577,11 @@ def friso_lateral(m, pele, a, b, y, alto, saliencia, passo=110):
                 m.varrer(caminho, retangulo(saliencia, alto))
 
 
-def para_choque(m, pele, ponta, s, y, x_fim):
-    """Lâmina cromada que atravessa a ponta e volta pelas laterais até x_fim."""
-    prof, alto = 34.0, 118.0
-    x_face = ponta - s * prof / 2  # o lado de fora da lâmina define o comprimento do carro
+def para_choque(m, borracha, pele, ponta, s, y, x_fim):
+    """Lâmina cromada que atravessa a ponta e volta pelas laterais até x_fim, com ponteiras de
+    borracha nas quinas e um friso no meio."""
+    prof, alto = 36.0, 124.0  # das ponteiras, a parte mais saliente
+    x_face = ponta - s * prof / 2  # o lado de fora delas define o comprimento do carro
     zq = MEIA_LARGURA - prof / 2 - 1
     x_canto = x_face - s * 150
     lado = []
@@ -552,7 +605,11 @@ def para_choque(m, pele, ponta, s, y, x_fim):
             n = -n
         fora = n.normalized()
         caminho.append(((x, y, z), fora))
-    m.varrer(caminho, retangulo(prof, alto))
+    m.varrer(caminho, retangulo(26, 114))
+    n = len(lado) + len(canto) + 1  # da ponta lateral até pouco depois da quina
+    for trecho in (caminho[:n], caminho[-n:]):
+        borracha.varrer(trecho, retangulo(prof, alto))
+    borracha.varrer(caminho[n - 1:1 - n], [(a + 14, b) for a, b in retangulo(8, 28)])
 
 
 def painel_da_ponta(m, pele, s, y, z, afastar, colunas=4):
@@ -580,11 +637,11 @@ def moldura(m, pele, s, y, z, afastar, perfil):
 
 
 def adornos(pele, bm_cabine):
-    cromo, vidro, vermelho, fresta = Malha(), Malha(), Malha(), Malha()
+    cromo, vidro, vermelho, ambar, fresta = Malha(), Malha(), Malha(), Malha(), Malha()
 
     # para-choques: os extremos deles são os do carro
-    para_choque(cromo, pele, FRENTE, 1, 462, 1765)
-    para_choque(cromo, pele, TRAS, -1, 515, -1775)
+    para_choque(cromo, fresta, pele, FRENTE, 1, 462, 1765)
+    para_choque(cromo, fresta, pele, TRAS, -1, 515, -1775)
 
     # protetor lateral (borracha com filete cromado), entre os para-choques
     friso_lateral(cromo, pele, -1735, 1735, 566, 14, 10)
@@ -597,30 +654,39 @@ def adornos(pele, bm_cabine):
         m = [(tuple(p + n * 1.5), tuple(n)) for p, n in laco]
         cromo.varrer(m, [(-4, -6), (5, -4), (5, 4), (-4, 6)], fechado=True)
 
-    # faróis retangulares: refletor, lentes com frisos e moldura
+    # frente 88+: faróis retangulares nas quinas, grade horizontal larga entre eles e setas embaixo
+    y_farol = (590, 718)
     for s in (1, -1):
-        y, z = (578, 712), sorted((s * 395, s * 752))
-        painel_da_ponta(vidro, pele, 1, [y[0], 645, y[1]], z, 5, 6)
-        painel_da_ponta(cromo, pele, 1, [y[0] + 16, 645, y[1] - 16], sorted((s * 418, s * 566)), 9, 3)
-        painel_da_ponta(cromo, pele, 1, [y[0] + 16, 645, y[1] - 16], sorted((s * 590, s * 732)), 9, 3)
-        moldura(cromo, pele, 1, y, z, 11, retangulo(16, 14))
-        moldura(cromo, pele, 1, (y[0] + 10, y[1] - 10), (s * 578, s * 579), 11, retangulo(10, 8))
-        # lanternas dianteiras na quina, ao lado do farol
-        painel_da_ponta(vermelho, pele, -1, [632, 706, 790], sorted((s * 392, s * 760)), 12, 6)
-        moldura(cromo, pele, -1, (628, 794), sorted((s * 386, s * 766)), 12, retangulo(14, 10))
-        moldura(cromo, pele, -1, (710, 713), sorted((s * 396, s * 756)), 15, retangulo(5, 4))
+        z = sorted((s * 450, s * 756))
+        painel_da_ponta(vidro, pele, 1, [y_farol[0], 654, y_farol[1]], z, 5, 6)
+        painel_da_ponta(cromo, pele, 1, [606, 654, 702], sorted((s * 466, s * 740)), 9, 5)  # refletor
+        moldura(cromo, pele, 1, y_farol, z, 12, retangulo(18, 14))
+        for zz in (535, 603, 671):  # frisos verticais da lente
+            cromo.varrer([((pele.ponta(yy, s * zz, 1) + 11, yy, s * zz), (1, 0, 0)) for yy in passos(604, 704, 33)],
+                         retangulo(5, 4))
+        painel_da_ponta(ambar, pele, 1, [535, 556, 577], sorted((s * 450, s * 752)), 8, 6)
+        moldura(cromo, pele, 1, (532, 580), sorted((s * 446, s * 756)), 10, retangulo(9, 8))
 
-    # grade: fundo escuro, barras horizontais, coluna central e moldura
-    painel_da_ponta(vidro, pele, 1, [578, 645, 712], (-366, 366), 4, 8)
-    for yy in (601, 623, 645, 667, 689):
-        cromo.varrer([((pele.ponta(yy, z, 1) + 9, yy, z), (1, 0, 0)) for z in passos(-362, 362, 90)],
+    painel_da_ponta(vidro, pele, 1, [590, 654, 718], (-434, 434), 4, 10)
+    for yy in (608, 631, 654, 677, 700):
+        cromo.varrer([((pele.ponta(yy, z, 1) + 9, yy, z), (1, 0, 0)) for z in passos(-428, 428, 90)],
                      retangulo(7, 8))
-    cromo.varrer([((pele.ponta(yy, 0, 1) + 13, yy, 0), (1, 0, 0)) for yy in passos(580, 710, 33)], retangulo(8, 22))
-    moldura(cromo, pele, 1, (574, 716), (-372, 372), 10, retangulo(14, 12))
+    cromo.varrer([((pele.ponta(yy, 0, 1) + 14, yy, 0), (1, 0, 0)) for yy in passos(592, 716, 31)], retangulo(9, 30))
+    moldura(cromo, pele, 1, (586, 722), (-438, 438), 10, retangulo(14, 12))
 
-    # painel traseiro entre as lanternas (porta-placa) e friso da tampa
-    painel_da_ponta(vidro, pele, -1, [640, 715, 782], (-262, 262), 6, 6)
-    moldura(cromo, pele, -1, (636, 786), (-268, 268), 8, retangulo(10, 8))
+    # traseira 88+: lanternas horizontais até o recorte da placa, no centro (o bocal fica atrás dela)
+    for s in (1, -1):
+        painel_da_ponta(vermelho, pele, -1, [642, 690, 740, 788], sorted((s * 280, s * 764)), 12, 8)
+        painel_da_ponta(cromo, pele, -1, [650, 686], sorted((s * 292, s * 400)), 14, 2)  # luz de ré
+        moldura(cromo, pele, -1, (638, 792), sorted((s * 276, s * 768)), 12, retangulo(14, 10))
+        for yy in (689, 739):
+            cromo.varrer([((pele.ponta(yy, s * z, -1) - 14, yy, s * z), (-1, 0, 0)) for z in passos(284, 760, 80)],
+                         retangulo(4, 4))
+        cromo.varrer([((pele.ponta(yy, s * 400, -1) - 14, yy, s * 400), (-1, 0, 0)) for yy in passos(644, 786, 36)],
+                     retangulo(4, 6))
+    painel_da_ponta(vidro, pele, -1, [640, 715, 790], (-264, 264), 3, 6)
+    moldura(cromo, pele, -1, (638, 792), (-266, 266), 14, retangulo(16, 18))  # ressalto: o recorte fica fundo
+    moldura(cromo, pele, -1, (658, 772), (-215, 215), 5, retangulo(7, 4))  # a placa
     cromo.varrer([((pele.ponta(812, z, -1) - 6, 812, z), (-1, 0, 0)) for z in passos(-756, 756, 90)], retangulo(9, 10))
 
     # maçanetas
@@ -646,7 +712,7 @@ def adornos(pele, bm_cabine):
     junta_lateral([(655, yc), (668, 700), (668, 360), (630, 302), (-365, 302), (-365, yc)])
     arco = [(ARCOS[1] + (ARCO_RX + 48) * math.cos(a), RODA_Y + (ARCO_RY + 48) * math.sin(a))
             for a in (math.radians(g) for g in (22, 36, 50, 64, 76))]
-    junta_lateral([(-365, 302), (-900, 302), *arco, (-1262, 800), (-1275, yc)])
+    junta_lateral([(-365, 302), (-900, 302), *arco, (-1226, 800), (-1222, yc)])
 
     def junta_de_cima(x0, x1, z):
         for s in (1, -1):
@@ -670,7 +736,48 @@ def adornos(pele, bm_cabine):
         espelhos.caixa((560, 606), (938, 972), sorted((s * 786, s * 900)), 8)
         vidro.caixa((524, 529), (972, 1044), sorted((s * 884, s * 972)))
 
-    return cromo, vidro, vermelho, fresta, espelhos
+    return cromo, vidro, vermelho, ambar, fresta, espelhos
+
+
+# ---------------------------------------------------------------- interior
+
+def interior():
+    """Assoalho, painel e dois bancos inteiriços, só para a cabine não aparecer vazia. O volante é a
+    peça "volante" do opala.glb; nada aqui pode encostar nas peças (verificar_interferencias.py)."""
+    m = Malha()
+    alavanca = GEO["alavanca_cambio"]["pos"]
+    piso = (CHAPA_Y + 5, CHAPA_Y + 11)
+    topo_tunel = (TUNEL_TOPO + 5, TUNEL_TOPO + 11)
+    x0, x1 = CHAPA_X[0] + 12, CHAPA_X[1] - 20
+    for s in (1, -1):
+        m.caixa((x0, x1), piso, sorted((s * (TUNEL_MEIA + 8), s * 705)))
+        m.caixa((x0, x1), (piso[0], topo_tunel[0]), sorted((s * (TUNEL_MEIA + 4), s * (TUNEL_MEIA + 8))))
+    # tampo do túnel, aberto em volta da alavanca
+    furo = 48.0
+    for x in ((max(x0, TUNEL_X[0]), alavanca[0] - furo), (alavanca[0] + furo, x1)):
+        m.caixa(x, topo_tunel, (-TUNEL_MEIA - 8, TUNEL_MEIA + 8))
+    for s in (1, -1):
+        m.caixa((alavanca[0] - furo, alavanca[0] + furo), topo_tunel, sorted((s * furo, s * (TUNEL_MEIA + 8))))
+
+    # painel: dois blocos com a passagem da coluna de direção e a pala por cima dela
+    coluna = GEO["coluna_direcao"]["pos"][2]
+    perfil = [(630, 782), (525, 790), (470, 850), (484, 898), (560, 910), (630, 910)]
+    for z in ((-760, coluna - 62), (coluna + 62, 760)):
+        m.prisma(perfil, z, 8)
+    m.prisma([(556, 892), (630, 892), (630, 910), (560, 910)], (coluna - 62, coluna + 62))
+
+    # banco dianteiro: assento acima do túnel, sobre dois pés, e encosto inclinado
+    for s in (1, -1):
+        m.caixa((-250, 90), (piso[1], 556), sorted((s * 250, s * 640)), 10)
+    m.prisma([(180, 556), (180, 628), (145, 648), (-250, 628), (-262, 556)], (-690, 690), 22)
+    m.prisma([(-160, 634), (-285, 628), (-425, 1055), (-352, 1082), (-306, 1060)], (-690, 690), 24)
+
+    # banco traseiro sobre o degrau do assoalho, encosto e chapeleira (tapam o porta-malas)
+    m.prisma([(-770, 600), (-780, 690), (-815, 715), (-1175, 735), (-1195, 700), (-1150, 700), (-930, 575)],
+             (-580, 580), 12)
+    m.prisma([(-1180, 738), (-1285, 705), (-1465, 925), (-1430, 1000), (-1360, 1010)], (-580, 580), 22)
+    m.caixa((-1715, -1440), (896, 912), (-690, 690))
+    return m
 
 
 # ---------------------------------------------------------------- materiais e export
@@ -781,15 +888,14 @@ def main():
     bm_corpo = corpo()
     bm_cabine = cabine()
     acertar_cotas(bm_corpo, bm_cabine)
-    recortar_arcos(bm_corpo)
+    fim_da_aba = recortar_arcos(bm_corpo)
     pele = Pele(bm_corpo, bm_cabine)
-    cromo, vidro, vermelho, fresta, espelhos = adornos(pele, bm_cabine)
+    cromo, vidro, vermelho, ambar, fresta, espelhos = adornos(pele, bm_cabine)
 
     vidros_cabine = separar(bm_cabine, 1)
     pintura_cabine = separar(bm_cabine, 0)
     bm_cabine.free()
     juntar(bm_corpo, pintura_cabine, espelhos.bm)
-    juntar(vidro.bm, vidros_cabine)
 
     geo = GEO["monobloco"]
     origem = para_blender(geo["pos"])
@@ -798,10 +904,14 @@ def main():
     pai.location = origem
     grupos = [
         ("lataria", bm_corpo, material("pintura_preta_metalica", (0.012, 0.013, 0.017), 0.65, 0.28)),
+        ("janelas", vidros_cabine, material("vidro_janela", (0.035, 0.065, 0.075), 0.4, 0.08, 0.55)),
         ("vidros", vidro.bm, material("vidro_escuro", (0.035, 0.055, 0.064), 0.4, 0.08)),
         ("cromados", cromo.bm, material("cromado", (0.78, 0.79, 0.81), 1.0, 0.18)),
         ("lanternas", vermelho.bm, material("lanterna_vermelha", (0.55, 0.008, 0.006), 0.1, 0.2, 0.82)),
+        ("setas", ambar.bm, material("lanterna_ambar", (0.8, 0.27, 0.004), 0.1, 0.2)),
         ("borrachas", fresta.bm, material("borracha_preta", (0.004, 0.004, 0.004), 0.0, 0.8)),
+        ("caixas_roda", caixas_de_roda(fim_da_aba).bm, material("fundo_caixa_roda", (0.012, 0.012, 0.012), 0.0, 0.95)),
+        ("interior", interior().bm, material("interior_cinza_fosco", (0.12, 0.12, 0.125), 0.0, 0.92)),
     ]
     total = 0
     for nome, bm, mat in grupos:

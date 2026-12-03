@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import { pecas } from './data'
-import { acenderClaroes } from './motor'
+import { acenderClaroes, mostrarClaroes } from './motor'
 import { MM } from './scene'
 import { useStore } from './store'
 import { useMotor } from './useMotor'
@@ -15,14 +15,23 @@ export function Relogio() {
 }
 
 const velas = pecas.find((p) => p.id === 'velas')!
+const monobloco = pecas.find((p) => p.id === 'monobloco')!
 // do eletrodo ao terminal, como a peça foi modelada (pecas_cad/_motor.py)
 const TERMINAL: [number, number, number] = [0, 36, 85]
 const semClique = () => null
 
-/** Clarão no eletrodo (sempre à vista) e no terminal da vela do cilindro que acabou de explodir. */
+/** Clarão no eletrodo e no terminal da vela do cilindro que acabou de explodir. */
 export function Faiscas() {
   const grupos = useRef<(Group | null)[]>([])
-  const visivel = useStore((s) => s.visiveis[velas.sistema] && s.explodir === 0)
+  const visivel = useStore((s) =>
+    mostrarClaroes({
+      raioX: s.raioX,
+      corteAtivo: s.corteAtivo,
+      explodir: s.explodir,
+      velasVisiveis: s.visiveis[velas.sistema],
+      carroceriaVisivel: s.visiveis[monobloco.sistema],
+    }),
+  )
 
   useFrame(() => acenderClaroes(grupos.current, velas.instancias!, useMotor.getState().angulo))
 
@@ -38,14 +47,13 @@ export function Faiscas() {
           visible={false}
           position={[(velas.geo.pos[0] + v.pos[0]) * MM, velas.geo.pos[1] * MM, velas.geo.pos[2] * MM]}
         >
-          <mesh raycast={semClique} renderOrder={10}>
+          <mesh raycast={semClique}>
             <sphereGeometry args={[0.008, 16, 12]} />
-            <meshBasicMaterial color="#fff3b0" transparent depthTest={false} toneMapped={false} />
+            <meshBasicMaterial color="#fff3b0" transparent toneMapped={false} />
           </mesh>
-          {/* halo sem teste de profundidade: o clarão aparece mesmo com o cabeçote na frente */}
-          <mesh raycast={semClique} renderOrder={9}>
+          <mesh raycast={semClique}>
             <sphereGeometry args={[0.024, 20, 14]} />
-            <meshBasicMaterial color="#ff9d00" transparent opacity={0.55} depthTest={false} depthWrite={false} toneMapped={false} />
+            <meshBasicMaterial color="#ff9d00" transparent opacity={0.55} depthWrite={false} toneMapped={false} />
           </mesh>
           <mesh raycast={semClique} position={[TERMINAL[0] * MM, TERMINAL[1] * MM, TERMINAL[2] * MM]}>
             <sphereGeometry args={[0.022, 16, 12]} />

@@ -9,6 +9,22 @@ export default defineConfig(({ mode }) => {
     base: publico ? BASE_PUBLICA : '/',
     define: { __PUBLICO__: JSON.stringify(publico) },
     plugins: [react(), publico && semArquivosLocais()],
+    // bibliotecas e catálogo em chunks próprios (o manualChunks do Vite 8); o three vem em dois
+    // arquivos e juntos passariam de 500 kB
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'three-core', test: /node_modules[\\/]three[\\/]build[\\/]three\.core/, priority: 4 },
+              { name: 'three', test: /node_modules[\\/]three(-stdlib)?[\\/]/, priority: 3 },
+              { name: 'react-three', test: /node_modules[\\/]@react-three[\\/]/, priority: 2 },
+              { name: 'catalogo', test: /catalogo_pecas\.json|src[\\/](figuras\.ts|ListaItens\.tsx)/, priority: 1 },
+            ],
+          },
+        },
+      },
+    },
     test: { include: ['tests/**/*.test.ts'] },
   }
 })

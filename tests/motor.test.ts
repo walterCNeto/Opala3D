@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { pecas, pecasDoItem, rawVeiculo } from '../src/data'
@@ -20,6 +21,7 @@ import {
   posePeca,
   tempoCilindro,
   type Pose,
+  mostrarClaroes,
 } from '../src/motor'
 import { useMotor } from '../src/useMotor'
 
@@ -193,5 +195,27 @@ describe('peças internas no parts.json', () => {
     expect(raio('engrenagem_virabrequim') + raio('engrenagem_comando') - entre).toBeGreaterThan(2)
     expect(raio('engrenagem_virabrequim') + raio('engrenagem_comando') - entre).toBeLessThan(10)
     expect(a[0]).toBe(b[0])
+  })
+})
+
+describe('clarão da vela', () => {
+  const fechado = { raioX: false, corteAtivo: false, explodir: 0, velasVisiveis: true, carroceriaVisivel: true }
+
+  it('só com raio-X, corte ou a carroceria escondida', () => {
+    expect(mostrarClaroes(fechado)).toBe(false)
+    expect(mostrarClaroes({ ...fechado, raioX: true })).toBe(true)
+    expect(mostrarClaroes({ ...fechado, corteAtivo: true })).toBe(true)
+    expect(mostrarClaroes({ ...fechado, carroceriaVisivel: false })).toBe(true)
+  })
+
+  it('nunca com o motor escondido ou o carro explodido', () => {
+    const aberto = { ...fechado, raioX: true }
+    expect(mostrarClaroes({ ...aberto, velasVisiveis: false })).toBe(false)
+    expect(mostrarClaroes({ ...aberto, explodir: 0.3 })).toBe(false)
+  })
+
+  it('não atravessa a lataria: com teste de profundidade e sem ordem de desenho própria', () => {
+    const fonte = readFileSync(new URL('../src/Faiscas.tsx', import.meta.url), 'utf-8')
+    expect(fonte).not.toMatch(/depthTest|renderOrder/)
   })
 })

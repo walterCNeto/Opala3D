@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
@@ -9,7 +9,6 @@ import { idsEmFoco } from './foco'
 import { Workshop } from './Workshop'
 import { Part } from './Part'
 import { PartPanel } from './PartPanel'
-import { QuizPanel } from './QuizPanel'
 import { useQuiz } from './useQuiz'
 import { Controls } from './Controls'
 import { Faiscas, Relogio } from './Faiscas'
@@ -17,6 +16,9 @@ import { Secoes } from './Secoes'
 import { useEnquadrar } from './useEnquadrar'
 import { CAR_CENTER, LIFT_H } from './scene'
 import { useStore } from './store'
+
+/** O painel do quiz só é baixado quando o quiz é aberto. */
+const QuizPanel = lazy(() => import('./QuizPanel').then((m) => ({ default: m.QuizPanel })))
 
 /** Ambiente de estúdio gerado em memória: sem ele os metais PBR ficam pretos. */
 function Ambiente() {
@@ -118,7 +120,13 @@ export default function App() {
         <Rig />
       </Canvas>
       <Controls />
-      {quiz ? <QuizPanel /> : <PartPanel />}
+      {quiz ? (
+        <Suspense fallback={null}>
+          <QuizPanel />
+        </Suspense>
+      ) : (
+        <PartPanel />
+      )}
     </>
   )
 }
