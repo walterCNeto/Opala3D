@@ -1,0 +1,688 @@
+{
+ "fonte": "Manual da Mecânica, linha Chevrolet, pp. 515-521 (circuitos A-M e fusíveis)",
+ "aviso": "Edição antiga do manual; o Opala 1989 pode diferir em detalhes (ex.: ignição). Fios com o código do manual.",
+ "fusiveis": [
+  {
+   "pos": 1,
+   "rotulo": "BUZINA",
+   "amperes": "15 A (buzina dupla) / 10 A (buzina simples)"
+  },
+  {
+   "pos": 2,
+   "rotulo": "PARE - P. MALAS",
+   "amperes": "5 A",
+   "protege": "lanterna de freio e lanterna da mala"
+  },
+  {
+   "pos": 3,
+   "rotulo": "TETO - REL. - LIMP.",
+   "amperes": "15 A",
+   "protege": "luz do teto, relógio e limpador"
+  },
+  {
+   "pos": 4,
+   "rotulo": "IND. DIR. - RÉ",
+   "amperes": "15 A (o manual também lista setas em 5 A)",
+   "protege": "setas e farol de ré"
+  },
+  {
+   "pos": 5,
+   "rotulo": "ACENDEDOR",
+   "amperes": "25 A (com desembaçador) / 10 A",
+   "protege": "acendedor de cigarros (e desembaçador, se houver)"
+  },
+  {
+   "pos": 6,
+   "rotulo": "LUZ BAIXA",
+   "amperes": "15 A"
+  },
+  {
+   "pos": 7,
+   "rotulo": "LUZ ALTA",
+   "amperes": "15 A"
+  },
+  {
+   "pos": 8,
+   "rotulo": "L. TRAS. - COFRE",
+   "amperes": "5 A",
+   "protege": "lanterna traseira e luz do cofre do motor"
+  },
+  {
+   "pos": 9,
+   "rotulo": "PAINEL - FAROLETE",
+   "amperes": "5 A",
+   "protege": "luzes do painel e faroletes"
+  }
+ ],
+ "componentes": {
+  "bateria": {
+   "nome": "Bateria"
+  },
+  "alternador": {
+   "nome": "Alternador"
+  },
+  "regulador": {
+   "nome": "Regulador de voltagem"
+  },
+  "motor_partida": {
+   "nome": "Motor de arranque (solenoide)"
+  },
+  "cabo_fusivel": {
+   "nome": "Cabo-fusível"
+  },
+  "chave_ignicao": {
+   "nome": "Chave de ignição"
+  },
+  "caixa_fusiveis": {
+   "nome": "Caixa de fusíveis"
+  },
+  "painel_instrumentos": {
+   "nome": "Painel de instrumentos (circuito impresso)"
+  },
+  "bobina": {
+   "nome": "Bobina de ignição"
+  },
+  "distribuidor": {
+   "nome": "Distribuidor"
+  },
+  "velas": {
+   "nome": "Velas de ignição"
+  },
+  "interruptor_pressao_oleo": {
+   "nome": "Interruptor de pressão do óleo"
+  },
+  "bulbo_temperatura": {
+   "nome": "Medidor (bulbo) de temperatura"
+  },
+  "boia_combustivel": {
+   "nome": "Medidor de gasolina (boia no tanque)"
+  },
+  "interruptor_luzes": {
+   "nome": "Interruptor de luzes"
+  },
+  "comutador_farol": {
+   "nome": "Comutador de luz alta e baixa"
+  },
+  "interruptor_limpador": {
+   "nome": "Interruptor do farol de neblina e do limpador"
+  },
+  "motor_limpador": {
+   "nome": "Motor do limpador de para-brisa"
+  },
+  "farol_e": {
+   "nome": "Farol E (alta e baixa)"
+  },
+  "farolete_e": {
+   "nome": "Farolete/lanterna dianteira E"
+  },
+  "lanterna_tras_e": {
+   "nome": "Lanterna traseira E"
+  },
+  "luz_placa": {
+   "nome": "Luz da placa (licença)"
+  },
+  "luz_teto": {
+   "nome": "Luz do teto"
+  },
+  "interruptor_porta_e": {
+   "nome": "Interruptor de porta E"
+  },
+  "pisca": {
+   "nome": "Automático do indicador de direção (pisca)"
+  },
+  "chave_seta": {
+   "nome": "Chave do indicador de direção"
+  },
+  "interruptor_luz_freio": {
+   "nome": "Interruptor da luz de freio"
+  },
+  "interruptor_re": {
+   "nome": "Interruptor (indicador) da marcha à ré"
+  },
+  "farol_re_e": {
+   "nome": "Farol de marcha à ré E"
+  },
+  "rele_buzina": {
+   "nome": "Relé da buzina"
+  },
+  "botao_buzina": {
+   "nome": "Botão da buzina"
+  },
+  "buzina_e": {
+   "nome": "Buzina E"
+  },
+  "acendedor": {
+   "nome": "Acendedor de cigarros"
+  },
+  "luz_cofre": {
+   "nome": "Luz do cofre do motor"
+  },
+  "luz_porta_malas": {
+   "nome": "Luz do porta-malas"
+  },
+  "terra": {
+   "nome": "Massa (terra)"
+  }
+ },
+ "pontos_de_massa": [],
+ "circuitos": [
+  {
+   "id": "A",
+   "nome": "Indicador da pressão de óleo",
+   "pag": 516,
+   "trechos": [
+    [
+     {
+      "de": "bateria",
+      "fio": "SN",
+      "para": "chave_ignicao"
+     },
+     {
+      "de": "chave_ignicao",
+      "fio": "UO",
+      "para": "painel_instrumentos"
+     },
+     {
+      "de": "painel_instrumentos",
+      "fio": "VC",
+      "para": "interruptor_pressao_oleo"
+     },
+     {
+      "de": "interruptor_pressao_oleo",
+      "fio": "bloco",
+      "para": "terra"
+     }
+    ]
+   ],
+   "funcionamento": "Com a ignição ligada e sem pressão, o interruptor fecha à massa e acende a luz ÓLEO; com o motor funcionando, a pressão abre o interruptor e a luz apaga."
+  },
+  {
+   "id": "C",
+   "nome": "Indicador de gasolina",
+   "pag": 516,
+   "trechos": [
+    [
+     {
+      "de": "chave_ignicao",
+      "fio": "UO",
+      "para": "painel_instrumentos"
+     },
+     {
+      "de": "painel_instrumentos",
+      "fio": "VH",
+      "para": "boia_combustivel"
+     },
+     {
+      "de": "boia_combustivel",
+      "fio": "carcaça",
+      "para": "terra"
+     }
+    ]
+   ],
+   "funcionamento": "A boia varia a resistência do sensor no tanque e o marcador GAS no painel mostra o nível."
+  },
+  {
+   "id": "D",
+   "nome": "Medidor de temperatura",
+   "pag": 516,
+   "trechos": [
+    [
+     {
+      "de": "chave_ignicao",
+      "fio": "UO",
+      "para": "painel_instrumentos"
+     },
+     {
+      "de": "painel_instrumentos",
+      "fio": "VM",
+      "para": "bulbo_temperatura"
+     },
+     {
+      "de": "bulbo_temperatura",
+      "fio": "cabeçote",
+      "para": "terra"
+     }
+    ]
+   ],
+   "funcionamento": "O bulbo no cabeçote muda a resistência com a temperatura da água; o medidor TEMP do painel acompanha."
+  },
+  {
+   "id": "E",
+   "nome": "Lâmpadas do painel e limpador de para-brisa",
+   "pag": 517,
+   "fusiveis": [
+    3,
+    9
+   ],
+   "trechos": [
+    [
+     {
+      "de": "bateria",
+      "fio": "SN",
+      "para": "caixa_fusiveis"
+     },
+     {
+      "de": "caixa_fusiveis",
+      "fio": "VJ",
+      "para": "interruptor_limpador"
+     },
+     {
+      "de": "interruptor_limpador",
+      "fio": "VI/VB/VC",
+      "para": "motor_limpador"
+     }
+    ],
+    [
+     {
+      "de": "interruptor_luzes",
+      "fio": "VM",
+      "para": "caixa_fusiveis"
+     },
+     {
+      "de": "caixa_fusiveis",
+      "fio": "VP",
+      "para": "painel_instrumentos"
+     }
+    ]
+   ],
+   "funcionamento": "O fusível TETO-REL.-LIMP. alimenta o interruptor do limpador, que escolhe a velocidade pelos fios VI/VB/VC; as lâmpadas do painel acendem com o interruptor de luzes, pelo fusível PAINEL-FAROLETE."
+  },
+  {
+   "id": "F",
+   "nome": "Faróis e lanternas (faroletes)",
+   "pag": 517,
+   "fusiveis": [
+    6,
+    7,
+    9
+   ],
+   "trechos": [
+    [
+     {
+      "de": "bateria",
+      "fio": "SN",
+      "para": "interruptor_luzes"
+     },
+     {
+      "de": "interruptor_luzes",
+      "fio": "TB",
+      "para": "comutador_farol"
+     },
+     {
+      "de": "comutador_farol",
+      "fio": "UH",
+      "para": "caixa_fusiveis"
+     },
+     {
+      "de": "caixa_fusiveis",
+      "fio": "UH",
+      "para": "farol_e"
+     },
+     {
+      "de": "farol_e",
+      "fio": "VI",
+      "para": "terra"
+     }
+    ],
+    [
+     {
+      "de": "comutador_farol",
+      "fio": "UL",
+      "para": "caixa_fusiveis"
+     },
+     {
+      "de": "caixa_fusiveis",
+      "fio": "UL",
+      "para": "farol_e"
+     }
+    ],
+    [
+     {
+      "de": "comutador_farol",
+      "fio": "XL",
+      "para": "painel_instrumentos"
+     }
+    ],
+    [
+     {
+      "de": "interruptor_luzes",
+      "fio": "VM",
+      "para": "caixa_fusiveis"
+     },
+     {
+      "de": "caixa_fusiveis",
+      "fio": "VP",
+      "para": "farolete_e"
+     },
+     {
+      "de": "farolete_e",
+      "fio": "XP",
+      "para": "terra"
+     }
+    ]
+   ],
+   "funcionamento": "O interruptor de luzes manda corrente ao comutador de pé, que escolhe alta (UH) ou baixa (UL), cada uma com seu fusível; a luz alta acende o indicador L.A. no painel. Os faroletes saem pelo fusível PAINEL-FAROLETE."
+  },
+  {
+   "id": "G",
+   "nome": "Lanternas, luz do teto e da placa",
+   "pag": 518,
+   "fusiveis": [
+    3,
+    8
+   ],
+   "trechos": [
+    [
+     {
+      "de": "interruptor_luzes",
+      "fio": "VM",
+      "para": "caixa_fusiveis"
+     },
+     {
+      "de": "caixa_fusiveis",
+      "fio": "VG",
+      "para": "lanterna_tras_e"
+     },
+     {
+      "de": "lanterna_tras_e",
+      "fio": "XG",
+      "para": "luz_placa"
+     }
+    ],
+    [
+     {
+      "de": "caixa_fusiveis",
+      "fio": "VA",
+      "para": "luz_teto"
+     },
+     {
+      "de": "luz_teto",
+      "fio": "XD",
+      "para": "interruptor_porta_e"
+     },
+     {
+      "de": "interruptor_porta_e",
+      "fio": "VD",
+      "para": "terra"
+     }
+    ]
+   ],
+   "funcionamento": "As lanternas traseiras e a luz da placa acendem com o interruptor de luzes (fusível L. TRAS.-COFRE); a luz do teto acende quando uma porta abre e o interruptor da porta fecha à massa."
+  },
+  {
+   "id": "H",
+   "nome": "Lanterna de freio, setas e marcha à ré",
+   "pag": 518,
+   "fusiveis": [
+    2,
+    4
+   ],
+   "simplificado": true,
+   "trechos": [
+    [
+     {
+      "de": "bateria",
+      "fio": "SN",
+      "para": "caixa_fusiveis"
+     },
+     {
+      "de": "caixa_fusiveis",
+      "fio": "VF",
+      "para": "interruptor_luz_freio"
+     },
+     {
+      "de": "interruptor_luz_freio",
+      "fio": "VM",
+      "para": "lanterna_tras_e"
+     }
+    ],
+    [
+     {
+      "de": "chave_ignicao",
+      "fio": "UO",
+      "para": "caixa_fusiveis"
+     },
+     {
+      "de": "caixa_fusiveis",
+      "fio": "VC",
+      "para": "pisca"
+     },
+     {
+      "de": "pisca",
+      "fio": "VB",
+      "para": "chave_seta"
+     },
+     {
+      "de": "chave_seta",
+      "fio": "VC/VD",
+      "para": "farolete_e"
+     }
+    ],
+    [
+     {
+      "de": "chave_seta",
+      "fio": "VA",
+      "para": "lanterna_tras_e"
+     }
+    ],
+    [
+     {
+      "de": "caixa_fusiveis",
+      "fio": "UO",
+      "para": "interruptor_re"
+     },
+     {
+      "de": "interruptor_re",
+      "fio": "VL",
+      "para": "farol_re_e"
+     }
+    ]
+   ],
+   "funcionamento": "O pedal fecha o interruptor da luz de freio; as setas passam pelo automático (pisca) e pela chave do indicador, que escolhe o lado; o interruptor no câmbio acende os faróis de ré com a marcha engatada."
+  },
+  {
+   "id": "I",
+   "nome": "Buzinas",
+   "pag": 519,
+   "fusiveis": [
+    1
+   ],
+   "trechos": [
+    [
+     {
+      "de": "bateria",
+      "fio": "SN",
+      "para": "rele_buzina"
+     },
+     {
+      "de": "rele_buzina",
+      "fio": "UG",
+      "para": "buzina_e"
+     }
+    ],
+    [
+     {
+      "de": "caixa_fusiveis",
+      "fio": "UM",
+      "para": "rele_buzina"
+     },
+     {
+      "de": "rele_buzina",
+      "fio": "HX",
+      "para": "botao_buzina"
+     },
+     {
+      "de": "botao_buzina",
+      "fio": "volante",
+      "para": "terra"
+     }
+    ]
+   ],
+   "funcionamento": "O botão fecha à massa a bobina do relé (corrente pequena); o relé então liga as buzinas direto à bateria (corrente grande)."
+  },
+  {
+   "id": "J",
+   "nome": "Acendedor de cigarros, luz da mala e do cofre",
+   "pag": 519,
+   "fusiveis": [
+    5,
+    8
+   ],
+   "observacao": "O circuito B (p. 516) mostra o mesmo conjunto com a caixa de fusíveis em outro desenho.",
+   "trechos": [
+    [
+     {
+      "de": "bateria",
+      "fio": "SN",
+      "para": "caixa_fusiveis"
+     },
+     {
+      "de": "caixa_fusiveis",
+      "fio": "VO",
+      "para": "acendedor"
+     },
+     {
+      "de": "acendedor",
+      "fio": "VI",
+      "para": "terra"
+     }
+    ],
+    [
+     {
+      "de": "interruptor_luzes",
+      "fio": "VM",
+      "para": "caixa_fusiveis"
+     },
+     {
+      "de": "caixa_fusiveis",
+      "fio": "VG",
+      "para": "luz_cofre"
+     }
+    ],
+    [
+     {
+      "de": "caixa_fusiveis",
+      "fio": "VJ",
+      "para": "luz_porta_malas"
+     }
+    ]
+   ],
+   "funcionamento": "O acendedor tem fusível próprio; as luzes do cofre e do porta-malas têm interruptores de mercúrio que fecham quando o capô ou a tampa abrem."
+  },
+  {
+   "id": "L",
+   "nome": "Ignição e motor de arranque",
+   "pag": 519,
+   "trechos": [
+    [
+     {
+      "de": "bateria",
+      "fio": "RI",
+      "para": "motor_partida"
+     },
+     {
+      "de": "motor_partida",
+      "fio": "SN",
+      "para": "cabo_fusivel"
+     },
+     {
+      "de": "cabo_fusivel",
+      "fio": "SN",
+      "para": "chave_ignicao"
+     },
+     {
+      "de": "chave_ignicao",
+      "fio": "TP",
+      "para": "motor_partida"
+     }
+    ],
+    [
+     {
+      "de": "chave_ignicao",
+      "fio": "XA",
+      "para": "bobina"
+     },
+     {
+      "de": "bobina",
+      "fio": "primário",
+      "para": "distribuidor"
+     }
+    ],
+    [
+     {
+      "de": "motor_partida",
+      "fio": "XJ",
+      "para": "bobina"
+     }
+    ],
+    [
+     {
+      "de": "bobina",
+      "fio": "alta tensão",
+      "para": "distribuidor"
+     },
+     {
+      "de": "distribuidor",
+      "fio": "cabos 1-5-3-6-2-4",
+      "para": "velas"
+     }
+    ],
+    [
+     {
+      "de": "bateria",
+      "fio": "RI",
+      "para": "terra"
+     }
+    ]
+   ],
+   "funcionamento": "Na partida, a chave (TP) aciona o solenoide e o motor de arranque; a bobina recebe 12 V também pelo solenoide (XJ) durante a partida. Com o motor girando, o platinado abre e fecha o primário da bobina, que gera a alta tensão; o rotor do distribuidor a distribui às velas na ordem 1-5-3-6-2-4.",
+   "edicao_antiga": "O 89 pode usar ignição eletrônica no lugar do platinado; conferir."
+  },
+  {
+   "id": "M",
+   "nome": "Sistema de carga",
+   "pag": 520,
+   "trechos": [
+    [
+     {
+      "de": "alternador",
+      "fio": "SN",
+      "para": "bateria"
+     }
+    ],
+    [
+     {
+      "de": "alternador",
+      "fio": "VC/VD",
+      "para": "regulador"
+     },
+     {
+      "de": "regulador",
+      "fio": "XG",
+      "para": "painel_instrumentos"
+     },
+     {
+      "de": "painel_instrumentos",
+      "fio": "UO/ZG",
+      "para": "chave_ignicao"
+     }
+    ],
+    [
+     {
+      "de": "alternador",
+      "fio": "TI",
+      "para": "terra"
+     }
+    ],
+    [
+     {
+      "de": "bateria",
+      "fio": "RI",
+      "para": "terra"
+     }
+    ]
+   ],
+   "funcionamento": "O alternador carrega a bateria pelo fio SN; o regulador controla a corrente de campo (VC/VD) para manter ~14 V; a luz BAT do painel acende quando o alternador não está carregando."
+  }
+ ]
+}

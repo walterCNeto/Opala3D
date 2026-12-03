@@ -9094,6 +9094,248 @@
    ],
    "itens_faltando": [],
    "revisado": true
+  },
+  {
+   "fig": "363",
+   "titulo": "Distribuidor",
+   "sistema": "eletrica",
+   "pdf_pag": 37,
+   "revisado": true,
+   "itens_faltando": [],
+   "itens": [
+    {
+     "item": 1,
+     "nome": "Tampa do distribuidor",
+     "id": "f363_01_tampa_do_distribuidor",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 2,
+     "nome": "Ruptor (cachimbo)",
+     "id": "f363_02_ruptor_cachimbo",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 3,
+     "nome": "Fixação do prato fixo do platinado",
+     "id": "f363_03_fixacao_do_prato_fixo_do_plati",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 4,
+     "nome": "Parafuso do cabo do condensador",
+     "id": "f363_04_parafuso_do_cabo_do_condensado",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 5,
+     "nome": "Condensador",
+     "id": "f363_05_condensador",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 6,
+     "nome": "Suporte do condensador",
+     "id": "f363_06_suporte_do_condensador",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 7,
+     "nome": "Prato móvel do platinado",
+     "id": "f363_07_prato_movel_do_platinado",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 8,
+     "nome": "Fixação da chapa",
+     "id": "f363_08_fixacao_da_chapa",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 9,
+     "nome": "Escora e coberta de pesos",
+     "id": "f363_09_escora_e_coberta_de_pesos",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 10,
+     "nome": "Árvore do distribuidor (ressalto)",
+     "id": "f363_10_arvore_do_distribuidor_ressalt",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 11,
+     "nome": "Molas dos pesos",
+     "id": "f363_11_molas_dos_pesos",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 12,
+     "nome": "Reguladores do avanço centrífugo",
+     "id": "f363_12_reguladores_do_avanco_centrifu",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 13,
+     "nome": "Fixação do avanço a vácuo",
+     "id": "f363_13_fixacao_do_avanco_a_vacuo",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 14,
+     "nome": "Avanço a vácuo",
+     "id": "f363_14_avanco_a_vacuo",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 15,
+     "nome": "Sede do distribuidor",
+     "id": "f363_15_sede_do_distribuidor",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 16,
+     "nome": "Fixação da engrenagem",
+     "id": "f363_16_fixacao_da_engrenagem",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 17,
+     "nome": "Fixação da tampa",
+     "id": "f363_17_fixacao_da_tampa",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 18,
+     "nome": "Prato fixo do platinado",
+     "id": "f363_18_prato_fixo_do_platinado",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 19,
+     "nome": "Mola",
+     "id": "f363_19_mola",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 20,
+     "nome": "Pavio (mecha de lubrificação)",
+     "id": "f363_20_pavio_mecha_de_lubrificacao",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 21,
+     "nome": "Terminal do primário",
+     "id": "f363_21_terminal_do_primario",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 22,
+     "nome": "Cabo do primário",
+     "id": "f363_22_cabo_do_primario",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 23,
+     "nome": "Árvore do distribuidor",
+     "id": "f363_23_arvore_do_distribuidor",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 24,
+     "nome": "Fixação do conjunto",
+     "id": "f363_24_fixacao_do_conjunto",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 25,
+     "nome": "Elemento de retenção",
+     "id": "f363_25_elemento_de_retencao",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 26,
+     "nome": "Grampo",
+     "id": "f363_26_grampo",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 27,
+     "nome": "Engrenagem do distribuidor",
+     "id": "f363_27_engrenagem_do_distribuidor",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 28,
+     "nome": "Arruela",
+     "id": "f363_28_arruela",
+     "classe": "fixador_vedacao",
+     "revisar": false,
+     "origem": "leitura_manual"
+    },
+    {
+     "item": 29,
+     "nome": "Mancal",
+     "id": "f363_29_mancal",
+     "classe": "peca",
+     "revisar": false,
+     "origem": "leitura_manual"
+    }
+   ]
   }
  ]
 }
