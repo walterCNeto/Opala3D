@@ -8,8 +8,8 @@ export function respostaEhModelo(ok: boolean, tipo: string | null): boolean {
   return ok && !tipo?.includes('text/html')
 }
 
-/** O build público não leva a carroceria escaneada nem as figuras do manual (ver vite.publico.ts). */
-export const soLocal = (url: string) => /(^|\/)(models\/carroceria\.glb$|figs\/)/.test(url)
+/** O build público não leva a carroceria escaneada nem as figuras do manual nem o catálogo GM (ver vite.publico.ts). */
+export const soLocal = (url: string) => /(^|\/)(models\/carroceria\.glb$|figs(_gm)?\/|dados_gm\/)/.test(url)
 
 const consultas = new Map<string, Promise<boolean>>()
 

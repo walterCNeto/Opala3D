@@ -12,6 +12,7 @@ import { useQuiz } from './useQuiz'
 import { useCircuitos } from './useCircuitos'
 import { useCarroceria } from './useCarroceria'
 import { DICA_SEM_ABERTURAS, aberturas } from './aberturas'
+import { CoberturaCatalogo } from './PainelCatalogoGm'
 
 export function Controls() {
   const s = useStore()
@@ -64,6 +65,8 @@ export function Controls() {
           {sis.nome}
         </label>
       ))}
+
+      <CoberturaCatalogo />
 
       <h3>Cenário</h3>
       <select value={s.cenario} aria-label="Cenário" onChange={(e) => s.setCenario(e.target.value as Cenario)}>

@@ -17,3 +17,9 @@ node_modules/
 dist/
 blender/fontes/
 public/figs/
+# catalogo eletronico GM: figuras privadas
+refs/
+public/figs_gm/
+# transcricao das tabelas da GM (copia no repo privado Opala3D-assets/data/)
+data/catalogo_gm.json
+data/fixadores_gm.json

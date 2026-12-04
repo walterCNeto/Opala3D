@@ -497,8 +497,8 @@ conjunto fora do cofre; **Funcionamento** abre o painel *Auxiliares*:
   alternador girando pela correia.
 
 RPM, avanço total e tensão de carga são **estimativa didática** (curvas supostas). Nenhuma medida interna vem do
-manual (`estimado: true`); `itens_ref` só nas figs. 359, 360 e 363. O modelo do carburador do 89 não foi
-confirmado (a fig. 329 mostra um DFV de corpo simples). O 89 pode ter ignição eletrônica no lugar do platinado.
+manual (`estimado: true`); `itens_ref` só nas figs. 359, 360 e 363. O catálogo GM confirma o carburador de corpo duplo Brosol
+(a fig. 329 do manual mostra um DFV de corpo simples). O 89 pode ter ignição eletrônica no lugar do platinado.
 Funções puras em `src/auxiliares.ts` (testes em `tests/auxiliares.test.ts`).
 
 ## Parte elétrica e modo Circuitos
@@ -541,6 +541,21 @@ Gera `public/figs/` (fora do git). O painel da peça mostra a miniatura da `ref_
 visualizador (roda do mouse: zoom; arraste; duplo clique: ajustar; Esc ou ×: fechar) com a lista de
 itens e busca por nome. Sem `public/figs/indice.json`, o painel avisa para rodar o script; no site
 publicado, avisa que as figuras ficam só na versão local. A lista de itens aparece nos dois casos.
+
+## Catálogo GM de peças (só versão local)
+
+```powershell
+python tools/importar_catalogo_gm.py   # requer pymupdf e o PDF em refs/manuais/
+python tools/ligar_pn_gm.py            # grava pn_gm em data/parts.json
+```
+
+O importador gera `data/catalogo_gm.json` e `data/fixadores_gm.json` (os dois fora do git; cópia em
+`Opala3D-assets/data/`; o segundo traz medidas de parafusos, porcas, arruelas
+e presilhas, base para a geometria) e as vistas explodidas em `public/figs_gm/`. Nada disso vai para o
+build público; o build completo copia os JSON para `dist/dados_gm/` e o app os lê em tempo de execução. `data/configuracao.json` descreve o carro (1989, L30, MY6,
+C64, N40) e as seções que ele não tem. Um item *aplica*, fica a *verificar* (corte de chassi/motor dentro de
+1989, cor de acabamento ou anos invertidos no catálogo) ou não aplica. O filtro está em
+`tools/catalogo_regras.py` e `src/catalogoGm.ts`; o painel da peça mostra o PN e a barra lateral, a cobertura.
 
 ## Dados e convenções
 

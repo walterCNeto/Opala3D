@@ -1,0 +1,18 @@
+{
+ "carro": "Opala Diplomata 4 portas 1989",
+ "ano": 1989,
+ "motor": "L30",
+ "cambio": "MY6",
+ "opcionais": ["C64", "N40"],
+ "excluidos": ["GH0", "GH1", "GH7", "NV7"],
+ "secoes_ausentes": [
+  "Carburador de corpo simples - Brosol",
+  "Carburador de corpo duplo - Weber",
+  "Alavanca de mudanças da transmissão mecânica de 5 velocidades MY7",
+  "Carcaça e mecanismo da transmissão mecânica de 5 velocidades MY7",
+  "Reservatório de combustível - modelo 15",
+  "Porta dianteira e componentes - 2 portas",
+  "Freio traseiro à tambor - Bendix 1969 a 1972",
+  "Freio traseiro à disco"
+ ]
+}

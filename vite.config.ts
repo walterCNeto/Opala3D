@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
-import { BASE_PUBLICA, semArquivosLocais } from './vite.publico.ts'
+import { BASE_PUBLICA, dadosGm, semArquivosLocais } from './vite.publico.ts'
 
 export default defineConfig(({ mode }) => {
   // build do GitHub Pages: vite build --mode publico, ou PUBLICO=1
@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: publico ? BASE_PUBLICA : '/',
     define: { __PUBLICO__: JSON.stringify(publico) },
-    plugins: [react(), publico && semArquivosLocais()],
+    plugins: [react(), publico ? semArquivosLocais() : dadosGm()],
     // bibliotecas e catálogo em chunks próprios (o manualChunks do Vite 8); o three vem em dois
     // arquivos e juntos passariam de 500 kB
     build: {

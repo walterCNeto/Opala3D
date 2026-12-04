@@ -19,6 +19,9 @@ export type PecaRaw = {
   espelhar?: boolean
   ref_fig?: string
   codigo_gm?: string
+  /** Números de peça do catálogo GM (tools/ligar_pn_gm.py); pn_gm_d quando o lado direito tem outro. */
+  pn_gm?: string[]
+  pn_gm_d?: string[]
   funcao?: string
   torque_nm?: number
   manutencao?: string
@@ -75,6 +78,7 @@ export function expandirEspelhos(pecas: Peca[]): Peca[] {
         ...p,
         id,
         nome: p.nome.replace(/E$/, 'D'),
+        ...(p.pn_gm_d && { pn_gm: p.pn_gm_d }),
         geo: { ...p.geo, pos: [pos[0], pos[1], -pos[2]], ...(rot && { rot: [-rot[0], -rot[1], rot[2]] }) },
         ...(p.glb_transform === 'node' && { glb: `${p.glb!.split('#')[0]}#${id}` }),
         ...(p.glb_proprio && { glb_proprio: `${p.glb_proprio.split('#')[0]}#${id}` }),

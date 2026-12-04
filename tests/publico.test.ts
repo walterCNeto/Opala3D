@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,11 +20,11 @@ function criar(dir: string, arquivos: string[]) {
 }
 
 describe('build público', () => {
-  it('a limpeza tira a carroceria, o modelo-fonte e as figuras, e só eles', () => {
+  it('a limpeza tira a carroceria, o modelo-fonte e as figuras (manual e catálogo GM) e a transcrição do catálogo, e só eles', () => {
     const dir = join(temp, 'falso')
     const ficam = ['index.html', 'models/opala.glb', 'models/opala_detalhe.glb', 'models/lataria.glb', 'models/oficina.glb', 'hdri/armazem.hdr', 'draco/draco_decoder.wasm']
-    criar(dir, [...ficam, 'models/carroceria.glb', 'Opala92.glb', 'models/Opala92.glb', 'figs/indice.json', 'figs/325A.jpg'])
-    expect(limparDist(dir).sort()).toEqual(['Opala92.glb', 'figs', 'models/Opala92.glb', 'models/carroceria.glb'])
+    criar(dir, [...ficam, 'models/carroceria.glb', 'Opala92.glb', 'models/Opala92.glb', 'figs/indice.json', 'figs/325A.jpg', 'figs_gm/indice.json', 'figs_gm/3.jpg', 'dados_gm/catalogo_gm.json', 'assets/fixadores_gm.json'])
+    expect(limparDist(dir).sort()).toEqual(['Opala92.glb', 'assets/fixadores_gm.json', 'dados_gm', 'figs', 'figs_gm', 'models/Opala92.glb', 'models/carroceria.glb'])
     expect(proibidos(dir)).toEqual([])
     for (const a of ficam) expect(existsSync(join(dir, a)), a).toBe(true)
   })
@@ -39,6 +39,10 @@ describe('build público', () => {
       stdio: 'pipe',
     })
     expect(proibidos(saida)).toEqual([])
+    for (const a of ['figs_gm', 'dados_gm', 'catalogo_gm.json', 'fixadores_gm.json']) expect(existsSync(join(saida, a)), a).toBe(false)
+    // nem a transcrição do catálogo da GM vai no JavaScript
+    const js = readdirSync(join(saida, 'assets')).filter((a) => a.endsWith('.js'))
+    expect(js.filter((a) => readFileSync(join(saida, 'assets', a), 'utf-8').includes('material da GM; uso local'))).toEqual([])
     expect(readFileSync(join(saida, 'index.html'), 'utf-8')).toContain(`${BASE_PUBLICA}assets/`)
     for (const a of ['models/opala.glb', 'models/opala_detalhe.glb', 'models/lataria.glb', 'models/oficina.glb', 'hdri/armazem.hdr', 'draco/draco_decoder.wasm'])
       expect(existsSync(join(saida, a)), a).toBe(true)
@@ -47,13 +51,15 @@ describe('build público', () => {
   const dist = join(raiz, 'dist')
   const distPublico = existsSync(join(dist, 'index.html')) && readFileSync(join(dist, 'index.html'), 'utf-8').includes(BASE_PUBLICA)
   // o build local pode levar tudo; só um dist com a base do Pages é conferido
-  it.skipIf(!distPublico)('o dist público não contém carroceria.glb, Opala92.glb nem figs', () => {
+  it.skipIf(!distPublico)('o dist público não contém carroceria.glb, Opala92.glb, figs, figs_gm nem o catálogo GM', () => {
     expect(proibidos(dist)).toEqual([])
   })
 
   it('o site não pede ao servidor o que só existe na versão local', () => {
     expect(soLocal('/Opala3D/models/carroceria.glb')).toBe(true)
     expect(soLocal('/Opala3D/figs/indice.json')).toBe(true)
+    expect(soLocal('/Opala3D/figs_gm/indice.json')).toBe(true)
+    expect(soLocal('/Opala3D/dados_gm/catalogo_gm.json')).toBe(true)
     expect(soLocal('/Opala3D/models/lataria.glb')).toBe(false)
     expect(soLocal('/Opala3D/models/opala.glb')).toBe(false)
   })

@@ -9,6 +9,7 @@ import { useCarroceria } from './useCarroceria'
 import { circuitosDaPeca } from './circuitos'
 import { useCircuitos } from './useCircuitos'
 import { botoesDaPeca, CONJUNTOS } from './transmissao'
+import { PecaNoCatalogoGm } from './PainelCatalogoGm'
 import { useTransmissao } from './useTransmissao'
 
 export function PartPanel() {
@@ -59,6 +60,7 @@ export function PartPanel() {
           </p>
         ),
       )}
+      <PecaNoCatalogoGm key={`gm-${p.id}`} pns={p.pn_gm ?? []} />
       <NosCircuitos id={p.id} />
       {/* key: trocar de peça fecha o visualizador aberto por um link */}
       <NoManual key={`manual-${p.id}`} refs={p.itens_ref ?? []} />

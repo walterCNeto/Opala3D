@@ -20,6 +20,7 @@ button { margin-top: 12px; width: 100%; padding: 6px; cursor: pointer; }
 .fechar { position: absolute; top: 6px; right: 8px; width: auto; margin: 0; background: none; border: 0; color: #e8ecef; font-size: 20px; }
 .meta { display: flex; align-items: center; gap: 4px; color: #9fb0bd; margin-bottom: 6px; }
 .peca p { margin: 4px 0; }
+.gm { border-top: 1px solid #3a444d; padding-top: 2px; }
 .itens { margin: 4px 0; padding-left: 28px; }
 .itens li.sem-peca { color: #7d8891; }
 .itens li.revisar { color: #e0b400; }
