@@ -74,7 +74,7 @@ export function PartPanel() {
   )
 }
 
-/** Desmontar (vista explodida) e Funcionamento, para as peças da embreagem, do câmbio e do diferencial. */
+/** Desmontar (vista explodida) e Funcionamento, para as peças da embreagem, do câmbio, do diferencial e dos freios. */
 function PorDentro({ id }: { id: string }) {
   const c = botoesDaPeca(id)
   const desmontando = useTransmissao((s) => s.desmontando && s.desmontado === c)

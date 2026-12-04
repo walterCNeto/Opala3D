@@ -30,8 +30,19 @@ try {
   const tras = cursos(c.CURSO_TRAS)
   for (const v of volantes) for (const de of diant) for (const dd of diant) if (v || de || dd) caso(v, { de, dd })
   for (const te of tras) for (const td of tras) if (te || td) caso(0, { te, td })
+  // freios: pedal a fundo (com e sem falha) e os conjuntos de roda em vista explodida, como o app os desenha
+  const f = await vite.ssrLoadModule('/src/freios.ts')
+  const { Matrix4 } = await vite.ssrLoadModule('three')
+  const emMm = (m) => m.elements.map((v, i) => (i >= 12 && i <= 14 ? v * 1000 : v))
+  const freios = []
+  for (const falha of [null, 'dianteiro', 'traseiro'])
+    freios.push({ nome: `pedal a fundo, ${falha ? `falha no ${falha}` : 'sem falha'}`, tipo: 'pedal',
+      poses: Object.fromEntries([...f.posesFreios(f.estadoDosFreios(1, falha))].map(([id, m]) => [id, emMm(m)])) })
+  for (const c of ['freio_diant', 'freio_tras'])
+    freios.push({ nome: `${c} desmontado`, tipo: 'explodido', poses: Object.fromEntries(Object.entries(f.CONJUNTOS_FREIO[c].deslocamento)
+      .map(([id, d]) => [id, new Matrix4().makeTranslation(...d).elements])) })
   mkdirSync(dirname(saida), { recursive: true })
-  writeFileSync(saida, JSON.stringify({ casos, barraX: [c.BARRA_FIXA_X, c.BARRA_PONTA.x] }))
+  writeFileSync(saida, JSON.stringify({ casos, freios, barraX: [c.BARRA_FIXA_X, c.BARRA_PONTA.x] }))
   console.log(`[poses] ${casos.length} casos em ${saida}`)
 } finally {
   await vite.close()

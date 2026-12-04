@@ -1,12 +1,12 @@
 """Radiador — Fig. 335 item 11.
 
-Colmeia com as aletas (sulcos horizontais) e os tubos (sulcos verticais, mais rasos) nas duas faces,
+Colmeia com as aletas (sulcos horizontais) nas duas faces,
 caixas de água superior e inferior, laterais com as orelhas de fixação, tampa e os bocais das
 mangueiras na face voltada para o motor.
 
 Referencial local = o do carro, centrado em geo.pos.
 """
-from _comum import caixa, cil, filete, principal, sextavado
+from _comum import caixa, cil, filete, perfil, principal, sextavado
 from _radiador import BOCAL_INF, BOCAL_SUP, BOCAL_X
 
 # ---------------------------------------------------------------- parâmetros (mm)
@@ -14,33 +14,28 @@ ALTURA, LARGURA = 450.0, 650.0
 CAIXA_Y = (172.0, 214.0)  # caixa superior; a inferior é simétrica
 COLMEIA_X, COLMEIA_Z = 17.0, 300.0
 ALETA_PASSO, ALETA_SULCO, ALETA_FUNDO = 9.0, 3.4, 7.0
-TUBO_PASSO, TUBO_SULCO, TUBO_FUNDO = 13.0, 2.0, 3.0
 TAMPA_Z = -150.0
 
 
 def construir():
+    # colmeia: um único prisma de perfil dentado (as aletas), sem booleanas sulco a sulco
     y0 = CAIXA_Y[0]
-    sulcos = []
     n = int(2 * y0 // ALETA_PASSO)
+    fundo = COLMEIA_X - ALETA_FUNDO
+    frente = [(COLMEIA_X, -y0 - 1)]
     for i in range(n):
         y = -y0 + (i + 0.5) * 2 * y0 / n
-        for s in (-1, 1):
-            sulcos.append(caixa(sorted((s * (COLMEIA_X - ALETA_FUNDO), s * (COLMEIA_X + 1))),
-                                (y - ALETA_SULCO / 2, y + ALETA_SULCO / 2), (-COLMEIA_Z + 6, COLMEIA_Z - 6)))
-    m = int(2 * (COLMEIA_Z - 8) // TUBO_PASSO)
-    for i in range(m):
-        z = -COLMEIA_Z + 8 + (i + 0.5) * 2 * (COLMEIA_Z - 8) / m
-        for s in (-1, 1):
-            sulcos.append(caixa(sorted((s * (COLMEIA_X - TUBO_FUNDO), s * (COLMEIA_X + 1))),
-                                (-y0 + 3, y0 - 3), (z - TUBO_SULCO / 2, z + TUBO_SULCO / 2)))
-    peca = caixa((-COLMEIA_X, COLMEIA_X), (-y0 - 1, y0 + 1), (-COLMEIA_Z, COLMEIA_Z)).cut(*sulcos)
+        a, b = y - ALETA_SULCO / 2, y + ALETA_SULCO / 2
+        frente += [(COLMEIA_X, a), (fundo, a), (fundo, b), (COLMEIA_X, b)]
+    frente.append((COLMEIA_X, y0 + 1))
+    peca = perfil(frente + [(-x, y) for x, y in reversed(frente)], -COLMEIA_Z + 6, 2 * COLMEIA_Z - 12)
     # caixas de água
     for s in (-1, 1):
         tanque = caixa((-28, 28), sorted((s * CAIXA_Y[0], s * CAIXA_Y[1])), (-COLMEIA_Z - 4, COLMEIA_Z + 4))
         peca += filete(tanque.solids()[0], raio=10.0)
     # laterais e orelhas de fixação com furo
     for s in (-1, 1):
-        peca += caixa((-20, 20), (-y0 - 8, y0 + 8), sorted((s * (COLMEIA_Z - 2), s * (COLMEIA_Z + 8))))
+        peca += caixa((-20, 20), (-y0 - 8, y0 + 8), sorted((s * (COLMEIA_Z - 8), s * (COLMEIA_Z + 8))))
         for y in (-120, 120):
             orelha = caixa((-5, 5), (y - 22, y + 22), sorted((s * (COLMEIA_Z + 6), s * LARGURA / 2)))
             orelha -= cil(5, (-6, y, s * (LARGURA / 2 - 9)), (6, y, s * (LARGURA / 2 - 9)))

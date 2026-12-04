@@ -55,9 +55,10 @@ npm run build:publico   # o build do GitHub Pages
 ## Gerar tudo, na ordem
 
 ```powershell
-python pecas_cad/gerar_todas.py                  # STL das peças paramétricas
+python pecas_cad/gerar_todas.py                  # STL das peças paramétricas que ainda não existem
 python tools/lote14.py                            # peças elétricas no parts.json e data/chicote.json
 python tools/lote15.py                            # peças internas da transmissão no parts.json (depois do gerar_todas)
+python tools/lote15b.py                           # peças dos freios no parts.json (depois do gerar_todas)
 blender -b -t 2 -P blender/preparar_carroceria.py     # carroceria.glb (opcional: precisa do modelo-fonte, fora do git)
 blender -b -t 2 -P blender/gerar_lataria.py           # lataria.glb
 blender -b -t 2 -P blender/gerar_pecas.py             # glb brutos das peças, em blender/_check/brutos/
@@ -117,12 +118,18 @@ do principal, pelo nome. Rode os dois comandos sempre que mudar a `geo` de uma p
 ```powershell
 python -m venv .venv-cad                                      # uma vez
 .\.venv-cad\Scripts\python.exe -m pip install -r pecas_cad\requirements.txt
-python pecas_cad/gerar_todas.py                               # exporta pecas_cad/out/<id>.stl e manifesto.json
+python pecas_cad/gerar_todas.py                               # gera só os pecas_cad/out/<id>.stl que faltam
+python pecas_cad/gerar_todas.py --pecas radiador,pinca_e      # regenera essas (depois de mudar o script)
 blender -b -P blender/render_cad.py                           # 3 vistas de cada uma em blender/_check/cad/
 ```
 
 O build123d fica num venv próprio porque no Anaconda base ele trocaria o numpy 1.x pelo 2.x,
-quebrando pandas, numba e outros. O `gerar_todas.py` acha o venv sozinho.
+quebrando pandas, numba e outros. O `gerar_todas.py` acha o venv sozinho. Cada peça roda num subprocesso,
+encerrado se passar de 120 s (`--tempo`) ou se a memória livre cair abaixo de 1,5 GB. Quem já tem STL não é
+refeito: ao mudar um script, uma biblioteca `_*.py` ou um `data/*.json` lido por eles, use `--pecas`.
+
+- Freios por dentro: cotas e traçados em `data/freios.json`, lidos por `pecas_cad/_freios.py`,
+  `tools/lote15b.py` e `src/freios.ts` (as pressões são estimativa didática).
 
 - Um script por malha (os arquivos sem `_` de `pecas_cad/`), com os parâmetros no topo e a figura e
   os itens do catálogo na docstring; utilitários em `pecas_cad/_comum.py` e cotas do motor (cilindros,

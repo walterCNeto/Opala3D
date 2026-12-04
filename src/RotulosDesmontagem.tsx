@@ -1,4 +1,4 @@
-/** Números dos itens do manual flutuando ao lado de cada peça do conjunto em vista explodida. */
+/** Números dos itens do manual (ou o nome curto) flutuando ao lado de cada peça do conjunto em vista explodida. */
 import { useRef } from 'react'
 import { Html } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
@@ -7,10 +7,12 @@ import { pecas, type Peca } from './data'
 import { MM } from './scene'
 import { CONJUNTOS, itemDaPeca } from './transmissao'
 import { useTransmissao } from './useTransmissao'
+import { ehRoda, rotuloDaPeca } from './freios'
 
 function Rotulo({ p, d }: { p: Peca; d: [number, number, number] }) {
   const g = useRef<Group>(null)
-  const item = itemDaPeca(p)
+  // número do item do manual; sem ele, o rótulo curto de data/freios.json
+  const item = ehRoda(p.id) ? undefined : (itemDaPeca(p) ?? rotuloDaPeca(p.id))
   const centro = p.geo.envelope?.centro ?? [0, 0, 0]
   useFrame(() => {
     const t = useTransmissao.getState().desmontagem

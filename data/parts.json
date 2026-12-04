@@ -1286,22 +1286,34 @@
      "id": "disco_diant_e",
      "nome": "Disco de freio diant. E",
      "geo": {
-      "tipo": "cyl",
-      "r": 135,
-      "h": 20,
+      "tipo": "box",
+      "dim": [
+       270.0,
+       269.872,
+       71.0
+      ],
       "pos": [
        1333.5,
        314,
        -650
       ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
+      "envelope": {
+       "dim": [
+        270.0,
+        269.872,
+        71.0
+       ],
+       "centro": [
+        0.0,
+        0.0,
+        -25.5
+       ]
+      }
      },
      "glb": "opala.glb#disco_diant_e",
-     "glb_transform": "node"
+     "glb_transform": "node",
+     "funcao": "Disco ventilado: gira com a roda e é apertado pelas pastilhas.",
+     "estimado": true
     },
     {
      "id": "pinca_e",
@@ -1309,9 +1321,9 @@
      "geo": {
       "tipo": "box",
       "dim": [
-       80,
-       110,
-       70
+       104.456,
+       108.657,
+       88.0
       ],
       "pos": [
        1223.5,
@@ -1320,14 +1332,14 @@
       ],
       "envelope": {
        "dim": [
-        136.4,
-        144,
-        95
+        104.456,
+        108.657,
+        88.0
        ],
        "centro": [
-        24.8,
-        -22.3,
-        5.5
+        11.517,
+        -5.157,
+        12.0
        ]
       }
      },
@@ -1336,57 +1348,83 @@
      "glb_transform": "node",
      "itens_ref": [
       "357:6"
-     ]
+     ],
+     "funcao": "Pinça flutuante: o pistão empurra uma pastilha e o corpo, deslizando, puxa a outra.",
+     "estimado": true
     },
     {
      "id": "tambor_tras_e",
      "nome": "Tambor tras. E",
      "geo": {
-      "tipo": "cyl",
-      "r": 125,
-      "h": 60,
+      "tipo": "box",
+      "dim": [
+       249.763,
+       249.882,
+       74.0
+      ],
       "pos": [
        -1333.5,
        314,
        -630
       ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
+      "envelope": {
+       "dim": [
+        249.763,
+        249.882,
+        74.0
+       ],
+       "centro": [
+        0.118,
+        0.0,
+        -7.0
+       ]
+      }
      },
      "ref_fig": "352",
      "glb": "opala.glb#tambor_tras_e",
      "glb_transform": "node",
      "itens_ref": [
       "352:10"
-     ]
+     ],
+     "funcao": "Gira com a roda; as sapatas abrem contra a pista interna.",
+     "estimado": true
     },
     {
      "id": "cilindro_roda_tras_e",
      "nome": "Cilindro da roda tras. E",
      "geo": {
-      "tipo": "cyl",
-      "r": 15,
-      "h": 50,
+      "tipo": "box",
+      "dim": [
+       46.0,
+       22.0,
+       44.979
+      ],
       "pos": [
        -1333.5,
-       404,
-       -626
+       314,
+       -630
       ],
-      "rot": [
-       90,
-       0,
-       0
-      ]
+      "envelope": {
+       "dim": [
+        46.0,
+        22.0,
+        44.979
+       ],
+       "centro": [
+        0.0,
+        80.0,
+        19.511
+       ]
+      }
      },
      "ref_fig": "354",
      "glb": "opala_detalhe.glb#cilindro_roda_tras_e",
      "glb_transform": "node",
      "itens_ref": [
       "353:16"
-     ]
+     ],
+     "funcao": "A pressão afasta os dois pistões, que abrem as sapatas.",
+     "estimado": true
     },
     {
      "id": "cilindro_mestre",
@@ -1395,7 +1433,7 @@
       "tipo": "box",
       "dim": [
        173.0,
-       141.0,
+       66.0,
        96.0
       ],
       "pos": [
@@ -1406,12 +1444,12 @@
       "envelope": {
        "dim": [
         173.0,
-        141.0,
+        66.0,
         96.0
        ],
        "centro": [
         11.5,
-        37.5,
+        0.0,
         0.0
        ]
       }
@@ -1422,7 +1460,9 @@
      "glb_transform": "node",
      "itens_ref": [
       "355:1"
-     ]
+     ],
+     "funcao": "Transforma o empurrão do servo em pressão, em dois circuitos independentes.",
+     "estimado": true
     },
     {
      "id": "servo_freio",
@@ -1432,7 +1472,7 @@
       "dim": [
        150.0,
        229.89,
-       229.78
+       229.782
       ],
       "pos": [
        900,
@@ -1443,19 +1483,20 @@
        "dim": [
         150.0,
         229.89,
-        229.78
+        229.782
        ],
        "centro": [
         0.0,
         0.0,
-        0.11
+        0.109
        ]
       }
      },
      "espelhar": false,
      "glb": "opala.glb#servo_freio",
      "glb_transform": "node",
-     "estimado": true
+     "estimado": true,
+     "funcao": "Hidrovácuo: o vácuo do motor multiplica a força do pedal."
     },
     {
      "id": "cabo_freio_estac",
@@ -1483,6 +1524,989 @@
       "358:17",
       "358:31",
       "358:14"
+     ]
+    },
+    {
+     "id": "suporte_pinca_e",
+     "nome": "Suporte da pinça E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       136.146,
+       144.449,
+       18.0
+      ],
+      "pos": [
+       1333.5,
+       314,
+       -650
+      ],
+      "envelope": {
+       "dim": [
+        136.146,
+        144.449,
+        18.0
+       ],
+       "centro": [
+        -82.004,
+        66.174,
+        23.0
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Preso à ponta de eixo: guia as pastilhas e leva os pinos-guia.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#suporte_pinca_e",
+     "glb_transform": "node"
+    },
+    {
+     "id": "pistao_pinca_e",
+     "nome": "Pistão da pinça E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       47.965,
+       47.976,
+       22.0
+      ],
+      "pos": [
+       1333.5,
+       314,
+       -650
+      ],
+      "envelope": {
+       "dim": [
+        47.965,
+        47.976,
+        22.0
+       ],
+       "centro": [
+        -83.57,
+        68.396,
+        34.0
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Empurra a pastilha interna contra o disco quando a linha é pressurizada.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#pistao_pinca_e",
+     "glb_transform": "node",
+     "ref_fig": "357",
+     "itens_ref": [
+      "357:9"
+     ]
+    },
+    {
+     "id": "pastilha_int_e",
+     "nome": "Pastilha interna E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       73.033,
+       76.13,
+       10.0
+      ],
+      "pos": [
+       1333.5,
+       314,
+       -650
+      ],
+      "envelope": {
+       "dim": [
+        73.033,
+        76.13,
+        10.0
+       ],
+       "centro": [
+        -84.362,
+        69.023,
+        18.0
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Material de atrito empurrado pelo pistão.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#pastilha_int_e",
+     "glb_transform": "node",
+     "ref_fig": "357",
+     "itens_ref": [
+      "357:11",
+      "357:3"
+     ]
+    },
+    {
+     "id": "pastilha_ext_e",
+     "nome": "Pastilha externa E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       73.033,
+       76.13,
+       10.0
+      ],
+      "pos": [
+       1333.5,
+       314,
+       -650
+      ],
+      "envelope": {
+       "dim": [
+        73.033,
+        76.13,
+        10.0
+       ],
+       "centro": [
+        -84.362,
+        69.023,
+        -18.0
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Puxada contra o disco pelos dedos da pinça, que desliza.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#pastilha_ext_e",
+     "glb_transform": "node",
+     "ref_fig": "357",
+     "itens_ref": [
+      "357:11",
+      "357:3"
+     ]
+    },
+    {
+     "id": "pinos_guia_e",
+     "nome": "Pinos-guia da pinça E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       80.846,
+       95.484,
+       36.2
+      ],
+      "pos": [
+       1333.5,
+       314,
+       -650
+      ],
+      "envelope": {
+       "dim": [
+        80.846,
+        95.484,
+        36.2
+       ],
+       "centro": [
+        -103.705,
+        84.856,
+        32.1
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Deixam a pinça flutuante deslizar de lado no suporte.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#pinos_guia_e",
+     "glb_transform": "node"
+    },
+    {
+     "id": "sangrador_e",
+     "nome": "Sangrador da pinça E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       9.721,
+       10.256,
+       6.5
+      ],
+      "pos": [
+       1333.5,
+       314,
+       -650
+      ],
+      "envelope": {
+       "dim": [
+        9.721,
+        10.256,
+        6.5
+       ],
+       "centro": [
+        -84.01,
+        86.824,
+        55.25
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Por ele se tira o ar da linha.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#sangrador_e",
+     "glb_transform": "node",
+     "ref_fig": "357",
+     "itens_ref": [
+      "357:7"
+     ]
+    },
+    {
+     "id": "espelho_freio_e",
+     "nome": "Espelho (prato) do freio traseiro E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       243.769,
+       243.884,
+       35.0
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       -630
+      ],
+      "envelope": {
+       "dim": [
+        243.769,
+        243.884,
+        35.0
+       ],
+       "centro": [
+        0.115,
+        0.0,
+        19.5
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Fecha o tambor e sustenta as sapatas e o cilindro.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#espelho_freio_e",
+     "glb_transform": "node",
+     "ref_fig": "353",
+     "itens_ref": [
+      "353:3"
+     ]
+    },
+    {
+     "id": "sapata_prim_e",
+     "nome": "Sapata primária com lona E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       73.265,
+       178.0,
+       32.0
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       -630
+      ],
+      "envelope": {
+       "dim": [
+        73.265,
+        178.0,
+        32.0
+       ],
+       "centro": [
+        66.832,
+        1.0,
+        7.0
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Sapata da frente: é aberta pelo cilindro contra o tambor.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#sapata_prim_e",
+     "glb_transform": "node",
+     "ref_fig": "353",
+     "itens_ref": [
+      "353:13",
+      "353:23"
+     ]
+    },
+    {
+     "id": "sapata_sec_e",
+     "nome": "Sapata secundária com lona E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       73.265,
+       178.0,
+       32.0
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       -630
+      ],
+      "envelope": {
+       "dim": [
+        73.265,
+        178.0,
+        32.0
+       ],
+       "centro": [
+        -66.832,
+        1.0,
+        7.0
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Sapata de trás: é aberta pelo cilindro e pela alavanca do estacionamento.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#sapata_sec_e",
+     "glb_transform": "node",
+     "ref_fig": "353",
+     "itens_ref": [
+      "353:13",
+      "353:23"
+     ]
+    },
+    {
+     "id": "pistao_cil_frente_e",
+     "nome": "Pistão da frente do cilindro de roda E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       26.0,
+       13.994,
+       13.987
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       -630
+      ],
+      "envelope": {
+       "dim": [
+        26.0,
+        13.994,
+        13.987
+       ],
+       "centro": [
+        17.0,
+        80.0,
+        8.006
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Empurra a sapata primária.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#pistao_cil_frente_e",
+     "glb_transform": "node",
+     "ref_fig": "354",
+     "itens_ref": [
+      "354:2"
+     ]
+    },
+    {
+     "id": "pistao_cil_tras_e",
+     "nome": "Pistão de trás do cilindro de roda E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       26.0,
+       13.994,
+       13.987
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       -630
+      ],
+      "envelope": {
+       "dim": [
+        26.0,
+        13.994,
+        13.987
+       ],
+       "centro": [
+        -17.0,
+        80.0,
+        7.994
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Empurra a sapata secundária.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#pistao_cil_tras_e",
+     "glb_transform": "node",
+     "ref_fig": "354",
+     "itens_ref": [
+      "354:2"
+     ]
+    },
+    {
+     "id": "coifa_cil_frente_e",
+     "nome": "Coifa da frente do cilindro de roda E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       4.95,
+       24.388,
+       24.377
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       -630
+      ],
+      "envelope": {
+       "dim": [
+        4.95,
+        24.388,
+        24.377
+       ],
+       "centro": [
+        25.525,
+        80.0,
+        8.011
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Protege o pistão contra pó.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#coifa_cil_frente_e",
+     "glb_transform": "node",
+     "ref_fig": "354",
+     "itens_ref": [
+      "354:1"
+     ]
+    },
+    {
+     "id": "coifa_cil_tras_e",
+     "nome": "Coifa de trás do cilindro de roda E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       4.95,
+       24.388,
+       24.377
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       -630
+      ],
+      "envelope": {
+       "dim": [
+        4.95,
+        24.388,
+        24.377
+       ],
+       "centro": [
+        -25.525,
+        80.0,
+        7.989
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Protege o pistão contra pó.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#coifa_cil_tras_e",
+     "glb_transform": "node",
+     "ref_fig": "354",
+     "itens_ref": [
+      "354:1"
+     ]
+    },
+    {
+     "id": "mola_retorno_sup_e",
+     "nome": "Mola de retorno das sapatas E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       124.396,
+       7.437,
+       11.6
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       -630
+      ],
+      "envelope": {
+       "dim": [
+        124.396,
+        7.437,
+        11.6
+       ],
+       "centro": [
+        0.002,
+        60.12,
+        10.8
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Recolhe as sapatas quando a pressão acaba.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#mola_retorno_sup_e",
+     "glb_transform": "node"
+    },
+    {
+     "id": "mola_retorno_inf_e",
+     "nome": "Mola inferior das sapatas E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       114.396,
+       7.437,
+       11.6
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       -630
+      ],
+      "envelope": {
+       "dim": [
+        114.396,
+        7.437,
+        11.6
+       ],
+       "centro": [
+        0.002,
+        -59.88,
+        10.8
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Mantém as sapatas encostadas no regulador.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#mola_retorno_inf_e",
+     "glb_transform": "node"
+    },
+    {
+     "id": "regulador_freio_e",
+     "nome": "Regulador automático das sapatas E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       68.0,
+       40.499,
+       21.0
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       -630
+      ],
+      "envelope": {
+       "dim": [
+        68.0,
+        40.499,
+        21.0
+       ],
+       "centro": [
+        0.0,
+        -72.251,
+        7.0
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Extensor com roda estrelada: compensa o desgaste das lonas.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#regulador_freio_e",
+     "glb_transform": "node",
+     "ref_fig": "353",
+     "itens_ref": [
+      "353:15"
+     ]
+    },
+    {
+     "id": "alavanca_estac_e",
+     "nome": "Alavanca do freio de estacionamento E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       32.0,
+       139.0,
+       32.2
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       -630
+      ],
+      "envelope": {
+       "dim": [
+        32.0,
+        139.0,
+        32.2
+       ],
+       "centro": [
+        -58.0,
+        -1.5,
+        24.9
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Puxada pelo cabo, abre as sapatas sem usar o fluido.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#alavanca_estac_e",
+     "glb_transform": "node",
+     "ref_fig": "353",
+     "itens_ref": [
+      "353:9"
+     ]
+    },
+    {
+     "id": "pedal_freio",
+     "nome": "Pedal do freio (tipo suspenso)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       287.75,
+       404.905,
+       165.0
+      ],
+      "pos": [
+       760,
+       835,
+       -490
+      ],
+      "envelope": {
+       "dim": [
+        287.75,
+        404.905,
+        165.0
+       ],
+       "centro": [
+        -133.875,
+        -192.453,
+        4.5
+       ]
+      }
+     },
+     "espelhar": false,
+     "funcao": "Multiplica a força do pé e empurra a haste do servo.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#pedal_freio",
+     "glb_transform": "node"
+    },
+    {
+     "id": "haste_servo",
+     "nome": "Haste do servo-freio",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       115.979,
+       21.99,
+       19.63
+      ],
+      "pos": [
+       760,
+       755,
+       -550
+      ],
+      "envelope": {
+       "dim": [
+        115.979,
+        21.99,
+        19.63
+       ],
+       "centro": [
+        47.011,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "funcao": "Leva o empurrão do pedal ao hidrovácuo.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#haste_servo",
+     "glb_transform": "node"
+    },
+    {
+     "id": "reservatorio_freio",
+     "nome": "Reservatório de fluido do cilindro-mestre",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       135.8,
+       77.8,
+       66.836
+      ],
+      "pos": [
+       1050,
+       755,
+       -550
+      ],
+      "envelope": {
+       "dim": [
+        135.8,
+        77.8,
+        66.836
+       ],
+       "centro": [
+        10.0,
+        69.1,
+        0.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "funcao": "Guarda o fluido DOT 3 dos dois circuitos.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#reservatorio_freio",
+     "glb_transform": "node",
+     "ref_fig": "355",
+     "itens_ref": [
+      "355:5",
+      "355:2"
+     ]
+    },
+    {
+     "id": "pistao_primario",
+     "nome": "Pistão primário do cilindro-mestre",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       51.0,
+       22.39,
+       22.379
+      ],
+      "pos": [
+       1050,
+       755,
+       -550
+      ],
+      "envelope": {
+       "dim": [
+        51.0,
+        22.39,
+        22.379
+       ],
+       "centro": [
+        -44.5,
+        0.0,
+        0.01
+       ]
+      }
+     },
+     "espelhar": false,
+     "funcao": "Pressuriza o circuito dianteiro.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#pistao_primario",
+     "glb_transform": "node"
+    },
+    {
+     "id": "pistao_secundario",
+     "nome": "Pistão secundário do cilindro-mestre",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       69.0,
+       22.39,
+       22.379
+      ],
+      "pos": [
+       1050,
+       755,
+       -550
+      ],
+      "envelope": {
+       "dim": [
+        69.0,
+        22.39,
+        22.379
+       ],
+       "centro": [
+        29.5,
+        0.0,
+        0.01
+       ]
+      }
+     },
+     "espelhar": false,
+     "funcao": "Pressuriza o circuito traseiro.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#pistao_secundario",
+     "glb_transform": "node"
+    },
+    {
+     "id": "valvula_freio",
+     "nome": "Válvula equalizadora e distribuidora",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       76.0,
+       38.0,
+       32.0
+      ],
+      "pos": [
+       1030,
+       650,
+       -590
+      ],
+      "envelope": {
+       "dim": [
+        76.0,
+        38.0,
+        32.0
+       ],
+       "centro": [
+        0.0,
+        0.0,
+        4.0
+       ]
+      }
+     },
+     "espelhar": false,
+     "funcao": "Distribui o fluido e limita a pressão traseira para as rodas não travarem antes.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#valvula_freio",
+     "glb_transform": "node"
+    },
+    {
+     "id": "tubo_freio_diant",
+     "nome": "Tubulação do circuito dianteiro",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       552.497,
+       291.487,
+       1103.538
+      ],
+      "pos": [
+       1034,
+       751,
+       -590
+      ],
+      "envelope": {
+       "dim": [
+        552.497,
+        291.487,
+        1103.538
+       ],
+       "centro": [
+        252.748,
+        -63.748,
+        532.773
+       ]
+      }
+     },
+     "espelhar": false,
+     "funcao": "Leva a pressão às duas pinças.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#tubo_freio_diant",
+     "glb_transform": "node"
+    },
+    {
+     "id": "tubo_freio_tras",
+     "nome": "Tubulação do circuito traseiro",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       2359.392,
+       528.5,
+       1151.493
+      ],
+      "pos": [
+       1102,
+       751,
+       -590
+      ],
+      "envelope": {
+       "dim": [
+        2359.392,
+        528.5,
+        1151.493
+       ],
+       "centro": [
+        -1174.5,
+        -259.75,
+        523.254
+       ]
+      }
+     },
+     "espelhar": false,
+     "funcao": "Leva a pressão aos dois cilindros de roda.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#tubo_freio_tras",
+     "glb_transform": "node"
+    },
+    {
+     "id": "flexivel_diant_e",
+     "nome": "Flexível do freio dianteiro E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       41.614,
+       181.457,
+       118.653
+      ],
+      "pos": [
+       1209,
+       546,
+       -492
+      ],
+      "envelope": {
+       "dim": [
+        41.614,
+        181.457,
+        118.653
+       ],
+       "centro": [
+        -0.043,
+        -86.06,
+        -52.584
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Mangueira que acompanha o esterço e a suspensão.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#flexivel_diant_e",
+     "glb_transform": "node"
+    },
+    {
+     "id": "flexivel_tras_e",
+     "nome": "Flexível do freio traseiro E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       99.637,
+       178.879,
+       100.47
+      ],
+      "pos": [
+       -1247,
+       560,
+       -509
+      ],
+      "envelope": {
+       "dim": [
+        99.637,
+        178.879,
+        100.47
+       ],
+       "centro": [
+        -39.837,
+        -83.391,
+        -44.265
+       ]
+      }
+     },
+     "espelhar": true,
+     "funcao": "Mangueira entre a carroceria e o eixo.",
+     "estimado": true,
+     "glb": "opala_detalhe.glb#flexivel_tras_e",
+     "glb_transform": "node",
+     "ref_fig": "353",
+     "itens_ref": [
+      "353:14"
      ]
     }
    ]

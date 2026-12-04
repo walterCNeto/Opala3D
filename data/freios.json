@@ -1,0 +1,153 @@
+{
+  "_comentario": "Freios por dentro: cotas lidas por pecas_cad/_freios.py (CAD), tools/lote15b.py (parts.json) e src/freios.ts (cinemática e hidráulica). mm, referencial do carro (x frente, y cima, z direita). Medidas não confirmadas no manual: as peças saem com estimado=true. Os valores de hidraulica são uma estimativa didática.",
+  "disco": {
+    "centro": [1333.5, 314, -650],
+    "pinca_pos": [1223.5, 404, -650],
+    "raio": 135,
+    "raio_interno": 78,
+    "espessura": 20,
+    "folga_pastilha": 3.0,
+    "avanco_pastilha": 2.9
+  },
+  "tambor": {
+    "centro": [-1333.5, 314, -630],
+    "raio_interno": 106,
+    "raio_lona": 103.5,
+    "avanco_lona": 2.1,
+    "pivo_sapata": [34, -82],
+    "cilindro_v": 80,
+    "cilindro_w": 8,
+    "mola_sup": { "v": 60, "meio_vao": 60 },
+    "mola_inf": { "v": -60, "meio_vao": 55 }
+  },
+  "pedal": {
+    "pivo": [760, 835, -490],
+    "z_haste": -550,
+    "braco_haste": 80,
+    "z_sapata": -430,
+    "joelho": [730, 765],
+    "sapata": [500, 470]
+  },
+  "mestre": {
+    "pos": [1050, 755, -550],
+    "raio_furo": 11.5,
+    "pistao_primario": [-70, -25],
+    "pistao_secundario": [-5, 40],
+    "saidas": { "dianteiro": [1034, 751, -590], "traseiro": [1102, 751, -590] }
+  },
+  "valvula": { "pos": [1030, 650, -590], "dim": [76, 34, 32] },
+  "hidraulica": {
+    "forca_max_n": 400,
+    "forca_folga_n": 15,
+    "relacao_pedal": 4.5,
+    "servo_ganho": 4,
+    "servo_vacuo_bar": 0.7,
+    "servo_diametro_mm": 200,
+    "mestre_diametro_mm": 22.2,
+    "valvula_corte_bar": 35,
+    "valvula_razao": 0.4,
+    "curso_folga_mm": 7,
+    "curso_elastico_mm": 6,
+    "curso_falha_mm": 9,
+    "relacao_secundario": 0.5
+  },
+  "tubos": {
+    "tubo_freio_diant": [
+      [[1034, 751, -590], [1034, 751, -606], [1015, 700, -606], [1015, 668, -590]],
+      [[1023, 632, -590], [1083, 632, -410], [1163, 552, -410], [1209, 546, -492]],
+      [[1037, 668, -590], [1060, 710, -560], [1150, 800, -490], [1300, 830, -430], [1560, 830, -430], [1560, 830, 420], [1300, 830, 420], [1083, 632, 410], [1163, 552, 410], [1209, 546, 492]]
+    ],
+    "tubo_freio_tras": [
+      [[1102, 751, -590], [1102, 751, -612], [1070, 700, -612], [1050, 668, -590]],
+      [[1050, 632, -590], [1040, 600, -610], [900, 590, -640], [800, 300, -620], [600, 230, -620], [-900, 230, -620], [-1000, 300, -560], [-1120, 420, -500], [-1247, 560, -509]],
+      [[-1247, 560, -509], [-1247, 560, 509]]
+    ]
+  },
+  "flexiveis": {
+    "flexivel_diant_e": { "raio": 5, "chassi": [1209, 546, -492], "caminho": [[1195, 464, -530], [1218, 382, -576]], "roda": [1223, 376, -600] },
+    "flexivel_tras_e": { "raio": 4.5, "chassi": [-1247, 560, -509], "caminho": [[-1245, 520, -550], [-1270, 465, -582], [-1290, 400, -595], [-1312, 398, -597]], "roda": [-1333.5, 394, -597] }
+  },
+  "circuitos": {
+    "dianteiro": {
+      "nome": "Circuito dianteiro (disco)",
+      "pistao": "pistao_primario",
+      "linhas": ["tubo_freio_diant", "flexivel_diant_e", "flexivel_diant_d"],
+      "fluxo": ["pedal_freio", "haste_servo", "servo_freio", "cilindro_mestre", "valvula_freio", "tubo_freio_diant", "flexivel_diant_e", "pinca_e"]
+    },
+    "traseiro": {
+      "nome": "Circuito traseiro (tambor)",
+      "pistao": "pistao_secundario",
+      "linhas": ["tubo_freio_tras", "flexivel_tras_e", "flexivel_tras_d"],
+      "fluxo": ["pedal_freio", "haste_servo", "servo_freio", "cilindro_mestre", "valvula_freio", "tubo_freio_tras", "flexivel_tras_e", "cilindro_roda_tras_e"]
+    }
+  },
+  "conjuntos": {
+    "freio_diant": {
+      "nome": "Freio dianteiro a disco",
+      "eixo": "o eixo da roda, para fora",
+      "casca": ["pinca_e", "pinca_d"],
+      "deslocamento": {
+        "roda_diant_e": [0, 0, -1000],
+        "disco_diant_e": [0, 0, -560],
+        "pastilha_ext_e": [-120, 98, -390],
+        "pinca_e": [-120, 98, -250],
+        "sangrador_e": [-150, 170, -250],
+        "pistao_pinca_e": [-120, 98, -130],
+        "pastilha_int_e": [-120, 98, -80],
+        "pinos_guia_e": [-215, 175, -130],
+        "suporte_pinca_e": [0, 0, -110]
+      }
+    },
+    "freio_tras": {
+      "nome": "Freio traseiro a tambor",
+      "eixo": "o eixo da roda, para fora",
+      "casca": ["tambor_tras_e", "tambor_tras_d", "cilindro_roda_tras_e", "cilindro_roda_tras_d"],
+      "deslocamento": {
+        "roda_tras_e": [0, 0, -950],
+        "tambor_tras_e": [0, 0, -520],
+        "mola_retorno_sup_e": [0, 75, -330],
+        "mola_retorno_inf_e": [0, -75, -330],
+        "sapata_prim_e": [85, 0, -240],
+        "sapata_sec_e": [-85, 0, -240],
+        "regulador_freio_e": [0, -105, -240],
+        "cilindro_roda_tras_e": [0, 105, -240],
+        "pistao_cil_frente_e": [48, 135, -240],
+        "pistao_cil_tras_e": [-48, 135, -240],
+        "coifa_cil_frente_e": [88, 105, -240],
+        "coifa_cil_tras_e": [-88, 105, -240],
+        "alavanca_estac_e": [-190, 0, -170],
+        "espelho_freio_e": [0, 0, 0]
+      }
+    },
+    "freio_comando": {
+      "nome": "Comando hidráulico",
+      "eixo": "o eixo do cilindro-mestre, para a frente",
+      "casca": ["cilindro_mestre", "servo_freio"],
+      "deslocamento": {
+        "pedal_freio": [-120, 0, 0],
+        "haste_servo": [-70, 0, 0],
+        "servo_freio": [0, 0, 0],
+        "cilindro_mestre": [110, 0, 0],
+        "reservatorio_freio": [110, 120, 0],
+        "pistao_primario": [330, 0, 0],
+        "pistao_secundario": [420, 0, 0],
+        "valvula_freio": [0, -90, -160]
+      }
+    }
+  },
+  "rotulos": {
+    "disco_diant_e": "disco ventilado",
+    "suporte_pinca_e": "suporte",
+    "pinos_guia_e": "pinos-guia",
+    "pastilha_int_e": "pastilha interna",
+    "pastilha_ext_e": "pastilha externa",
+    "mola_retorno_sup_e": "mola de retorno",
+    "mola_retorno_inf_e": "mola inferior",
+    "pedal_freio": "pedal",
+    "haste_servo": "haste",
+    "servo_freio": "servo-freio",
+    "pistao_primario": "pistão primário",
+    "pistao_secundario": "pistão secundário",
+    "valvula_freio": "válvula"
+  }
+}

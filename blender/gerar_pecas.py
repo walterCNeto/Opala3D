@@ -49,6 +49,10 @@ PECAS_DETALHE = re.compile(
     r"|disco_pressao|disco_embreagem|diafragma_embreagem|rolamento_encosto|eixo_(piloto|principal|satelites)"
     r"|engrenagem_(1a|2a|3a|re|intermediaria_re)|trem_secundario|sincronizador_(12|34)|haste_(12|34|re)"
     r"|setor_(12|34)|tampa_cambio|pinhao_diferencial|satelite_dif_[ab]|planetaria_e|rolamento_(dif_e|pinhao)"
+    r"|(suporte_pinca|pistao_pinca|pastilha_int|pastilha_ext|pinos_guia|sangrador|flexivel_diant|flexivel_tras)_e"
+    r"|(espelho_freio|sapata_prim|sapata_sec|pistao_cil_frente|pistao_cil_tras|coifa_cil_frente|coifa_cil_tras)_e"
+    r"|(mola_retorno_sup|mola_retorno_inf|regulador_freio|alavanca_estac)_e|pedal_freio|haste_servo|reservatorio_freio"
+    r"|pistao_(primario|secundario)|valvula_freio|tubo_freio_(diant|tras)"
     r"|" + pecas_eletricas.PECAS_DETALHE + r")$")
 TEXTURAS = RAIZ / "blender" / "textures"
 MANUAL = RAIZ / "blender" / "manual"  # malhas feitas à mão: <id>.blend
@@ -68,6 +72,7 @@ MATERIAIS = {
     "pintura_preta_metalica": dict(asset="Metal029", cor=False, tom=(0.012, 0.013, 0.016), metal=0.6, rug=None, normal=0.15),
     "cromado": dict(asset="Metal049A", cor=True, tom=(1.0, 1.0, 1.0), metal=1.0, rug=None, normal=0.2),
     "latao": dict(asset=None, cor=(0.71, 0.55, 0.25), metal=0.9, rug=0.35),  # anéis sincronizadores
+    "lona_freio": dict(asset=None, cor=(0.09, 0.065, 0.045), metal=0.1, rug=0.9),  # pastilhas e sapatas
     # fundo anticorrosivo da estrutura: grafite fosco, para não se confundir com a lataria preta
     "fundo_grafite": dict(asset="Metal027", cor=False, tom=(0.15, 0.16, 0.172), metal=0.15, rug=0.85, normal=0.35),
     **pecas_eletricas.MATERIAIS,
@@ -143,6 +148,33 @@ MATERIAL_PECA = {
     "rolamento_pinhao": "cromado",
     "tampa_diferencial": "aco_pintado_preto",
     "pinca": "aco_zincado",
+    "suporte_pinca": "ferro_fundido",
+    "pistao_pinca": "cromado",
+    "pastilha_int": "lona_freio",
+    "pastilha_ext": "lona_freio",
+    "pinos_guia": "aco_zincado",
+    "sangrador": "aco_zincado",
+    "flexivel_diant": "borracha",
+    "flexivel_tras": "borracha",
+    "espelho_freio": "aco_pintado_preto",
+    "sapata_prim": "lona_freio",
+    "sapata_sec": "lona_freio",
+    "pistao_cil_frente": "cromado",
+    "pistao_cil_tras": "cromado",
+    "coifa_cil_frente": "borracha",
+    "coifa_cil_tras": "borracha",
+    "mola_retorno_sup": "aco_zincado",
+    "mola_retorno_inf": "aco_zincado",
+    "regulador_freio": "aco_zincado",
+    "alavanca_estac": "aco_zincado",
+    "pedal_freio": "aco_pintado_preto",
+    "haste_servo": "cromado",
+    "reservatorio_freio": "aluminio",
+    "pistao_primario": "cromado",
+    "pistao_secundario": "cromado",
+    "valvula_freio": "latao",
+    "tubo_freio_diant": "aco_zincado",
+    "tubo_freio_tras": "aco_zincado",
     "cilindro_roda_tras": "aluminio",
     "cilindro_mestre": "aluminio",
     "servo_freio": "aco_pintado_preto",
@@ -434,48 +466,6 @@ def amortecedor(m, geo, mat, ctx):
                for i in range(20)]
         m.tubo(pts, olhal * 0.28, mat, seg=8, fechado=True)
         m.anel(olhal * 0.2, olhal * 0.48, -r * 0.65, r * 0.65, "borracha", "x", (0, y, 0), 14)
-
-
-def disco(m, geo, mat, ctx):
-    r, h = geo["r"], geo["h"]
-    ri, face = r * 0.56, h * 0.3
-    m.anel(ri, r, -h / 2, -h / 2 + face, mat, seg=48)
-    m.anel(ri, r, h / 2 - face, h / 2, mat, seg=48)
-    for i in range(24):  # aletas de ventilação entre as duas faces
-        t = 2 * math.pi * i / 24
-        rm = (ri + r * 0.95) / 2
-        m.caixa((r * 0.95 - ri, h - 2 * face + 1, 5), (rm * math.cos(t), 0, rm * math.sin(t)), mat, 0,
-                Matrix.Rotation(-t, 3, "Y"))
-    # cubo (chapéu) para fora, com furo central e 5 furos
-    topo = -h / 2 - 34
-    m.anel(r * 0.50, ri + 3, -h / 2, -h / 2 + face, mat, seg=48)
-    m.anel(r * 0.46, r * 0.52, topo, -h / 2 + 2, mat, seg=48)
-    m.placa(circulo(r * 0.52, 48), [circulo(24, 24), *furos_em_circulo(5, 60.3, 7)], topo - 8, topo, mat)
-    m.anel(24, 33, topo - 22, topo - 6, "aco_zincado", seg=24)
-
-
-def tambor(m, geo, mat, ctx):
-    r, h = geo["r"], geo["h"]
-    corpo = r * 0.92
-    m.anel(corpo - 9, corpo, -h / 2 + 8, h / 2, mat, seg=48)
-    for k in range(4):  # aletas
-        y = -h / 2 + 14 + k * (h - 22) / 3
-        m.anel(corpo - 1, r, y - 2.5, y + 2.5, mat, seg=48)
-    m.placa(circulo(corpo, 48), [circulo(28, 24), *furos_em_circulo(5, 60.3, 7)], -h / 2, -h / 2 + 9, mat)
-    m.anel(28, 42, -h / 2 - 14, -h / 2 + 2, "aco_zincado", seg=24)
-
-
-def pinca(m, geo, mat, ctx):
-    dx, dy, dz = geo["dim"]
-    lado = dz * 0.3
-    for s in (-1, 1):
-        m.caixa((dx, dy, lado), (0, 0, s * (dz - lado) / 2), mat, 9)
-    m.caixa((dx * 0.92, dy * 0.24, dz * 0.9), (0, dy * 0.37, 0), mat, 9)
-    m.cilindro(dy * 0.23, dz / 2 - 3, dz / 2 + 7, mat, "z", (0, -6, 0))  # tampa do pistão
-    for s in (-1, 1):  # 2 parafusos, face de dentro
-        c = (s * dx * 0.3, dy * 0.28, 0)
-        m.cilindro(9.5, dz / 2 - 1, dz / 2 + 3, "aco_zincado", "z", c, 16, 0.8)
-        m.cilindro(7.5, dz / 2 + 3, dz / 2 + 12, "ferro_fundido", "z", c, 6, 0.8)
 
 
 def roda(m, geo, mat, ctx):
@@ -1128,9 +1118,6 @@ def escolher_gerador(pid, malha=None):
 GERADORES = [
     (r"^mola_", mola),
     (r"^amort_", amortecedor),
-    (r"^disco_", disco),
-    (r"^tambor_", tambor),
-    (r"^pinca_", pinca),
     (r"^roda_", roda),
     (r"^cardan$", cardan),
     (r"^bandeja_", bandeja),

@@ -8,6 +8,7 @@
 import { Matrix4, Vector3 } from 'three'
 import cfgJson from '../data/transmissao.json'
 import { ligacao, angulosRodas, setorDoVolante } from './chassi'
+import { CONJUNTOS_FREIO, ehRoda, type ConjuntoFreio } from './freios'
 import { figuras, itemDoCatalogo, rawVeiculo, type Peca } from './data'
 
 const MM = 1 / 1000
@@ -219,7 +220,7 @@ export const giroSatelites = (e: number, d: number) => ((DENTES_DIF.plan / DENTE
 export type Fase = { crank: number; entrada: number; saida: number; cardan: number; coroa: number; esq: number; dir: number }
 export const FASE_ZERO: Fase = { crank: 0, entrada: 0, saida: 0, cardan: 0, coroa: 0, esq: 0, dir: 0 }
 
-export type Conjunto = 'embreagem' | 'cambio' | 'diferencial'
+export type Conjunto = 'embreagem' | 'cambio' | 'diferencial' | ConjuntoFreio
 
 const mover = (x: number, y: number, z: number) => new Matrix4().makeTranslation(x * MM, y * MM, z * MM)
 const girar = (eixo: Vector3, a: number) => new Matrix4().makeRotationAxis(eixo, a)
@@ -272,6 +273,8 @@ const ATRAS_DO_CAMBIO = -430
 const move = (g: Desloc, dx: number): Desloc => Object.fromEntries(Object.entries(g).map(([k, v]) => [k, [v[0] + dx, v[1], v[2]]]))
 
 export const CONJUNTOS: Record<Conjunto, { nome: string; deslocamento: Desloc; casca: string[]; eixo: string }> = {
+  // os três conjuntos dos freios vêm de data/freios.json
+  ...CONJUNTOS_FREIO,
   embreagem: {
     nome: 'Embreagem',
     eixo: 'o eixo do motor, para trás',
@@ -319,6 +322,10 @@ export const CONJUNTO_DA_PECA: Record<string, Conjunto> = (() => {
     'diafragma_embreagem', 'rolamento_encosto', 'volante_motor']) m[id] = 'embreagem'
   for (const id of [...Object.keys(GRUPO_CAMBIO), 'alavanca_cambio']) m[id] = 'cambio'
   for (const id of [...Object.keys(CONJUNTOS.diferencial.deslocamento), 'cardan']) m[id] = 'diferencial'
+  for (const [c, { deslocamento }] of Object.entries(CONJUNTOS_FREIO))
+    for (const id of Object.keys(deslocamento)) if (!ehRoda(id)) m[id] = c as Conjunto
+  for (const id of ['tubo_freio_diant', 'flexivel_diant_e', 'flexivel_diant_d']) m[id] = 'freio_diant'
+  for (const id of ['tubo_freio_tras', 'flexivel_tras_e', 'flexivel_tras_d']) m[id] = 'freio_tras'
   return m
 })()
 /** O volante do motor e a carcaça abrem também o conjunto vizinho: a peça abre o seu, a menos que o painel mande. */

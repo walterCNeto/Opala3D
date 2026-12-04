@@ -28,6 +28,8 @@ import {
   type Marcha,
   type PosicaoH,
 } from './transmissao'
+import { CASCAS_FREIOS, IDS_FREIOS, ehFreio, estadoDosFreios, posesFreios } from './freios'
+import { destacarFluido, useFreios } from './useFreios'
 
 const RAD = Math.PI / 180
 const VEL_ALAVANCA = 6 // unidades do padrão em H por segundo
@@ -72,7 +74,9 @@ const idsDo = (c: Conjunto, primeiro?: string) => {
 }
 /** Isola o conjunto (o resto do carro esmaece) e pede o enquadramento. */
 function isolarConjunto(c: Conjunto, primeiro?: string) {
-  const ids = idsDo(c, primeiro)
+  isolarIds(idsDo(c, primeiro))
+}
+function isolarIds(ids: string[]) {
   useStore.setState({ isolado: ids })
   useStore.getState().verNo3D(ids)
 }
@@ -114,10 +118,14 @@ export const useTransmissao = create<Estado>((set, get) => ({
   setCardan: (cardanGira, rpm) => set((s) => ({ cardanGira, rpmCardan: rpm ?? s.rpmCardan })),
   abrirFuncionamento: (c, primeiro) => {
     set({ funcionamento: c, aviso: null })
-    if (get().desmontado !== c) isolarConjunto(c, primeiro)
+    // o modo Freios é um só: isola o sistema inteiro, do pedal às quatro rodas
+    if (ehFreio(c)) {
+      if (!get().desmontado) isolarIds(primeiro ? [primeiro, ...IDS_FREIOS.filter((i) => i !== primeiro)] : IDS_FREIOS)
+    } else if (get().desmontado !== c) isolarConjunto(c, primeiro)
   },
   fecharFuncionamento: () => {
     set({ funcionamento: null, aviso: null, alvo: null, cardanGira: false })
+    useFreios.setState({ controle: 0, falha: null })
     if (!get().desmontado) useStore.getState().mostrarTudo()
   },
   desmontar: (c, primeiro) => {
@@ -138,7 +146,7 @@ export function cascasAtivas(): readonly string[] {
   const { desmontado, desmontagem, funcionamento, interior } = useTransmissao.getState()
   const ids: string[] = []
   if (desmontado && desmontagem > 0) ids.push(...CONJUNTOS[desmontado].casca)
-  if (funcionamento && interior) ids.push(...CONJUNTOS[funcionamento].casca)
+  if (funcionamento && interior) ids.push(...(ehFreio(funcionamento) ? CASCAS_FREIOS : CONJUNTOS[funcionamento].casca))
   return ids
 }
 
@@ -235,6 +243,13 @@ export function SimuladorTransmissao() {
       desmontagem: s.desmontagem,
       conjunto: s.desmontado,
     })
+    const freando = ehFreio(s.funcionamento)
+    if (freando) {
+      const { controle, falha } = useFreios.getState()
+      // a vista explodida (já em `poses`) leva a peça acionada junto
+      for (const [id, m] of posesFreios(estadoDosFreios(controle, falha))) poses.set(id, (poses.get(id) ?? new Matrix4()).multiply(m))
+    }
+    destacarFluido(freando)
     // a engrenagem engatada acende enquanto o painel do câmbio está aberto
     destacarEngatada(s.funcionamento === 'cambio' ? marchaAtual() : null)
   }, -1)

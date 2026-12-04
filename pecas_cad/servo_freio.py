@@ -8,6 +8,7 @@ Referencial local = o do carro, centrado em geo.pos.
 from build123d import Axis
 
 from _comum import caixa, cil, cone, filete, principal, sextavado
+from _freios import servo_furo
 
 # ---------------------------------------------------------------- parâmetros (mm)
 RAIO = 115.0
@@ -32,7 +33,7 @@ def construir():
         peca += cil(10, (53, 0, z), (FRENTE, 0, z))
     # tomada de vácuo na concha da frente
     peca += cil(12, (26, 60, 60), (56, 60, 60)) + cil(7, (54, 60, 60), (66, 60, 60)) + cil(8.5, (60, 60, 60), (63, 60, 60))
-    return peca
+    return servo_furo(peca)  # entrada da haste do pedal
 
 
 if __name__ == "__main__":

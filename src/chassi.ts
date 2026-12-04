@@ -9,6 +9,7 @@
  * de cada tirante desliza alguns centímetros ao longo da barra central. O comprimento dos tirantes é
  * constante e a junta externa coincide sempre com o braço curvo.
  */
+import freios from '../data/freios.json'
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three'
 import { pecas, rawVeiculo, type Peca } from './data'
 
@@ -259,8 +260,20 @@ const NO_EIXO = ['carcaca_eixo', 'diferencial', 'tampa_diferencial', 'semi_arvor
   'tambor_tras_d', 'cilindro_roda_tras_e', 'cilindro_roda_tras_d', 'roda_tras_e', 'roda_tras_d',
   // o interior do diferencial (lote 15a) acompanha a carcaça
   'pinhao_diferencial', 'satelite_dif_a', 'satelite_dif_b', 'planetaria_e', 'planetaria_d', 'eixo_satelites',
-  'rolamento_dif_e', 'rolamento_dif_d', 'rolamento_pinhao']
-const NA_PONTA = ['ponta_eixo', 'disco_diant', 'pinca', 'roda_diant', 'braco_curvo', 'pivo_inf', 'pivo_sup']
+  'rolamento_dif_e', 'rolamento_dif_d', 'rolamento_pinhao',
+  // o freio traseiro por dentro (lote 15b)
+  ...['espelho_freio', 'sapata_prim', 'sapata_sec', 'pistao_cil_frente', 'pistao_cil_tras', 'coifa_cil_frente', 'coifa_cil_tras',
+    'mola_retorno_sup', 'mola_retorno_inf', 'regulador_freio', 'alavanca_estac'].flatMap((id) => [`${id}_e`, `${id}_d`])]
+const NA_PONTA = ['ponta_eixo', 'disco_diant', 'pinca', 'roda_diant', 'braco_curvo', 'pivo_inf', 'pivo_sup',
+  'suporte_pinca', 'pistao_pinca', 'pastilha_int', 'pastilha_ext', 'pinos_guia', 'sangrador']
+
+/** Flexível do freio: uma ponta fica na carroceria, a outra acompanha a roda (matriz `roda`). */
+export function flexivel(onde: 'diant' | 'tras', l: Lado, roda: Matrix4) {
+  const f = freios.flexiveis[`flexivel_${onde}_e`]
+  const ponto = ([x, y, z]: number[]) => V(x, y, -sinal(l) * z)
+  const [a, b] = [ponto(f.chassi), ponto(f.roda)]
+  return ligacao(a, b, a, aplicar(roda, b))
+}
 
 // ---------------------------------------------------------------- tudo junto
 
@@ -289,6 +302,7 @@ export function posesChassi(volante: number, cursos: Cursos): Map<string, Matrix
     const s = suspensaoDianteira(l, c)
     const ponta = pontaDeEixo(l, c, rodas[l])
     for (const id of NA_PONTA) poses.set(`${id}_${l}`, ponta)
+    poses.set(`flexivel_diant_${l}`, flexivel('diant', l, ponta))
     poses.set(`tirante_ext_${l}`, tirante(l, c, setor).matriz)
     if (!c) continue
     poses.set(`bandeja_inf_${l}`, s.mInf)
@@ -300,6 +314,7 @@ export function posesChassi(volante: number, cursos: Cursos): Map<string, Matrix
     for (const id of NO_EIXO) poses.set(id, eixo)
     for (const [id, [chassi, ponta]] of Object.entries(ELOS))
       poses.set(id, ligacao(chassi, ponta, chassi, aplicar(eixo, ponta)))
+    for (const l of ['e', 'd'] as Lado[]) poses.set(`flexivel_tras_${l}`, flexivel('tras', l, eixo))
     for (const l of ['e', 'd'] as Lado[])
       for (const id of ['mola_tras', 'amort_tras'] as const) poses.set(`${id}_${l}`, colunaTraseira(id, l, eixo).matriz)
     // cardã: junta da frente no câmbio, a de trás no pinhão

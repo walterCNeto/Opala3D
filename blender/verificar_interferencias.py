@@ -90,6 +90,10 @@ ACOPLADAS = [
     (r"^(tambor_tras|cilindro_roda_tras)" + _L, r"^(roda_tras|semi_arvore|carcaca_eixo)" + _L,
      "freio traseiro na ponta do eixo, dentro da roda"),
     (r"^semi_arvore" + _L, r"^roda_tras" + _L, "roda parafusada na semiárvore"),
+    (r"^(ponta_eixo|pivo_inf|pivo_sup|bandeja_inf|bandeja_sup)" + _L, r"^(suporte_pinca|pastilha_int|pastilha_ext|pistao_pinca|pinos_guia)" + _L,
+     "suporte da pinça aparafusado na ponta de eixo"),
+    (r"^(espelho_freio|regulador_freio|sapata_prim|sapata_sec)" + _L, r"^(semi_arvore|carcaca_eixo)" + _L,
+     "espelho aparafusado na ponta do eixo traseiro"),
     (r"^barra_estab_diant$", r"^bandeja_inf" + _L, "bieletas da barra estabilizadora na bandeja"),
     (r"^(carcaca_eixo|diferencial|semi_arvore_[ed]|pinhao_diferencial|rolamento_pinhao)$",
      r"^(braco_ctrl_inf|braco_ctrl_sup|barra_lateral|mola_tras|amort_tras)" + _L, "braços e molas fixados no eixo"),
@@ -315,6 +319,57 @@ def descrever(caso):
     return f"volante {caso['volante']:+.0f}, curso de {c['de']:+.0f} dd {c['dd']:+.0f} te {c['te']:+.0f} td {c['td']:+.0f}"
 
 
+# freios (lote 15b): pares que nunca podem se cruzar, nem em repouso nem com o pedal a fundo
+_RODA = r"^roda_(diant|tras)" + _L
+NO_FREIO = [
+    (r"^(disco_diant|pinca|suporte_pinca|pistao_pinca|pastilha_int|pastilha_ext|pinos_guia|sangrador|flexivel_diant)" + _L, _RODA),
+    (r"^(tambor_tras|espelho_freio|sapata_prim|sapata_sec|cilindro_roda_tras|mola_retorno_sup|mola_retorno_inf|regulador_freio|alavanca_estac|flexivel_tras)" + _L, _RODA),
+    (r"^(pinca|suporte_pinca|pinos_guia|sangrador|pistao_pinca)" + _L, r"^disco_diant" + _L),
+    (r"^pastilha_(int|ext)" + _L, r"^disco_diant" + _L),
+    (r"^(sapata_prim|sapata_sec|cilindro_roda_tras|mola_retorno_sup|mola_retorno_inf|regulador_freio|alavanca_estac|espelho_freio)" + _L,
+     r"^tambor_tras" + _L),
+]
+
+
+def verificar_freios(solidos, corpo, casos):
+    """[(a, b, caso)]: pares de NO_FREIO que se cruzam (em repouso ou no caso) e peças movidas pelo pedal ou
+    pela vista explodida que passam a cruzar a lataria ou peça de outro conjunto."""
+    cruzam = lambda a, b: caixas_cruzam(a, b) and bool(a.arvore.overlap(b.arvore))
+    lado = lambda p: p[-1] if p[-2:] in ("_e", "_d") else ""
+    todos = dict(solidos, monobloco=corpo)
+    repouso = {}
+
+    def parado(a, b):
+        chave = tuple(sorted((a, b)))
+        if chave not in repouso:
+            repouso[chave] = cruzam(todos[a], todos[b])
+        return repouso[chave]
+
+    estritos = [(a, b) for ra, rb in NO_FREIO for a in solidos for b in solidos
+                if re.search(ra, a) and re.search(rb, b) and lado(a) == lado(b)]
+    achados = [(a, b, "em repouso") for a, b in estritos if parado(a, b)]
+    for caso in casos:
+        movidas = {p: posar(solidos[p], e) for p, e in caso["poses"].items()}
+        atual = dict(todos, **movidas)
+        achados += [(a, b, caso["nome"]) for a, b in estritos if cruzam(atual[a], atual[b]) and not parado(a, b)]
+        vistos = set()
+        for pid, s in movidas.items():
+            for outra, o in atual.items():
+                if outra == pid or (outra, pid) in vistos or caso["poses"].get(outra) == caso["poses"][pid]:
+                    continue
+                vistos.add((pid, outra))
+                if not cruzam(s, o) or parado(pid, outra):
+                    continue
+                # com o pedal, só contam as peças que não fazem parte do próprio mecanismo
+                if caso["tipo"] == "pedal" and outra in caso["poses"]:
+                    continue
+                if motivo_acoplamento(pid, outra) and caso["tipo"] == "pedal":
+                    continue
+                achados.append((pid, outra, caso["nome"]))
+        print(f"[freios] {caso['nome']}: conferido", flush=True)
+    return achados
+
+
 def regras_vao(pid, y_min_carter):
     vao_motor = dict(x=(630, 2050), y=(y_min_carter - 0.5, None), z=(-700, 700))
     tunel = (-(TUNEL_MEIA - CHAPA_E), TUNEL_MEIA - CHAPA_E)
@@ -471,6 +526,9 @@ def verificar(corpo_nome):
             brando = min(onde, key=lambda c: abs(c["volante"]) / 540 + sum(map(abs, c["cursos"].values())) / 80)
             linha(a, "movimento", b, 0.0, "articulada" if motivo else "colide",
                   motivo or f"{len(onde)} casos; o mais brando: {descrever(brando)}")
+
+        for a, b, caso in verificar_freios(solidos, corpo, poses["freios"]):
+            linha(a, "freios", b, 0.0, "colide", caso)
 
     SAIDA.mkdir(parents=True, exist_ok=True)
     with saida.open("w", newline="", encoding="utf-8-sig") as fh:
