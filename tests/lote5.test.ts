@@ -8,7 +8,7 @@ describe('frente do motor e suspensões', () => {
     expect(pecasDoItem('324', 5)).toEqual(['cabos_vela'])
     expect(pecasDoItem('323', 8)).toEqual([])
     expect(pecasDoItem('323', 12)).toEqual([])
-    expect(pecasDoItem('329', 1)).toEqual(['carburador'])
+    expect(pecasDoItem('329', 1)).toEqual([])
     expect(pecasDoItem('325A', 4)).toEqual(['distribuidor'])
     expect(pecasDoItem('335', 11)).toEqual(['radiador'])
     expect(pecasDoItem('355', 1)).toEqual(['cilindro_mestre'])
