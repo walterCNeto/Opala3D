@@ -917,30 +917,48 @@
      "itens_ref": [
       "352:2",
       "351A:4",
-      "351B:21"
+      "351B:21",
+      "346:10"
      ]
     },
     {
      "id": "diferencial",
      "nome": "Diferencial (coroa e pinhão)",
      "geo": {
-      "tipo": "sphere",
-      "r": 160,
+      "tipo": "box",
+      "dim": [
+       248.792,
+       248.8,
+       218.0
+      ],
       "pos": [
        -1333.5,
        314,
        0
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        248.792,
+        248.8,
+        218.0
+       ],
+       "centro": [
+        -0.038,
+        0.035,
+        -1.0
+       ]
+      }
      },
      "ref_fig": "346",
      "espelhar": false,
      "glb": "opala.glb#diferencial",
      "glb_transform": "node",
      "itens_ref": [
-      "346:29",
       "346:14",
-      "346:10"
-     ]
+      "346:29",
+      "346:17"
+     ],
+     "funcao": "Caixa do diferencial com a coroa: gira com ela e leva os satélites."
     },
     {
      "id": "tampa_diferencial",
@@ -991,6 +1009,271 @@
      "glb_transform": "node",
      "itens_ref": [
       "352:12"
+     ]
+    },
+    {
+     "id": "pinhao_diferencial",
+     "nome": "Pinhão do diferencial",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       97.539,
+       89.417,
+       89.079
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        97.539,
+        89.417,
+        89.079
+       ],
+       "centro": [
+        129.257,
+        6.238,
+        0.196
+       ]
+      }
+     },
+     "ref_fig": "346",
+     "espelhar": false,
+     "funcao": "Recebe o giro do cardã e aciona a coroa (relação 41:15 = 2,73).",
+     "glb": "opala_detalhe.glb#pinhao_diferencial",
+     "glb_transform": "node",
+     "itens_ref": [
+      "346:29"
+     ]
+    },
+    {
+     "id": "satelite_dif_a",
+     "nome": "Satélite do diferencial (cima)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       66.092,
+       16.872,
+       64.788
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        66.092,
+        16.872,
+        64.788
+       ],
+       "centro": [
+        0.0,
+        38.964,
+        0.0
+       ]
+      }
+     },
+     "ref_fig": "346",
+     "espelhar": false,
+     "funcao": "Gira no eixo dos satélites quando as duas rodas giram diferente.",
+     "glb": "opala_detalhe.glb#satelite_dif_a",
+     "glb_transform": "node",
+     "itens_ref": [
+      "346:20"
+     ]
+    },
+    {
+     "id": "satelite_dif_b",
+     "nome": "Satélite do diferencial (baixo)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       66.092,
+       16.872,
+       64.788
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        66.092,
+        16.872,
+        64.788
+       ],
+       "centro": [
+        0.0,
+        -38.964,
+        0.0
+       ]
+      }
+     },
+     "ref_fig": "346",
+     "espelhar": false,
+     "funcao": "Gira no eixo dos satélites quando as duas rodas giram diferente.",
+     "glb": "opala_detalhe.glb#satelite_dif_b",
+     "glb_transform": "node",
+     "itens_ref": [
+      "346:24"
+     ]
+    },
+    {
+     "id": "planetaria_e",
+     "nome": "Planetária E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       108.696,
+       108.696,
+       53.42
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        108.696,
+        108.696,
+        53.42
+       ],
+       "centro": [
+        0.0,
+        0.0,
+        -45.79
+       ]
+      }
+     },
+     "ref_fig": "346",
+     "espelhar": true,
+     "funcao": "Engrenagem presa à semiárvore; engrena nos satélites.",
+     "glb": "opala_detalhe.glb#planetaria_e",
+     "glb_transform": "node",
+     "itens_ref": [
+      "346:27",
+      "346:21"
+     ]
+    },
+    {
+     "id": "eixo_satelites",
+     "nome": "Eixo dos satélites",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       21.99,
+       138.0,
+       22.0
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        21.99,
+        138.0,
+        22.0
+       ],
+       "centro": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "ref_fig": "346",
+     "espelhar": false,
+     "funcao": "Pino preso à caixa em que giram os satélites.",
+     "glb": "opala_detalhe.glb#eixo_satelites",
+     "glb_transform": "node",
+     "itens_ref": [
+      "346:25",
+      "346:22"
+     ]
+    },
+    {
+     "id": "rolamento_dif_e",
+     "nome": "Rolamento da caixa do diferencial E",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       119.886,
+       119.944,
+       26.0
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        119.886,
+        119.944,
+        26.0
+       ],
+       "centro": [
+        0.057,
+        0.0,
+        -89.0
+       ]
+      }
+     },
+     "ref_fig": "346",
+     "espelhar": true,
+     "funcao": "Apoia a caixa do diferencial na carcaça.",
+     "glb": "opala_detalhe.glb#rolamento_dif_e",
+     "glb_transform": "node",
+     "itens_ref": [
+      "346:12",
+      "346:16",
+      "346:6"
+     ]
+    },
+    {
+     "id": "rolamento_pinhao",
+     "nome": "Rolamentos do pinhão",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       52.989,
+       55.573,
+       52.774
+      ],
+      "pos": [
+       -1333.5,
+       314,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        52.989,
+        55.573,
+        52.774
+       ],
+       "centro": [
+        142.755,
+        8.357,
+        0.0
+       ]
+      }
+     },
+     "ref_fig": "346",
+     "espelhar": false,
+     "funcao": "Apoiam o eixo do pinhão no focinho da carcaça.",
+     "glb": "opala_detalhe.glb#rolamento_pinhao",
+     "glb_transform": "node",
+     "itens_ref": [
+      "346:9",
+      "346:6",
+      "346:7"
      ]
     }
    ]
@@ -3448,28 +3731,40 @@
      "id": "embreagem",
      "nome": "Embreagem (platô e disco)",
      "geo": {
-      "tipo": "cyl",
-      "r": 120,
-      "h": 40,
+      "tipo": "box",
+      "dim": [
+       50.5,
+       249.793,
+       250.856
+      ],
       "pos": [
        720,
        403.4,
        0
       ],
-      "rot": [
-       0,
-       0,
-       90
-      ]
+      "envelope": {
+       "dim": [
+        50.5,
+        249.793,
+        250.856
+       ],
+       "centro": [
+        -2.75,
+        0.103,
+        0.0
+       ]
+      }
      },
      "ref_fig": "339",
      "espelhar": false,
      "glb": "opala.glb#embreagem",
      "glb_transform": "node",
      "itens_ref": [
-      "339:28",
-      "339:25"
-     ]
+      "339:30",
+      "339:29",
+      "339:14"
+     ],
+     "funcao": "Tampa aparafusada no volante: leva o disco de pressão e a mola de diafragma."
     },
     {
      "id": "garfo_embreagem",
@@ -3478,11 +3773,11 @@
       "tipo": "box",
       "dim": [
        10,
-       90,
+       140,
        270
       ],
       "pos": [
-       695,
+       657,
        403.4,
        -105
       ]
@@ -3550,15 +3845,27 @@
      "geo": {
       "tipo": "box",
       "dim": [
-       520,
-       240,
-       240
+       517.5,
+       240.0,
+       240.0
       ],
       "pos": [
        430,
        403.4,
        0
-      ]
+      ],
+      "envelope": {
+       "dim": [
+        517.5,
+        240.0,
+        240.0
+       ],
+       "centro": [
+        -1.25,
+        0.0,
+        0.0
+       ]
+      }
      },
      "ref_fig": "344",
      "espelhar": false,
@@ -3566,7 +3873,8 @@
      "glb_transform": "node",
      "itens_ref": [
       "339:12",
-      "344:6"
+      "344:6",
+      "344:24"
      ]
     },
     {
@@ -3616,6 +3924,762 @@
      "glb_transform": "node",
      "itens_ref": [
       "351A:10"
+     ]
+    },
+    {
+     "id": "diafragma_embreagem",
+     "nome": "Mola de diafragma da embreagem",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       18.2,
+       207.803,
+       207.902
+      ],
+      "pos": [
+       720,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        18.2,
+        207.803,
+        207.902
+       ],
+       "centro": [
+        -16.7,
+        0.099,
+        0.0
+       ]
+      }
+     },
+     "ref_fig": "339",
+     "espelhar": false,
+     "funcao": "Cone de chapa com dedos: o rolamento empurra as pontas e o aro solta o disco de pressão.",
+     "glb": "opala_detalhe.glb#diafragma_embreagem",
+     "glb_transform": "node",
+     "itens_ref": [
+      "339:10"
+     ]
+    },
+    {
+     "id": "disco_pressao",
+     "nome": "Disco de pressão da embreagem",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       21.6,
+       215.795,
+       218.949
+      ],
+      "pos": [
+       720,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        21.6,
+        215.795,
+        218.949
+       ],
+       "centro": [
+        2.2,
+        0.102,
+        -1.526
+       ]
+      }
+     },
+     "ref_fig": "339",
+     "espelhar": false,
+     "funcao": "Aperta o disco de fricção contra o volante; recua quando o pedal é acionado.",
+     "glb": "opala_detalhe.glb#disco_pressao",
+     "glb_transform": "node",
+     "itens_ref": [
+      "339:28",
+      "339:14"
+     ]
+    },
+    {
+     "id": "disco_embreagem",
+     "nome": "Disco da embreagem (de fricção)",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       26.5,
+       235.776,
+       235.888
+      ],
+      "pos": [
+       720,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        26.5,
+        235.776,
+        235.888
+       ],
+       "centro": [
+        9.25,
+        0.112,
+        0.0
+       ]
+      }
+     },
+     "ref_fig": "339",
+     "espelhar": false,
+     "funcao": "Preso entre o volante e o disco de pressão, transmite o giro ao eixo piloto.",
+     "glb": "opala_detalhe.glb#disco_embreagem",
+     "glb_transform": "node",
+     "itens_ref": [
+      "339:25",
+      "339:31"
+     ]
+    },
+    {
+     "id": "rolamento_encosto",
+     "nome": "Rolamento de encosto da embreagem",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       43.2,
+       111.894,
+       111.946
+      ],
+      "pos": [
+       720,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        43.2,
+        111.894,
+        111.946
+       ],
+       "centro": [
+        -48.4,
+        0.053,
+        0.0
+       ]
+      }
+     },
+     "ref_fig": "339",
+     "espelhar": false,
+     "funcao": "Empurrado pelo garfo, pressiona as pontas da mola de diafragma.",
+     "glb": "opala_detalhe.glb#rolamento_encosto",
+     "glb_transform": "node",
+     "itens_ref": [
+      "339:34"
+     ]
+    },
+    {
+     "id": "eixo_piloto",
+     "nome": "Eixo piloto",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       147.0,
+       97.0,
+       97.0
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        147.0,
+        97.0,
+        97.0
+       ],
+       "centro": [
+        247.5,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "ref_fig": "343",
+     "espelhar": false,
+     "funcao": "Recebe o giro do disco de fricção e leva à engrenagem de entrada.",
+     "glb": "opala_detalhe.glb#eixo_piloto",
+     "glb_transform": "node",
+     "itens_ref": [
+      "343:8",
+      "343:7"
+     ]
+    },
+    {
+     "id": "eixo_principal",
+     "nome": "Eixo principal",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       441.0,
+       67.968,
+       67.936
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        441.0,
+        67.968,
+        67.936
+       ],
+       "centro": [
+        -33.5,
+        0.0,
+        0.032
+       ]
+      }
+     },
+     "ref_fig": "343",
+     "espelhar": false,
+     "funcao": "Eixo de saída: gira com a engrenagem engatada pelo sincronizador e leva o giro ao cardã.",
+     "glb": "opala_detalhe.glb#eixo_principal",
+     "glb_transform": "node",
+     "itens_ref": [
+      "343:19",
+      "343:30"
+     ]
+    },
+    {
+     "id": "engrenagem_1a",
+     "nome": "Engrenagem da 1ª",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       24.0,
+       132.1,
+       132.121
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        24.0,
+        132.1,
+        132.121
+       ],
+       "centro": [
+        70.0,
+        0.022,
+        0.014
+       ]
+      }
+     },
+     "ref_fig": "343",
+     "espelhar": false,
+     "funcao": "Livre no eixo principal; engrena sempre no trem do secundário.",
+     "glb": "opala_detalhe.glb#engrenagem_1a",
+     "glb_transform": "node",
+     "itens_ref": [
+      "343:29"
+     ]
+    },
+    {
+     "id": "engrenagem_2a",
+     "nome": "Engrenagem da 2ª",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       24.0,
+       119.712,
+       119.712
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        24.0,
+        119.712,
+        119.712
+       ],
+       "centro": [
+        120.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "ref_fig": "343",
+     "espelhar": false,
+     "funcao": "Livre no eixo principal; engrena sempre no trem do secundário.",
+     "glb": "opala_detalhe.glb#engrenagem_2a",
+     "glb_transform": "node",
+     "itens_ref": [
+      "343:24"
+     ]
+    },
+    {
+     "id": "engrenagem_3a",
+     "nome": "Engrenagem da 3ª",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       24.0,
+       108.365,
+       108.335
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        24.0,
+        108.365,
+        108.335
+       ],
+       "centro": [
+        150.0,
+        -0.014,
+        0.025
+       ]
+      }
+     },
+     "ref_fig": "343",
+     "espelhar": false,
+     "funcao": "Livre no eixo principal; engrena sempre no trem do secundário.",
+     "glb": "opala_detalhe.glb#engrenagem_3a",
+     "glb_transform": "node",
+     "itens_ref": [
+      "343:15"
+     ]
+    },
+    {
+     "id": "engrenagem_re",
+     "nome": "Engrenagem da ré",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       22.0,
+       124.798,
+       124.778
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        22.0,
+        124.798,
+        124.778
+       ],
+       "centro": [
+        45.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "ref_fig": "343",
+     "espelhar": false,
+     "funcao": "Desliza nas estrias do eixo principal até engrenar na intermediária (inverte o sentido).",
+     "glb": "opala_detalhe.glb#engrenagem_re",
+     "glb_transform": "node",
+     "itens_ref": [
+      "343:32"
+     ]
+    },
+    {
+     "id": "trem_secundario",
+     "nome": "Trem de engrenagens do secundário",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       224.0,
+       71.04,
+       71.04
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        224.0,
+        71.04,
+        71.04
+       ],
+       "centro": [
+        114.0,
+        -70.0,
+        34.0
+       ]
+      }
+     },
+     "ref_fig": "343",
+     "espelhar": false,
+     "funcao": "Gira com o eixo piloto, em sentido contrário, e leva o giro à engrenagem engatada.",
+     "glb": "opala_detalhe.glb#trem_secundario",
+     "glb_transform": "node",
+     "itens_ref": [
+      "343:39",
+      "343:36"
+     ]
+    },
+    {
+     "id": "engrenagem_intermediaria_re",
+     "nome": "Engrenagem intermediária da ré",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       34.0,
+       43.164,
+       43.165
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        34.0,
+        43.164,
+        43.165
+       ],
+       "centro": [
+        25.0,
+        -79.091,
+        4.154
+       ]
+      }
+     },
+     "ref_fig": "343",
+     "espelhar": false,
+     "funcao": "Entre o trem do secundário e a engrenagem da ré.",
+     "glb": "opala_detalhe.glb#engrenagem_intermediaria_re",
+     "glb_transform": "node",
+     "itens_ref": [
+      "343:34",
+      "343:36"
+     ]
+    },
+    {
+     "id": "sincronizador_12",
+     "nome": "Sincronizador da 1ª e 2ª",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       34.0,
+       95.954,
+       95.909
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        34.0,
+        95.954,
+        95.909
+       ],
+       "centro": [
+        95.0,
+        0.0,
+        0.046
+       ]
+      }
+     },
+     "ref_fig": "343",
+     "espelhar": false,
+     "funcao": "A luva desliza e prende ao eixo principal a engrenagem da 1ª ou da 2ª.",
+     "glb": "opala_detalhe.glb#sincronizador_12",
+     "glb_transform": "node",
+     "itens_ref": [
+      "343:26",
+      "343:23",
+      "343:28"
+     ]
+    },
+    {
+     "id": "sincronizador_34",
+     "nome": "Sincronizador da 3ª e 4ª",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       34.0,
+       95.954,
+       95.909
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        34.0,
+        95.954,
+        95.909
+       ],
+       "centro": [
+        175.0,
+        0.0,
+        0.046
+       ]
+      }
+     },
+     "ref_fig": "343",
+     "espelhar": false,
+     "funcao": "A luva desliza e prende ao eixo principal a engrenagem da 3ª ou o eixo piloto (4ª direta).",
+     "glb": "opala_detalhe.glb#sincronizador_34",
+     "glb_transform": "node",
+     "itens_ref": [
+      "343:13",
+      "343:11",
+      "343:14"
+     ]
+    },
+    {
+     "id": "haste_12",
+     "nome": "Haste e garfo da 1ª e 2ª",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       78.0,
+       90.682,
+       104.843
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        78.0,
+        90.682,
+        104.843
+       ],
+       "centro": [
+        99.0,
+        36.659,
+        -2.561
+       ]
+      }
+     },
+     "ref_fig": "344",
+     "espelhar": false,
+     "funcao": "Empurrada pelo setor, leva o garfo e a luva do sincronizador da 1ª e 2ª.",
+     "glb": "opala_detalhe.glb#haste_12",
+     "glb_transform": "node",
+     "itens_ref": [
+      "344:18",
+      "345:25"
+     ]
+    },
+    {
+     "id": "haste_34",
+     "nome": "Haste e garfo da 3ª e 4ª",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       65.0,
+       90.682,
+       99.72
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        65.0,
+        90.682,
+        99.72
+       ],
+       "centro": [
+        172.5,
+        36.659,
+        0.0
+       ]
+      }
+     },
+     "ref_fig": "344",
+     "espelhar": false,
+     "funcao": "Empurrada pelo setor, leva o garfo e a luva do sincronizador da 3ª e 4ª.",
+     "glb": "opala_detalhe.glb#haste_34",
+     "glb_transform": "node",
+     "itens_ref": [
+      "344:18",
+      "345:24"
+     ]
+    },
+    {
+     "id": "haste_re",
+     "nome": "Haste e garfo da ré",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       84.0,
+       88.599,
+       92.894
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        84.0,
+        88.599,
+        92.894
+       ],
+       "centro": [
+        68.0,
+        37.7,
+        8.553
+       ]
+      }
+     },
+     "ref_fig": "344",
+     "espelhar": false,
+     "funcao": "Leva a engrenagem da ré até engrenar na intermediária.",
+     "glb": "opala_detalhe.glb#haste_re",
+     "glb_transform": "node",
+     "itens_ref": [
+      "344:18",
+      "345:18"
+     ]
+    },
+    {
+     "id": "setor_12",
+     "nome": "Setor da 1ª e 2ª",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       42.216,
+       141.645,
+       74.0
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        42.216,
+        141.645,
+        74.0
+       ],
+       "centro": [
+        68.892,
+        7.177,
+        -83.0
+       ]
+      }
+     },
+     "ref_fig": "344",
+     "espelhar": false,
+     "funcao": "Transforma o giro da alavanca de fora no empurrão da haste da 1ª e 2ª.",
+     "glb": "opala_detalhe.glb#setor_12",
+     "glb_transform": "node",
+     "itens_ref": [
+      "344:15",
+      "345:28"
+     ]
+    },
+    {
+     "id": "setor_34",
+     "nome": "Setor da 3ª e 4ª",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       40.706,
+       138.221,
+       120.0
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        40.706,
+        138.221,
+        120.0
+       ],
+       "centro": [
+        162.38,
+        8.89,
+        -60.0
+       ]
+      }
+     },
+     "ref_fig": "344",
+     "espelhar": false,
+     "funcao": "Transforma o giro da alavanca de fora no empurrão da haste da 3ª e 4ª.",
+     "glb": "opala_detalhe.glb#setor_34",
+     "glb_transform": "node",
+     "itens_ref": [
+      "344:14",
+      "345:29"
+     ]
+    },
+    {
+     "id": "tampa_cambio",
+     "nome": "Tampa lateral do câmbio",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       180.0,
+       124.0,
+       34.5
+      ],
+      "pos": [
+       430,
+       403.4,
+       0
+      ],
+      "envelope": {
+       "dim": [
+        180.0,
+        124.0,
+        34.5
+       ],
+       "centro": [
+        116.0,
+        0.0,
+        -93.25
+       ]
+      }
+     },
+     "ref_fig": "344",
+     "espelhar": false,
+     "funcao": "Fecha a janela da caixa; sai primeiro para mostrar o interior.",
+     "glb": "opala_detalhe.glb#tampa_cambio",
+     "glb_transform": "node",
+     "itens_ref": [
+      "344:10",
+      "344:23"
      ]
     }
    ]

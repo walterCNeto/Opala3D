@@ -88,3 +88,15 @@ summary { cursor: pointer; color: #56ccf2; }
 .fios td:first-child { white-space: nowrap; }
 .fios .chip, .legenda .chip { margin: 0 4px 0 0; }
 .circuitos .legenda { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; font-size: 11px; }
+.funcionamento { left: 274px; width: 320px; }
+.funcionamento h2 { margin-right: 24px; }
+.funcionamento section > button { margin-top: 6px; }
+.funcionamento .dica { color: #9fb0bd; margin: 4px 0; }
+.funcionamento .aviso { color: #ffb000; margin: 4px 0; }
+.padrao-h { width: 100%; max-width: 260px; touch-action: none; user-select: none; background: rgba(255,255,255,.04); border-radius: 6px; }
+.padrao-h path { fill: none; stroke: #6b7782; stroke-width: 3; stroke-linecap: round; }
+.padrao-h g circle { fill: #232a30; stroke: #6b7782; cursor: pointer; }
+.padrao-h g text { fill: #e8ecef; font-size: 12px; text-anchor: middle; cursor: pointer; }
+.padrao-h g.ativa circle { stroke: #ffb000; fill: #3a3118; }
+.padrao-h .manopla { fill: #ffb000; stroke: #fff; cursor: grab; }
+.rotulo-item { display: inline-block; min-width: 18px; padding: 1px 5px; border-radius: 9px; background: #ffb000; color: #14181c; font: 600 11px system-ui, sans-serif; text-align: center; transform: translate(16px, -14px); box-shadow: 0 0 0 1px #14181c; }

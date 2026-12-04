@@ -158,7 +158,13 @@ export function poseInstancia(id: string, inst: Instancia, angulo: number): Pose
 }
 
 const MOVEIS = new Set(['molas_valvulas', 'balancins', 'tuchos', 'varetas', 'valvulas_adm', 'valvulas_esc'])
+/** Peças internas da transmissão (segundo arquivo): giram ou deslizam dentro das carcaças. */
+const INTERNAS_TRANSMISSAO =
+  /^(disco_pressao|disco_embreagem|diafragma_embreagem|rolamento_encosto|eixo_(piloto|principal|satelites)|engrenagem_(1a|2a|3a|re|intermediaria_re)|trem_secundario|sincronizador_(12|34)|haste_(12|34|re)|setor_(12|34)|pinhao_diferencial|satelite_dif_[ab]|planetaria_[ed]|rolamento_(dif_[ed]|pinhao))$/
 
 /** Peças internas do motor que se movem: o corte pode poupá-las para mostrá-las inteiras. */
 export const ehMovelInterna = (p: Pick<Peca, 'id'>) =>
   MOVEIS.has(p.id) || SOLIDARIAS_AO_COMANDO.has(p.id) || /^(virabrequim|engrenagem_virabrequim|(pistao|biela)_[1-6])$/.test(p.id)
+
+/** Móveis internas do motor e da transmissão: o corte pode poupá-las para mostrá-las inteiras. */
+export const poupadaPeloCorte = (p: Pick<Peca, 'id'>) => ehMovelInterna(p) || INTERNAS_TRANSMISSAO.test(p.id)

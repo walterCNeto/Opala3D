@@ -15,9 +15,10 @@ import { existeModelo } from './modelos'
 import { comCarroceria } from './carroceria'
 import { useCarroceria, urlModelo } from './useCarroceria'
 import { precompilarTransparentes } from './precompilar'
-import { ehMovelInterna } from './motor'
+import { poupadaPeloCorte } from './motor'
 import { useMovimento, useMovimentoInstancias } from './useMotor'
 import { useBarraTorcida, usePoseChassi } from './useChassi'
+import { usePoseTransmissao } from './useTransmissao'
 import { useArrasteVolante } from './useVolante'
 import { aVista, desvioDe, naBancada, useArrasteMontagem, useMontagem } from './useMontagem'
 import { aberturaPorId, type Abertura } from './aberturas'
@@ -128,7 +129,7 @@ function tamanhoGeo(geo: Peca['geo']): [number, number, number] {
 
 function Placeholder({ p, selecionada }: { p: Peca; selecionada: boolean }) {
   const raioX = useStore((s) => s.raioX)
-  const planos = useClipping(ehMovelInterna(p))
+  const planos = useClipping(poupadaPeloCorte(p))
   const casca = ID_CASCA.has(p.id)
   const transp = raioX && casca
   const monobloco = p.id === 'monobloco'
@@ -188,7 +189,7 @@ function GlbPeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
     })
   }, [scene, node, arquivo, p.id, p.geo])
 
-  const { planos } = useAparencia(materiais, ID_CASCA.has(p.id), ehMovelInterna(p))
+  const { planos } = useAparencia(materiais, ID_CASCA.has(p.id), poupadaPeloCorte(p))
   const ref = usePrecompilar(materiais)
 
   return (
@@ -290,7 +291,7 @@ function NodePeca({ p, selecionada }: { p: Peca; selecionada: boolean }) {
       }),
     [node, p, materials],
   )
-  const { planos, transp } = useAparencia(materiais, ID_CASCA.has(p.id), ehMovelInterna(p))
+  const { planos, transp } = useAparencia(materiais, ID_CASCA.has(p.id), poupadaPeloCorte(p))
   const ref = usePrecompilar(materiais)
   const copias = useMovimentoInstancias(p)
   const abertura = useStore((s) => (p.id === 'monobloco' ? s.abertura : null))
@@ -332,6 +333,7 @@ export function Part({ p: peca }: { p: Peca }) {
   const grupo = useRef<Group>(null)
   const movimento = useMovimento(p.id)
   usePoseChassi(p.id, movimento)
+  usePoseTransmissao(p.id, movimento)
   useBarraTorcida(p.id, movimento)
   const arrasteVolante = useArrasteVolante(p.id)
   const arrasteMontagem = useArrasteMontagem(p.id)
@@ -355,7 +357,7 @@ export function Part({ p: peca }: { p: Peca }) {
   const clique = (e: ThreeEvent<MouseEvent>) => {
     // o que o corte removeu não captura o clique: o evento segue para a peça de trás
     const { corteAtivo, corteX, corteEixo, poupaMoveis } = useStore.getState()
-    const cortada = corteAtivo && !(poupaMoveis && ehMovelInterna(p))
+    const cortada = corteAtivo && !(poupaMoveis && poupadaPeloCorte(p))
     if (cortada && planoDeCorte(corteX, corteEixo).distanceToPoint(e.point) < 0) return
     e.stopPropagation()
     if (useMontagem.getState().fase !== 'fechado') return

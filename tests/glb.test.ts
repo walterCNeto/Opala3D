@@ -134,9 +134,9 @@ describe('modelos glb', () => {
     }
     expect(imagens.get(ARQUIVO_DETALHE)).toEqual([])
     // sem textura própria, todo material texturizado do detalhe precisa existir no principal
-    // (os lisos da parte elétrica, "el_" e "fio_", não dependem dele)
+    // (os lisos da parte elétrica, "el_" e "fio_", e o latão dos sincronizadores não dependem dele)
     const de = (a: string) => new Set([...nodes].filter(([k]) => k.startsWith(`${a}#`)).flatMap(([, n]) => n.materiais))
-    expect([...de(ARQUIVO_DETALHE)].filter((m) => !/^(el|fio)_/.test(m) && !de(ARQUIVO_PRINCIPAL).has(m))).toEqual([])
+    expect([...de(ARQUIVO_DETALHE)].filter((m) => !/^(el|fio)_|^latao$/.test(m) && !de(ARQUIVO_PRINCIPAL).has(m))).toEqual([])
   })
 
   it('os glb das peças somam menos de 6 MB', () => {

@@ -256,7 +256,10 @@ export function colunaTraseira(id: 'mola_tras' | 'amort_tras', l: Lado, eixo: Ma
 }
 
 const NO_EIXO = ['carcaca_eixo', 'diferencial', 'tampa_diferencial', 'semi_arvore_e', 'semi_arvore_d', 'tambor_tras_e',
-  'tambor_tras_d', 'cilindro_roda_tras_e', 'cilindro_roda_tras_d', 'roda_tras_e', 'roda_tras_d']
+  'tambor_tras_d', 'cilindro_roda_tras_e', 'cilindro_roda_tras_d', 'roda_tras_e', 'roda_tras_d',
+  // o interior do diferencial (lote 15a) acompanha a carcaça
+  'pinhao_diferencial', 'satelite_dif_a', 'satelite_dif_b', 'planetaria_e', 'planetaria_d', 'eixo_satelites',
+  'rolamento_dif_e', 'rolamento_dif_d', 'rolamento_pinhao']
 const NA_PONTA = ['ponta_eixo', 'disco_diant', 'pinca', 'roda_diant', 'braco_curvo', 'pivo_inf', 'pivo_sup']
 
 // ---------------------------------------------------------------- tudo junto

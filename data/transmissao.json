@@ -1,0 +1,41 @@
+{
+  "_comentario": "Cotas da transmissão por dentro: lidas por pecas_cad/_transmissao.py (CAD), tools/lote15.py (parts.json) e src/transmissao.ts (cinemática). mm, referencial do carro (x frente, y cima, z direita).",
+  "eixo": { "y": 403.4, "z": 0 },
+  "embreagem": {
+    "pos_x": 720,
+    "face_volante": 742.5,
+    "disco": [733.0, 742.5],
+    "prato": [717.0, 733.0],
+    "aro_prato_x": 711.4,
+    "r_ponta": 50,
+    "r_fulcro": 70,
+    "r_aro": 104,
+    "desloc_ponta": 6.0,
+    "x_fulcro_frente": 702.2,
+    "espessura_diafragma": 2.0,
+    "rolamento_face": 693.2,
+    "folga_livre": 2.0,
+    "garfo": { "x": 657, "pivo_z": -70, "braco_rolamento": 70, "braco_cabo": 156 },
+    "pedal": { "pivo": [592, 720, -500], "presilha": [592, 665, -500], "angulo_max_graus": 19 }
+  },
+  "cambio": {
+    "pos_x": 430,
+    "secundario": [-70, 34],
+    "dentes": { "piloto": 28, "sec_entrada": 20, "g1": [43, 10], "g2": [48, 17], "g3": [37, 19], "re": [50, 10], "intermediaria": 16 },
+    "x": {
+      "piloto": [198, 214], "sinc34": 175, "g3": [138, 154], "g2": [116, 132], "sinc12": 95, "g1": [58, 74],
+      "re_ocioso": [34, 48], "re_engatada": [16, 30], "garfo_re": 52
+    },
+    "modulo_re": 2.4,
+    "curso_luva": 12,
+    "curso_re": 18,
+    "trilhos": { "y": 73, "z12": -46, "z34": 0, "zre": 46 },
+    "setores": { "x12": 76, "y12": -10, "x34": 156, "y34": -6, "z": -74 },
+    "alavanca": { "pivo": [350, 514, 0], "lateral_graus": 8.9, "frente_graus": 11.3 }
+  },
+  "diferencial": {
+    "pos": [-1333.5, 314, 0],
+    "dentes": { "coroa": 41, "pinhao": 15, "satelite": 10, "planetaria": 16 },
+    "inclinacao_pinhao_graus": 3.34
+  }
+}

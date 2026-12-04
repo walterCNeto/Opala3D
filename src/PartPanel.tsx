@@ -8,6 +8,8 @@ import { DICA_SEM_ABERTURAS, aberturaPorId } from './aberturas'
 import { useCarroceria } from './useCarroceria'
 import { circuitosDaPeca } from './circuitos'
 import { useCircuitos } from './useCircuitos'
+import { botoesDaPeca, CONJUNTOS } from './transmissao'
+import { useTransmissao } from './useTransmissao'
 
 export function PartPanel() {
   const id = useStore((s) => s.selecionada)
@@ -45,6 +47,7 @@ export function PartPanel() {
       <AvisoCorte />
       {p.id === 'monobloco' && <BotaoAbertura />}
       <BotaoFoco />
+      <PorDentro id={p.id} />
       {campos.map(([k, v]) =>
         v === undefined ? null : (
           <p key={k}>
@@ -68,6 +71,26 @@ export function PartPanel() {
         </section>
       )}
     </aside>
+  )
+}
+
+/** Desmontar (vista explodida) e Funcionamento, para as peças da embreagem, do câmbio e do diferencial. */
+function PorDentro({ id }: { id: string }) {
+  const c = botoesDaPeca(id)
+  const desmontando = useTransmissao((s) => s.desmontando && s.desmontado === c)
+  const funcionando = useTransmissao((s) => s.funcionamento === c)
+  if (!c) return null
+  const { desmontar, montar, abrirFuncionamento, fecharFuncionamento } = useTransmissao.getState()
+  return (
+    <div className="par">
+      <button className="foco" onClick={() => (desmontando ? montar() : desmontar(c, id))} aria-pressed={desmontando}
+        title={`Abre ${CONJUNTOS[c].nome.toLowerCase()} ao longo de ${CONJUNTOS[c].eixo}`}>
+        {desmontando ? 'Montar' : 'Desmontar'}
+      </button>
+      <button className="foco" onClick={() => (funcionando ? fecharFuncionamento() : abrirFuncionamento(c, id))} aria-pressed={funcionando}>
+        {funcionando ? 'Fechar funcionamento' : 'Funcionamento'}
+      </button>
+    </div>
   )
 }
 

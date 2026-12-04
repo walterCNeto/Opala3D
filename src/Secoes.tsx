@@ -15,7 +15,7 @@ import {
 } from 'three'
 import { planoDeCorte } from './corte'
 import { pecas } from './data'
-import { ehMovelInterna } from './motor'
+import { poupadaPeloCorte } from './motor'
 import { SEM_TAMPA, contadores, coresDaTampa, materialDaTampa, quadroDaSecao } from './secao'
 import { useStore } from './store'
 
@@ -141,7 +141,7 @@ export function Secoes() {
     for (const grupo of grupos) {
       const id = grupo.userData.pecaId as string
       const { p, i } = ordem.get(id)!
-      if (SEM_TAMPA.has(id) || (poupaMoveis && ehMovelInterna(p))) continue
+      if (SEM_TAMPA.has(id) || (poupaMoveis && poupadaPeloCorte(p))) continue
       const malhas = chapas(grupo)
       // peça esmaecida (foco) ou em raio-X fica sem tampa
       if (!malhas.length || malhas.some((m) => [m.material].flat()[0].transparent)) continue

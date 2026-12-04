@@ -8,10 +8,10 @@ Um Opala Diplomata 4 portas num elevador de oficina (2 colunas, carro a 1,8 m), 
 fica e como se chama cada peça: clique, foco, explosão, raio-X, plano de corte com seção preenchida,
 motor 250 girando por dentro e a ligação com as vistas explodidas do manual de mecânica.
 
-- `data/parts.json`: 141 peças (169 com os espelhos `_d`), em 12 sistemas;
+- `data/parts.json`: 168 peças (198 com os espelhos `_d`), em 12 sistemas;
 - `data/circuitos.json` e `data/chicote.json`: os 11 circuitos elétricos do manual e os fios gerados deles;
 - `data/catalogo_pecas.json`: listas de itens de 43 figuras do manual;
-- `pecas_cad/`: 53 malhas paramétricas em build123d;
+- `pecas_cad/`: 82 malhas paramétricas em build123d;
 - `blender/`: geração dos glb das peças, da lataria própria e do cenário da oficina, preparo da carroceria escaneada e
   verificação de interferências;
 - `src/`: app em React, three.js e react-three-fiber.
@@ -57,12 +57,14 @@ npm run build:publico   # o build do GitHub Pages
 ```powershell
 python pecas_cad/gerar_todas.py                  # STL das peças paramétricas
 python tools/lote14.py                            # peças elétricas no parts.json e data/chicote.json
+python tools/lote15.py                            # peças internas da transmissão no parts.json (depois do gerar_todas)
 blender -b -t 2 -P blender/preparar_carroceria.py     # carroceria.glb (opcional: precisa do modelo-fonte, fora do git)
 blender -b -t 2 -P blender/gerar_lataria.py           # lataria.glb
 blender -b -t 2 -P blender/gerar_pecas.py             # glb brutos das peças, em blender/_check/brutos/
 blender -b -t 2 -P blender/gerar_oficina.py           # glb bruto do cenário
 npm run otimizar-glb                                  # opala.glb, opala_detalhe.glb e oficina.glb
 blender -b -t 2 -P blender/verificar_interferencias.py
+.venv-cad\Scripts\python.exe tools/verificar_engrenamento.py   # as engrenagens engrenam girando (opcional)
 npm test
 npm run build
 ```
@@ -443,6 +445,35 @@ Simplificações (as posições do `parts.json` são aproximadas):
 
 Funções puras em `src/chassi.ts` (testes em `tests/chassi.test.ts`); aplicação no 3D em
 `src/useChassi.ts`.
+
+## Transmissão por dentro (embreagem, câmbio e diferencial)
+
+Ao selecionar uma peça da embreagem, do câmbio ou do diferencial, o painel mostra **Desmontar** e
+**Funcionamento**. As peças internas são paramétricas (`pecas_cad/`, cotas e contagem de dentes em
+`data/transmissao.json`) e vêm no `opala_detalhe.glb`; cada uma tem `itens_ref` (figs. 339, 343 a 346).
+
+- **Desmontar / Montar**: o conjunto se abre em vista explodida animada ao longo do eixo de montagem, cada peça
+  com o número do item do manual flutuando ao lado; o resto do carro esmaece e a carcaça fica translúcida.
+  Embreagem: volante, disco de fricção (25), disco de pressão (28), mola de diafragma (10), tampa, rolamento de
+  encosto (34), garfo (32) e o câmbio, que sai para trás levando o eixo piloto. Câmbio: eixo piloto (8), eixo
+  principal (19), engrenagens da 1ª, 2ª, 3ª e ré (29, 24, 15, 32), trem do secundário (39), intermediária da
+  ré, sincronizadores (13 e 26) com os anéis, hastes e garfos (344:18), setores (14 e 15) e tampa lateral.
+  Diferencial: coroa e caixa (29, 14), pinhão (29), satélites (20, 24), planetárias (27), eixo dos satélites
+  (25) e rolamentos (6, 12, 16).
+- **Funcionamento** (painel baixado só quando aberto): *embreagem*: pedal → cabo → garfo → rolamento empurra os
+  dedos da mola de diafragma → o aro recua, o disco de pressão se afasta e o disco de fricção fica livre; com o
+  motor girando, o eixo piloto para com o pedal pisado. *Câmbio*: alavanca em H (clique ou arraste); a haste e o
+  garfo levam a luva do sincronizador, a engrenagem engatada acende e a saída gira na relação de `parts.json`
+  (3,07 / 2,02 / 1,39 / 1,00; ré 3,57); só engata com a embreagem acionada (senão, aviso). *Diferencial*: o
+  cardã gira o pinhão e a coroa (41:15 = 2,73); em reta as semiárvores giram iguais; com o esterço do volante
+  (Ackermann do lote 12) as planetárias giram diferente e os satélites passam a girar.
+
+Simplificações: dentes retos (cônicos no diferencial), contáveis mas sem hélice; o giro das engrenagens segue
+os dentes (as relações saem a menos de 0,005 das de `parts.json`, para os pares nunca escorregarem); a mola de
+diafragma achata por escala em x em torno do anel de apoio; o aro do disco de pressão recua mais do que o
+real (cerca de 10 mm) para a folga aparecer. `tools/verificar_engrenamento.py` confere no CAD que os pares
+engrenam girando. Funções puras em `src/transmissao.ts` (testes em `tests/transmissao.test.ts`); estado e
+poses no 3D em `src/useTransmissao.ts`; painel em `src/PainelFuncionamento.tsx`.
 
 ## Parte elétrica e modo Circuitos
 

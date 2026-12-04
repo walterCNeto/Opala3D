@@ -72,6 +72,11 @@ ACOPLADAS = [
     (r"^(volante_motor|bloco|virabrequim)$", r"^embreagem$", "embreagem montada no volante do motor"),
     (r"^(volante_motor|motor_partida|bloco)$", r"^cambio$", "caixa seca: câmbio aparafusado no motor"),
     (r"^motor_partida$", r"^embreagem$", "pinhão de partida na cremalheira"),
+    (r"^(volante_motor|bloco|virabrequim|motor_partida)$", r"^(disco_pressao|disco_embreagem|diafragma_embreagem)$",
+     "disco de fricção e conjunto da embreagem no volante do motor"),
+    (r"^cardan$", r"^(pinhao_diferencial|rolamento_pinhao)$", "flange do pinhão dentro do garfo do cardã"),
+    (r"^(volante_motor|bloco)$", r"^(rolamento_encosto|eixo_piloto|garfo_embreagem)$",
+     "ponta do eixo piloto no mancal do virabrequim; rolamento e garfo na caixa do volante"),
     (r"^cardan$", r"^(diferencial|carcaca_eixo)$", "flange do cardã no pinhão do diferencial"),
     (r"^alavanca_cambio$", r"^assoalho$", "alavanca sai pelo furo do túnel"),
     (r"^travessa_diant$", r"^(bandeja_inf|bandeja_sup|mola_diant|amort_diant|limitador)" + _L,
@@ -86,7 +91,7 @@ ACOPLADAS = [
      "freio traseiro na ponta do eixo, dentro da roda"),
     (r"^semi_arvore" + _L, r"^roda_tras" + _L, "roda parafusada na semiárvore"),
     (r"^barra_estab_diant$", r"^bandeja_inf" + _L, "bieletas da barra estabilizadora na bandeja"),
-    (r"^(carcaca_eixo|diferencial|semi_arvore_[ed])$",
+    (r"^(carcaca_eixo|diferencial|semi_arvore_[ed]|pinhao_diferencial|rolamento_pinhao)$",
      r"^(braco_ctrl_inf|braco_ctrl_sup|barra_lateral|mola_tras|amort_tras)" + _L, "braços e molas fixados no eixo"),
 ]
 

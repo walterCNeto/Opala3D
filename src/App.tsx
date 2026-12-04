@@ -18,6 +18,11 @@ import { AvisoDetalhes, Etapas } from './Carregamento'
 import { MarcaDoAlvo, useCameraDaBancada } from './Bancada'
 import { useMontagem } from './useMontagem'
 import { useCircuitos } from './useCircuitos'
+import { SimuladorTransmissao, useTransmissao } from './useTransmissao'
+import { useChassi } from './useChassi'
+import { useMotor } from './useMotor'
+import { useDetalhes } from './etapas'
+import { RotulosDesmontagem } from './RotulosDesmontagem'
 import { FOV } from './cenario'
 import { Ambiente, CargaOficina, Fundo, LimiteCamera, Sombra } from './Ambientacao'
 
@@ -27,6 +32,8 @@ const MontagemPanel = lazy(() => import('./MontagemPanel').then((m) => ({ defaul
 /** O modo Circuitos (painel, fios e corrente) também só chega quando é aberto. */
 const CircuitosPanel = lazy(() => import('./CircuitosPanel').then((m) => ({ default: m.CircuitosPanel })))
 const CircuitosCamada = lazy(() => import('./CircuitosCamada').then((m) => ({ default: m.CircuitosCamada })))
+/** O painel Funcionamento da transmissão só é baixado quando é aberto. */
+const PainelFuncionamento = lazy(() => import('./PainelFuncionamento'))
 
 function Rig() {
   const controls = useRef<OrbitControlsImpl>(null)
@@ -36,7 +43,7 @@ function Rig() {
 
   // só no servidor de desenvolvimento: câmera à mão para capturas de tela
   useEffect(() => {
-    if (import.meta.env.DEV) Object.assign(window, { __cena: get })
+    if (import.meta.env.DEV) Object.assign(window, { __cena: get, __estado: { transmissao: useTransmissao, loja: useStore, chassi: useChassi, motor: useMotor, detalhes: useDetalhes } })
   }, [get])
 
   const cancelar = useEnquadrar(controls)
@@ -89,6 +96,7 @@ export default function App() {
   const quiz = useQuiz((s) => s.fase !== 'fechado')
   const montagem = useMontagem((s) => s.fase !== 'fechado')
   const circuitos = useCircuitos((s) => s.aberto)
+  const funcionamento = useTransmissao((s) => s.funcionamento !== null)
   useEscMostraTudo()
   return (
     <>
@@ -107,8 +115,10 @@ export default function App() {
         <Relogio />
         <Etapas />
         <CargaOficina />
+        <SimuladorTransmissao />
         <Workshop>
           <Faiscas />
+          <RotulosDesmontagem />
           <MarcaDoAlvo />
           {circuitos && (
             <Suspense fallback={null}>
@@ -126,6 +136,11 @@ export default function App() {
       </Canvas>
       <Controls />
       <AvisoDetalhes />
+      {funcionamento && !quiz && !montagem && (
+        <Suspense fallback={null}>
+          <PainelFuncionamento />
+        </Suspense>
+      )}
       {quiz || montagem || circuitos ? (
         <Suspense fallback={null}>
           {quiz ? <QuizPanel /> : montagem ? <MontagemPanel /> : <CircuitosPanel />}

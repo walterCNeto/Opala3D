@@ -46,6 +46,9 @@ PECAS_DETALHE = re.compile(
     r"|bobina|bomba_combustivel|filtro_oleo|cabo_(bateria|terra|embreagem|freio_estac)"
     r"|pivo_(inf|sup)_e|limitador_e|cilindro_roda_tras_e|garfo_embreagem|pedal_embreagem"
     r"|braco_(pitman|intermediario|curvo_e)|suportes_escape"
+    r"|disco_pressao|disco_embreagem|diafragma_embreagem|rolamento_encosto|eixo_(piloto|principal|satelites)"
+    r"|engrenagem_(1a|2a|3a|re|intermediaria_re)|trem_secundario|sincronizador_(12|34)|haste_(12|34|re)"
+    r"|setor_(12|34)|tampa_cambio|pinhao_diferencial|satelite_dif_[ab]|planetaria_e|rolamento_(dif_e|pinhao)"
     r"|" + pecas_eletricas.PECAS_DETALHE + r")$")
 TEXTURAS = RAIZ / "blender" / "textures"
 MANUAL = RAIZ / "blender" / "manual"  # malhas feitas à mão: <id>.blend
@@ -64,6 +67,7 @@ MATERIAIS = {
     "aluminio": dict(asset="Metal050A", cor=True, tom=(0.75, 0.76, 0.77), metal=0.9, rug=0.42, normal=0.6),
     "pintura_preta_metalica": dict(asset="Metal029", cor=False, tom=(0.012, 0.013, 0.016), metal=0.6, rug=None, normal=0.15),
     "cromado": dict(asset="Metal049A", cor=True, tom=(1.0, 1.0, 1.0), metal=1.0, rug=None, normal=0.2),
+    "latao": dict(asset=None, cor=(0.71, 0.55, 0.25), metal=0.9, rug=0.35),  # anéis sincronizadores
     # fundo anticorrosivo da estrutura: grafite fosco, para não se confundir com a lataria preta
     "fundo_grafite": dict(asset="Metal027", cor=False, tom=(0.15, 0.16, 0.172), metal=0.15, rug=0.85, normal=0.35),
     **pecas_eletricas.MATERIAIS,
@@ -110,6 +114,33 @@ MATERIAL_PECA = {
     "cabos_vela": "borracha",
     "mangueiras": "borracha",
     "semi_arvore": "aco_zincado",
+    "embreagem": "aco_pintado_preto",
+    "diafragma_embreagem": "aco_zincado",
+    "disco_pressao": "ferro_fundido",
+    "disco_embreagem": "aco_zincado",
+    "rolamento_encosto": "cromado",
+    "eixo_piloto": "aco_zincado",
+    "eixo_principal": "aco_zincado",
+    "engrenagem_1a": "aco_zincado",
+    "engrenagem_2a": "aco_zincado",
+    "engrenagem_3a": "aco_zincado",
+    "engrenagem_re": "aco_zincado",
+    "engrenagem_intermediaria_re": "aco_zincado",
+    "trem_secundario": "aco_zincado",
+    "sincronizador_12": "latao",
+    "sincronizador_34": "latao",
+    "haste_12": "aco_zincado",
+    "haste_34": "aco_zincado",
+    "haste_re": "aco_zincado",
+    "setor_12": "aco_zincado",
+    "setor_34": "aco_zincado",
+    "pinhao_diferencial": "aco_zincado",
+    "satelite_dif_a": "aco_zincado",
+    "satelite_dif_b": "aco_zincado",
+    "planetaria_e": "aco_zincado",
+    "eixo_satelites": "aco_zincado",
+    "rolamento_dif_e": "cromado",
+    "rolamento_pinhao": "cromado",
     "tampa_diferencial": "aco_pintado_preto",
     "pinca": "aco_zincado",
     "cilindro_roda_tras": "aluminio",
@@ -962,9 +993,9 @@ def garfo(m, geo, mat, ctx):
     """Chapa no plano yz: duas pontas abraçam o rolamento no eixo, haste até o cabo do lado esquerdo."""
     dx, dy, dz = geo["dim"]
     zi, ze, meia = dz / 2, -dz / 2, dy / 2  # z local: +zi no eixo, ze na ponta externa
-    contorno = [(zi, meia), (zi - 90, meia * 0.8), (ze + 30, 17), (ze, 15), (ze, -15), (ze + 30, -17),
-                (zi - 90, -meia * 0.8), (zi, -meia), (zi, -meia * 0.62), (zi - 55, -meia * 0.5),
-                (zi - 68, 0), (zi - 55, meia * 0.5), (zi, meia * 0.62)]
+    contorno = [(zi, meia), (zi - 120, meia * 0.8), (ze + 30, 17), (ze, 15), (ze, -15), (ze + 30, -17),
+                (zi - 120, -meia * 0.8), (zi, -meia), (zi, -meia * 0.76), (zi - 75, -meia * 0.72),
+                (zi - 86, 0), (zi - 75, meia * 0.72), (zi, meia * 0.76)]
     furo = ponta_garfo(geo).z - geo["pos"][2]
     # eixo "x": u = y local, v = -z local
     m.placa([(y, -z) for z, y in contorno], [circulo(7, 14, 0, -furo)], -dx / 2, dx / 2, mat, "x")

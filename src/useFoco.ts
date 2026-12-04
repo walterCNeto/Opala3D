@@ -5,6 +5,7 @@ import { curso, suave } from './elevador'
 import { ID_CASCA, OPACIDADE_RAIOX } from './enquadrar'
 import { OPACIDADE_ESMAECIDA, idsEmFoco, passoFoco } from './foco'
 import { useStore } from './store'
+import { OPACIDADE_CASCA, cascasAtivas } from './useTransmissao'
 
 const semRaycast = () => {}
 
@@ -38,7 +39,9 @@ export function useFoco(grupo: RefObject<Object3D | null>, id: string) {
   useFrame((_, dt) => {
     const { isolado, destaque, focoSolto, raioX } = useStore.getState()
     const ids = idsEmFoco(isolado, destaque, performance.now(), focoSolto)
-    const alvo = !ids || ids.includes(id) ? 1 : OPACIDADE_ESMAECIDA
+    // a carcaça de um conjunto aberto esmaece para mostrar o interior (e deixa o clique passar)
+    const casca = cascasAtivas().includes(id)
+    const alvo = !ids || ids.includes(id) ? (casca ? OPACIDADE_CASCA : 1) : OPACIDADE_ESMAECIDA
     if (alvo === 1 && fator.current === 1) return
     fator.current = passoFoco(fator.current, alvo, dt)
 
