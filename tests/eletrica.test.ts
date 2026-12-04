@@ -26,7 +26,9 @@ describe('peças e chicote', () => {
     for (const p of eletricas) expect(!!p.estimado, p.id).toBe(!p.ref_fig)
     const distribuidor = pecas.find((p) => p.id === 'distribuidor')!
     expect(distribuidor.ref_fig).toBe('363')
-    expect(distribuidor.itens_ref).toContain('363:1')
+    expect(distribuidor.itens_ref).toContain('363:15')
+    // a tampa (item 1) virou peça própria no lote 15c
+    expect(pecas.find((p) => p.id === 'dist_tampa')!.itens_ref).toContain('363:1')
   })
 
   it('todo trecho tem fio gerado, com cor na legenda; as peças "_e" ganham o ramal direito', () => {

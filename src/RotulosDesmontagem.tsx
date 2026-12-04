@@ -8,11 +8,14 @@ import { MM } from './scene'
 import { CONJUNTOS, itemDaPeca } from './transmissao'
 import { useTransmissao } from './useTransmissao'
 import { ehRoda, rotuloDaPeca } from './freios'
+import { ehAux, rotuloAux } from './auxiliares'
 
 function Rotulo({ p, d }: { p: Peca; d: [number, number, number] }) {
   const g = useRef<Group>(null)
-  // número do item do manual; sem ele, o rótulo curto de data/freios.json
-  const item = ehRoda(p.id) ? undefined : (itemDaPeca(p) ?? rotuloDaPeca(p.id))
+  // número do item do manual; sem ele, o rótulo curto de data/freios.json ou auxiliares.json.
+  // Nos auxiliares o corpo reúne itens de várias figuras: o rótulo curto vem primeiro
+  const aux = useTransmissao((s) => ehAux(s.desmontado))
+  const item = ehRoda(p.id) ? undefined : aux ? (rotuloAux(p.id) ?? itemDaPeca(p)) : (itemDaPeca(p) ?? rotuloDaPeca(p.id))
   const centro = p.geo.envelope?.centro ?? [0, 0, 0]
   useFrame(() => {
     const t = useTransmissao.getState().desmontagem

@@ -1,4 +1,4 @@
-/** Painel "Funcionamento": embreagem, câmbio, diferencial e freios. Só é baixado quando é aberto. */
+/** Painel "Funcionamento": embreagem, câmbio, diferencial, freios e auxiliares do motor. Só é baixado quando é aberto. */
 import { useRef, type PointerEvent } from 'react'
 import { useChassi } from './useChassi'
 import { RPM_MAX, RPM_MIN, useMotor } from './useMotor'
@@ -8,6 +8,8 @@ import { CONJUNTOS, MARCHAS, POSICOES_H, acoplamento, curvaDoVolante, marchaDaPo
 import { useTransmissao } from './useTransmissao'
 import PainelFreios from './PainelFreios'
 import { ehFreio } from './freios'
+import PainelAuxiliares from './PainelAuxiliares'
+import { ehAux } from './auxiliares'
 
 const fmt = (v: number, d = 0) => v.toFixed(d).replace('.', ',')
 const nomeMarcha = (m: Marcha) => (m === 'N' ? 'ponto morto' : m === 'R' ? 'ré' : `${m}ª`)
@@ -21,8 +23,9 @@ export default function PainelFuncionamento() {
       <button className="fechar" onClick={fechar} aria-label="Fechar">
         ×
       </button>
-      <h2>Funcionamento — {ehFreio(c) ? 'Freios' : CONJUNTOS[c].nome}</h2>
+      <h2>Funcionamento — {ehFreio(c) ? 'Freios' : ehAux(c) ? 'Auxiliares' : CONJUNTOS[c].nome}</h2>
       {ehFreio(c) && <PainelFreios />}
+      {ehAux(c) && <PainelAuxiliares />}
       {c === 'embreagem' && <Embreagem />}
       {c === 'cambio' && <Cambio />}
       {c === 'diferencial' && <Diferencial />}

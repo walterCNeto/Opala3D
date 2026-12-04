@@ -59,6 +59,7 @@ python pecas_cad/gerar_todas.py                  # STL das peças paramétricas 
 python tools/lote14.py                            # peças elétricas no parts.json e data/chicote.json
 python tools/lote15.py                            # peças internas da transmissão no parts.json (depois do gerar_todas)
 python tools/lote15b.py                           # peças dos freios no parts.json (depois do gerar_todas)
+python tools/lote15c.py                           # auxiliares do motor no parts.json (depois do gerar_todas)
 blender -b -t 2 -P blender/preparar_carroceria.py     # carroceria.glb (opcional: precisa do modelo-fonte, fora do git)
 blender -b -t 2 -P blender/gerar_lataria.py           # lataria.glb
 blender -b -t 2 -P blender/gerar_pecas.py             # glb brutos das peças, em blender/_check/brutos/
@@ -481,6 +482,24 @@ diafragma achata por escala em x em torno do anel de apoio; o aro do disco de pr
 real (cerca de 10 mm) para a folga aparecer. `tools/verificar_engrenamento.py` confere no CAD que os pares
 engrenam girando. Funções puras em `src/transmissao.ts` (testes em `tests/transmissao.test.ts`); estado e
 poses no 3D em `src/useTransmissao.ts`; painel em `src/PainelFuncionamento.tsx`.
+
+## Auxiliares do motor por dentro (carburador, distribuidor, alternador e arranque)
+
+As peças internas são paramétricas (`pecas_cad/_auxiliares.py`, cotas móveis, vista explodida, rótulos e
+ligações com os circuitos em `data/auxiliares.json`) e vêm no `opala_detalhe.glb`. **Desmontar** abre cada
+conjunto fora do cofre; **Funcionamento** abre o painel *Auxiliares*:
+
+- *Carburador*: acelerador (o 2º estágio só abre depois de 55%), boia e agulha, afogador e o jato da bomba de
+  aceleração nas aberturas rápidas.
+- *Ignição*: a árvore do distribuidor a meia rotação do motor, rotor na ordem 1-5-3-6-2-4, platinado nos
+  ressaltos, contrapesos com a rotação e vácuo com a carga.
+- *Partida e carga*: **Dar partida** (solenoide, garfo, Bendix na cremalheira, motor pega, Bendix recua) e o
+  alternador girando pela correia.
+
+RPM, avanço total e tensão de carga são **estimativa didática** (curvas supostas). Nenhuma medida interna vem do
+manual (`estimado: true`); `itens_ref` só nas figs. 359, 360 e 363. O modelo do carburador do 89 não foi
+confirmado (a fig. 329 mostra um DFV de corpo simples). O 89 pode ter ignição eletrônica no lugar do platinado.
+Funções puras em `src/auxiliares.ts` (testes em `tests/auxiliares.test.ts`).
 
 ## Parte elétrica e modo Circuitos
 

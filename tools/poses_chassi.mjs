@@ -41,8 +41,34 @@ try {
   for (const c of ['freio_diant', 'freio_tras'])
     freios.push({ nome: `${c} desmontado`, tipo: 'explodido', poses: Object.fromEntries(Object.entries(f.CONJUNTOS_FREIO[c].deslocamento)
       .map(([id, d]) => [id, new Matrix4().makeTranslation(...d).elements])) })
+  // auxiliares (lote 15c): acelerador, ignição, alternador, partida (com o Bendix engrenado) e conjuntos explodidos
+  const a = await vite.ssrLoadModule('/src/auxiliares.ts')
+  const auxiliares = []
+  const posesDe = (e) => new Map([...a.posesAuxiliares({ ...a.AUX_REPOUSO, ...e })])
+  const casoAux = (nome, tipo, mapa) => auxiliares.push({ nome, tipo, poses: Object.fromEntries([...mapa].map(([id, m]) => [id, emMm(m)])) })
+  casoAux('repouso', 'movimento', posesDe({}))
+  for (const [acelerador, afogador] of [[0.3, 1], [0.6, 0.5], [0.8, 0], [1, 0], [1, 1]])
+    casoAux(`acelerador ${acelerador}, afogador ${afogador}`, 'movimento', posesDe({ acelerador, afogador, rpm: 3000 }))
+  for (const [rpm, acelerador] of [[0, 0], [825, 0], [2500, 0.35], [4500, 0.35], [4500, 1]])
+    for (const virabrequim of [0, 11, 23, 37, 52, 66, 81, 97, 113, 180, 291, 405, 533, 660])
+      casoAux(`ignição ${virabrequim}°, ${rpm} rpm, acelerador ${acelerador}`, 'movimento', posesDe({ virabrequim, rpm, acelerador }))
+  const motor = await vite.ssrLoadModule('/src/motor.ts')
+  for (const solenoide of [0.25, 0.5, 0.75, 1])
+    for (const virabrequim of [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 97, 291]) {
+      const pinhao = a.giroPinhao(virabrequim)
+      const mapa = posesDe({ virabrequim, solenoide, pinhao, induzido: pinhao })
+      const p = motor.posePeca('volante_motor', virabrequim)
+      mapa.set('volante_motor', new Matrix4().makeTranslation(0, p.t[1] / 1000, p.t[2] / 1000).multiply(new Matrix4().makeRotationX(p.rotX)))
+      casoAux(`partida, solenoide ${solenoide}, virabrequim ${virabrequim}°`, 'movimento', mapa)
+    }
+  for (const [c, { deslocamento }] of Object.entries(a.CONJUNTOS_AUX)) {
+    const base = posesDe({})
+    const mapa = new Map(Object.entries(deslocamento).map(([id, d]) =>
+      [id, new Matrix4().makeTranslation(...d.map((v) => v / 1000)).multiply(base.get(id) ?? new Matrix4())]))
+    casoAux(`${c} desmontado`, 'explodido', mapa)
+  }
   mkdirSync(dirname(saida), { recursive: true })
-  writeFileSync(saida, JSON.stringify({ casos, freios, barraX: [c.BARRA_FIXA_X, c.BARRA_PONTA.x] }))
+  writeFileSync(saida, JSON.stringify({ casos, freios, auxiliares, barraX: [c.BARRA_FIXA_X, c.BARRA_PONTA.x] }))
   console.log(`[poses] ${casos.length} casos em ${saida}`)
 } finally {
   await vite.close()

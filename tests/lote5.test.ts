@@ -28,7 +28,7 @@ describe('frente do motor e suspensões', () => {
       return pos[1] + envelope!.centro![1] + envelope!.dim[1] / 2
     }
     const c = peca('carburador').geo
-    expect(topo('carburador')).toBeCloseTo(peca('filtro_ar').geo.pos[1] - peca('filtro_ar').geo.h! / 2, 1)
+    expect(topo('carb_tampa')).toBeCloseTo(peca('filtro_ar').geo.pos[1] - peca('filtro_ar').geo.h! / 2, 1)
     expect(c.pos[1] + c.envelope!.centro![1] - c.envelope!.dim[1] / 2).toBeCloseTo(699.4, 1)
   })
 })

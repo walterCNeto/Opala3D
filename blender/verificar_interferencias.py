@@ -46,12 +46,15 @@ POSES = RAIZ / "blender" / "_check" / "poses_chassi.json"
 SOBREPOSICAO_MIN = 5.0
 FOLGA_CAPO = 30.0
 
+AUXILIARES = json.loads((RAIZ / "data" / "auxiliares.json").read_text(encoding="utf-8"))
+
 # conjunto do motor: precisa ficar FOLGA_CAPO abaixo do capô; os demais só não podem tocar
 MOTOR = {"bloco", "cabecote", "tampa_valvulas", "carter", "virabrequim", "volante_motor", "coletor_admissao",
          "coletor_escape", "carburador", "filtro_ar", "distribuidor", "bomba_combustivel", "alternador",
          "motor_partida", "bomba_agua", "ventilador", "filtro_oleo", "bobina", "polia_virabrequim", "correia",
          "arvore_comando", "engrenagem_comando", "engrenagem_virabrequim", "valvulas_adm", "valvulas_esc",
          "molas_valvulas", "balancins", "tuchos", "varetas", "velas", "cabos_vela", "mangueiras", "cabo_terra",
+         *(i for c in AUXILIARES["conjuntos"].values() for i in c["deslocamento"]),
          *(f"{p}_{i}" for p in ("pistao", "biela") for i in range(1, 7))}
 
 
@@ -131,6 +134,10 @@ def acoplar_chicote():
                 pares.add((f["circuito"], outra))
     for circuito, outra in sorted(pares):
         ACOPLADAS.append((f"^chicote_{circuito}$", f"^{outra}$", "terminal do fio"))
+
+    # peças internas de um componente em que o chicote termina (lote 15c)
+    for circuito, peca in (("M", "alt_carcaca_tras"), ("M", "alt_ponte")):
+        ACOPLADAS.append((f"^chicote_{circuito}$", f"^{peca}$", "terminal do fio nos bornes do alternador"))
 
 
 acoplar_chicote()
@@ -370,6 +377,58 @@ def verificar_freios(solidos, corpo, casos):
     return achados
 
 
+# auxiliares (lote 15c): dentro de cada conjunto as malhas nunca se cruzam, montadas, em movimento ou
+# explodidas; no motor de partida o volante (cremalheira) entra na mesma regra
+ENCAIXES = [
+    (r"^motor_partida$", r"^partida_solenoide$", "cabo do solenoide entrando na carcaça"),
+]
+
+
+def encaixe(a, b):
+    return any((re.search(ra, a) and re.search(rb, b)) or (re.search(ra, b) and re.search(rb, a)) for ra, rb, _ in ENCAIXES)
+
+
+def verificar_auxiliares(solidos, corpo, casos):
+    """[(a, b, caso)]: cruzamentos dentro de um conjunto (em qualquer pose) e peças que, movidas ou
+    explodidas, passam a cruzar a lataria ou uma peça de fora."""
+    cruzam = lambda a, b: caixas_cruzam(a, b) and bool(a.arvore.overlap(b.arvore))
+    todos = dict(solidos, monobloco=corpo)
+    grupos = {c: set(v["deslocamento"]) for c, v in AUXILIARES["conjuntos"].items()}
+    grupos["aux_partida"].add("volante_motor")
+    estritos = sorted({tuple(sorted((a, b))) for g in grupos.values() for a in g for b in g if a < b})
+    repouso = {}
+
+    def parado(a, b):
+        chave = tuple(sorted((a, b)))
+        if chave not in repouso:
+            repouso[chave] = cruzam(todos[a], todos[b])
+        return repouso[chave]
+
+    achados = {}
+    for n, caso in enumerate([{"nome": "montado (modelo)", "tipo": "movimento", "poses": {}}, *casos]):
+        movidas = {p: posar(solidos[p], e) for p, e in caso["poses"].items()}
+        atual = dict(todos, **movidas)
+        for a, b in estritos:
+            # com a pose das duas igual à do caso anterior o resultado não muda, mas conferir é barato
+            if cruzam(atual[a], atual[b]) and not encaixe(a, b):
+                achados.setdefault((a, b), caso["nome"])
+        vistos = set()
+        for pid, s in movidas.items():
+            meus = [g for g in grupos.values() if pid in g]
+            for outra, o in atual.items():
+                if outra == pid or (outra, pid) in vistos or any(outra in g for g in meus):
+                    continue
+                vistos.add((pid, outra))
+                if not cruzam(s, o):
+                    continue
+                if caso["tipo"] == "movimento" and (parado(pid, outra) or motivo_acoplamento(pid, outra)):
+                    continue
+                achados.setdefault((pid, outra), caso["nome"])
+        if n % 20 == 0:
+            print(f"[auxiliares] caso {n + 1} de {len(casos) + 1}", flush=True)
+    return [(a, b, nome) for (a, b), nome in achados.items()]
+
+
 def regras_vao(pid, y_min_carter):
     vao_motor = dict(x=(630, 2050), y=(y_min_carter - 0.5, None), z=(-700, 700))
     tunel = (-(TUNEL_MEIA - CHAPA_E), TUNEL_MEIA - CHAPA_E)
@@ -529,6 +588,9 @@ def verificar(corpo_nome):
 
         for a, b, caso in verificar_freios(solidos, corpo, poses["freios"]):
             linha(a, "freios", b, 0.0, "colide", caso)
+
+        for a, b, caso in verificar_auxiliares(solidos, corpo, poses["auxiliares"]):
+            linha(a, "auxiliares", b, 0.0, "colide", caso)
 
     SAIDA.mkdir(parents=True, exist_ok=True)
     with saida.open("w", newline="", encoding="utf-8-sig") as fh:

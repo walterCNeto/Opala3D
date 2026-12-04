@@ -1,0 +1,159 @@
+{
+  "_comentario": "Auxiliares do motor por dentro (carburador, distribuidor, alternador, motor de partida): cotas lidas por pecas_cad/_auxiliares.py (CAD), tools/lote15c.py (parts.json) e src/auxiliares.ts (cinemática). Comprimentos em mm no referencial local = o do carro centrado em pos (x frente, y cima, +z direita). Nenhuma medida interna vem do manual: as peças saem com estimado=true. Avanço e tensão são estimativa didática.",
+  "escala_rpm": 15,
+  "carburador": {
+    "pos": [1150, 736.9, -230],
+    "z": 8,
+    "x_estagio": [16, -16],
+    "raio_duto": 14,
+    "borboleta": { "y": -19, "raio": 13.4, "angulo_max_graus": [82, 80], "limiar_2": 0.55 },
+    "afogador": { "x": 16, "y": 24, "raio": 12.5, "abertura_graus": 78 },
+    "boia": { "pivo": [38.5, 8], "queda_max_graus": 6, "x_agulha": 50, "z_agulha": 16 },
+    "bomba": { "curso": 1.0, "disparo": 0.15, "memoria_s": 0.15, "duracao_jato_s": 0.7, "bico": [24, 13] }
+  },
+  "distribuidor": {
+    "pos": [1050, 703.4, 200],
+    "torres_graus": { "1": -30, "5": -90, "3": -150, "6": 150, "2": 90, "4": 30 },
+    "came": { "raio_base": 7.5, "levante": 2.5, "abertura_graus": 22, "seguidor_graus": 90 },
+    "platinado": { "pivo": [-15, 9], "braco_seguidor": 15 },
+    "contrapeso": { "pivo_r": 15, "abertura_max_graus": 10, "mola_fixa": [-12, 8], "mola_movel": [1, 15.5], "mola_y": -10.2 },
+    "vacuo": { "pino_r": 22, "y": -4.8 },
+    "avanco": {
+      "inicial": 10,
+      "centrifugo": [[800, 0], [1500, 10], [2500, 17], [4000, 24]],
+      "vacuo_max": 14,
+      "vacuo_borboleta": [0.04, 0.25, 0.45, 0.95]
+    }
+  },
+  "alternador": {
+    "pos": [1495, 500, -240],
+    "relacao_correia": 2.5625
+  },
+  "partida": {
+    "pos": [800, 373.4, 200],
+    "cremalheira": { "centro": [403.4, 0], "dentes": 80, "vao0_graus": 3, "raio": 180, "raio_vao": 173, "x": [756.5, 770.5] },
+    "pinhao": { "dentes": 11, "raio_raiz": 19.5, "raio": 24.6, "meia_raiz_graus": 8.5, "meia_topo_graus": 2.2, "x": [-28.5, -19.0], "curso": 13.5 },
+    "garfo": { "pivo": [-16.75, 42], "pino_bendix": [-10, 0], "ponta_solenoide": [-20.6, 66], "giro_graus": 18.5 },
+    "curso_nucleo": 7.7,
+    "tempos_s": { "engate": 0.45, "giro": 1.6, "recuo": 0.45 },
+    "rpm_demo": { "partida": 15, "lenta": 55 }
+  },
+  "eletrica": { "bateria_v": 12.6, "partida_v": 10.2, "regulada_v": 14.2, "rpm_alternador": [1500, 2800] },
+  "ligacoes": {
+    "ignicao": { "circuito": "L", "componente": "distribuidor" },
+    "carga": { "circuito": "M", "componente": "alternador" },
+    "partida": { "circuito": "L", "componente": "motor_partida" }
+  },
+  "abas": {
+    "carburador": { "nome": "Carburador", "conjuntos": ["aux_carburador"], "extras": [] },
+    "ignicao": { "nome": "Ignição", "conjuntos": ["aux_distribuidor"], "extras": ["velas", "cabos_vela", "bobina"] },
+    "partida": { "nome": "Partida e carga", "conjuntos": ["aux_partida", "aux_alternador"], "extras": ["volante_motor", "polia_virabrequim", "correia"] }
+  },
+  "conjuntos": {
+    "aux_carburador": {
+      "nome": "Carburador",
+      "aba": "carburador",
+      "eixo": "a vertical, ao lado esquerdo do carro",
+      "casca": ["carburador", "carb_tampa"],
+      "base": [0, 420, -1150],
+      "deslocamento": {
+        "carburador": [0, 0, 0],
+        "carb_venturis": [-130, 70, 0],
+        "carb_gicles": [110, 55, 0],
+        "carb_boia": [110, 110, 0],
+        "carb_agulha": [110, 160, 0],
+        "carb_tampa": [0, 210, 0],
+        "carb_afogador": [0, 300, 0],
+        "carb_bomba": [100, 0, 0],
+        "carb_borboleta_1": [30, -90, 0],
+        "carb_borboleta_2": [-60, -90, 0],
+        "carb_eixo_acel": [40, -90, -110]
+      }
+    },
+    "aux_distribuidor": {
+      "nome": "Distribuidor",
+      "aba": "ignicao",
+      "eixo": "o eixo do distribuidor, ao lado direito do carro",
+      "casca": ["distribuidor", "dist_tampa"],
+      "base": [0, 450, 1150],
+      "deslocamento": {
+        "distribuidor": [0, 0, 0],
+        "dist_engrenagem": [0, -90, 0],
+        "dist_eixo": [-120, 40, 0],
+        "dist_contrapeso_1": [-60, 100, 0],
+        "dist_contrapeso_2": [-180, 100, 0],
+        "dist_mola_1": [-60, 125, 0],
+        "dist_mola_2": [-180, 125, 0],
+        "dist_came": [-120, 175, 0],
+        "dist_prato": [0, 120, 0],
+        "dist_contato": [0, 160, 0],
+        "dist_platinado": [0, 185, 0],
+        "dist_condensador": [-45, 155, -20],
+        "dist_rotor": [0, 235, 0],
+        "dist_tampa": [0, 320, 0],
+        "dist_vacuo": [120, 0, 0],
+        "dist_haste_vacuo": [65, 60, -10]
+      }
+    },
+    "aux_alternador": {
+      "nome": "Alternador",
+      "aba": "partida",
+      "eixo": "o eixo do rotor, ao lado esquerdo do carro",
+      "casca": ["alternador", "alt_carcaca_tras"],
+      "base": [0, 400, -1150],
+      "deslocamento": {
+        "alt_regulador": [-330, -150, 0],
+        "alt_escovas": [-330, 130, 0],
+        "alt_carcaca_tras": [-290, 0, 0],
+        "alt_ponte": [-200, 0, 0],
+        "alt_estator": [-120, 0, 0],
+        "alt_rotor": [0, 0, 0],
+        "alternador": [140, 0, 0],
+        "alt_ventilador": [250, 0, 0],
+        "alt_polia": [310, 0, 0]
+      }
+    },
+    "aux_partida": {
+      "nome": "Motor de partida",
+      "aba": "partida",
+      "eixo": "o eixo do induzido, ao lado direito do carro",
+      "casca": ["motor_partida", "partida_tampa_coletor", "partida_solenoide"],
+      "base": [250, 450, 1150],
+      "deslocamento": {
+        "motor_partida": [0, 0, 0],
+        "partida_pinhao": [-260, -140, 0],
+        "partida_bendix": [-190, -140, 0],
+        "partida_garfo": [-150, 90, 0],
+        "partida_nucleo": [-60, 150, 0],
+        "partida_solenoide": [80, 150, 0],
+        "partida_induzido": [0, -140, 0],
+        "partida_bobinas": [170, -140, 0],
+        "partida_escovas": [190, 0, 0],
+        "partida_tampa_coletor": [260, 0, 0]
+      }
+    }
+  },
+  "rotulos": {
+    "carburador": "corpo",
+    "carb_tampa": "tampa",
+    "carb_boia": "boia",
+    "carb_agulha": "agulha",
+    "carb_venturis": "venturis",
+    "carb_borboleta_1": "borboleta 1º",
+    "carb_borboleta_2": "borboleta 2º",
+    "carb_eixo_acel": "eixo e alavanca",
+    "carb_afogador": "afogador",
+    "carb_bomba": "bomba de aceleração",
+    "carb_gicles": "giclês",
+    "distribuidor": "corpo",
+    "dist_haste_vacuo": "haste do vácuo",
+    "dist_platinado": "platinado (móvel)",
+    "dist_mola_1": "mola",
+    "dist_mola_2": "mola",
+    "alt_regulador": "regulador",
+    "alt_ponte": "ponte retificadora",
+    "motor_partida": "carcaça",
+    "partida_nucleo": "núcleo",
+    "partida_pinhao": "pinhão"
+  }
+}

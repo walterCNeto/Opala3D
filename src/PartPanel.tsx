@@ -43,7 +43,11 @@ export function PartPanel() {
         <span className="chip" style={{ background: corDe(p.sistema) }} />
         {p.sistemaNome}
       </div>
-      {p.estimado && <p className="aviso">Forma estimada: o manual não tem figura numerada desta peça.</p>}
+      {p.estimado && (
+        <p className="aviso">
+          Forma estimada: {p.itens_ref?.length ? 'o manual identifica a peça, mas não dá as medidas.' : 'o manual não tem figura numerada desta peça.'}
+        </p>
+      )}
       <AvisoCorte />
       {p.id === 'monobloco' && <BotaoAbertura />}
       <BotaoFoco />
@@ -74,7 +78,7 @@ export function PartPanel() {
   )
 }
 
-/** Desmontar (vista explodida) e Funcionamento, para as peças da embreagem, do câmbio, do diferencial e dos freios. */
+/** Desmontar (vista explodida) e Funcionamento, para as peças da embreagem, do câmbio, do diferencial, dos freios e dos auxiliares. */
 function PorDentro({ id }: { id: string }) {
   const c = botoesDaPeca(id)
   const desmontando = useTransmissao((s) => s.desmontando && s.desmontado === c)

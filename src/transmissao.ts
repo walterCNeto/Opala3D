@@ -9,6 +9,7 @@ import { Matrix4, Vector3 } from 'three'
 import cfgJson from '../data/transmissao.json'
 import { ligacao, angulosRodas, setorDoVolante } from './chassi'
 import { CONJUNTOS_FREIO, ehRoda, type ConjuntoFreio } from './freios'
+import { CONJUNTOS_AUX, CONJUNTOS_AUXILIARES, idsDoConjunto, type ConjuntoAux } from './auxiliares'
 import { figuras, itemDoCatalogo, rawVeiculo, type Peca } from './data'
 
 const MM = 1 / 1000
@@ -220,7 +221,7 @@ export const giroSatelites = (e: number, d: number) => ((DENTES_DIF.plan / DENTE
 export type Fase = { crank: number; entrada: number; saida: number; cardan: number; coroa: number; esq: number; dir: number }
 export const FASE_ZERO: Fase = { crank: 0, entrada: 0, saida: 0, cardan: 0, coroa: 0, esq: 0, dir: 0 }
 
-export type Conjunto = 'embreagem' | 'cambio' | 'diferencial' | ConjuntoFreio
+export type Conjunto = 'embreagem' | 'cambio' | 'diferencial' | ConjuntoFreio | ConjuntoAux
 
 const mover = (x: number, y: number, z: number) => new Matrix4().makeTranslation(x * MM, y * MM, z * MM)
 const girar = (eixo: Vector3, a: number) => new Matrix4().makeRotationAxis(eixo, a)
@@ -275,6 +276,8 @@ const move = (g: Desloc, dx: number): Desloc => Object.fromEntries(Object.entrie
 export const CONJUNTOS: Record<Conjunto, { nome: string; deslocamento: Desloc; casca: string[]; eixo: string }> = {
   // os três conjuntos dos freios vêm de data/freios.json
   ...CONJUNTOS_FREIO,
+  // e os quatro dos auxiliares do motor, de data/auxiliares.json
+  ...CONJUNTOS_AUX,
   embreagem: {
     nome: 'Embreagem',
     eixo: 'o eixo do motor, para trás',
@@ -324,6 +327,7 @@ export const CONJUNTO_DA_PECA: Record<string, Conjunto> = (() => {
   for (const id of [...Object.keys(CONJUNTOS.diferencial.deslocamento), 'cardan']) m[id] = 'diferencial'
   for (const [c, { deslocamento }] of Object.entries(CONJUNTOS_FREIO))
     for (const id of Object.keys(deslocamento)) if (!ehRoda(id)) m[id] = c as Conjunto
+  for (const c of CONJUNTOS_AUXILIARES) for (const id of idsDoConjunto(c)) m[id] = c
   for (const id of ['tubo_freio_diant', 'flexivel_diant_e', 'flexivel_diant_d']) m[id] = 'freio_diant'
   for (const id of ['tubo_freio_tras', 'flexivel_tras_e', 'flexivel_tras_d']) m[id] = 'freio_tras'
   return m

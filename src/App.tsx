@@ -23,6 +23,8 @@ import { useChassi } from './useChassi'
 import { useMotor } from './useMotor'
 import { useDetalhes } from './etapas'
 import { RotulosDesmontagem } from './RotulosDesmontagem'
+import { JatoBomba } from './JatoBomba'
+import { useAuxiliares } from './useAuxiliares'
 import { FOV } from './cenario'
 import { Ambiente, CargaOficina, Fundo, LimiteCamera, Sombra } from './Ambientacao'
 
@@ -43,7 +45,7 @@ function Rig() {
 
   // só no servidor de desenvolvimento: câmera à mão para capturas de tela
   useEffect(() => {
-    if (import.meta.env.DEV) Object.assign(window, { __cena: get, __estado: { transmissao: useTransmissao, loja: useStore, chassi: useChassi, motor: useMotor, detalhes: useDetalhes } })
+    if (import.meta.env.DEV) Object.assign(window, { __cena: get, __estado: { transmissao: useTransmissao, loja: useStore, chassi: useChassi, motor: useMotor, detalhes: useDetalhes, auxiliares: useAuxiliares } })
   }, [get])
 
   const cancelar = useEnquadrar(controls)
@@ -119,6 +121,7 @@ export default function App() {
         <Workshop>
           <Faiscas />
           <RotulosDesmontagem />
+          <JatoBomba />
           <MarcaDoAlvo />
           {circuitos && (
             <Suspense fallback={null}>

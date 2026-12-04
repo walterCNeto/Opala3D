@@ -30,6 +30,8 @@ import {
 } from './transmissao'
 import { CASCAS_FREIOS, IDS_FREIOS, ehFreio, estadoDosFreios, posesFreios } from './freios'
 import { destacarFluido, useFreios } from './useFreios'
+import { abaDoConjunto, cascasDaAba, ehAux, idsDaAba, posesAuxiliares, CFG as AUX, type Aba, type ConjuntoAux } from './auxiliares'
+import { estadoAux, useAuxiliares } from './useAuxiliares'
 
 const RAD = Math.PI / 180
 const VEL_ALAVANCA = 6 // unidades do padrão em H por segundo
@@ -62,6 +64,8 @@ type Estado = {
   setInterior: (v: boolean) => void
   setCardan: (gira: boolean, rpm?: number) => void
   abrirFuncionamento: (c: Conjunto, primeiro?: string) => void
+  /** troca a sub-aba do modo Auxiliares */
+  abrirAba: (a: Aba) => void
   fecharFuncionamento: () => void
   desmontar: (c: Conjunto, primeiro?: string) => void
   montar: () => void
@@ -75,6 +79,10 @@ const idsDo = (c: Conjunto, primeiro?: string) => {
 /** Isola o conjunto (o resto do carro esmaece) e pede o enquadramento. */
 function isolarConjunto(c: Conjunto, primeiro?: string) {
   isolarIds(idsDo(c, primeiro))
+}
+function isolarAba(a: Aba, primeiro?: string) {
+  const ids = idsDaAba(a)
+  isolarIds(primeiro && ids.includes(primeiro) ? [primeiro, ...ids.filter((i) => i !== primeiro)] : ids)
 }
 function isolarIds(ids: string[]) {
   useStore.setState({ isolado: ids })
@@ -121,11 +129,20 @@ export const useTransmissao = create<Estado>((set, get) => ({
     // o modo Freios é um só: isola o sistema inteiro, do pedal às quatro rodas
     if (ehFreio(c)) {
       if (!get().desmontado) isolarIds(primeiro ? [primeiro, ...IDS_FREIOS.filter((i) => i !== primeiro)] : IDS_FREIOS)
+    } else if (ehAux(c)) {
+      useAuxiliares.getState().setAba(abaDoConjunto(c))
+      if (!get().desmontado) isolarAba(abaDoConjunto(c), primeiro)
     } else if (get().desmontado !== c) isolarConjunto(c, primeiro)
+  },
+  abrirAba: (aba) => {
+    useAuxiliares.getState().setAba(aba)
+    set({ funcionamento: AUX.abas[aba].conjuntos[0] as ConjuntoAux })
+    if (!get().desmontado) isolarAba(aba)
   },
   fecharFuncionamento: () => {
     set({ funcionamento: null, aviso: null, alvo: null, cardanGira: false })
     useFreios.setState({ controle: 0, falha: null })
+    useAuxiliares.getState().reiniciar()
     if (!get().desmontado) useStore.getState().mostrarTudo()
   },
   desmontar: (c, primeiro) => {
@@ -146,7 +163,8 @@ export function cascasAtivas(): readonly string[] {
   const { desmontado, desmontagem, funcionamento, interior } = useTransmissao.getState()
   const ids: string[] = []
   if (desmontado && desmontagem > 0) ids.push(...CONJUNTOS[desmontado].casca)
-  if (funcionamento && interior) ids.push(...(ehFreio(funcionamento) ? CASCAS_FREIOS : CONJUNTOS[funcionamento].casca))
+  if (funcionamento && interior)
+    ids.push(...(ehFreio(funcionamento) ? CASCAS_FREIOS : ehAux(funcionamento) ? cascasDaAba(abaDoConjunto(funcionamento)) : CONJUNTOS[funcionamento].casca))
   return ids
 }
 
@@ -234,6 +252,7 @@ function avancar(dt: number) {
 /** Dentro do Canvas, antes das peças: avança a simulação e calcula as poses do quadro. */
 export function SimuladorTransmissao() {
   useFrame((_, dt) => {
+    useAuxiliares.getState().avancar(Math.min(dt, 0.1))
     avancar(Math.min(dt, 0.1))
     const s = useTransmissao.getState()
     poses = posesTransmissao({
@@ -250,6 +269,8 @@ export function SimuladorTransmissao() {
       for (const [id, m] of posesFreios(estadoDosFreios(controle, falha))) poses.set(id, (poses.get(id) ?? new Matrix4()).multiply(m))
     }
     destacarFluido(freando)
+    // distribuidor, alternador, arranque e carburador seguem o motor mesmo com o painel fechado
+    for (const [id, m] of posesAuxiliares(estadoAux())) poses.set(id, (poses.get(id) ?? new Matrix4()).multiply(m))
     // a engrenagem engatada acende enquanto o painel do câmbio está aberto
     destacarEngatada(s.funcionamento === 'cambio' ? marchaAtual() : null)
   }, -1)

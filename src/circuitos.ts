@@ -3,6 +3,7 @@
  * no data/chicote.json, que só os módulos carregados sob demanda importam.
  */
 import dados from '../data/circuitos.json'
+import auxiliares from '../data/auxiliares.json'
 
 export type Passo = { de: string; fio: string; para: string }
 export type Circuito = {
@@ -60,7 +61,13 @@ export function pecasDoCircuito(c: Circuito): string[] {
   return [...new Set([...componentesDe(c), ...cabos, `chicote_${c.id}`])]
 }
 
-export const circuitosDaPeca = (id: string) => circuitos.filter((c) => pecasDoCircuito(c).includes(id))
+/** Peça interna de um auxiliar (rotor, estator, solenoide…): vale o circuito do componente que a contém. */
+export function componentePai(id: string): string {
+  const conjunto = Object.values(auxiliares.conjuntos).find((c) => id in c.deslocamento)
+  return Object.values(auxiliares.ligacoes).find((l) => conjunto && l.componente in conjunto.deslocamento)?.componente ?? id
+}
+
+export const circuitosDaPeca = (id: string) => circuitos.filter((c) => pecasDoCircuito(c).includes(componentePai(id)))
 
 // ---------------------------------------------------------------- interruptores
 
