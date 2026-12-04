@@ -23,3 +23,5 @@ public/figs_gm/
 # transcricao das tabelas da GM (copia no repo privado Opala3D-assets/data/)
 data/catalogo_gm.json
 data/fixadores_gm.json
+# chassi e numero do motor do carro (copia no repo privado)
+data/configuracao_privada.json

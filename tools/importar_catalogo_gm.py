@@ -8,7 +8,7 @@ import sys
 
 import pymupdf
 
-from catalogo_regras import TIPOS, interpretar_aplicacao, medida, situacao
+from catalogo_regras import TIPOS, carregar_config, interpretar_aplicacao, medida, situacao
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 PDF = RAIZ / "refs" / "manuais" / "Catalogo_Pecas_GM_Opala.pdf"
@@ -190,7 +190,7 @@ def main():
     if "--sem-figuras" not in sys.argv:
         renderizar(doc, figuras)
 
-    cfg = json.loads((RAIZ / "data" / "configuracao.json").read_text(encoding="utf-8"))
+    cfg = carregar_config(RAIZ / "data")
     sit = [situacao(i, cfg) for i in itens]
     print(f"paginas {len(doc)} | itens {len(itens)} | secoes {len({i['secao'] for i in itens})} | opcoes {len(opcoes)} | figuras {len(figuras)}")
     print(f"carro: aplica {sit.count('aplica')} | verificar {sit.count('verificar')} | nao {sit.count('nao')}")

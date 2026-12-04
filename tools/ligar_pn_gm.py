@@ -1,12 +1,12 @@
 """Grava pn_gm[] (e pn_gm_d[], quando o lado direito tem numero proprio) em data/parts.json.
 So entram correspondencias inequivocas entre a peca 3D e secao + descricao do catalogo; variantes
 de fabricante (BRASEIXOS/DANA, Varga/Teves, tanque 65/84 l) ficam de fora. Os numeros vem so dos
-itens que 'aplicam' ao carro de data/configuracao.json. Uso: python tools/ligar_pn_gm.py"""
+itens que 'aplicam' ao carro de data/configuracao.json (e configuracao_privada.json, se houver). Uso: python tools/ligar_pn_gm.py"""
 import json
 import pathlib
 import re
 
-from catalogo_regras import situacao
+from catalogo_regras import carregar_config, situacao
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 
@@ -137,7 +137,7 @@ def numeros(itens, regras, lado):
 
 
 def main():
-    cfg = json.loads((RAIZ / "data" / "configuracao.json").read_text(encoding="utf-8"))
+    cfg = carregar_config(RAIZ / "data")
     cat = json.loads((RAIZ / "data" / "catalogo_gm.json").read_text(encoding="utf-8"))
     itens = [i for i in cat["itens"] if situacao(i, cfg) == "aplica"]
     caminho = RAIZ / "data" / "parts.json"

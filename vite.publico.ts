@@ -19,7 +19,7 @@ export function proibidos(dir: string, rel = ''): string[] {
     const caminho = rel ? `${rel}/${e.name}` : e.name
     const nome = e.name.toLowerCase()
     if (e.isDirectory()) return ['figs', 'figs_gm', 'dados_gm'].includes(nome) ? [caminho] : proibidos(dir, caminho)
-    if (DADOS_GM.includes(nome)) return [caminho]
+    if (DADOS_GM.includes(nome) || nome === 'configuracao_privada.json') return [caminho]
     return /\.(glb|gltf|blend)$/.test(nome) && !MODELOS_PUBLICOS.has(e.name) ? [caminho] : []
   })
 }

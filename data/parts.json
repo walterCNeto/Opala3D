@@ -855,7 +855,7 @@
         },
         {
           "id": "mola_tras_e",
-          "pn_gm": ["52284402", "52284403"],
+          "pn_gm": ["52284403"],
           "nome": "Mola helicoidal tras. E",
           "geo": {
             "tipo": "cyl",
@@ -2560,6 +2560,7 @@
       "pecas": [
         {
           "id": "bloco",
+          "pn_gm": ["52258328"],
           "nome": "Bloco do motor",
           "geo": {
             "tipo": "box",
@@ -2672,6 +2673,7 @@
         },
         {
           "id": "carter",
+          "pn_gm": ["94659023"],
           "nome": "Cárter",
           "geo": {
             "tipo": "box",
@@ -2737,6 +2739,7 @@
         },
         {
           "id": "virabrequim",
+          "pn_gm": ["94659060"],
           "nome": "Árvore de manivelas",
           "geo": {
             "tipo": "cyl",
@@ -7519,7 +7522,7 @@
         },
         {
           "id": "tubo_escape_tras",
-          "pn_gm": ["94650661", "52261697"],
+          "pn_gm": ["52261697"],
           "nome": "Tubo do escapamento (traseiro)",
           "geo": {
             "tipo": "box",
@@ -7982,7 +7985,7 @@
         },
         {
           "id": "pisca",
-          "pn_gm": ["94643619", "93203241", "90046088"],
+          "pn_gm": ["93203241", "90046088"],
           "nome": "Automático do pisca",
           "geo": {
             "tipo": "box",
@@ -8252,8 +8255,8 @@
         },
         {
           "id": "lanterna_tras_e",
-          "pn_gm": ["94640979", "52270001"],
-          "pn_gm_d": ["94640980", "52270002"],
+          "pn_gm": ["52270001"],
+          "pn_gm_d": ["52270002"],
           "nome": "Lanterna traseira E",
           "geo": {
             "tipo": "box",

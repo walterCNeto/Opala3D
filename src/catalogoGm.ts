@@ -23,7 +23,20 @@ export type ItemGm = {
   nls: boolean
 }
 export type CatalogoGm = { fonte: string; opcoes: Record<string, string>; itens: ItemGm[] }
-export type Configuracao = { ano: number; motor: string; cambio: string; opcionais: string[]; secoes_ausentes?: string[] }
+export type Configuracao = {
+  ano: number
+  motor: string
+  cambio: string
+  opcionais: string[]
+  secoes_ausentes?: string[]
+  /** Carroceria do código de modelo: 69 = sedã 4 portas. */
+  modelo?: string
+  cor?: string
+  /** O que se publica do número do motor: ele é maior que este. */
+  motor_posterior_a?: string
+  /** Só de data/configuracao_privada.json (fora do git), lido pelas ferramentas e testes; o app não o leva. */
+  motor_numero?: string
+}
 export type Situacao = 'aplica' | 'verificar' | 'nao'
 
 export const configuracao: Configuracao = configuracaoJson
@@ -32,10 +45,35 @@ export const codigosDoCarro = (c: Configuracao) => new Set([c.motor, c.cambio, .
 
 const cor = (codigo: string) => /^\d+$/.test(codigo)
 
+// número de motor: série (9JC), sequência (3 dígitos) e sufixo, que não entra na comparação
+const MOTOR = /^(\d[A-Z]{2})(\d{3})[A-Z]*$/
+const CORTE_MOTOR = /^(?:(\d)cil:)?(AP|AS)\/M-(.*)$/
+const CILINDROS: Record<string, number> = { L22: 6, L30: 6, LX7: 6, LW6: 4, LX5: 4, LX6: 4 }
+
+/** Cópia de corte_de_motor() de tools/catalogo_regras.py: null = não dá para decidir. */
+export function corteDeMotor(corte: string, cfg: Configuracao): boolean | 'outro' | null {
+  const m = CORTE_MOTOR.exec(corte)
+  if (!m) return null
+  if (m[1] && Number(m[1]) !== CILINDROS[cfg.motor]) return 'outro'
+  const alvo = MOTOR.exec(m[3])
+  const exato = MOTOR.exec(cfg.motor_numero ?? '')
+  const minimo = exato ?? MOTOR.exec(cfg.motor_posterior_a ?? '')
+  if (!alvo || !minimo || alvo[1] !== minimo[1]) return null
+  const c = Number(alvo[2])
+  // sem o número exato só se sabe que ele é maior que o de motor_posterior_a
+  const menor = Number(minimo[2]) + (exato ? 0 : 1)
+  const maior = exato ? Number(exato[2]) : Infinity
+  if (m[2] === 'AP') return menor >= c ? true : maior < c ? false : null // a partir de
+  return maior <= c ? true : menor > c ? false : null // até
+}
+
 /** Cópia de situacao() de tools/catalogo_regras.py; os testes comparam as duas no catálogo inteiro. */
 export function situacao(i: ItemGm, cfg: Configuracao = configuracao): Situacao {
   const [ini, fim] = [i.ano_ini, i.ano_fim].sort((a, b) => a - b)
   if (!(ini <= cfg.ano && cfg.ano <= fim) || cfg.secoes_ausentes?.includes(i.secao)) return 'nao'
+  // modelos "NPQR15/69": os números são as carrocerias; sem número, serve a todas
+  const carrocerias: string[] = i.modelos?.match(/\d\d/g) ?? []
+  if (cfg.modelo && carrocerias.length && !carrocerias.includes(cfg.modelo)) return 'nao'
   const carro = codigosDoCarro(cfg)
   let duvida = i.ano_ini > i.ano_fim // faixa invertida no próprio catálogo
   for (const g of i.rpo_inclui)
@@ -45,12 +83,16 @@ export function situacao(i: ItemGm, cfg: Configuracao = configuracao): Situacao 
     }
   if (i.rpo_exclui.some((c) => carro.has(c))) return 'nao'
   duvida ||= i.rpo_exclui.some(cor)
+  let naBorda = false
   for (const c of i.corte) {
+    const motor = corteDeMotor(c, cfg)
+    if (motor === false) return 'nao'
+    if (motor !== null) continue // decidido, ou de outro motor
     // "a partir de" só é duvidoso se a faixa começa no ano do carro; "até", se termina nele
     const borda = /^AP?\/P|^AP\//.test(c.split(':').at(-1)!) ? i.ano_ini : i.ano_fim
-    if (borda === cfg.ano) return 'verificar'
+    naBorda ||= borda === cfg.ano
   }
-  return duvida ? 'verificar' : 'aplica'
+  return duvida || naBorda ? 'verificar' : 'aplica'
 }
 
 export const ehFixador = (i: ItemGm) => /^(PARAFUSO|PORCA|ARRUELA|PRESILHA)/.test(i.descricao)

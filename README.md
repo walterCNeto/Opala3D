@@ -552,9 +552,12 @@ python tools/ligar_pn_gm.py            # grava pn_gm em data/parts.json
 O importador gera `data/catalogo_gm.json` e `data/fixadores_gm.json` (os dois fora do git; cópia em
 `Opala3D-assets/data/`; o segundo traz medidas de parafusos, porcas, arruelas
 e presilhas, base para a geometria) e as vistas explodidas em `public/figs_gm/`. Nada disso vai para o
-build público; o build completo copia os JSON para `dist/dados_gm/` e o app os lê em tempo de execução. `data/configuracao.json` descreve o carro (1989, L30, MY6,
-C64, N40) e as seções que ele não tem. Um item *aplica*, fica a *verificar* (corte de chassi/motor dentro de
-1989, cor de acabamento ou anos invertidos no catálogo) ou não aplica. O filtro está em
+build público; o build completo copia os JSON para `dist/dados_gm/` e o app os lê em tempo de execução. `data/configuracao.json` descreve o carro (1989, modelo 69 = sedã
+4 portas, L30, MY6, C64, N40, preto, motor posterior ao corte 9JC016) e as seções que ele não tem; chassi e número do
+motor ficam em `data/configuracao_privada.json` (fora do git, opcional; lido pelas ferramentas e testes, não pelo app).
+Um item *aplica*, fica a *verificar* ou não aplica. Cortes por número de motor da mesma série (9JC) são comparados
+pelo número; cortes de chassi ou de outra série dentro de 1989, cores de acabamento (o catálogo não tem legenda dos
+códigos) e anos invertidos continuam a verificar. O filtro está em
 `tools/catalogo_regras.py` e `src/catalogoGm.ts`; o painel da peça mostra o PN e a barra lateral, a cobertura.
 
 ## Dados e convenções

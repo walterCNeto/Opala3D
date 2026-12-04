@@ -1,6 +1,10 @@
 {
  "carro": "Opala Diplomata 4 portas 1989",
  "ano": 1989,
+ "modelo": "69",
+ "versao": "Diplomata SE, sedã 4 portas",
+ "cor": "preta",
+ "motor_posterior_a": "9JC016",
  "motor": "L30",
  "cambio": "MY6",
  "opcionais": ["C64", "N40"],

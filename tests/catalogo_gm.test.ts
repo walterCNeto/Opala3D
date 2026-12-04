@@ -1,8 +1,10 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { avisoSemCatalogo, cobertura, configuracao, ehFixador, linhasDaPeca, percentual, situacao, type CatalogoGm, type ItemGm } from '../src/catalogoGm'
+import { avisoSemCatalogo, cobertura, configuracao, corteDeMotor, ehFixador, linhasDaPeca, percentual, situacao, type CatalogoGm, type Configuracao, type ItemGm } from '../src/catalogoGm'
 import { pecas } from '../src/data'
 
 const raiz = fileURLToPath(new URL('..', import.meta.url))
@@ -10,7 +12,10 @@ const raiz = fileURLToPath(new URL('..', import.meta.url))
 const ler = <T,>(nome: string): T | undefined => (existsSync(`${raiz}data/${nome}`) ? (JSON.parse(readFileSync(`${raiz}data/${nome}`, 'utf-8')) as T) : undefined)
 const catalogo = ler<CatalogoGm>('catalogo_gm.json')
 const fixadores = ler<{ fixadores: { rosca: string; comprimento: number | null; pagina_pdf: number; pn: string | null; descricao: string }[] }>('fixadores_gm.json')?.fixadores
+const privada = ler<Partial<Configuracao>>('configuracao_privada.json')
+const doCarro: Configuracao = { ...configuracao, ...privada }
 const itens = catalogo?.itens ?? []
+const linha = (campos: Partial<ItemGm>) => ({ secao: '', ano_ini: 1989, ano_fim: 1992, modelos: null, rpo_inclui: [], rpo_exclui: [], corte: [], ...campos }) as ItemGm
 const opcoes = catalogo?.opcoes ?? {}
 const python = ['python', 'python3'].find((p) => spawnSync(p, ['--version']).status === 0)
 
@@ -58,6 +63,13 @@ describe('importação do catálogo GM', () => {
     expect(e).toBeNull()
   })
 
+  it.skipIf(!python)('o número depois do X que é passo padrão do diâmetro vira passo', () => {
+    const [a, b, c] = regras({ cfg: configuracao, medidas: ['PARAFUSO M12X15 da roda', 'PARAFUSO M8X125 do suporte', 'PARAFUSO M8X15 do suporte'] }).medidas
+    expect(a).toMatchObject({ rosca: 'M12', passo: 1.5, comprimento: null })
+    expect(b).toMatchObject({ rosca: 'M8', passo: 1.25, comprimento: null })
+    expect(c).toMatchObject({ rosca: 'M8', passo: null, comprimento: 15 })
+  })
+
   it.skipIf(!python)('o parser de aplicação separa modelos, opções e corte', () => {
     const [a] = regras({ cfg: configuracao, aplicacoes: [['NPQR15/69/87 +LX7/L22/L30', '+LX5/LX6 -C64 A/P-107190']] }).aplicacoes
     expect(a).toEqual({ modelos: 'NPQR15/69/87', rpo_inclui: [['LX7', 'L22', 'L30', 'LX5', 'LX6']], rpo_exclui: ['C64'], corte: ['A/P-107190'] })
@@ -90,14 +102,71 @@ describe('configuração do carro', () => {
     expect(p.nome).toContain('Brosol')
   })
 
-  it.skipIf(!catalogo)('corte dentro do ano do carro fica como verificar', () => {
-    const bloco = itens.find((i) => i.pn === '52258328')!
-    expect(bloco.corte.length).toBeGreaterThan(0)
-    expect(situacao(bloco)).toBe('verificar')
+  it('o modelo 69 descarta o que é só de outra carroceria', () => {
+    expect(configuracao.modelo).toBe('69')
+    for (const modelos of ['NPQR15', 'R15/87']) expect(situacao(linha({ modelos }))).toBe('nao')
+    for (const modelos of ['NPQR15/69/87', 'R69', 'NPQR', null]) expect(situacao(linha({ modelos }))).toBe('aplica')
+  })
+
+  // número fictício da mesma série: o do carro não entra no repositório público
+  const comNumero: Configuracao = { ...configuracao, motor_numero: '9JC200FX' }
+  const cortes: [string, string][] = [
+    ['AP/M-9JC016', 'aplica'],
+    ['AP/M-9JC016AC', 'aplica'],
+    ['AS/M-9JC016', 'nao'],
+    ['AS/M-9JC015AS', 'nao'],
+    ['AP/M-9JI046', 'verificar'],
+    ['AS/M-9JI045', 'verificar'],
+  ]
+  it.each(cortes)('corte de motor %s: %s', (corte, esperado) => {
+    // a faixa põe o corte no ano do carro, que é quando a série diferente fica em dúvida
+    const i = linha(corte.startsWith('AP') ? { corte: [corte] } : { ano_ini: 1971, ano_fim: 1989, corte: [corte] })
+    expect(situacao(i, comNumero)).toBe(esperado)
+    expect(situacao(i, configuracao)).toBe(esperado) // basta o "posterior a" público
+  })
+
+  it('o corte compara números e ignora o de outro número de cilindros', () => {
+    expect(corteDeMotor('AP/M-9JC300', comNumero)).toBe(false)
+    expect(corteDeMotor('AS/M-9JC300', comNumero)).toBe(true)
+    expect(corteDeMotor('AP/M-9JC300', configuracao)).toBeNull() // sem o número exato não se sabe
+    expect(corteDeMotor('4cil:AP/M-9JC300', comNumero)).toBe('outro')
+    expect(corteDeMotor('6cil:AP/M-9JC016', comNumero)).toBe(true)
+    expect(corteDeMotor('A/P-109543', comNumero)).toBeNull() // chassi
+  })
+
+  it.skipIf(!catalogo)('o corte do motor decide bloco, virabrequim e cárter; o platô (série 9JI) segue a verificar', () => {
+    const de = (pn: string) => situacao(itens.find((i) => i.pn === pn)!, doCarro)
+    expect(['52258328', '94659060', '94659023'].map(de)).toEqual(['aplica', 'aplica', 'aplica'])
+    expect(['03876840', '07321810'].map(de)).toEqual(['nao', 'nao'])
+    const plato = itens.filter((i) => /^PLAT.* da embreagem/.test(i.descricao) && situacao(i, doCarro) !== 'nao')
+    expect(plato.map((i) => [i.pn, situacao(i, doCarro)])).toEqual([['52253501', 'verificar'], ['52256065', 'verificar']])
+    const pn = (id: string) => pecas.find((p) => p.id === id)!.pn_gm
+    expect([pn('bloco'), pn('virabrequim'), pn('carter'), pn('disco_pressao')]).toEqual([['52258328'], ['94659060'], ['94659023'], undefined])
+  })
+
+  it.skipIf(!privada || !catalogo)('o número exato do motor não muda o que o app mostra com o "posterior a"', () => {
+    expect(itens.map((i) => situacao(i, doCarro))).toEqual(itens.map((i) => situacao(i)))
+  })
+
+  it.skipIf(!python)('a configuração privada é opcional', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'opala-cfg-'))
+    try {
+      writeFileSync(join(pasta, 'configuracao.json'), JSON.stringify(configuracao))
+      expect(regras({ pasta }).config).toEqual(configuracao)
+      writeFileSync(join(pasta, 'configuracao_privada.json'), JSON.stringify({ motor_numero: '9JC200FX' }))
+      expect(regras({ pasta }).config).toEqual(comNumero)
+    } finally {
+      rmSync(pasta, { recursive: true, force: true })
+    }
+  })
+
+  it('o que é privado não está na configuração pública', () => {
+    expect(Object.keys(configuracao)).not.toContain('chassi')
+    expect(Object.keys(configuracao)).not.toContain('motor_numero')
   })
 
   it.skipIf(!python || !catalogo)('o filtro em Python e o em TypeScript concordam no catálogo inteiro', () => {
-    expect(regras({ cfg: configuracao, itens }).situacoes).toEqual(itens.map((i) => situacao(i)))
+    for (const cfg of [configuracao, doCarro, comNumero]) expect(regras({ cfg, itens }).situacoes).toEqual(itens.map((i) => situacao(i, cfg)))
   })
 })
 
@@ -135,5 +204,6 @@ describe('ligação com o 3D e cobertura', () => {
     expect(ignorados).toContain('public/figs_gm/')
     expect(ignorados).toContain('data/catalogo_gm.json')
     expect(ignorados).toContain('data/fixadores_gm.json')
+    expect(ignorados).toContain('data/configuracao_privada.json')
   })
 })

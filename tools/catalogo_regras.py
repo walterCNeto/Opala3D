@@ -2,6 +2,7 @@
 aplicacao -> modelos/RPO/corte, filtro da configuracao do carro e medidas de fixadores.
 O filtro tem uma copia em TypeScript (src/catalogoGm.ts); os testes comparam as duas."""
 import json
+import pathlib
 import re
 import sys
 
@@ -54,11 +55,52 @@ def codigos_do_carro(cfg):
     return {cfg["motor"], cfg["cambio"], *cfg["opcionais"]}
 
 
+def carregar_config(pasta):
+    """configuracao.json mais, so se existir, configuracao_privada.json (chassi e motor; fora do git)."""
+    cfg = json.loads((pathlib.Path(pasta) / "configuracao.json").read_text(encoding="utf-8"))
+    privada = pathlib.Path(pasta) / "configuracao_privada.json"
+    if privada.exists():
+        cfg.update(json.loads(privada.read_text(encoding="utf-8")))
+    return cfg
+
+
+# numero de motor: serie (9JC), sequencia (3 digitos) e sufixo, que nao entra na comparacao
+MOTOR = re.compile(r"^(\d[A-Z]{2})(\d{3})[A-Z]*$")
+CORTE_MOTOR = re.compile(r"^(?:(\d)cil:)?(AP|AS)/M-(.*)$")
+CILINDROS = {"L22": 6, "L30": 6, "LX7": 6, "LW6": 4, "LX5": 4, "LX6": 4}
+
+
+def corte_de_motor(corte, cfg):
+    """True (o motor do carro esta dentro do corte), False (fora) ou None (nao da para decidir).
+    'outro' = o corte e do motor de outra quantidade de cilindros."""
+    m = CORTE_MOTOR.match(corte)
+    if not m:
+        return None
+    if m.group(1) and int(m.group(1)) != CILINDROS.get(cfg["motor"]):
+        return "outro"
+    alvo = MOTOR.match(m.group(3))
+    exato = MOTOR.match(cfg.get("motor_numero", ""))
+    minimo = exato or MOTOR.match(cfg.get("motor_posterior_a", ""))
+    if not alvo or not minimo or alvo.group(1) != minimo.group(1):
+        return None
+    c = int(alvo.group(2))
+    # sem o numero exato so se sabe que ele e maior que o de motor_posterior_a
+    menor = int(minimo.group(2)) + (0 if exato else 1)
+    maior = int(exato.group(2)) if exato else float("inf")
+    if m.group(2) == "AP":  # a partir de
+        return True if menor >= c else False if maior < c else None
+    return True if maior <= c else False if menor > c else None  # ate
+
+
 def situacao(item, cfg):
     """'aplica', 'verificar' (o corte cai dentro do ano do carro) ou 'nao'."""
     ano = cfg["ano"]
     ini, fim = sorted((item["ano_ini"], item["ano_fim"]))
     if not ini <= ano <= fim or item["secao"] in cfg.get("secoes_ausentes", []):
+        return "nao"
+    # modelos "NPQR15/69": os numeros sao as carrocerias; sem numero, serve a todas
+    carrocerias = re.findall(r"\d\d", item.get("modelos") or "")
+    if cfg.get("modelo") and carrocerias and cfg["modelo"] not in carrocerias:
         return "nao"
     carro = codigos_do_carro(cfg)
     duvida = item["ano_ini"] > item["ano_fim"]  # faixa invertida no proprio catalogo
@@ -70,12 +112,17 @@ def situacao(item, cfg):
     if carro.intersection(item["rpo_exclui"]):
         return "nao"
     duvida = duvida or any(c.isdigit() for c in item["rpo_exclui"])
+    na_borda = False
     for c in item["corte"]:
+        motor = corte_de_motor(c, cfg)
+        if motor is False:
+            return "nao"
+        if motor is not None:  # decidido, ou de outro motor
+            continue
         # "a partir de" so e duvidoso se a faixa comeca no ano do carro; "ate", se termina nele
         borda = item["ano_ini"] if c.split(":")[-1].startswith(("A/P", "AP/")) else item["ano_fim"]
-        if borda == ano:
-            return "verificar"
-    return "verificar" if duvida else "aplica"
+        na_borda = na_borda or borda == ano
+    return "verificar" if duvida or na_borda else "aplica"
 
 
 # ---------------------------------------------------------------- fixadores
@@ -94,7 +141,8 @@ POLEGADA = re.compile(
 )
 # passos metricos que o PDF imprime sem a virgula
 PASSOS = {"075": 0.75, "08": 0.8, "10": 1.0, "125": 1.25, "15": 1.5, "175": 1.75}
-USUAIS = {"M8": ("125",), "M10": ("125", "15"), "M12": ("125", "15", "175")}
+# passos padrao de cada diametro: em "PARAFUSO M12X15" o numero e o passo, nao o comprimento
+PASSO_PADRAO = {"M6": ("10",), "M8": ("125",), "M10": ("15", "125"), "M12": ("175", "15", "125"), "M14": ("15",)}
 
 
 def polegadas(texto):
@@ -124,17 +172,15 @@ def medida(descricao):
     if m:
         rosca, a, b = "M" + m.group(1), m.group(2), m.group(3)
         passo = comp = None
-        revisar = False
         if b:
             passo, comp = _passo(a), _decimal(b)
         elif a:
-            if tipo != "PARAFUSO" or "," in a or "." in a:
+            if tipo != "PARAFUSO" or "," in a or "." in a or a in PASSO_PADRAO.get(rosca, ()):
                 passo = _passo(a)  # porca e arruela nao tem comprimento
             else:
                 comp = _decimal(a)
-                revisar = a in USUAIS.get(rosca, ())  # M12X15: comprimento 15 ou passo 1,5?
         return {**base, "sistema": "metrico", "rosca": rosca, "passo": passo, "comprimento": comp,
-                "unidade": "mm", "revisar": revisar}
+                "unidade": "mm"}
     m = POLEGADA.search(descricao)
     if m:
         rosca = re.sub(r"^(\d)\s*[.ª\s]\s*", r"\1.", m.group(1))
@@ -145,10 +191,11 @@ def medida(descricao):
 
 
 if __name__ == "__main__":
-    # entrada JSON pela stdin, para os testes: {"medidas": [...], "aplicacoes": [...], "itens": [...], "cfg": {}}
+    # entrada JSON pela stdin, para os testes: {"medidas": [], "aplicacoes": [], "itens": [], "cfg": {}, "pasta": ""}
     e = json.load(sys.stdin)
     json.dump({
         "medidas": [medida(d) for d in e.get("medidas", [])],
         "aplicacoes": [interpretar_aplicacao(a)[0] for a in e.get("aplicacoes", [])],
         "situacoes": [situacao(i, e["cfg"]) for i in e.get("itens", [])],
+        "config": carregar_config(e["pasta"]) if "pasta" in e else None,
     }, sys.stdout)
