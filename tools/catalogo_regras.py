@@ -61,7 +61,23 @@ def carregar_config(pasta):
     privada = pathlib.Path(pasta) / "configuracao_privada.json"
     if privada.exists():
         cfg.update(json.loads(privada.read_text(encoding="utf-8")))
+    seq = sequencial_do_chassi(cfg)
+    if seq is not None:
+        cfg["chassi_sequencial"] = seq
     return cfg
+
+
+# ano-modelo do chassi (10a posicao): so K = 1989 interessa; o sequencial sao os 6 ultimos digitos
+ANO_DO_CHASSI = {"K": 1989}
+
+
+def sequencial_do_chassi(cfg):
+    chassi = cfg.get("chassi", "")
+    if cfg.get("chassi_sequencial") is not None:
+        return int(cfg["chassi_sequencial"])
+    if len(chassi) != 17 or not chassi[-6:].isdigit() or ANO_DO_CHASSI.get(chassi[9]) != cfg.get("ano"):
+        return None
+    return int(chassi[-6:])
 
 
 # numero de motor: serie (9JC), sequencia (3 digitos) e sufixo, que nao entra na comparacao
@@ -92,6 +108,31 @@ def corte_de_motor(corte, cfg):
     return True if maior <= c else False if menor > c else None  # ate
 
 
+# corte de chassi: so o de 6 digitos, que sai como A/P-nnnnnn ou A/S-nnnnnn (datas, 5 digitos, 9Jnnnn e cortes
+# sem numero ficam em "verificar")
+CORTE_CHASSI = re.compile(r"^(?:(\d)cil:)?A/([PS])-(\d{6})\.?$")
+
+
+def corte_de_chassi(corte, item, cfg):
+    """True (o chassi do carro esta dentro do corte), False (fora), 'outro' (corte de outro numero de cilindros)
+    ou None (nao da para decidir). So decide o corte claramente do ano do carro: 'a partir de' no inicio da
+    faixa de anos do item, 'ate' no fim dela. Sem o sequencial (build publico), usa o resultado gravado no
+    item por tools/classificar_itens.py (item['corte_chassi'][corte]), que nunca leva o numero."""
+    m = CORTE_CHASSI.match(corte)
+    if not m:
+        return None
+    if m.group(1) and int(m.group(1)) != CILINDROS.get(cfg["motor"]):
+        return "outro"
+    a_partir = m.group(2) == "P"
+    if item["ano_ini"] > item["ano_fim"] or (item["ano_ini"] if a_partir else item["ano_fim"]) != cfg["ano"]:
+        return None
+    seq = cfg.get("chassi_sequencial")
+    if seq is None:
+        return item.get("corte_chassi", {}).get(corte)
+    n = int(m.group(3))
+    return seq >= n if a_partir else seq <= n
+
+
 def situacao(item, cfg):
     """'aplica', 'verificar' (o corte cai dentro do ano do carro) ou 'nao'."""
     ano = cfg["ano"]
@@ -101,6 +142,10 @@ def situacao(item, cfg):
     # modelos "NPQR15/69": os numeros sao as carrocerias; sem numero, serve a todas
     carrocerias = re.findall(r"\d\d", item.get("modelos") or "")
     if cfg.get("modelo") and carrocerias and cfg["modelo"] not in carrocerias:
+        return "nao"
+    # serie do codigo de modelo ("NPQR15/69/87"): as letras sao as series; sem letras, serve a todas
+    series = re.match(r"[A-Z]*", item.get("modelos") or "").group()
+    if cfg.get("serie") and series and cfg["serie"] not in series:
         return "nao"
     carro = codigos_do_carro(cfg)
     duvida = item["ano_ini"] > item["ano_fim"]  # faixa invertida no proprio catalogo
@@ -118,6 +163,11 @@ def situacao(item, cfg):
         if motor is False:
             return "nao"
         if motor is not None:  # decidido, ou de outro motor
+            continue
+        chassi = corte_de_chassi(c, item, cfg)
+        if chassi is False:
+            return "nao"
+        if chassi is not None:
             continue
         # "a partir de" so e duvidoso se a faixa comeca no ano do carro; "ate", se termina nele
         borda = item["ano_ini"] if c.split(":")[-1].startswith(("A/P", "AP/")) else item["ano_fim"]

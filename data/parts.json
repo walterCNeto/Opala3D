@@ -8255,8 +8255,6 @@
         },
         {
           "id": "lanterna_tras_e",
-          "pn_gm": ["52270001"],
-          "pn_gm_d": ["52270002"],
           "nome": "Lanterna traseira E",
           "geo": {
             "tipo": "box",

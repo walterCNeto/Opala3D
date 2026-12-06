@@ -72,6 +72,9 @@ export function CoberturaCatalogo() {
       <h3>Cobertura do catálogo 1989</h3>
       {linha('Peças', c.pecas)}
       {linha('Fixadores', c.fixadores)}
+      <p className="dica">
+        Itens que aplicam: {c.classes.modelavel} modeláveis, {c.classes.consumivel_kit} consumíveis/kits, {c.classes.duplicado} duplicados — só os modeláveis entram na conta.
+      </p>
       <p className="dica">{c.verificar} itens a verificar ficam fora da conta.</p>
     </>
   )

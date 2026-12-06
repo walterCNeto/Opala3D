@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { avisoSemCatalogo, cobertura, configuracao, corteDeMotor, ehFixador, linhasDaPeca, percentual, situacao, type CatalogoGm, type Configuracao, type ItemGm } from '../src/catalogoGm'
+import { avisoSemCatalogo, cobertura, configuracao, corteDeChassi, corteDeMotor, ehFixador, linhasDaPeca, percentual, situacao, type CatalogoGm, type Configuracao, type ItemGm } from '../src/catalogoGm'
 import { pecas } from '../src/data'
 
 const raiz = fileURLToPath(new URL('..', import.meta.url))
@@ -102,6 +102,13 @@ describe('configuração do carro', () => {
     expect(p.nome).toContain('Brosol')
   })
 
+  it('a série R do código de modelo filtra: só as séries com R servem ao chassi ...R69', () => {
+    expect(configuracao.serie).toBe('R')
+    for (const modelos of ['NPQ69/87', 'PQ', 'NPQ15', 'N69']) expect(situacao(linha({ modelos }))).toBe('nao')
+    for (const modelos of ['R69', 'NPQR69', 'NPQR15/69/87', 'PQR69/87', null]) expect(situacao(linha({ modelos }))).toBe('aplica')
+    expect(situacao(linha({ modelos: 'R15' }))).toBe('nao') // a série serve, a carroceria 15 não
+  })
+
   it('o modelo 69 descarta o que é só de outra carroceria', () => {
     expect(configuracao.modelo).toBe('69')
     for (const modelos of ['NPQR15', 'R15/87']) expect(situacao(linha({ modelos }))).toBe('nao')
@@ -123,6 +130,59 @@ describe('configuração do carro', () => {
     const i = linha(corte.startsWith('AP') ? { corte: [corte] } : { ano_ini: 1971, ano_fim: 1989, corte: [corte] })
     expect(situacao(i, comNumero)).toBe(esperado)
     expect(situacao(i, configuracao)).toBe(esperado) // basta o "posterior a" público
+  })
+
+  // chassi fictício: o do carro não entra no repositório; só o sequencial (6 dígitos) é comparado
+  const comChassi: Configuracao = { ...configuracao, chassi_sequencial: 200000 }
+  const apartir = (corte: string, ano_ini = 1989) => linha({ ano_ini, ano_fim: 1992, corte: [corte] })
+  const ate = (corte: string, ano_fim = 1989) => linha({ ano_ini: 1985, ano_fim, corte: [corte] })
+  const casosChassi: [string, ItemGm, string][] = [
+    ['a partir de, chassi depois do corte', apartir('A/P-150000'), 'aplica'],
+    ['a partir de, chassi antes do corte', apartir('A/P-250000'), 'nao'],
+    ['a partir de, corte de outro ano-modelo (faixa começa em 1988)', apartir('A/P-250000', 1988), 'aplica'],
+    ['até, chassi depois do corte', ate('A/S-150000'), 'nao'],
+    ['até, chassi antes do corte', ate('A/S-250000'), 'aplica'],
+    ['até, corte do ano seguinte', ate('A/S-150000', 1990), 'aplica'],
+    ['corte de 5 dígitos (formato incerto)', apartir('A/P-11677'), 'verificar'],
+    ['corte sem número', apartir('A/P-'), 'verificar'],
+    ['corte por data', apartir('A/P-30/06/88'), 'verificar'],
+    ['corte de outro número de cilindros é ignorado', apartir('4cil:A/P-250000'), 'aplica'],
+    ['corte de 6 cilindros vale', apartir('6cil:A/P-250000'), 'nao'],
+  ]
+  it.each(casosChassi)('corte de chassi: %s', (_, i, esperado) => {
+    expect(situacao(i, comChassi)).toBe(esperado)
+  })
+
+  it('sem o sequencial, vale o resultado gravado no item, que não leva o número do chassi', () => {
+    const i = apartir('A/P-250000')
+    expect(situacao(i, configuracao)).toBe('verificar')
+    expect(situacao({ ...i, corte_chassi: { 'A/P-250000': false } }, configuracao)).toBe('nao')
+    expect(situacao({ ...i, corte_chassi: { 'A/P-250000': true } }, configuracao)).toBe('aplica')
+    expect(corteDeChassi('A/P-250000', i, comChassi)).toBe(false)
+    expect(corteDeChassi('A/S-250000', i, comChassi)).toBeNull() // "até" só decide no fim da faixa
+  })
+
+  it.skipIf(!python)('os cortes de chassi em Python e em TypeScript concordam, e o chassi vira sequencial', () => {
+    const itensChassi = casosChassi.map(([, i]) => i)
+    expect(regras({ cfg: comChassi, itens: itensChassi }).situacoes).toEqual(itensChassi.map((i) => situacao(i, comChassi)))
+    const pasta = mkdtempSync(join(tmpdir(), 'opala-cfg-'))
+    try {
+      writeFileSync(join(pasta, 'configuracao.json'), JSON.stringify(configuracao))
+      writeFileSync(join(pasta, 'configuracao_privada.json'), JSON.stringify({ chassi: '9BGAB11AKKC200000' }))
+      expect(regras({ pasta }).config.chassi_sequencial).toBe(200000)
+      writeFileSync(join(pasta, 'configuracao_privada.json'), JSON.stringify({ chassi: '9BGAB11AJJC200000' })) // outro ano-modelo
+      expect(regras({ pasta }).config.chassi_sequencial).toBeUndefined()
+    } finally {
+      rmSync(pasta, { recursive: true, force: true })
+    }
+  })
+
+  it.skipIf(!catalogo)('o catálogo classificado leva só o resultado do corte de chassi, nunca o número', () => {
+    const com = itens.filter((i) => i.corte_chassi)
+    expect(com.length).toBeGreaterThan(0)
+    for (const i of com) for (const [corte, v] of Object.entries(i.corte_chassi!)) expect([typeof v, i.corte.includes(corte)]).toEqual(['boolean', true])
+    const chassi = (privada as { chassi?: string } | undefined)?.chassi
+    if (chassi) expect(readFileSync(`${raiz}data/catalogo_gm.json`, 'utf-8')).not.toContain(chassi)
   })
 
   it('o corte compara números e ignora o de outro número de cilindros', () => {
@@ -183,14 +243,56 @@ describe('ligação com o 3D e cobertura', () => {
     expect(pecas.find((p) => p.id === 'farol_e')!.pn_gm).toEqual(['52250315'])
   })
 
-  it.skipIf(!catalogo)('a cobertura separa peças e fixadores, com três casas', () => {
+  it.skipIf(!catalogo)('a cobertura separa peças e fixadores, com três casas, e só conta os modeláveis', () => {
     const c = cobertura(itens, pecas)
     const aplicam = itens.filter((i) => situacao(i) === 'aplica')
-    expect(c.pecas.total + c.fixadores.total).toBe(aplicam.length)
-    expect(c.fixadores.total).toBe(aplicam.filter(ehFixador).length)
+    const modelaveis = aplicam.filter((i) => i.classe === 'modelavel')
+    expect(aplicam.every((i) => i.classe)).toBe(true)
+    expect(c.classes.modelavel + c.classes.consumivel_kit + c.classes.duplicado).toBe(aplicam.length)
+    expect(c.pecas.total + c.fixadores.total).toBe(modelaveis.length)
+    expect(c.pecas.total + c.fixadores.total).toBeLessThan(aplicam.length)
+    expect(c.fixadores.total).toBe(modelaveis.filter(ehFixador).length)
     expect(c.pecas.ligados).toBeGreaterThan(100)
     expect(percentual({ ligados: 1, total: 3 })).toBe('33,333%')
     expect(linhasDaPeca(itens, ['52251322'])[0]).toMatchObject({ substituta: '52251321', qtd: 1, situacao: 'aplica' })
+  })
+
+  it('a cobertura usa só os itens modeláveis como denominador', () => {
+    const item = (pn: string, classe: ItemGm['classe'], descricao = 'PEÇA') => linha({ pn, classe, descricao })
+    const lista = [item('A', 'modelavel'), item('B', 'modelavel'), item('C', 'consumivel_kit', 'KIT x'), item('A', 'duplicado'), item('D', 'modelavel', 'PARAFUSO M6')]
+    const c = cobertura(lista, [{ pn_gm: ['A'] }])
+    expect(c).toMatchObject({ pecas: { ligados: 1, total: 2 }, fixadores: { ligados: 0, total: 1 }, classes: { modelavel: 3, consumivel_kit: 1, duplicado: 1 } })
+    expect(cobertura([linha({ pn: 'Z', descricao: 'PEÇA' })], []).pecas.total).toBe(1) // sem classe: conta
+  })
+
+  it.skipIf(!python)('classifica kits, jogos de reparo e pares LE/LD', () => {
+    const d = (descricao: string, pn: string) => linha({ descricao, pn, pn_entre_parenteses: false })
+    const lista = [
+      d('KIT alavanca do afogador', '1'), d('JOGO DE REPARO completo da pinça', '2'), d('JOGO de cabos das velas e bobina', '3'),
+      d('GRAXA para cubo de roda', '4'), d('LÂMPADA do farol ret. (H4 12V 55/60W)', '5'), d('FLUIDO para freio (1/2 litro) tipo B', '6'),
+      d('FAROL conj. LE', '7'), d('FAROL conj. LD', '8'), d('SUPORTE do radiador LE e LD', '9'),
+      d('TAMPA', '10'), d('TAMPA repetida em outra figura', '10'), d('PARAFUSO M6', '11'), d('PARAFUSO M6', '11'),
+    ]
+    const classes = JSON.parse(execFileSync(python!, [`${raiz}tools/classificar_itens.py`, '--stdin'], { input: JSON.stringify({ itens: lista, cfg: configuracao }), encoding: 'utf-8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } }))
+    expect(classes).toEqual(['consumivel_kit', 'consumivel_kit', 'modelavel', 'consumivel_kit', 'consumivel_kit', 'consumivel_kit', 'modelavel', 'duplicado', 'modelavel', 'modelavel', 'duplicado', 'modelavel', 'duplicado'])
+  })
+
+  it.skipIf(!catalogo)('no catálogo real, KIT/JOGO são consumíveis e o lado LD repete o LE', () => {
+    const aplicam = itens.filter((i) => situacao(i) === 'aplica')
+    for (const i of aplicam.filter((x) => /^(KIT|JOGO DE REPARO)/i.test(x.descricao))) expect(i.classe, i.descricao).toBe('consumivel_kit')
+    expect(aplicam.find((i) => i.descricao === 'JOGO de cabos das velas e bobina')?.classe).toBe('modelavel')
+    const classe = (descricao: string) => aplicam.find((i) => i.descricao === descricao)?.classe
+    expect(classe('SUPORTE dianteiro do motor LE')).toBe('modelavel')
+    expect(classe('SUPORTE dianteiro do motor LD')).toBe('duplicado')
+    // cada número aparece como modelável uma vez só
+    const nums = aplicam.filter((i) => i.pn && i.classe === 'modelavel').map((i) => i.pn)
+    expect(new Set(nums).size).toBe(nums.length)
+  })
+
+  it.skipIf(!catalogo)('a lanterna traseira da série R69 ainda depende do corte de chassi de 5 dígitos', () => {
+    const r69 = itens.filter((i) => /^LANTERNA traseira L[ED]$/.test(i.descricao) && i.modelos === 'R69')
+    expect(r69.map((i) => [i.pn, situacao(i, doCarro)])).toEqual([['52257025', 'verificar'], ['52257026', 'verificar']])
+    expect(pecas.find((p) => p.id === 'lanterna_tras_e')!.pn_gm).toBeUndefined()
   })
 
   it('sem o catálogo, o build público diz onde ele está', () => {

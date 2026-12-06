@@ -21,7 +21,12 @@ export type ItemGm = {
   qtd: number | string | null
   substituta: string | null
   nls: boolean
+  /** De tools/classificar_itens.py; só os itens que aplicam ao carro a têm. */
+  classe?: Classe | null
+  /** Cortes de chassi já decididos para o carro (só o resultado, nunca o número do chassi). */
+  corte_chassi?: Record<string, boolean>
 }
+export type Classe = 'modelavel' | 'consumivel_kit' | 'duplicado'
 export type CatalogoGm = { fonte: string; opcoes: Record<string, string>; itens: ItemGm[] }
 export type Configuracao = {
   ano: number
@@ -29,6 +34,8 @@ export type Configuracao = {
   cambio: string
   opcionais: string[]
   secoes_ausentes?: string[]
+  /** Série do código de modelo (chassi 9BGVR69F…: R) e carroceria: 69 = sedã 4 portas. */
+  serie?: string
   /** Carroceria do código de modelo: 69 = sedã 4 portas. */
   modelo?: string
   cor?: string
@@ -36,6 +43,8 @@ export type Configuracao = {
   motor_posterior_a?: string
   /** Só de data/configuracao_privada.json (fora do git), lido pelas ferramentas e testes; o app não o leva. */
   motor_numero?: string
+  /** Os 6 últimos dígitos do chassi; só dos testes (o app lê o resultado gravado em corte_chassi). */
+  chassi_sequencial?: number
 }
 export type Situacao = 'aplica' | 'verificar' | 'nao'
 
@@ -67,6 +76,22 @@ export function corteDeMotor(corte: string, cfg: Configuracao): boolean | 'outro
   return maior <= c ? true : menor > c ? false : null // até
 }
 
+const CORTE_CHASSI = /^(?:(\d)cil:)?A\/([PS])-(\d{6})\.?$/
+
+/**
+ * Cópia de corte_de_chassi() de tools/catalogo_regras.py: só decide o corte de 6 dígitos claramente do ano do
+ * carro. Sem o sequencial (o app), usa o resultado gravado no item.
+ */
+export function corteDeChassi(corte: string, i: ItemGm, cfg: Configuracao): boolean | 'outro' | null {
+  const m = CORTE_CHASSI.exec(corte)
+  if (!m) return null
+  if (m[1] && Number(m[1]) !== CILINDROS[cfg.motor]) return 'outro'
+  const aPartir = m[2] === 'P'
+  if (i.ano_ini > i.ano_fim || (aPartir ? i.ano_ini : i.ano_fim) !== cfg.ano) return null
+  if (cfg.chassi_sequencial === undefined) return i.corte_chassi?.[corte] ?? null
+  return aPartir ? cfg.chassi_sequencial >= Number(m[3]) : cfg.chassi_sequencial <= Number(m[3])
+}
+
 /** Cópia de situacao() de tools/catalogo_regras.py; os testes comparam as duas no catálogo inteiro. */
 export function situacao(i: ItemGm, cfg: Configuracao = configuracao): Situacao {
   const [ini, fim] = [i.ano_ini, i.ano_fim].sort((a, b) => a - b)
@@ -74,6 +99,9 @@ export function situacao(i: ItemGm, cfg: Configuracao = configuracao): Situacao 
   // modelos "NPQR15/69": os números são as carrocerias; sem número, serve a todas
   const carrocerias: string[] = i.modelos?.match(/\d\d/g) ?? []
   if (cfg.modelo && carrocerias.length && !carrocerias.includes(cfg.modelo)) return 'nao'
+  // série do código de modelo ("NPQR15/69/87"): as letras são as séries; sem letras, serve a todas
+  const series = /^[A-Z]*/.exec(i.modelos ?? '')![0]
+  if (cfg.serie && series && !series.includes(cfg.serie)) return 'nao'
   const carro = codigosDoCarro(cfg)
   let duvida = i.ano_ini > i.ano_fim // faixa invertida no próprio catálogo
   for (const g of i.rpo_inclui)
@@ -88,6 +116,9 @@ export function situacao(i: ItemGm, cfg: Configuracao = configuracao): Situacao 
     const motor = corteDeMotor(c, cfg)
     if (motor === false) return 'nao'
     if (motor !== null) continue // decidido, ou de outro motor
+    const chassi = corteDeChassi(c, i, cfg)
+    if (chassi === false) return 'nao'
+    if (chassi !== null) continue
     // "a partir de" só é duvidoso se a faixa começa no ano do carro; "até", se termina nele
     const borda = /^AP?\/P|^AP\//.test(c.split(':').at(-1)!) ? i.ano_ini : i.ano_fim
     naBorda ||= borda === cfg.ano
@@ -98,16 +129,28 @@ export function situacao(i: ItemGm, cfg: Configuracao = configuracao): Situacao 
 export const ehFixador = (i: ItemGm) => /^(PARAFUSO|PORCA|ARRUELA|PRESILHA)/.test(i.descricao)
 
 export type Contagem = { ligados: number; total: number }
-export type Cobertura = { pecas: Contagem; fixadores: Contagem; verificar: number }
+export type Cobertura = {
+  pecas: Contagem
+  fixadores: Contagem
+  /** Itens que aplicam ao carro, por classe; só os modeláveis entram no denominador. */
+  classes: Record<Classe, number>
+  verificar: number
+}
 
-/** Dos itens que aplicam ao carro, quantos têm o número numa peça 3D (pn_gm). */
+/**
+ * Dos itens que aplicam ao carro e são modeláveis (não kits/consumíveis nem repetidos), quantos têm o número numa
+ * peça 3D (pn_gm). Catálogo sem classe (tools/classificar_itens.py não rodou): todos contam como modeláveis.
+ */
 export function cobertura(itens: ItemGm[], pecas: { pn_gm?: string[] }[], cfg: Configuracao = configuracao): Cobertura {
   const ligados = new Set(pecas.flatMap((p) => p.pn_gm ?? []))
-  const r: Cobertura = { pecas: { ligados: 0, total: 0 }, fixadores: { ligados: 0, total: 0 }, verificar: 0 }
+  const r: Cobertura = { pecas: { ligados: 0, total: 0 }, fixadores: { ligados: 0, total: 0 }, classes: { modelavel: 0, consumivel_kit: 0, duplicado: 0 }, verificar: 0 }
   for (const i of itens) {
     const s = situacao(i, cfg)
     if (s === 'verificar') r.verificar++
     if (s !== 'aplica') continue
+    const classe = i.classe ?? 'modelavel'
+    r.classes[classe]++
+    if (classe !== 'modelavel') continue
     const c = ehFixador(i) ? r.fixadores : r.pecas
     c.total++
     if (i.pn && ligados.has(i.pn)) c.ligados++
