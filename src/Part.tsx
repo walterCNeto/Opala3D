@@ -25,6 +25,7 @@ import { aberturaPorId, type Abertura } from './aberturas'
 import { useDobradica } from './useAberturas'
 import { ARQUIVO_DETALHE, ARQUIVO_PRINCIPAL, ehDetalhe, useDetalhes } from './etapas'
 import { DRACO } from './draco'
+import { QuadroFixadores } from './CamadaFixadores'
 
 const RAD = Math.PI / 180
 const SEM_PLANOS: Plane[] = []
@@ -402,6 +403,7 @@ export function Part({ p: peca }: { p: Peca }) {
           ) : (
             reserva
           )}
+          <QuadroFixadores p={p} base={base} node />
         </group>
       </group>
     )
@@ -417,6 +419,7 @@ export function Part({ p: peca }: { p: Peca }) {
       ) : (
         placeholder
       )}
+      <QuadroFixadores p={p} base={base} node={false} />
     </group>
   )
 }

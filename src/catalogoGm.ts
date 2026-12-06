@@ -76,11 +76,12 @@ export function corteDeMotor(corte: string, cfg: Configuracao): boolean | 'outro
   return maior <= c ? true : menor > c ? false : null // até
 }
 
-const CORTE_CHASSI = /^(?:(\d)cil:)?A\/([PS])-(\d{6})\.?$/
+const CORTE_CHASSI = /^(?:(\d)cil:)?A\/([PS])-(\d{5,6})\.?$/
 
 /**
- * Cópia de corte_de_chassi() de tools/catalogo_regras.py: só decide o corte de 6 dígitos claramente do ano do
- * carro. Sem o sequencial (o app), usa o resultado gravado no item.
+ * Cópia de corte_de_chassi() de tools/catalogo_regras.py: só decide o corte claramente do ano do carro. O de 5
+ * dígitos perdeu um zero na impressão do catálogo: vale como n e como n*10, e só decide quando as duas leituras
+ * concordam. Sem o sequencial (o app), usa o resultado gravado no item.
  */
 export function corteDeChassi(corte: string, i: ItemGm, cfg: Configuracao): boolean | 'outro' | null {
   const m = CORTE_CHASSI.exec(corte)
@@ -89,7 +90,10 @@ export function corteDeChassi(corte: string, i: ItemGm, cfg: Configuracao): bool
   const aPartir = m[2] === 'P'
   if (i.ano_ini > i.ano_fim || (aPartir ? i.ano_ini : i.ano_fim) !== cfg.ano) return null
   if (cfg.chassi_sequencial === undefined) return i.corte_chassi?.[corte] ?? null
-  return aPartir ? cfg.chassi_sequencial >= Number(m[3]) : cfg.chassi_sequencial <= Number(m[3])
+  const seq = cfg.chassi_sequencial
+  const n = Number(m[3])
+  const leituras = (m[3].length === 6 ? [n] : [n, n * 10]).map((c) => (aPartir ? seq >= c : seq <= c))
+  return leituras.every((r) => r === leituras[0]) ? leituras[0] : null
 }
 
 /** Cópia de situacao() de tools/catalogo_regras.py; os testes comparam as duas no catálogo inteiro. */
@@ -139,10 +143,12 @@ export type Cobertura = {
 
 /**
  * Dos itens que aplicam ao carro e são modeláveis (não kits/consumíveis nem repetidos), quantos têm o número numa
- * peça 3D (pn_gm). Catálogo sem classe (tools/classificar_itens.py não rodou): todos contam como modeláveis.
+ * peça 3D (pn_gm) ou, nos fixadores, num ponto de fixação instanciado (pontos_fixacao). Catálogo sem classe (tools/classificar_itens.py não rodou): todos contam como modeláveis.
  */
-export function cobertura(itens: ItemGm[], pecas: { pn_gm?: string[] }[], cfg: Configuracao = configuracao): Cobertura {
+export function cobertura(itens: ItemGm[], pecas: { pn_gm?: string[]; pontos_fixacao?: { pns?: string[] }[] }[], cfg: Configuracao = configuracao): Cobertura {
   const ligados = new Set(pecas.flatMap((p) => p.pn_gm ?? []))
+  // um fixador está coberto quando o item do catálogo tem ao menos um ponto instanciado (pontos_fixacao)
+  const instanciados = new Set(pecas.flatMap((p) => p.pontos_fixacao?.flatMap((q) => q.pns ?? []) ?? []))
   const r: Cobertura = { pecas: { ligados: 0, total: 0 }, fixadores: { ligados: 0, total: 0 }, classes: { modelavel: 0, consumivel_kit: 0, duplicado: 0 }, verificar: 0 }
   for (const i of itens) {
     const s = situacao(i, cfg)
@@ -153,7 +159,7 @@ export function cobertura(itens: ItemGm[], pecas: { pn_gm?: string[] }[], cfg: C
     if (classe !== 'modelavel') continue
     const c = ehFixador(i) ? r.fixadores : r.pecas
     c.total++
-    if (i.pn && ligados.has(i.pn)) c.ligados++
+    if (i.pn && (ehFixador(i) ? instanciados : ligados).has(i.pn)) c.ligados++
   }
   return r
 }

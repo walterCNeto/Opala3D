@@ -38,6 +38,35 @@ export type PecaRaw = {
   itens_ref?: string[]
   /** Forma estimada: o manual não tem figura numerada da peça. */
   estimado?: boolean
+  /** Fixadores da peça; a "_d" herda os da "_e", espelhados. */
+  pontos_fixacao?: PontoFixacao[]
+}
+
+/** Tipos que a biblioteca procedural de src/fixadores.ts sabe modelar. */
+export const TIPOS_FIXADOR = ['parafuso_sextavado', 'parafuso_flangeado', 'porca', 'porca_trava', 'arruela_lisa', 'arruela_pressao', 'prisioneiro', 'presilha'] as const
+export type TipoFixador = (typeof TIPOS_FIXADOR)[number]
+
+/**
+ * Onde há um fixador (tools/lote16b.py). pos: mm, relativa a geo.pos e nos eixos do carro; normal: unitária,
+ * para fora da peça (a cabeça, ou a ponta livre do prisioneiro, fica desse lado). A medida é do próprio ponto:
+ * o build público não tem a transcrição do catálogo.
+ */
+export type PontoFixacao = {
+  pos: [number, number, number]
+  normal: [number, number, number]
+  tipo: TipoFixador
+  /** "M8" (métrico ISO) ou "3/8" (polegada UNC/UNF). */
+  rosca: string
+  /** Fios por polegada (polegada) ou passo em mm (métrico), quando o catálogo o diz. */
+  passo?: number
+  /** mm; só parafuso e prisioneiro. */
+  comprimento?: number
+  /** Números GM do item do catálogo (alternativos entre si: o mesmo item com mais de um número). */
+  pns?: string[]
+  /** A medida não saiu da extração do catálogo. */
+  estimado?: boolean
+  /** Padrão: zincado. */
+  acabamento?: 'zincado' | 'fosfatizado'
 }
 
 export type Instancia = { pos: [number, number, number]; cil: number; valvula: 'adm' | 'esc' | 'vela' }
@@ -63,6 +92,12 @@ export type Sistema = { id: string; nome: string }
 type PartsFile = { sistemas: { id: string; nome: string; pecas: PecaRaw[] }[] }
 type CatalogoFile = { figuras: Figura[] }
 
+const espelharPonto = (q: PontoFixacao): PontoFixacao => ({
+  ...q,
+  pos: [q.pos[0], q.pos[1], -q.pos[2]],
+  normal: [q.normal[0], q.normal[1], -q.normal[2]],
+})
+
 /**
  * Espelha as peças "_e" (espelhar !== false): cria "_d" com z invertido (rotações x e y negadas)
  * e nome com "E" final → "D". Com glb_transform "node", o glb já traz o node "_d" espelhado.
@@ -79,6 +114,7 @@ export function expandirEspelhos(pecas: Peca[]): Peca[] {
         id,
         nome: p.nome.replace(/E$/, 'D'),
         ...(p.pn_gm_d && { pn_gm: p.pn_gm_d }),
+        ...(p.pontos_fixacao && { pontos_fixacao: p.pontos_fixacao.map(espelharPonto) }),
         geo: { ...p.geo, pos: [pos[0], pos[1], -pos[2]], ...(rot && { rot: [-rot[0], -rot[1], rot[2]] }) },
         ...(p.glb_transform === 'node' && { glb: `${p.glb!.split('#')[0]}#${id}` }),
         ...(p.glb_proprio && { glb_proprio: `${p.glb_proprio.split('#')[0]}#${id}` }),
@@ -135,6 +171,22 @@ export function problemasGeo(g: Geo | undefined): string[] {
   return e
 }
 
+/** Problemas dos pontos de fixação de uma peça (vazia = válidos). */
+export function problemasFixadores(p: Peca): string[] {
+  const e: string[] = []
+  p.pontos_fixacao?.forEach((q, i) => {
+    const nome = `${p.id}.pontos_fixacao[${i}]`
+    if (!(TIPOS_FIXADOR as readonly string[]).includes(q.tipo)) e.push(`${nome}: tipo desconhecido ${String(q.tipo)}`)
+    if (!pos3(q.pos)) e.push(`${nome}: pos inválida`)
+    if (!pos3(q.normal) || Math.abs(Math.hypot(...q.normal) - 1) > 0.01) e.push(`${nome}: normal inválida`)
+    if (typeof q.rosca !== 'string' || !/^(M\d+(\.\d+)?|\d+\/\d+)$/.test(q.rosca)) e.push(`${nome}: rosca inválida ${String(q.rosca)}`)
+    const comprido = q.tipo === 'parafuso_sextavado' || q.tipo === 'parafuso_flangeado' || q.tipo === 'prisioneiro'
+    if (comprido !== (q.comprimento !== undefined) || (q.comprimento !== undefined && !positivo(q.comprimento))) e.push(`${nome}: comprimento ${comprido ? 'obrigatório' : 'só para parafuso e prisioneiro'}`)
+    if (q.pns && !(Array.isArray(q.pns) && q.pns.every((n) => /^[0-9A-Z]{8}$/.test(n)))) e.push(`${nome}: pns inválidos`)
+  })
+  return e
+}
+
 export function validar(parts: PartsFile, cat: CatalogoFile) {
   const erros: string[] = []
   const avisos: string[] = []
@@ -145,6 +197,7 @@ export function validar(parts: PartsFile, cat: CatalogoFile) {
     ids.add(p.id)
     for (const m of problemasGeo(p.geo)) erros.push(`${p.id}: ${m}`)
   }
+  for (const p of pecas) erros.push(...problemasFixadores(p))
   for (const s of parts.sistemas) if (!s.pecas.length) erros.push(`sistema vazio: ${s.id}`)
   const figs = new Set(cat.figuras.map((f) => f.fig))
   for (const p of pecas)

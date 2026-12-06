@@ -6,6 +6,8 @@ import { pecas } from './data'
 import { idsEmFoco } from './foco'
 import { Workshop } from './Workshop'
 import { Part } from './Part'
+import { Fixadores } from './CamadaFixadores'
+import { useFixadores } from './useFixadores'
 import { PartPanel } from './PartPanel'
 import { useQuiz } from './useQuiz'
 import { Controls } from './Controls'
@@ -45,7 +47,7 @@ function Rig() {
 
   // só no servidor de desenvolvimento: câmera à mão para capturas de tela
   useEffect(() => {
-    if (import.meta.env.DEV) Object.assign(window, { __cena: get, __estado: { transmissao: useTransmissao, loja: useStore, chassi: useChassi, motor: useMotor, detalhes: useDetalhes, auxiliares: useAuxiliares } })
+    if (import.meta.env.DEV) Object.assign(window, { __cena: get, __estado: { transmissao: useTransmissao, loja: useStore, fixadores: useFixadores, chassi: useChassi, motor: useMotor, detalhes: useDetalhes, auxiliares: useAuxiliares } })
   }, [get])
 
   const cancelar = useEnquadrar(controls)
@@ -107,7 +109,11 @@ export default function App() {
         dpr={[1, 1.5]}
         gl={{ localClippingEnabled: true, stencil: true }}
         // no quiz, clicar no vazio não pode apagar o contorno da peça perguntada
-        onPointerMissed={() => !quiz && !montagem && selecionar(null)}
+        onPointerMissed={() => {
+          if (quiz || montagem) return
+          selecionar(null)
+          useFixadores.getState().selecionar(null)
+        }}
       >
         <Fundo />
         <Ambiente />
@@ -128,6 +134,7 @@ export default function App() {
               <CircuitosCamada />
             </Suspense>
           )}
+          <Fixadores />
           {pecas.map((p) => (
             <Part key={p.id} p={p} />
           ))}

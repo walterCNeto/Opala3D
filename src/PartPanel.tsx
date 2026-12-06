@@ -11,12 +11,16 @@ import { useCircuitos } from './useCircuitos'
 import { botoesDaPeca, CONJUNTOS } from './transmissao'
 import { PecaNoCatalogoGm } from './PainelCatalogoGm'
 import { useTransmissao } from './useTransmissao'
+import { PainelFixador } from './PainelFixador'
+import { useFixadores } from './useFixadores'
 
 export function PartPanel() {
   const id = useStore((s) => s.selecionada)
   const selecionar = useStore((s) => s.selecionar)
   const isolado = useStore((s) => s.isolado !== null)
   const p = pecas.find((x) => x.id === id)
+  const fixador = useFixadores((s) => s.selecionado !== null)
+  if (fixador) return <PainelFixador />
   // sem peça selecionada (painel fechado ou clique fora), o isolamento ainda precisa de saída
   if (!p)
     return isolado ? (

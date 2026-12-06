@@ -143,7 +143,7 @@ describe('configuração do carro', () => {
     ['até, chassi depois do corte', ate('A/S-150000'), 'nao'],
     ['até, chassi antes do corte', ate('A/S-250000'), 'aplica'],
     ['até, corte do ano seguinte', ate('A/S-150000', 1990), 'aplica'],
-    ['corte de 5 dígitos (formato incerto)', apartir('A/P-11677'), 'verificar'],
+    ['corte de 5 dígitos, as duas leituras (n e n*10) cumpridas', apartir('A/P-11677'), 'aplica'],
     ['corte sem número', apartir('A/P-'), 'verificar'],
     ['corte por data', apartir('A/P-30/06/88'), 'verificar'],
     ['corte de outro número de cilindros é ignorado', apartir('4cil:A/P-250000'), 'aplica'],
@@ -151,6 +151,34 @@ describe('configuração do carro', () => {
   ]
   it.each(casosChassi)('corte de chassi: %s', (_, i, esperado) => {
     expect(situacao(i, comChassi)).toBe(esperado)
+  })
+
+  // corte de 5 dígitos: o catálogo perdeu um zero, então vale como n e como n*10; só decide quando as duas leituras concordam
+  // (sequenciais fictícios: o do carro não entra no repositório)
+  const cincoDigitos: [string, string, number, boolean | null][] = [
+    ['A/P-11677', 'a partir de: depois de n*10 (116770)', 150000, true],
+    ['A/P-11677', 'a partir de: entre n e n*10, a leitura decide', 50000, null],
+    ['A/P-11677', 'a partir de: antes de n', 5000, false],
+    ['A/S-11677', 'até: antes de n', 5000, true],
+    ['A/S-11677', 'até: entre n e n*10, a leitura decide', 50000, null],
+    ['A/S-11677', 'até: depois de n*10', 150000, false],
+    ['A/P-11677', 'a partir de, no limite de n*10', 116770, true],
+    ['A/P-11677', 'a partir de, um abaixo de n*10', 116769, null],
+  ]
+  it.each(cincoDigitos)('corte de chassi de 5 dígitos %s, %s (sequencial %i)', (corte, _, seq, esperado) => {
+    const i = corte.startsWith('A/P') ? apartir(corte) : ate(corte)
+    const cfg = { ...configuracao, chassi_sequencial: seq }
+    expect(corteDeChassi(corte, i, cfg)).toBe(esperado)
+    expect(situacao(i, cfg)).toBe(esperado === null ? 'verificar' : esperado ? 'aplica' : 'nao')
+    expect(corteDeChassi(corte, i, { ...cfg, ano: 1988 })).toBeNull() // o corte não é do ano do carro
+  })
+
+  it.skipIf(!python)('o corte de 5 dígitos em Python e em TypeScript concordam', () => {
+    const itensChassi = cincoDigitos.map(([corte]) => (corte.startsWith('A/P') ? apartir(corte) : ate(corte)))
+    for (const seq of [1000, 5000, 50000, 116769, 116770, 150000]) {
+      const cfg = { ...configuracao, chassi_sequencial: seq }
+      expect(regras({ cfg, itens: itensChassi }).situacoes).toEqual(itensChassi.map((i) => situacao(i, cfg)))
+    }
   })
 
   it('sem o sequencial, vale o resultado gravado no item, que não leva o número do chassi', () => {
@@ -289,10 +317,12 @@ describe('ligação com o 3D e cobertura', () => {
     expect(new Set(nums).size).toBe(nums.length)
   })
 
-  it.skipIf(!catalogo)('a lanterna traseira da série R69 ainda depende do corte de chassi de 5 dígitos', () => {
+  it.skipIf(!catalogo)('a lanterna traseira da série R69 aplica pelo corte de chassi de 5 dígitos e está ligada ao 3D', () => {
     const r69 = itens.filter((i) => /^LANTERNA traseira L[ED]$/.test(i.descricao) && i.modelos === 'R69')
-    expect(r69.map((i) => [i.pn, situacao(i, doCarro)])).toEqual([['52257025', 'verificar'], ['52257026', 'verificar']])
-    expect(pecas.find((p) => p.id === 'lanterna_tras_e')!.pn_gm).toBeUndefined()
+    expect(r69.map((i) => [i.pn, situacao(i, doCarro)])).toEqual([['52257025', 'aplica'], ['52257026', 'aplica']])
+    expect(r69.every((i) => i.corte.some((c) => /^A\/[PS]-\d{5}\.?$/.test(c)))).toBe(true)
+    const [e, d] = ['lanterna_tras_e', 'lanterna_tras_d'].map((id) => pecas.find((p) => p.id === id)!.pn_gm)
+    expect([e, d]).toEqual([['52257025'], ['52257026']])
   })
 
   it('sem o catálogo, o build público diz onde ele está', () => {

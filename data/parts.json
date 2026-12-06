@@ -115,6 +115,16 @@
         },
         {
           "id": "travessa_diant",
+          "pontos_fixacao": [
+            {"pos": [100, 90, -450], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "1/2", "comprimento": 76.2, "pns": ["07325710"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [100, 90, 450], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "1/2", "comprimento": 76.2, "pns": ["07325710"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [100, -90, -450], "normal": [0.0, -1.0, 0.0], "tipo": "porca_trava", "rosca": "1/2", "pns": ["11060351"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [100, -90, 450], "normal": [0.0, -1.0, 0.0], "tipo": "porca_trava", "rosca": "1/2", "pns": ["11060351"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-100, 90, -450], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "1/2", "comprimento": 76.2, "pns": ["07325711"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-100, 90, 450], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "1/2", "comprimento": 76.2, "pns": ["07325711"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-100, -90, -450], "normal": [0.0, -1.0, 0.0], "tipo": "porca_trava", "rosca": "M10", "pns": ["11067227", "93267898"], "acabamento": "fosfatizado"},
+            {"pos": [-100, -90, 450], "normal": [0.0, -1.0, 0.0], "tipo": "porca_trava", "rosca": "M10", "pns": ["11067227", "93267898"], "acabamento": "fosfatizado"}
+          ],
           "pn_gm": ["94607770"],
           "nome": "Travessa dianteira",
           "geo": {
@@ -265,6 +275,10 @@
       "pecas": [
         {
           "id": "bandeja_inf_e",
+          "pontos_fixacao": [
+            {"pos": [0, 24, 200], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "1/2", "comprimento": 70.0, "pns": ["11055011"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [0, -24, 200], "normal": [0.0, -1.0, 0.0], "tipo": "porca_trava", "rosca": "1/2", "pns": ["11061991", "11071984"], "estimado": true, "acabamento": "fosfatizado"}
+          ],
           "pn_gm": ["94613239"],
           "pn_gm_d": ["94613240"],
           "nome": "Braço inferior da suspensão E",
@@ -302,6 +316,13 @@
         },
         {
           "id": "bandeja_sup_e",
+          "pontos_fixacao": [
+            {"pos": [-75, 20, 100], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 31.8, "pns": ["11062352"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [75, 20, 100], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 31.8, "pns": ["11062352"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-20, 20, -100], "normal": [0.0, 1.0, 0.0], "tipo": "arruela_lisa", "rosca": "7/16", "pns": ["06696943", "93218734"], "estimado": true},
+            {"pos": [20, 20, -100], "normal": [0.0, 1.0, 0.0], "tipo": "arruela_lisa", "rosca": "7/16", "pns": ["06696943", "93218734"], "estimado": true},
+            {"pos": [0, 20, 0], "normal": [0.0, 1.0, 0.0], "tipo": "arruela_lisa", "rosca": "7/16", "pns": ["06696859", "93249893"], "estimado": true}
+          ],
           "pn_gm": ["07322149"],
           "pn_gm_d": ["07322150"],
           "nome": "Braço superior da suspensão E",
@@ -429,6 +450,10 @@
         },
         {
           "id": "amort_diant_e",
+          "pontos_fixacao": [
+            {"pos": [20, -150, 0], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "1/2", "comprimento": 44.5, "pns": ["07322505"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-20, -150, 0], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "1/2", "comprimento": 44.5, "pns": ["07322505"], "estimado": true, "acabamento": "fosfatizado"}
+          ],
           "pn_gm": ["52285218", "52285219"],
           "nome": "Amortecedor diant. E",
           "geo": {
@@ -466,6 +491,14 @@
         },
         {
           "id": "barra_estab_diant",
+          "pontos_fixacao": [
+            {"pos": [-115.0, 98.0, -350], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 25.4, "pns": ["11053334", "93252029"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-45.0, 98.0, -350], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 25.4, "pns": ["11053334", "93252029"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-115.0, 98.0, 350], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 25.4, "pns": ["11053334", "93252029"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-45.0, 98.0, 350], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 25.4, "pns": ["11053334", "93252029"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-80.0, 98.0, -500], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 31.8, "pns": ["11061401"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-80.0, 98.0, 500], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 31.8, "pns": ["11061401"], "estimado": true, "acabamento": "fosfatizado"}
+          ],
           "pn_gm": ["52285229"],
           "nome": "Barra estabilizadora diant.",
           "geo": {
@@ -738,6 +771,10 @@
       "pecas": [
         {
           "id": "braco_ctrl_inf_e",
+          "pontos_fixacao": [
+            {"pos": [255, 0, 36], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_sextavado", "rosca": "M12", "comprimento": 70.0, "pns": ["11046621", "11062232"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-255, 0, 36], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_sextavado", "rosca": "M12", "comprimento": 70.0, "pns": ["11062241", "11062251"], "estimado": true, "acabamento": "fosfatizado"}
+          ],
           "pn_gm": ["08937985", "93266663"],
           "pn_gm_d": ["08937986", "93266664"],
           "nome": "Braço de controle inferior E",
@@ -818,6 +855,9 @@
         },
         {
           "id": "barra_lateral",
+          "pontos_fixacao": [
+            {"pos": [0, 30, 570], "normal": [0.0, 1.0, 0.0], "tipo": "porca_trava", "rosca": "M12", "pns": ["11062221"], "estimado": true, "acabamento": "fosfatizado"}
+          ],
           "pn_gm": ["02892985"],
           "nome": "Barra estabilizadora lateral",
           "geo": {
@@ -983,6 +1023,18 @@
         },
         {
           "id": "tampa_diferencial",
+          "pontos_fixacao": [
+            {"pos": [-10.0, 34.6, 106.5], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["09298032", "09416867"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, 90.6, 65.8], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["09298032", "09416867"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, 112.0, 0.0], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["09298032", "09416867"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, 90.6, -65.8], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["09298032", "09416867"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, 34.6, -106.5], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["09298032", "09416867"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, -34.6, -106.5], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["09298032", "09416867"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, -90.6, -65.8], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["09298032", "09416867"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, -112.0, -0.0], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["09298032", "09416867"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, -90.6, 65.8], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["09298032", "09416867"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, -34.6, 106.5], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["09298032", "09416867"], "estimado": true, "acabamento": "fosfatizado"}
+          ],
           "nome": "Tampa da carcaça",
           "geo": {
             "tipo": "cyl",
@@ -1415,6 +1467,10 @@
         },
         {
           "id": "cilindro_roda_tras_e",
+          "pontos_fixacao": [
+            {"pos": [-12, 80, 42], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_flangeado", "rosca": "5/16", "comprimento": 16.0, "pns": ["07329091"], "estimado": true},
+            {"pos": [12, 80, 42], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_flangeado", "rosca": "5/16", "comprimento": 16.0, "pns": ["07329091"], "estimado": true}
+          ],
           "pn_gm": ["94613671"],
           "pn_gm_d": ["94613672"],
           "nome": "Cilindro da roda tras. E",
@@ -1555,6 +1611,12 @@
         },
         {
           "id": "suporte_pinca_e",
+          "pontos_fixacao": [
+            {"pos": [-110, 10, 30], "normal": [0.0, 0.0, 1.0], "tipo": "arruela_pressao", "rosca": "7/16", "pns": ["00103322"], "estimado": true},
+            {"pos": [-110, 120, 30], "normal": [0.0, 0.0, 1.0], "tipo": "arruela_pressao", "rosca": "7/16", "pns": ["00103322"], "estimado": true},
+            {"pos": [-110.0, 10.0, 32.0], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 38.1, "pns": ["07322073"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-110.0, 120.0, 32.0], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 38.1, "pns": ["07322073"], "estimado": true, "acabamento": "fosfatizado"}
+          ],
           "nome": "Suporte da pinça E",
           "geo": {
             "tipo": "box",
@@ -1778,6 +1840,16 @@
         },
         {
           "id": "espelho_freio_e",
+          "pontos_fixacao": [
+            {"pos": [-43.8, 43.8, 2.0], "normal": [0.0, 0.0, -1.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 38.1, "pns": ["03884942", "09299071"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [43.8, 43.8, 2.0], "normal": [0.0, 0.0, -1.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 38.1, "pns": ["03884942", "09299071"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [43.8, -43.8, 2.0], "normal": [0.0, 0.0, -1.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 38.1, "pns": ["03884942", "09299071"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-43.8, -43.8, 2.0], "normal": [0.0, 0.0, -1.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 38.1, "pns": ["03884942", "09299071"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [43.8, 43.8, 37.0], "normal": [0.0, 0.0, 1.0], "tipo": "porca", "rosca": "7/16", "pns": ["00214441"], "estimado": true},
+            {"pos": [-43.8, 43.8, 37.0], "normal": [0.0, 0.0, 1.0], "tipo": "porca", "rosca": "7/16", "pns": ["00214441"], "estimado": true},
+            {"pos": [-43.8, -43.8, 37.0], "normal": [0.0, 0.0, 1.0], "tipo": "porca", "rosca": "7/16", "pns": ["00214441"], "estimado": true},
+            {"pos": [43.8, -43.8, 37.0], "normal": [0.0, 0.0, 1.0], "tipo": "porca", "rosca": "7/16", "pns": ["00214441"], "estimado": true}
+          ],
           "pn_gm": ["94613251"],
           "pn_gm_d": ["94613252"],
           "nome": "Espelho (prato) do freio traseiro E",
@@ -2560,6 +2632,14 @@
       "pecas": [
         {
           "id": "bloco",
+          "pontos_fixacao": [
+            {"pos": [250, -20, -122], "normal": [0.0, 0.0, -1.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 28.6, "pns": ["07360637"], "acabamento": "fosfatizado"},
+            {"pos": [250, -20, 122], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 28.6, "pns": ["07360637"], "acabamento": "fosfatizado"},
+            {"pos": [250, 5, -122], "normal": [0.0, 0.0, -1.0], "tipo": "arruela_pressao", "rosca": "3/8", "pns": ["00120382"]},
+            {"pos": [250, 5, 122], "normal": [0.0, 0.0, 1.0], "tipo": "arruela_pressao", "rosca": "3/8", "pns": ["00120382"]},
+            {"pos": [250.0, 5.0, -124.0], "normal": [0.0, 0.0, -1.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["07360636"], "acabamento": "fosfatizado"},
+            {"pos": [250.0, 5.0, 124.0], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["07360636"], "acabamento": "fosfatizado"}
+          ],
           "pn_gm": ["52258328"],
           "nome": "Bloco do motor",
           "geo": {
@@ -2598,6 +2678,22 @@
         },
         {
           "id": "cabecote",
+          "pontos_fixacao": [
+            {"pos": [-300, 80.6, -58.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-200, 80.6, -58.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-100, 80.6, -58.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [0, 80.6, -58.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [100, 80.6, -58.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [200, 80.6, -58.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [300, 80.6, -58.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-300, 80.6, 31.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-200, 80.6, 31.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-100, 80.6, 31.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [0, 80.6, 31.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [100, 80.6, 31.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [200, 80.6, 31.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [300, 80.6, 31.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"}
+          ],
           "pn_gm": ["94622425"],
           "nome": "Cabeçote",
           "geo": {
@@ -2636,6 +2732,18 @@
         },
         {
           "id": "tampa_valvulas",
+          "pontos_fixacao": [
+            {"pos": [-290, 30, -86], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 12.7, "pns": ["09424037", "93269689"], "acabamento": "fosfatizado"},
+            {"pos": [-145, 30, -86], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 12.7, "pns": ["09424037", "93269689"], "acabamento": "fosfatizado"},
+            {"pos": [0, 30, -86], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 12.7, "pns": ["09424037", "93269689"], "acabamento": "fosfatizado"},
+            {"pos": [145, 30, -86], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 12.7, "pns": ["09424037", "93269689"], "acabamento": "fosfatizado"},
+            {"pos": [290, 30, -86], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 12.7, "pns": ["09424037", "93269689"], "acabamento": "fosfatizado"},
+            {"pos": [-290, 30, 86], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 12.7, "pns": ["09424037", "93269689"], "acabamento": "fosfatizado"},
+            {"pos": [-145, 30, 86], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 12.7, "pns": ["09424037", "93269689"], "acabamento": "fosfatizado"},
+            {"pos": [0, 30, 86], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 12.7, "pns": ["09424037", "93269689"], "acabamento": "fosfatizado"},
+            {"pos": [145, 30, 86], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 12.7, "pns": ["09424037", "93269689"], "acabamento": "fosfatizado"},
+            {"pos": [290, 30, 86], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 12.7, "pns": ["09424037", "93269689"], "acabamento": "fosfatizado"}
+          ],
           "pn_gm": ["93211475"],
           "nome": "Tampa de válvulas",
           "geo": {
@@ -2673,6 +2781,45 @@
         },
         {
           "id": "carter",
+          "pontos_fixacao": [
+            {"pos": [-305.6, 68.0, -124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [-199.6, 68.0, -124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [-93.7, 68.0, -124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [12.3, 68.0, -124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [118.2, 68.0, -124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [224.2, 68.0, -124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [330.1, 68.0, -124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [399.9, 68.0, -87.9], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [399.9, 68.0, 18.1], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [399.9, 68.0, 124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [294.0, 68.0, 124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [188.1, 68.0, 124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [82.1, 68.0, 124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [-23.8, 68.0, 124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [-129.8, 68.0, 124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [-235.7, 68.0, 124.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [-305.6, 68.0, 87.9], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [-305.6, 68.0, -18.1], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 15.9, "pns": ["03927726"], "acabamento": "fosfatizado"},
+            {"pos": [-305.6, 68.0, -60.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "5/16", "passo": 18, "comprimento": 14.3, "pns": ["00839896", "93256994"], "acabamento": "fosfatizado"},
+            {"pos": [-305.6, 68.0, -20.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "5/16", "passo": 18, "comprimento": 14.3, "pns": ["00839896", "93256994"], "acabamento": "fosfatizado"},
+            {"pos": [-305.6, 68.0, 20.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "5/16", "passo": 18, "comprimento": 14.3, "pns": ["00839896", "93256994"], "acabamento": "fosfatizado"},
+            {"pos": [-305.6, 68.0, 60.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "5/16", "passo": 18, "comprimento": 14.3, "pns": ["00839896", "93256994"], "acabamento": "fosfatizado"},
+            {"pos": [399.9, 66.0, -30.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 19.0, "pns": ["00100109"], "acabamento": "fosfatizado"},
+            {"pos": [399.9, 66.0, 30.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 19.0, "pns": ["00100109"], "acabamento": "fosfatizado"},
+            {"pos": [399.9, 68.0, -30.0], "normal": [0.0, -1.0, 0.0], "tipo": "arruela_lisa", "rosca": "1/4", "pns": ["00103319", "93218755"]},
+            {"pos": [399.9, 68.0, 30.0], "normal": [0.0, -1.0, 0.0], "tipo": "arruela_lisa", "rosca": "1/4", "pns": ["00103319", "93218755"]},
+            {"pos": [407.9, 30, -60], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "comprimento": 16.0, "pns": ["94621254"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [407.9, 30, -20], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "comprimento": 16.0, "pns": ["94621254"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [407.9, 30, 20], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "comprimento": 16.0, "pns": ["94621254"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [407.9, 30, 60], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "comprimento": 16.0, "pns": ["94621254"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [407.9, 55, -60], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "comprimento": 16.0, "pns": ["94621254"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [407.9, 55, -20], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "comprimento": 16.0, "pns": ["94621254"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [407.9, 55, 20], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "comprimento": 16.0, "pns": ["94621254"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [407.9, 55, 60], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "comprimento": 16.0, "pns": ["94621254"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-120, -10, 132.0], "normal": [0.0, 0.0, 1.0], "tipo": "presilha", "rosca": "M6", "pns": ["52281248"], "estimado": true},
+            {"pos": [0, -10, 132.0], "normal": [0.0, 0.0, 1.0], "tipo": "presilha", "rosca": "M6", "pns": ["52281248"], "estimado": true},
+            {"pos": [120, -10, 132.0], "normal": [0.0, 0.0, 1.0], "tipo": "presilha", "rosca": "M6", "pns": ["52285349"], "estimado": true}
+          ],
           "pn_gm": ["94659023"],
           "nome": "Cárter",
           "geo": {
@@ -2816,6 +2963,14 @@
         },
         {
           "id": "volante_motor",
+          "pontos_fixacao": [
+            {"pos": [-12.0, 0.0, 45.0], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "passo": 20, "comprimento": 25.4, "pns": ["00839756", "93259135"], "acabamento": "fosfatizado"},
+            {"pos": [-12.0, 39.0, 22.5], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "passo": 20, "comprimento": 25.4, "pns": ["00839756", "93259135"], "acabamento": "fosfatizado"},
+            {"pos": [-12.0, 39.0, -22.5], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "passo": 20, "comprimento": 25.4, "pns": ["00839756", "93259135"], "acabamento": "fosfatizado"},
+            {"pos": [-12.0, 0.0, -45.0], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "passo": 20, "comprimento": 25.4, "pns": ["00839756", "93259135"], "acabamento": "fosfatizado"},
+            {"pos": [-12.0, -39.0, -22.5], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "passo": 20, "comprimento": 25.4, "pns": ["00839756", "93259135"], "acabamento": "fosfatizado"},
+            {"pos": [-12.0, -39.0, 22.5], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "passo": 20, "comprimento": 25.4, "pns": ["00839756", "93259135"], "acabamento": "fosfatizado"}
+          ],
           "pn_gm": ["52256074"],
           "nome": "Volante do motor",
           "geo": {
@@ -2844,6 +2999,16 @@
         },
         {
           "id": "bomba_agua",
+          "pontos_fixacao": [
+            {"pos": [52.0, 28.3, -28.3], "normal": [1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "5/16", "pns": ["11013233"], "estimado": true},
+            {"pos": [52.0, 28.3, 28.3], "normal": [1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "5/16", "pns": ["11013233"], "estimado": true},
+            {"pos": [52.0, -28.3, 28.3], "normal": [1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "5/16", "pns": ["11013233"], "estimado": true},
+            {"pos": [52.0, -28.3, -28.3], "normal": [1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "5/16", "pns": ["11013233"], "estimado": true},
+            {"pos": [54.0, 28.3, -28.3], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 19.1, "estimado": true},
+            {"pos": [54.0, 28.3, 28.3], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 19.1, "estimado": true},
+            {"pos": [54.0, -28.3, 28.3], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 19.1, "estimado": true},
+            {"pos": [54.0, -28.3, -28.3], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 19.1, "estimado": true}
+          ],
           "pn_gm": ["52258901"],
           "nome": "Bomba d'água",
           "geo": {
@@ -2976,6 +3141,12 @@
         },
         {
           "id": "carburador",
+          "pontos_fixacao": [
+            {"pos": [-40, -27.0, -20], "normal": [0.0, 1.0, 0.0], "tipo": "porca_trava", "rosca": "5/16", "passo": 24, "pns": ["00120368", "93266734"]},
+            {"pos": [-40, -27.0, 30], "normal": [0.0, 1.0, 0.0], "tipo": "porca_trava", "rosca": "5/16", "passo": 24, "pns": ["00120368", "93266734"]},
+            {"pos": [50, -27.0, -20], "normal": [0.0, 1.0, 0.0], "tipo": "porca_trava", "rosca": "5/16", "passo": 24, "pns": ["00120368", "93266734"]},
+            {"pos": [50, -27.0, 30], "normal": [0.0, 1.0, 0.0], "tipo": "porca_trava", "rosca": "5/16", "passo": 24, "pns": ["00120368", "93266734"]}
+          ],
           "pn_gm": ["52251322"],
           "nome": "Carburador de corpo duplo Brosol",
           "geo": {
@@ -6517,6 +6688,25 @@
         },
         {
           "id": "cambio",
+          "pontos_fixacao": [
+            {"pos": [-196.0, 36.0, 62.4], "normal": [-1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "M10", "pns": ["11011519", "52282337"], "estimado": true},
+            {"pos": [-196.0, 72.0, 0.0], "normal": [-1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "M10", "pns": ["11011519", "52282337"], "estimado": true},
+            {"pos": [-196.0, 36.0, -62.4], "normal": [-1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "M10", "pns": ["11011519", "52282337"], "estimado": true},
+            {"pos": [-196.0, -36.0, -62.4], "normal": [-1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "M10", "pns": ["11011519", "52282337"], "estimado": true},
+            {"pos": [-196.0, -72.0, -0.0], "normal": [-1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "M10", "pns": ["11011519", "52282337"], "estimado": true},
+            {"pos": [-196.0, -36.0, 62.4], "normal": [-1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "M10", "pns": ["11011519", "52282337"], "estimado": true},
+            {"pos": [-198.0, 36.0, 62.4], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M10", "passo": 1.5, "comprimento": 32.0, "pns": ["07316479"], "acabamento": "fosfatizado"},
+            {"pos": [-198.0, 72.0, 0.0], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M10", "passo": 1.5, "comprimento": 32.0, "pns": ["07316479"], "acabamento": "fosfatizado"},
+            {"pos": [-198.0, 36.0, -62.4], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M10", "passo": 1.5, "comprimento": 32.0, "pns": ["07316479"], "acabamento": "fosfatizado"},
+            {"pos": [-198.0, -36.0, -62.4], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M10", "passo": 1.5, "comprimento": 32.0, "pns": ["07316479"], "acabamento": "fosfatizado"},
+            {"pos": [-198.0, -72.0, 0.0], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M10", "passo": 1.5, "comprimento": 32.0, "pns": ["07316473"], "acabamento": "fosfatizado"},
+            {"pos": [-198.0, -36.0, 62.4], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M10", "passo": 1.5, "comprimento": 32.0, "pns": ["07316473"], "acabamento": "fosfatizado"},
+            {"pos": [-196, 50, 82], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_sextavado", "rosca": "M6", "comprimento": 15.0, "pns": ["93218703"]},
+            {"pos": [-40, -118, -40], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M10", "comprimento": 25.0, "pns": ["11065032", "11081922", "93251891"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-40, -118, 40], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M10", "comprimento": 25.0, "pns": ["11065032", "11081922", "93251891"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [40, -118, 0], "normal": [0.0, -1.0, 0.0], "tipo": "arruela_pressao", "rosca": "M12", "pns": ["11058001"], "estimado": true},
+            {"pos": [40.0, -120.0, 0.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M12", "comprimento": 67.0, "pns": ["94633005"], "acabamento": "fosfatizado"}
+          ],
           "pn_gm": ["52281254"],
           "nome": "Caixa de câmbio (4 marchas)",
           "geo": {
@@ -6579,6 +6769,13 @@
         },
         {
           "id": "cardan",
+          "pontos_fixacao": [
+            {"pos": [-672.6, -18.0, 21.2], "normal": [-0.998, -0.058, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "passo": 24, "comprimento": 25.4, "pns": ["00186607", "93257235"], "acabamento": "fosfatizado"},
+            {"pos": [-672.6, -18.0, -21.2], "normal": [-0.998, -0.058, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "passo": 24, "comprimento": 25.4, "pns": ["00186607", "93257235"], "acabamento": "fosfatizado"},
+            {"pos": [-670.1, -60.4, -21.2], "normal": [-0.998, -0.058, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "passo": 24, "comprimento": 25.4, "pns": ["00186607", "93257235"], "acabamento": "fosfatizado"},
+            {"pos": [-670.1, -60.4, 21.2], "normal": [-0.998, -0.058, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "passo": 24, "comprimento": 25.4, "pns": ["00186607", "93257235"], "acabamento": "fosfatizado"},
+            {"pos": [671.4, 39.2, -0.0], "normal": [0.998, 0.058, -0.0], "tipo": "porca_trava", "rosca": "M12", "pns": ["00272686", "93257432"], "estimado": true}
+          ],
           "pn_gm": ["52267587", "52286905"],
           "nome": "Árvore de transmissão",
           "geo": {
@@ -6643,6 +6840,20 @@
         },
         {
           "id": "disco_pressao",
+          "pontos_fixacao": [
+            {"pos": [-8.0, 26.4, 98.5], "normal": [-1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "5/16", "pns": ["52281303"], "estimado": true},
+            {"pos": [-8.0, 98.5, 26.4], "normal": [-1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "5/16", "pns": ["52281303"], "estimado": true},
+            {"pos": [-8.0, 72.1, -72.1], "normal": [-1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "5/16", "pns": ["52281303"], "estimado": true},
+            {"pos": [-8.0, -26.4, -98.5], "normal": [-1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "5/16", "pns": ["52281303"], "estimado": true},
+            {"pos": [-8.0, -98.5, -26.4], "normal": [-1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "5/16", "pns": ["52281303"], "estimado": true},
+            {"pos": [-8.0, -72.1, 72.1], "normal": [-1.0, 0.0, 0.0], "tipo": "arruela_pressao", "rosca": "5/16", "pns": ["52281303"], "estimado": true},
+            {"pos": [-10.0, 26.4, 98.5], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 19.1, "pns": ["03768260"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, 98.5, 26.4], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 19.1, "pns": ["03768260"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, 72.1, -72.1], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 19.1, "pns": ["03768260"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, -26.4, -98.5], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 19.1, "pns": ["03768260"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, -98.5, -26.4], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 19.1, "pns": ["03768260"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-10.0, -72.1, 72.1], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 19.1, "pns": ["03768260"], "estimado": true, "acabamento": "fosfatizado"}
+          ],
           "nome": "Disco de pressão da embreagem",
           "geo": {
             "tipo": "box",
@@ -7378,6 +7589,12 @@
       "pecas": [
         {
           "id": "coletor_admissao",
+          "pontos_fixacao": [
+            {"pos": [-40, 25.5, -60], "normal": [0.0, 1.0, 0.0], "tipo": "prisioneiro", "rosca": "5/16", "comprimento": 38.0, "estimado": true},
+            {"pos": [-40, 25.5, -10], "normal": [0.0, 1.0, 0.0], "tipo": "prisioneiro", "rosca": "5/16", "comprimento": 38.0, "estimado": true},
+            {"pos": [50, 25.5, -60], "normal": [0.0, 1.0, 0.0], "tipo": "prisioneiro", "rosca": "5/16", "comprimento": 38.0, "estimado": true},
+            {"pos": [50, 25.5, -10], "normal": [0.0, 1.0, 0.0], "tipo": "prisioneiro", "rosca": "5/16", "comprimento": 38.0, "estimado": true}
+          ],
           "pn_gm": ["94646286"],
           "nome": "Coletor de admissão",
           "geo": {
@@ -7417,6 +7634,21 @@
         },
         {
           "id": "coletor_escape",
+          "pontos_fixacao": [
+            {"pos": [-120, 58.6, -7.9], "normal": [0.0, 1.0, 0.0], "tipo": "arruela_lisa", "rosca": "3/8", "pns": ["00120381", "93259104"], "estimado": true},
+            {"pos": [0, 58.6, -7.9], "normal": [0.0, 1.0, 0.0], "tipo": "arruela_lisa", "rosca": "3/8", "pns": ["00120381", "93259104"], "estimado": true},
+            {"pos": [120, 58.6, -7.9], "normal": [0.0, 1.0, 0.0], "tipo": "arruela_lisa", "rosca": "3/8", "pns": ["00120381", "93259104"], "estimado": true},
+            {"pos": [-120.0, 60.6, -7.9], "normal": [0.0, 1.0, 0.0], "tipo": "porca", "rosca": "5/16", "pns": ["00103026"], "estimado": true},
+            {"pos": [120.0, 60.6, -7.9], "normal": [0.0, 1.0, 0.0], "tipo": "porca", "rosca": "5/16", "pns": ["00103026"], "estimado": true},
+            {"pos": [0.0, 60.6, -7.9], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "passo": 16, "comprimento": 25.4, "pns": ["00179839"]},
+            {"pos": [-75, 15.1, 47.1], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "passo": 16, "comprimento": 25.4, "pns": ["00181115", "93271264"]},
+            {"pos": [75, 15.1, 47.1], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "passo": 16, "comprimento": 25.4, "pns": ["00181115", "93271264"]},
+            {"pos": [-250, 15.1, 47.1], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "passo": 16, "comprimento": 38.1, "pns": ["00179849"]},
+            {"pos": [250, 15.1, 47.1], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "passo": 16, "comprimento": 38.1, "pns": ["00179849"]},
+            {"pos": [-329.4, 15.1, -42.9], "normal": [-1.0, 0.0, 0.0], "tipo": "porca", "rosca": "3/8", "pns": ["07319052"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-329.4, 15.1, -7.9], "normal": [-1.0, 0.0, 0.0], "tipo": "porca", "rosca": "3/8", "pns": ["07319052"], "estimado": true, "acabamento": "fosfatizado"},
+            {"pos": [-329.4, 15.1, 27.1], "normal": [-1.0, 0.0, 0.0], "tipo": "porca", "rosca": "3/8", "pns": ["07319052"], "estimado": true, "acabamento": "fosfatizado"}
+          ],
           "nome": "Coletor de escapamento",
           "geo": {
             "tipo": "box",
@@ -7488,6 +7720,10 @@
         },
         {
           "id": "silenciador",
+          "pontos_fixacao": [
+            {"pos": [-200, 70, 0], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 25.0, "pns": ["11041091"], "estimado": true},
+            {"pos": [200, 70, 0], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 25.0, "pns": ["11041091"], "estimado": true}
+          ],
           "pn_gm": ["07324867"],
           "nome": "Silenciador",
           "geo": {
@@ -7628,6 +7864,18 @@
       "pecas": [
         {
           "id": "roda_diant_e",
+          "pontos_fixacao": [
+            {"pos": [-0.0, 57.1, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "prisioneiro", "rosca": "M12", "comprimento": 24.0, "estimado": true},
+            {"pos": [54.4, 17.7, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "prisioneiro", "rosca": "M12", "comprimento": 24.0, "estimado": true},
+            {"pos": [33.6, -46.2, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "prisioneiro", "rosca": "M12", "comprimento": 24.0, "estimado": true},
+            {"pos": [-33.6, -46.2, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "prisioneiro", "rosca": "M12", "comprimento": 24.0, "estimado": true},
+            {"pos": [-54.4, 17.7, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "prisioneiro", "rosca": "M12", "comprimento": 24.0, "estimado": true},
+            {"pos": [-0.0, 57.1, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]},
+            {"pos": [54.4, 17.7, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]},
+            {"pos": [33.6, -46.2, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]},
+            {"pos": [-33.6, -46.2, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]},
+            {"pos": [-54.4, 17.7, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]}
+          ],
           "nome": "Roda dianteira (6Jx14, 195/70 SR 14) E",
           "geo": {
             "tipo": "cyl",
@@ -7649,6 +7897,18 @@
         },
         {
           "id": "roda_tras_e",
+          "pontos_fixacao": [
+            {"pos": [-0.0, 57.1, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "prisioneiro", "rosca": "M12", "comprimento": 24.0, "estimado": true},
+            {"pos": [54.4, 17.7, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "prisioneiro", "rosca": "M12", "comprimento": 24.0, "estimado": true},
+            {"pos": [33.6, -46.2, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "prisioneiro", "rosca": "M12", "comprimento": 24.0, "estimado": true},
+            {"pos": [-33.6, -46.2, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "prisioneiro", "rosca": "M12", "comprimento": 24.0, "estimado": true},
+            {"pos": [-54.4, 17.7, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "prisioneiro", "rosca": "M12", "comprimento": 24.0, "estimado": true},
+            {"pos": [-0.0, 57.1, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]},
+            {"pos": [54.4, 17.7, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]},
+            {"pos": [33.6, -46.2, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]},
+            {"pos": [-33.6, -46.2, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]},
+            {"pos": [-54.4, 17.7, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]}
+          ],
           "nome": "Roda traseira (6Jx14, 195/70 SR 14) E",
           "geo": {
             "tipo": "cyl",
@@ -8255,6 +8515,8 @@
         },
         {
           "id": "lanterna_tras_e",
+          "pn_gm": ["52257025"],
+          "pn_gm_d": ["52257026"],
           "nome": "Lanterna traseira E",
           "geo": {
             "tipo": "box",

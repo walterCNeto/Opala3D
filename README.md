@@ -326,6 +326,14 @@ GPU a cada quadro (`readPixels`, um limite superior mais duro), o pior caso dá 
 motor de perto com seção o percentil 90 chegou a 39,6 ms. Se precisar, o primeiro candidato é um LOD
 do radiador (60 mil triângulos) ou desligar a **Seção preenchida**.
 
+**Fixadores** (06/12/2026, mesma máquina: Intel UHD Graphics 630 com a GPU real, Chrome headless, 1280 × 720, vsync
+desligado, `readPixels` a cada quadro, câmera girando, servidor de desenvolvimento, oficina). 253 fixadores em 45
+tipos e medidas somam ~45 chamadas de desenho e ~27 mil triângulos. Mediana do tempo de quadro com os fixadores
+visíveis / escondidos, em ms (duas repetições): inicial 17,2 / 16,6; motor de perto 18,6–20,9 / 17,7; roda e freio
+18,2–18,4 / 17,4; por baixo 23,6–24,0 / 22,7. O custo é de ~0,5 a 3 ms e o pior p90 foi 28,4 ms: dentro dos 33 ms,
+então não há LOD. Com outros programas disputando a GPU o quadro todo sobe (43–54 ms em outra rodada, com ou sem
+fixadores), mas a diferença continua na mesma faixa.
+
 **Cenários** (03/12/2026, mesma máquina, 1280 × 720, vsync desligado, carro inteiro, lataria própria,
 câmera girando; mediana / percentil 90 em ms):
 
@@ -556,9 +564,32 @@ build público; o build completo copia os JSON para `dist/dados_gm/` e o app os 
 4 portas, L30, MY6, C64, N40, preto, motor posterior ao corte 9JC016) e as seções que ele não tem; chassi e número do
 motor ficam em `data/configuracao_privada.json` (fora do git, opcional; lido pelas ferramentas e testes, não pelo app).
 Um item *aplica*, fica a *verificar* ou não aplica. Cortes por número de motor da mesma série (9JC) são comparados
-pelo número; cortes de chassi ou de outra série dentro de 1989, cores de acabamento (o catálogo não tem legenda dos
-códigos) e anos invertidos continuam a verificar. O filtro está em
+pelo número. Cortes de chassi `A/P-nnnnnn` e `A/S-nnnnnn` do ano do carro são comparados com o sequencial do chassi
+(só o resultado vai para o catálogo classificado, nunca o número); o de 5 dígitos perdeu um zero na impressão e vale
+como *n* e como *n*×10: só decide quando as duas leituras dão a mesma resposta (A/P-11677 aplica com sequencial
+maior que 116770 e não aplica abaixo de 11677; entre os dois fica a verificar). Cortes de outra série dentro de 1989,
+datas, cores de acabamento (o catálogo não tem legenda dos códigos) e anos invertidos continuam a verificar. O filtro está em
 `tools/catalogo_regras.py` e `src/catalogoGm.ts`; o painel da peça mostra o PN e a barra lateral, a cobertura.
+
+## Fixadores (parafusos, porcas, arruelas, prisioneiros e presilhas)
+
+`src/fixadores.ts` é a biblioteca procedural: oito tipos (parafuso sextavado e flangeado, porca, porca autotravante,
+arruela lisa e de pressão, prisioneiro e presilha), com as cotas de norma calculadas a partir da rosca (métrico ISO e
+polegada UNC/UNF; M8 tem cabeça de 13 mm, 3/8 tem 9/16") e o comprimento do catálogo. A rosca não é modelada, só o
+corpo; cor de aço zincado ou fosfatizado. A cena usa um `InstancedMesh` por tipo e medida (`src/CamadaFixadores.tsx`).
+
+Onde há fixador está em `pontos_fixacao` de cada peça de `data/parts.json` (posição em mm relativa a `geo.pos`, normal,
+tipo, rosca, comprimento, números GM do item do catálogo e `estimado` quando a medida não saiu da extração; a `_d`
+herda os da `_e`, espelhados). O build público não tem a transcrição do catálogo, por isso cada ponto leva a própria
+medida. `python tools/lote16b.py` gera os pontos dos conjuntos já detalhados (cabeçote, tampa de válvulas, cárter,
+coletores, bomba d'água, volante e platô, extensão do câmbio, rodas, pinça, tambor e espelho, bandejas, amortecedor,
+travessa, barra estabilizadora e suporte do motor) a partir do catálogo, com a quantidade de cada item; o que não
+fecha (quantidade "AN", conforme necessário) sai no relatório. Itens sem peça 3D onde assentar (coxim, travessa
+traseira, bielas, tampas internas) ainda não têm ponto.
+
+Os fixadores acompanham a peça no explodir, na desmontagem e na bancada, e se afastam um pouco além dela; somem com
+**Esconder fixadores**; o clique mostra tipo, medida, PN GM e a peça que ele prende. Um fixador conta como coberto quando
+o item do catálogo tem ao menos um ponto.
 
 ## Dados e convenções
 

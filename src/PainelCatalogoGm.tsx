@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { avisoSemCatalogo, carregarCatalogoGm, cobertura, linhasDaPeca, percentual, type CatalogoGm, type Contagem } from './catalogoGm'
 import { pecas } from './data'
+import { GRUPOS_FIXADOR, totalFixadores } from './fixadores'
 
 function useCatalogoGm() {
   const [catalogo, setCatalogo] = useState<CatalogoGm | null>()
@@ -72,6 +73,9 @@ export function CoberturaCatalogo() {
       <h3>Cobertura do catálogo 1989</h3>
       {linha('Peças', c.pecas)}
       {linha('Fixadores', c.fixadores)}
+      <p className="dica">
+        Fixadores instanciados: {totalFixadores} em {GRUPOS_FIXADOR.length} tipos e medidas; coberto = o item tem ao menos um ponto.
+      </p>
       <p className="dica">
         Itens que aplicam: {c.classes.modelavel} modeláveis, {c.classes.consumivel_kit} consumíveis/kits, {c.classes.duplicado} duplicados — só os modeláveis entram na conta.
       </p>

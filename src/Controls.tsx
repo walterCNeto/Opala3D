@@ -13,9 +13,12 @@ import { useCircuitos } from './useCircuitos'
 import { useCarroceria } from './useCarroceria'
 import { DICA_SEM_ABERTURAS, aberturas } from './aberturas'
 import { CoberturaCatalogo } from './PainelCatalogoGm'
+import { useFixadores } from './useFixadores'
+import { totalFixadores } from './fixadores'
 
 export function Controls() {
   const s = useStore()
+  const escondeFixadores = useFixadores((f) => f.esconder)
   const quiz = useQuiz((q) => q.fase !== 'fechado')
   const carroceria = useCarroceria()
   const oficina = useOficina()
@@ -65,6 +68,11 @@ export function Controls() {
           {sis.nome}
         </label>
       ))}
+
+      <label className="linha">
+        <input type="checkbox" checked={escondeFixadores} onChange={(e) => useFixadores.getState().setEsconder(e.target.checked)} />
+        Esconder fixadores ({totalFixadores})
+      </label>
 
       <CoberturaCatalogo />
 

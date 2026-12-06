@@ -108,9 +108,9 @@ def corte_de_motor(corte, cfg):
     return True if maior <= c else False if menor > c else None  # ate
 
 
-# corte de chassi: so o de 6 digitos, que sai como A/P-nnnnnn ou A/S-nnnnnn (datas, 5 digitos, 9Jnnnn e cortes
-# sem numero ficam em "verificar")
-CORTE_CHASSI = re.compile(r"^(?:(\d)cil:)?A/([PS])-(\d{6})\.?$")
+# corte de chassi: A/P-nnnnnn ou A/S-nnnnnn. O de 5 digitos perdeu um zero na impressao do catalogo: vale como
+# n e como n*10, e so decide quando as duas leituras concordam (datas, 9Jnnnn e cortes sem numero ficam em "verificar")
+CORTE_CHASSI = re.compile(r"^(?:(\d)cil:)?A/([PS])-(\d{5,6})\.?$")
 
 
 def corte_de_chassi(corte, item, cfg):
@@ -130,7 +130,9 @@ def corte_de_chassi(corte, item, cfg):
     if seq is None:
         return item.get("corte_chassi", {}).get(corte)
     n = int(m.group(3))
-    return seq >= n if a_partir else seq <= n
+    leituras = {n} if len(m.group(3)) == 6 else {n, n * 10}
+    r = {seq >= n if a_partir else seq <= n for n in leituras}
+    return r.pop() if len(r) == 1 else None
 
 
 def situacao(item, cfg):
