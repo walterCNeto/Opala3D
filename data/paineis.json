@@ -1,0 +1,1137 @@
+{
+ "versao": 1,
+ "descricao": "Carroceria em painéis: contornos de corte da lataria própria (lataria.glb, CC BY), espessura de chapa estimada, junta e vista explodida. Lido por blender/segmentar_lataria.py e tools/lote17.py; as medidas saem em data/paineis_medido.json.",
+ "origem": "public/models/lataria.glb",
+ "flange_solda_mm": 10,
+ "fontes": {
+  "lataria": "lataria",
+  "capo": "capo__lataria",
+  "tampa_porta_malas": "tampa_porta_malas__lataria",
+  "porta_diant_e": "porta_diant_e__lataria",
+  "porta_tras_e": "porta_tras_e__lataria",
+  "caixas_roda": "caixas_roda"
+ },
+ "mascaras": {
+  "coberto_pelas_portas": {
+   "fontes": [
+    "porta_diant_e",
+    "porta_tras_e"
+   ],
+   "celula_mm": 4
+  }
+ },
+ "contornos": {
+  "junta_teto_frente": {
+   "tipo": "plano",
+   "ponto": [
+    330,
+    0,
+    0
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "obs": "teto x coluna A, no friso do pára-brisa"
+  },
+  "junta_teto_tras": {
+   "tipo": "plano",
+   "ponto": [
+    -1320,
+    0,
+    0
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "obs": "teto x coluna C"
+  },
+  "porta_frente": {
+   "tipo": "plano",
+   "ponto": [
+    668,
+    0,
+    0
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "obs": "borda dianteira da porta dianteira: junta do pára-lama"
+  },
+  "porta_tras": {
+   "tipo": "plano",
+   "ponto": [
+    -1262,
+    0,
+    0
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "obs": "borda traseira da porta traseira: junta do painel lateral"
+  },
+  "soleira_topo": {
+   "tipo": "plano",
+   "ponto": [
+    0,
+    340,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ],
+   "obs": "fim da soleira, onde começa a porta"
+  },
+  "cintura_porta": {
+   "tipo": "linha",
+   "a": [
+    -1400,
+    945
+   ],
+   "b": [
+    800,
+    945
+   ],
+   "obs": "linha de cintura: corta a chapa da porta do quadro da janela"
+  }
+ },
+ "paineis": [
+  {
+   "id": "teto",
+   "nome": "Painel do teto",
+   "secao": "Teto",
+   "fonte": "lataria",
+   "regiao": [
+    {
+     "contorno": "junta_teto_tras",
+     "lado": 1
+    },
+    {
+     "contorno": "junta_teto_frente",
+     "lado": -1
+    },
+    {
+     "eixo": "y",
+     "de": 1100
+    }
+   ],
+   "espessura_mm": 0.8,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    0,
+    900,
+    0
+   ]
+  },
+  {
+   "id": "painel_superior_curvao",
+   "nome": "Painel superior do curvão",
+   "secao": "Painel dianteiro",
+   "fonte": "lataria",
+   "regiao": [
+    {
+     "eixo": "x",
+     "de": 600,
+     "ate": 800
+    },
+    {
+     "eixo": "y",
+     "de": 925,
+     "ate": 1000
+    },
+    {
+     "eixo": "z",
+     "de": -640,
+     "ate": 640
+    }
+   ],
+   "espessura_mm": 0.8,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94643681"
+   ],
+   "explode": [
+    500,
+    380,
+    0
+   ]
+  },
+  {
+   "id": "painel_superior_traseiro",
+   "nome": "Painel superior traseiro do porta-malas",
+   "secao": "Painel traseiro e assoalho",
+   "fonte": "lataria",
+   "regiao": [
+    {
+     "eixo": "x",
+     "ate": -1300
+    },
+    {
+     "eixo": "y",
+     "de": 930
+    },
+    {
+     "eixo": "z",
+     "de": -640,
+     "ate": 640
+    }
+   ],
+   "espessura_mm": 0.8,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "93201330"
+   ],
+   "explode": [
+    -500,
+    380,
+    0
+   ]
+  },
+  {
+   "id": "avental_diant",
+   "nome": "Avental dianteiro (painel da grade inferior)",
+   "secao": "Grade do radiador e pára-lama",
+   "fonte": "lataria",
+   "regiao": [
+    {
+     "eixo": "x",
+     "de": 2040
+    },
+    {
+     "eixo": "z",
+     "de": -640,
+     "ate": 640
+    }
+   ],
+   "espessura_mm": 1.0,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94644560"
+   ],
+   "explode": [
+    1000,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "painel_traseiro",
+   "nome": "Painel traseiro externo",
+   "secao": "Painel traseiro e assoalho",
+   "fonte": "lataria",
+   "regiao": [
+    {
+     "eixo": "x",
+     "ate": -2520
+    },
+    {
+     "eixo": "z",
+     "de": -640,
+     "ate": 640
+    },
+    {
+     "eixo": "y",
+     "ate": 930
+    }
+   ],
+   "espessura_mm": 0.8,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    -1000,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "coluna_a_e",
+   "nome": "Coluna A E",
+   "secao": "Painel dianteiro",
+   "fonte": "lataria",
+   "regiao": [
+    {
+     "eixo": "x",
+     "de": 240,
+     "ate": 810
+    },
+    {
+     "eixo": "y",
+     "de": 940
+    },
+    {
+     "eixo": "z",
+     "ate": 0
+    }
+   ],
+   "espessura_mm": 1.0,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    250,
+    420,
+    -520
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "coluna_b_e",
+   "nome": "Coluna B E",
+   "secao": "Painel lateral e estrutura interna",
+   "fonte": "lataria",
+   "regiao": [
+    {
+     "eixo": "x",
+     "de": -470,
+     "ate": -290
+    },
+    {
+     "eixo": "y",
+     "de": 940
+    },
+    {
+     "eixo": "z",
+     "ate": 0
+    }
+   ],
+   "espessura_mm": 1.0,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    0,
+    420,
+    -520
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "coluna_c_e",
+   "nome": "Coluna C E",
+   "secao": "Painel lateral e estrutura interna",
+   "fonte": "lataria",
+   "regiao": [
+    {
+     "eixo": "x",
+     "ate": -1240
+    },
+    {
+     "eixo": "y",
+     "de": 940
+    },
+    {
+     "eixo": "z",
+     "ate": 0
+    }
+   ],
+   "espessura_mm": 1.0,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    -250,
+    420,
+    -520
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "estrutura_abertura_portas_e",
+   "nome": "Estrutura da abertura das portas E",
+   "secao": "Painel lateral e estrutura interna",
+   "fonte": "lataria",
+   "regiao": [
+    {
+     "contorno": "porta_tras",
+     "lado": 1
+    },
+    {
+     "contorno": "porta_frente",
+     "lado": -1
+    },
+    {
+     "eixo": "y",
+     "de": 340,
+     "ate": 1270
+    },
+    {
+     "eixo": "z",
+     "ate": -760
+    },
+    {
+     "ou": [
+      [
+       {
+        "mascara": "coberto_pelas_portas"
+       }
+      ],
+      [
+       {
+        "eixo": "x",
+        "de": 630,
+        "ate": 668
+       }
+      ]
+     ]
+    }
+   ],
+   "espessura_mm": 1.2,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94600569"
+   ],
+   "pn_gm_d": [
+    "94600570"
+   ],
+   "explode": [
+    0,
+    0,
+    -380
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "soleira_e",
+   "nome": "Painel lateral da soleira da porta E",
+   "secao": "Painel lateral e estrutura interna",
+   "fonte": "lataria",
+   "regiao": [
+    {
+     "contorno": "porta_tras",
+     "lado": 1
+    },
+    {
+     "contorno": "porta_frente",
+     "lado": -1
+    },
+    {
+     "contorno": "soleira_topo",
+     "lado": -1
+    }
+   ],
+   "espessura_mm": 1.2,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "07321731"
+   ],
+   "pn_gm_d": [
+    "07321732"
+   ],
+   "explode": [
+    0,
+    -250,
+    -700
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "paralama_diant_e",
+   "nome": "Pára-lama dianteiro E",
+   "secao": "Grade do radiador e pára-lama",
+   "fonte": "lataria",
+   "regiao": [
+    {
+     "contorno": "porta_frente",
+     "lado": 1
+    },
+    {
+     "eixo": "y",
+     "ate": 1000
+    }
+   ],
+   "espessura_mm": 0.8,
+   "junta": "aparafusado",
+   "estimado": true,
+   "pn_gm": [
+    "94610741"
+   ],
+   "pn_gm_d": [
+    "94610742"
+   ],
+   "explode": [
+    600,
+    0,
+    -700
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "painel_lateral_tras_e",
+   "nome": "Painel lateral externo traseiro E",
+   "secao": "Painel lateral e estrutura interna",
+   "fonte": "lataria",
+   "regiao": [
+    {
+     "eixo": "x",
+     "ate": -860
+    },
+    {
+     "eixo": "y",
+     "ate": 1000
+    }
+   ],
+   "espessura_mm": 0.8,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94643157"
+   ],
+   "pn_gm_d": [
+    "94643158"
+   ],
+   "explode": [
+    -600,
+    0,
+    -700
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "caixa_roda_diant_e",
+   "nome": "Caixa da roda dianteira E",
+   "secao": "Painel lateral e estrutura interna",
+   "fonte": "caixas_roda",
+   "regiao": [
+    {
+     "eixo": "x",
+     "de": 0
+    },
+    {
+     "eixo": "z",
+     "ate": 0
+    }
+   ],
+   "espessura_mm": 1.0,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    350,
+    0,
+    -300
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "caixa_roda_tras_e",
+   "nome": "Caixa da roda traseira E",
+   "secao": "Painel lateral e estrutura interna",
+   "fonte": "caixas_roda",
+   "regiao": [
+    {
+     "eixo": "x",
+     "ate": 0
+    },
+    {
+     "eixo": "z",
+     "ate": 0
+    }
+   ],
+   "espessura_mm": 1.0,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    -350,
+    0,
+    -300
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "capo_externo",
+   "nome": "Painel externo do capô (capuz)",
+   "secao": "Capuz do motor",
+   "fonte": "capo",
+   "regiao": [],
+   "espessura_mm": 0.8,
+   "junta": "articulado",
+   "estimado": true,
+   "pn_gm": [
+    "94610329"
+   ],
+   "explode": [
+    500,
+    700,
+    0
+   ],
+   "abertura": "capo"
+  },
+  {
+   "id": "capo_estrutura",
+   "nome": "Estrutura interna do capô",
+   "secao": "Capuz do motor",
+   "fonte": "derivado",
+   "espessura_mm": 1.0,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    400,
+    480,
+    0
+   ],
+   "abertura": "capo",
+   "base": "capo_externo",
+   "recuo_mm": 35
+  },
+  {
+   "id": "tampa_externo",
+   "nome": "Painel externo da tampa do porta-malas",
+   "secao": "Tampa do porta-malas, engate e fechadura",
+   "fonte": "tampa_porta_malas",
+   "regiao": [],
+   "espessura_mm": 0.8,
+   "junta": "articulado",
+   "estimado": true,
+   "explode": [
+    -500,
+    700,
+    0
+   ],
+   "abertura": "tampa_porta_malas"
+  },
+  {
+   "id": "tampa_estrutura",
+   "nome": "Estrutura interna da tampa do porta-malas",
+   "secao": "Tampa do porta-malas, engate e fechadura",
+   "fonte": "derivado",
+   "espessura_mm": 1.0,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    -400,
+    480,
+    0
+   ],
+   "abertura": "tampa_porta_malas",
+   "base": "tampa_externo",
+   "recuo_mm": 35
+  },
+  {
+   "id": "dobradica_capo_e",
+   "nome": "Dobradiça do capô E",
+   "secao": "Capuz do motor",
+   "fonte": "cad",
+   "espessura_mm": 3.0,
+   "junta": "aparafusado",
+   "estimado": true,
+   "pn_gm": [
+    "94607449"
+   ],
+   "pn_gm_d": [
+    "94607450"
+   ],
+   "explode": [
+    150,
+    220,
+    -420
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "dobradica_tampa_e",
+   "nome": "Dobradiça da tampa do porta-malas E",
+   "secao": "Tampa do porta-malas, engate e fechadura",
+   "fonte": "cad",
+   "espessura_mm": 3.0,
+   "junta": "aparafusado",
+   "estimado": true,
+   "explode": [
+    -150,
+    220,
+    -420
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "porta_diant_armacao_janela_e",
+   "nome": "Armação da janela da porta dianteira E",
+   "secao": "Porta dianteira e componentes - 4 portas",
+   "fonte": "porta_diant_e",
+   "regiao": [
+    {
+     "contorno": "cintura_porta",
+     "lado": 1
+    },
+    {
+     "eixo": "z",
+     "de": -895
+    }
+   ],
+   "espessura_mm": 1.0,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    380,
+    420,
+    -820
+   ],
+   "lado": "e",
+   "abertura": "porta_diant_e"
+  },
+  {
+   "id": "porta_diant_externo_e",
+   "nome": "Painel externo da porta dianteira E",
+   "secao": "Porta dianteira e componentes - 4 portas",
+   "fonte": "porta_diant_e",
+   "regiao": [],
+   "espessura_mm": 0.8,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94644831"
+   ],
+   "explode": [
+    380,
+    0,
+    -820
+   ],
+   "lado": "e",
+   "abertura": "porta_diant_e"
+  },
+  {
+   "id": "porta_diant_estrutura_e",
+   "nome": "Estrutura interna da porta dianteira E",
+   "secao": "Porta dianteira e componentes - 4 portas",
+   "fonte": "derivado",
+   "espessura_mm": 1.0,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    380,
+    0,
+    -640
+   ],
+   "lado": "e",
+   "abertura": "porta_diant_e",
+   "base": "porta_diant_externo_e",
+   "recuo_mm": 70
+  },
+  {
+   "id": "porta_diant_reforco_e",
+   "nome": "Reforço (barra anti-intrusão) da porta dianteira E",
+   "secao": "Porta dianteira e componentes - 4 portas",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    380,
+    0,
+    -520
+   ],
+   "lado": "e",
+   "abertura": "porta_diant_e"
+  },
+  {
+   "id": "fechadura_porta_diant_e",
+   "nome": "Fechadura da porta dianteira E",
+   "secao": "Porta dianteira e componentes - 4 portas",
+   "fonte": "cad",
+   "espessura_mm": 1.0,
+   "junta": "aparafusado",
+   "estimado": true,
+   "explode": [
+    120,
+    0,
+    -600
+   ],
+   "lado": "e",
+   "abertura": "porta_diant_e"
+  },
+  {
+   "id": "dobradica_porta_diant_sup_e",
+   "nome": "Dobradiça superior da porta dianteira E",
+   "secao": "Porta dianteira e componentes - 4 portas",
+   "fonte": "cad",
+   "espessura_mm": 3.0,
+   "junta": "aparafusado",
+   "estimado": true,
+   "pn_gm": [
+    "07322194"
+   ],
+   "pn_gm_d": [
+    "07322194"
+   ],
+   "explode": [
+    260,
+    300,
+    -260
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "dobradica_porta_diant_inf_e",
+   "nome": "Dobradiça inferior da porta dianteira E",
+   "secao": "Porta dianteira e componentes - 4 portas",
+   "fonte": "cad",
+   "espessura_mm": 3.0,
+   "junta": "aparafusado",
+   "estimado": true,
+   "pn_gm": [
+    "07322194"
+   ],
+   "pn_gm_d": [
+    "07322194"
+   ],
+   "explode": [
+    260,
+    -300,
+    -260
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "porta_tras_armacao_janela_e",
+   "nome": "Armação da janela da porta traseira E",
+   "secao": "Porta traseira e componentes",
+   "fonte": "porta_tras_e",
+   "regiao": [
+    {
+     "contorno": "cintura_porta",
+     "lado": 1
+    },
+    {
+     "eixo": "z",
+     "de": -895
+    }
+   ],
+   "espessura_mm": 1.0,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94644965"
+   ],
+   "pn_gm_d": [
+    "94644966"
+   ],
+   "explode": [
+    -380,
+    420,
+    -820
+   ],
+   "lado": "e",
+   "abertura": "porta_tras_e"
+  },
+  {
+   "id": "porta_tras_externo_e",
+   "nome": "Painel externo da porta traseira E",
+   "secao": "Porta traseira e componentes",
+   "fonte": "porta_tras_e",
+   "regiao": [],
+   "espessura_mm": 0.8,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94644943"
+   ],
+   "pn_gm_d": [
+    "94644944"
+   ],
+   "explode": [
+    -380,
+    0,
+    -820
+   ],
+   "lado": "e",
+   "abertura": "porta_tras_e"
+  },
+  {
+   "id": "porta_tras_estrutura_e",
+   "nome": "Estrutura interna da porta traseira E",
+   "secao": "Porta traseira e componentes",
+   "fonte": "derivado",
+   "espessura_mm": 1.0,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    -380,
+    0,
+    -640
+   ],
+   "lado": "e",
+   "abertura": "porta_tras_e",
+   "base": "porta_tras_externo_e",
+   "recuo_mm": 70
+  },
+  {
+   "id": "porta_tras_reforco_e",
+   "nome": "Reforço (barra anti-intrusão) da porta traseira E",
+   "secao": "Porta traseira e componentes",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "explode": [
+    -380,
+    0,
+    -520
+   ],
+   "lado": "e",
+   "abertura": "porta_tras_e"
+  },
+  {
+   "id": "fechadura_porta_tras_e",
+   "nome": "Fechadura da porta traseira E",
+   "secao": "Porta traseira e componentes",
+   "fonte": "cad",
+   "espessura_mm": 1.0,
+   "junta": "aparafusado",
+   "estimado": true,
+   "explode": [
+    -640,
+    0,
+    -600
+   ],
+   "lado": "e",
+   "abertura": "porta_tras_e"
+  },
+  {
+   "id": "dobradica_porta_tras_sup_e",
+   "nome": "Dobradiça superior da porta traseira E",
+   "secao": "Porta traseira e componentes",
+   "fonte": "cad",
+   "espessura_mm": 3.0,
+   "junta": "aparafusado",
+   "estimado": true,
+   "explode": [
+    -260,
+    300,
+    -260
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "dobradica_porta_tras_inf_e",
+   "nome": "Dobradiça inferior da porta traseira E",
+   "secao": "Porta traseira e componentes",
+   "fonte": "cad",
+   "espessura_mm": 3.0,
+   "junta": "aparafusado",
+   "estimado": true,
+   "explode": [
+    -260,
+    -300,
+    -260
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "travessa_assoalho_diant",
+   "nome": "Travessa do assoalho dianteiro",
+   "secao": "Armação do assoalho",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94609613"
+   ],
+   "explode": [
+    0,
+    -500,
+    0
+   ]
+  },
+  {
+   "id": "travessa_assoalho_central",
+   "nome": "Travessa do assoalho central",
+   "secao": "Armação do assoalho",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "07325537"
+   ],
+   "explode": [
+    0,
+    -500,
+    0
+   ]
+  },
+  {
+   "id": "travessa_assoalho_intermediaria",
+   "nome": "Travessa do assoalho intermediária",
+   "secao": "Armação do assoalho",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "07322301"
+   ],
+   "explode": [
+    0,
+    -500,
+    0
+   ]
+  },
+  {
+   "id": "travessa_caixa_transmissao",
+   "nome": "Travessa traseira da caixa de transmissão e motor",
+   "secao": "Armação do assoalho",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94625588"
+   ],
+   "explode": [
+    0,
+    -500,
+    0
+   ]
+  },
+  {
+   "id": "travessa_assoalho_tras",
+   "nome": "Travessa do assoalho traseiro",
+   "secao": "Armação do assoalho",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "07322903"
+   ],
+   "explode": [
+    0,
+    -500,
+    0
+   ]
+  },
+  {
+   "id": "reforco_quadro_diant_e",
+   "nome": "Reforço do quadro dianteiro E",
+   "secao": "Armação do assoalho",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94601065"
+   ],
+   "pn_gm_d": [
+    "09305712"
+   ],
+   "explode": [
+    0,
+    -450,
+    -300
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "suporte_tras_assoalho_e",
+   "nome": "Suporte traseiro do assoalho E",
+   "secao": "Armação do assoalho",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94625239"
+   ],
+   "pn_gm_d": [
+    "94625240"
+   ],
+   "explode": [
+    0,
+    -450,
+    -300
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "armacao_interna_assoalho_diant_e",
+   "nome": "Armação lateral interna do assoalho dianteiro E",
+   "secao": "Armação do assoalho",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94603790"
+   ],
+   "pn_gm_d": [
+    "09305710"
+   ],
+   "explode": [
+    0,
+    -450,
+    -300
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "armacao_interna_assoalho_central_e",
+   "nome": "Armação lateral interna do assoalho central E",
+   "secao": "Armação do assoalho",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94608977"
+   ],
+   "pn_gm_d": [
+    "07328444"
+   ],
+   "explode": [
+    0,
+    -450,
+    -300
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "extensao_armacao_assoalho_diant_e",
+   "nome": "Extensão da armação lateral do assoalho dianteiro E",
+   "secao": "Armação do assoalho",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "09301039"
+   ],
+   "pn_gm_d": [
+    "09301040"
+   ],
+   "explode": [
+    0,
+    -450,
+    -300
+   ],
+   "lado": "e"
+  },
+  {
+   "id": "painel_corta_fogo",
+   "nome": "Painel corta-fogo (curvão)",
+   "secao": "Painel dianteiro",
+   "fonte": "cad",
+   "espessura_mm": 1.5,
+   "junta": "soldado",
+   "estimado": true,
+   "pn_gm": [
+    "94647028"
+   ],
+   "explode": [
+    550,
+    200,
+    0
+   ]
+  }
+ ]
+}

@@ -22,7 +22,7 @@ function criar(dir: string, arquivos: string[]) {
 describe('build público', () => {
   it('a limpeza tira a carroceria, o modelo-fonte e as figuras (manual e catálogo GM) e a transcrição do catálogo, e só eles', () => {
     const dir = join(temp, 'falso')
-    const ficam = ['index.html', 'models/opala.glb', 'models/opala_detalhe.glb', 'models/lataria.glb', 'models/oficina.glb', 'hdri/armazem.hdr', 'draco/draco_decoder.wasm']
+    const ficam = ['index.html', 'models/opala.glb', 'models/opala_detalhe.glb', 'models/lataria.glb', 'models/lataria_paineis.glb', 'models/oficina.glb', 'hdri/armazem.hdr', 'draco/draco_decoder.wasm']
     criar(dir, [...ficam, 'models/carroceria.glb', 'Opala92.glb', 'models/Opala92.glb', 'figs/indice.json', 'figs/325A.jpg', 'figs_gm/indice.json', 'figs_gm/3.jpg', 'dados_gm/catalogo_gm.json', 'assets/fixadores_gm.json'])
     expect(limparDist(dir).sort()).toEqual(['Opala92.glb', 'assets/fixadores_gm.json', 'dados_gm', 'figs', 'figs_gm', 'models/Opala92.glb', 'models/carroceria.glb'])
     expect(proibidos(dir)).toEqual([])
@@ -44,7 +44,7 @@ describe('build público', () => {
     const js = readdirSync(join(saida, 'assets')).filter((a) => a.endsWith('.js'))
     expect(js.filter((a) => readFileSync(join(saida, 'assets', a), 'utf-8').includes('material da GM; uso local'))).toEqual([])
     expect(readFileSync(join(saida, 'index.html'), 'utf-8')).toContain(`${BASE_PUBLICA}assets/`)
-    for (const a of ['models/opala.glb', 'models/opala_detalhe.glb', 'models/lataria.glb', 'models/oficina.glb', 'hdri/armazem.hdr', 'draco/draco_decoder.wasm'])
+    for (const a of ['models/opala.glb', 'models/opala_detalhe.glb', 'models/lataria.glb', 'models/lataria_paineis.glb', 'models/oficina.glb', 'hdri/armazem.hdr', 'draco/draco_decoder.wasm'])
       expect(existsSync(join(saida, a)), a).toBe(true)
   }, 180_000)
 

@@ -12,7 +12,7 @@ import { useFoco } from './useFoco'
 import { usePulso } from './usePulso'
 import { useAcender } from './useBrilho'
 import { existeModelo } from './modelos'
-import { comCarroceria } from './carroceria'
+import { comCarroceria, escondidaPorCarroceria } from './carroceria'
 import { useCarroceria, urlModelo } from './useCarroceria'
 import { precompilarTransparentes } from './precompilar'
 import { poupadaPeloCorte } from './motor'
@@ -318,6 +318,22 @@ class Fallback extends Component<{ fallback: ReactNode; children: ReactNode; id:
   }
 }
 
+/** Painel de porta, capô ou tampa: gira com a abertura em torno do pivô dela, e leva junto os fixadores. */
+function NaDobradica({ abertura, children }: { abertura?: string; children: ReactNode }) {
+  const a = abertura ? aberturaPorId.get(abertura) : undefined
+  if (!a?.pivo) return <>{children}</>
+  return <Girando a={a as typeof a & { pivo: [number, number, number] }}>{children}</Girando>
+}
+function Girando({ a, children }: { a: Abertura & { pivo: [number, number, number] }; children: ReactNode }) {
+  const grupo = useDobradica(a)
+  const [x, y, z] = a.pivo
+  return (
+    <group ref={grupo} position={[x * MM, y * MM, z * MM]}>
+      <group position={[-x * MM, -y * MM, -z * MM]}>{children}</group>
+    </group>
+  )
+}
+
 export function Part({ p: peca }: { p: Peca }) {
   const carroceria = useCarroceria().atual
   const p = useMemo(() => comCarroceria(peca, carroceria), [peca, carroceria])
@@ -357,7 +373,7 @@ export function Part({ p: peca }: { p: Peca }) {
     return new Euler(r[0] * RAD, r[1] * RAD, r[2] * RAD)
   }, [p])
 
-  if (!visivel || pendente || virouLinha) return null
+  if (!visivel || pendente || virouLinha || escondidaPorCarroceria(p, carroceria)) return null
   const clique = (e: ThreeEvent<MouseEvent>) => {
     // o que o corte removeu não captura o clique: o evento segue para a peça de trás
     const { corteAtivo, corteX, corteEixo, poupaMoveis } = useStore.getState()
@@ -365,7 +381,7 @@ export function Part({ p: peca }: { p: Peca }) {
     if (cortada && planoDeCorte(corteX, corteEixo).distanceToPoint(e.point) < 0) return
     e.stopPropagation()
     if (useMontagem.getState().fase !== 'fechado') return
-    const abertura = e.object.userData.abertura as string | undefined
+    const abertura = (e.object.userData.abertura as string | undefined) ?? (e.nativeEvent.altKey ? p.abertura : undefined)
     const { alternarAbertura, selecionarAbertura } = useStore.getState()
     const quiz = useQuiz.getState()
     // o fim de um arraste do volante não é clique
@@ -397,16 +413,18 @@ export function Part({ p: peca }: { p: Peca }) {
     return (
       <group ref={grupo} userData={{ pecaId: p.id }} position={desloc} onClick={clique} onPointerDown={apertar}>
         <group ref={movimento}>
-          {temGlb ? (
-            <Fallback key={p.glb} id={p.id} fallback={reserva}>
-              <Suspense fallback={reserva}>
-                <NodePeca p={p} selecionada={selecionada} />
-              </Suspense>
-            </Fallback>
-          ) : (
-            reserva
-          )}
-          <QuadroFixadores p={p} base={base} node />
+          <NaDobradica abertura={p.abertura}>
+            {temGlb ? (
+              <Fallback key={p.glb} id={p.id} fallback={reserva}>
+                <Suspense fallback={reserva}>
+                  <NodePeca p={p} selecionada={selecionada} />
+                </Suspense>
+              </Fallback>
+            ) : (
+              reserva
+            )}
+            <QuadroFixadores p={p} base={base} node />
+          </NaDobradica>
         </group>
       </group>
     )

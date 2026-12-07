@@ -38,7 +38,9 @@ from gerar_pecas import PARTS, RAIZ, CHAPA_E, CHAPA_X, CHAPA_Y, TRAVESSA_PERFIL,
 
 MODELOS = RAIZ / "public" / "models"
 SAIDA = RAIZ / "blender" / "_check"
-CORPOS = ("lataria", "carroceria")
+CORPOS = ("lataria", "carroceria", "paineis")
+# "paineis": a lataria própria dividida em painéis do catálogo (lote 17); cada painel é um node de lataria_paineis.glb
+ARQUIVO_DO_CORPO = {"lataria": "lataria.glb", "carroceria": "carroceria.glb", "paineis": "lataria_paineis.glb"}
 PECAS_GLB = ("opala.glb", "opala_detalhe.glb")
 ABERTURAS = json.loads((RAIZ / "data" / "aberturas.json").read_text(encoding="utf-8-sig"))
 PASSOS_ABERTURA = 8
@@ -115,6 +117,9 @@ ACOPLADAS += [
     (r"^(chave_ignicao|chave_seta|botao_buzina)$", r"^(coluna_direcao|volante)$", "montado na coluna e no volante"),
     (r"^chicote_[A-M]$", r"^(longarina_[ed]|assoalho|assoalho_tras|travessa_diant)$", "presilhas e passa-fios na estrutura"),
 ]
+
+
+ATRAVESSA_CORTA_FOGO = r"^(coluna_direcao|cabo_embreagem|pedal_freio|pedal_embreagem|haste_servo|cabo_acelerador|chicote_[A-M])$"
 
 
 def acoplar_chicote():
@@ -238,6 +243,71 @@ def girar_aberta(ob, abertura, fracao):
     s.verts = [pivo + giro @ (v - pivo) for v in s.verts]
     s.refazer()
     return s
+
+
+def unir(solidos):
+    """Vários sólidos como um só (a carroceria em painéis é um corpo)."""
+    solidos = list(solidos)
+    u = Solido.__new__(Solido)
+    u.verts, u.tris = [], []
+    for s in solidos:
+        n = len(u.verts)
+        u.verts += s.verts
+        u.tris += [[n + i for i in t] for t in s.tris]
+    u.refazer()
+    return u
+
+
+def girar_em(solido, pivo, eixo, graus):
+    """Cópia do sólido girada `graus` em torno da reta que passa por `pivo` (mm) no eixo x, y ou z."""
+    p = Vector(pivo)
+    giro = Matrix.Rotation(math.radians(graus), 3, eixo.upper())
+    return copia(solido, [p + giro @ (v - p) for v in solido.verts])
+
+
+def aberturas_dos_paineis(solidos_painel, paineis, extras):
+    """Como `abertas`, para os painéis: cada abertura leva os painéis que apontam para ela, girados em torno do pivô."""
+    abertas = []
+    for a in ABERTURAS:
+        membros = [solidos_painel[i] for i, m in paineis.items() if m.get("abertura") == a["id"]] + extras.get(a["id"], [])
+        if not membros:
+            sys.exit(f"ERRO: nenhum painel na abertura {a['id']}")
+        porta = unir(membros)
+        for k in range(1, PASSOS_ABERTURA + 1):
+            f = k / PASSOS_ABERTURA
+            abertas.append((a, f, girar_em(porta, a["pivo"], a["eixo"], a.get("graus_chao", a["graus"]) * f)))
+    return abertas
+
+
+def copia_girada(solido, ident, fracao):
+    a = next(x for x in ABERTURAS if x["id"] == ident)
+    return girar_em(solido, a["pivo"], a["eixo"], a.get("graus_chao", a["graus"]) * fracao)
+
+
+def verificar_explodida(solidos_painel, paineis, linha):
+    """Vista explodida (data/parts.json "explode", o lado D é o espelho): nenhum painel passa a cruzar outro que não cruzava
+    montado. Os pares que já se tocavam montados são as juntas (flange, solda, dobradiça) e se afastam."""
+    def desloc(pid):
+        d = paineis[pid].get("explode")
+        if d is None and pid.endswith("_d"):
+            d = paineis[pid[:-2] + "_e"].get("explode")
+        if d is None:
+            return Vector((0, 0, 0))
+        return Vector((d[0], d[1], -d[2] if pid.endswith("_d") else d[2]))
+
+    movidos = {pid: copia(s, [v + desloc(pid) for v in s.verts]) for pid, s in solidos_painel.items()}
+    ids = list(solidos_painel)
+    novos = 0
+    for i, a in enumerate(ids):
+        for b in ids[i + 1:]:
+            ma, mb = movidos[a], movidos[b]
+            if not (caixas_cruzam(ma, mb) and ma.arvore.overlap(mb.arvore)):
+                continue
+            if caixas_cruzam(solidos_painel[a], solidos_painel[b]) and solidos_painel[a].arvore.overlap(solidos_painel[b].arvore):
+                continue
+            linha(a, "explodida", b, 0.0, "conflito", "os dois painéis se cruzam na vista explodida: mudar o explode de um deles")
+            novos += 1
+    print(f"[explodida] {len(ids)} painéis, {novos} cruzamentos novos")
 
 
 # (regex A, regex B, motivo): juntas que se encontram de formas diferentes conforme a posição
@@ -452,36 +522,58 @@ def regras_vao(pid, y_min_carter):
 def corpos_pedidos():
     pedido = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--corpo=")), None)
     if pedido:
-        if pedido not in CORPOS or not (MODELOS / f"{pedido}.glb").is_file():
+        if pedido not in CORPOS or not (MODELOS / ARQUIVO_DO_CORPO[pedido]).is_file():
             sys.exit(f"ERRO: corpo desconhecido ou sem arquivo: {pedido}")
         return [pedido]
     if not (MODELOS / "lataria.glb").is_file():
         sys.exit("ERRO: falta public/models/lataria.glb (blender -b -P blender/gerar_lataria.py)")
-    return [c for c in CORPOS if (MODELOS / f"{c}.glb").is_file()]
+    return [c for c in CORPOS if (MODELOS / ARQUIVO_DO_CORPO[c]).is_file()]
 
 
 def verificar(corpo_nome):
     """Confere todas as peças contra o node "monobloco" de <corpo_nome>.glb."""
-    arquivo_corpo = f"{corpo_nome}.glb"
+    arquivo_corpo = ARQUIVO_DO_CORPO[corpo_nome]
     saida = SAIDA / f"interferencias_{corpo_nome}.csv"
     print(f"===== corpo: {arquivo_corpo}")
     dados = json.loads(PARTS.read_text(encoding="utf-8-sig"))
-    pecas = {}
+    pecas, paineis = {}, {}
     for s in dados["sistemas"]:
         for p in s["pecas"]:
             ids = [p["id"]]
+            if s["id"] == "carroceria":
+                # os painéis são a carroceria do corpo "paineis"; nos outros corpos não existem
+                if p.get("espelhar") is not False and p["id"].endswith("_e"):
+                    ids.append(p["id"][:-2] + "_d")
+                for i in ids:
+                    ab = p.get("abertura")
+                    paineis[i] = dict(p, id=i, sistema=s["id"], abertura=ab[:-2] + "_d" if ab and ab.endswith("_e") and i.endswith("_d") else ab)
+                continue
             if p.get("espelhar") is not False and p["id"].endswith("_e"):
                 ids.append(p["id"][:-2] + "_d")
             for i in ids:
                 pecas[i] = dict(p, id=i, sistema=s["id"])
-    solidos, corpo, abertas = {}, None, []
-    for arquivo in (*PECAS_GLB, arquivo_corpo):
+    solidos, corpo, abertas, solidos_painel = {}, None, [], {}
+    # vidros, janelas, cromados, borrachas e interior da lataria.glb: ficam na carroceria em painéis (só a chapa vira painel)
+    acessorios, acessorios_aberturas = [], {}
+    arquivos = (*PECAS_GLB, "lataria.glb", arquivo_corpo) if corpo_nome == "paineis" else (*PECAS_GLB, arquivo_corpo)
+    for arquivo in arquivos:
         if not (MODELOS / arquivo).is_file():
             sys.exit(f"ERRO: falta {MODELOS / arquivo}")
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=str(MODELOS / arquivo))
         for ob in bpy.context.scene.objects:
-            if ob.name == "monobloco":
+            if corpo_nome == "paineis" and arquivo == "lataria.glb" and ob.name == "monobloco":
+                for m in malhas_de(ob):
+                    if m.name.endswith("lataria") or m.name == "caixas_roda":
+                        continue
+                    pai = m.parent
+                    while pai is not None and pai.name not in {a["id"] for a in ABERTURAS} and pai.name != "monobloco":
+                        pai = pai.parent
+                    if pai is not None and pai.name != "monobloco":
+                        acessorios_aberturas.setdefault(pai.name, []).append(Solido(m))
+                    else:
+                        acessorios.append(Solido(m))
+            elif ob.name == "monobloco" and corpo_nome != "paineis":
                 # uma malha só (scan) ou um vazio com um filho por material e por abertura (lataria)
                 malhas = malhas_de(ob)
                 if not malhas:
@@ -494,13 +586,23 @@ def verificar(corpo_nome):
                             sys.exit(f"ERRO: sem o node {a['id']} em {arquivo_corpo}")
                         abertas += [(a, k / PASSOS_ABERTURA, girar_aberta(no, a, k / PASSOS_ABERTURA))
                                     for k in range(1, PASSOS_ABERTURA + 1)]
+            elif corpo_nome == "paineis" and arquivo == arquivo_corpo and ob.name in paineis:
+                malhas = malhas_de(ob)
+                if malhas:
+                    solidos_painel[ob.name] = Solido(*malhas)
             elif ob.name in pecas and pecas[ob.name]["glb"].startswith(arquivo + "#"):
                 malhas = malhas_de(ob)
                 if malhas:
                     solidos[ob.name] = Solido(*malhas)
+    if corpo_nome == "paineis":
+        faltam_p = sorted(set(paineis) - set(solidos_painel))
+        if faltam_p:
+            sys.exit(f"ERRO: painéis sem malha em {arquivo_corpo}: {faltam_p}")
+        corpo = unir([*solidos_painel.values(), *acessorios])
+        abertas = aberturas_dos_paineis(solidos_painel, paineis, acessorios_aberturas)
     if corpo is None:
         sys.exit(f"ERRO: sem node monobloco em {arquivo_corpo}")
-    pecas.pop("monobloco")
+    pecas.pop("monobloco", None)
     faltam = sorted(set(pecas) - set(solidos))
     if faltam:
         sys.exit(f"ERRO: peças sem malha nos .glb: {faltam}")
@@ -525,7 +627,13 @@ def verificar(corpo_nome):
                      f"y {s.mn.y:.0f}..{s.mx.y:.0f}, z {s.mn.z:.0f}..{s.mx.z:.0f})"
         else:
             ajuste = ""
-        situacao = ("na_chapa" if re.search(NA_CHAPA, pid) else "penetra") if ruim else "ok"
+        passa = re.search(NA_CHAPA, pid)
+        if cruza and corpo_nome == "paineis":
+            quem = [q for q, sp in solidos_painel.items() if s.arvore.overlap(sp.arvore)]
+            ajuste += " | painéis: " + ", ".join(quem)
+            # pedal, haste e coluna de direção atravessam o painel corta-fogo pelos furos dele
+            passa = passa or (set(quem) <= {"painel_corta_fogo"} and re.search(ATRAVESSA_CORTA_FOGO, pid))
+        situacao = ("na_chapa" if passa else "penetra") if ruim else "ok"
         linha(pid, "carroceria", "monobloco", f, situacao, ajuste)
 
     ids = list(solidos)
@@ -564,9 +672,18 @@ def verificar(corpo_nome):
     for a, fracao, chapa in abertas:
         for pid, s in solidos.items():
             if s.arvore.overlap(chapa.arvore):
-                piores.setdefault((a["id"], pid), fracao)
-    for (ident, pid), fracao in piores.items():
-        linha(ident, "abertura", pid, 0.0, "conflito", f"toca a {fracao:.0%} do curso: reduzir o ângulo")
+                piores.setdefault((a["id"], pid), (fracao, chapa))
+    for (ident, pid), (fracao, chapa) in piores.items():
+        quem = ""
+        if corpo_nome == "paineis":
+            quem = " | painéis: " + ", ".join(q for q, m in paineis.items() if m.get("abertura") == ident and
+                                               copia_girada(solidos_painel[q], ident, fracao).arvore.overlap(solidos[pid].arvore))
+        passante = corpo_nome == "paineis" and re.search(r"^(chicote_G|interruptor_porta_[ed])$", pid) and             all("estrutura" in q for q in quem.split(": ", 1)[1].split(", "))
+        if passante:
+            # o chicote da porta e o interruptor atravessam o furo (com passa-fio) da estrutura interna da porta
+            linha(ident, "abertura", pid, 0.0, "acoplada", "chicote e interruptor passam pelo furo da estrutura da porta")
+            continue
+        linha(ident, "abertura", pid, 0.0, "conflito", f"toca a {fracao:.0%} do curso: reduzir o ângulo{quem}")
     for a, fracao, chapa in abertas:
         if a["id"] == "capo" and fracao == 1:
             for pid in ("filtro_ar", "radiador"):
@@ -577,7 +694,10 @@ def verificar(corpo_nome):
                 linha("capo", "abertura", pid, f, "ok" if f > 0 else "conflito", "" if f > 0 else "capô abaixo da peça")
                 print(f"[aberto] capô a 100%: {f:.0f} mm acima de {pid}")
 
-    if corpo_nome == "lataria":
+    if corpo_nome == "paineis":
+        verificar_explodida(solidos_painel, paineis, linha)
+
+    if corpo_nome in ("lataria", "paineis"):
         poses = poses_do_app()
         for (a, b), onde in sorted(varrer_movimento(solidos, corpo, poses["casos"], poses["barraX"]).items()):
             motivo = articulada(a, b)

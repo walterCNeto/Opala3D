@@ -21,6 +21,7 @@ export const COR_SISTEMA: Record<string, string> = {
   rodas: '#bdbdbd',
   eletrica: '#ff5c8a',
   chicote: '#00b8a9',
+  carroceria: '#9aa3ad',
 }
 export const corDe = (sistema: string) => COR_SISTEMA[sistema] ?? '#888888'
 

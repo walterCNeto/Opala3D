@@ -236,7 +236,7 @@ largos das portas e do capô continuam visíveis. Renders de conferência saem e
 blender -b -t 2 -P blender/verificar_interferencias.py
 ```
 
-Lê `data/parts.json`, os dois glb das peças e a carroceria (a própria e, se existir, a escaneada, uma de cada
+Lê `data/parts.json`, os dois glb das peças e a carroceria (a própria, a em painéis e, se existir, a escaneada, uma de cada
 vez; `-- --corpo=lataria` confere só uma) e grava `blender/_check/interferencias_<corpo>.csv`:
 folga de cada peça até a chapa da carroceria (o conjunto do motor exige 30 mm sob o capô),
 sobreposições de bounding box entre sistemas (`acoplada`: contato de propósito, listado no script;
@@ -256,6 +256,43 @@ Sai com código 1 se houver penetração, conflito, colisão em movimento ou pe�
 Node (`npm i`) para as poses.
 Ciclo ao mexer numa `geo`: `gerar_pecas.py` → `npm run otimizar-glb` → `verificar_interferencias.py` →
 `npm test`.
+
+### Carroceria em painéis do catálogo (lote 17)
+
+Na lataria própria, a carroceria é dividida em 75 painéis (45 ids; cada "E" tem o "D" espelhado) nas seções do catálogo que
+valem para o R69 (Carroceria, Painel dianteiro, Painel traseiro e assoalho, Armação do assoalho, Teto, Painel lateral
+e estrutura interna, Grade e para-lama, Capuz, Tampa do porta-malas, Portas dianteira e traseira de 4 portas).
+Cada painel é um objeto à parte com id, espessura de chapa estimada (`espessura_mm`), `estimado: true`, o modo de
+junta (`soldado`, `aparafusado`, `articulado`) e, quando o catálogo dá um número só para o item e o lado, `pn_gm`.
+Os vidros, cromados e borrachas continuam no `monobloco` do `lataria.glb`, que na lataria própria só mostra isso.
+
+```powershell
+.venv-cad/Scripts/python pecas_cad/carroceria/gerar_estrutura.py       # estrutura simples (build123d) -> pecas_cad/out_carroceria/
+blender -b -t 2 -P blender/segmentar_lataria.py -- --dump              # corta o lataria.glb e escreve lataria_paineis.glb
+python tools/lote17.py                                                 # liga os painéis ao parts.json e à aberturas.json
+```
+
+- `data/paineis.json` é a fonte: contornos de corte (planos e retas de junção, em mm), a região de cada painel
+  (faixas de eixo, lados do contorno, máscara dos furos de porta), espessura, junta, PN e o caminho da vista explodida.
+- `blender/segmentar_lataria.py` corta a malha do `lataria.glb` nesses planos (a divisa cai na linha de junção),
+  espelha o lado E para o D, dá espessura para dentro (`solidify` com aba de solda de 10 mm) e monta a estrutura
+  interna das portas, do capô e da tampa como balde deslocado da pele. A estrutura do assoalho, o painel
+  corta-fogo, os reforços das portas, as dobradiças e as fechaduras vêm do build123d. Saem
+  `public/models/lataria_paineis.glb` (~530 kB, Draco, no git: não passa de 1 MB) e `data/paineis_medido.json`
+  (caixa, área da pele e volume de cada painel).
+- **Volume** aqui é área da pele × espessura estimada: a lataria é uma casca aberta, sem volume próprio. A área dos
+  painéis fica a 0,1 % da original e o volume de chapa a menos de 5 %; os testes conferem as duas.
+- **Desmontar** (botão no painel de qualquer peça da carroceria): cada painel sai pelo caminho de
+  `explode` (portas e capô soltam dobradiças e fechadura, laterais e teto se afastam), com o número do item da
+  figura. O painel de uma peça soldada avisa que só sai cortando os pontos de solda.
+- Abertura: os painéis de porta, capô e tampa giram em torno do pivô de `data/aberturas.json`; Alt+clique em um deles abre e fecha.
+- A carroceria escaneada não tem painéis: o `monobloco` volta e os painéis somem.
+- `-- --corpo=paineis` em `blender/verificar_interferencias.py` confere os painéis como carroceria: sem penetração das peças,
+  portas, capô e tampa abertos em oito passos, vista explodida sem cruzamentos novos e o movimento do chassi. O pedal,
+  a coluna de direção e o cabo da embreagem atravessam o painel corta-fogo pelos furos dele, e o chicote e o interruptor
+  da porta passam pelo furo da estrutura interna (saem como `na_chapa` e `acoplada`).
+- `tests/paineis.test.ts` confere ids, espelhamento (no parts.json e no glb), espessura, envoltória, cobertura da lataria,
+  pivôs, vista explodida e, havendo o catálogo, que todo `pn_gm` existe e aplica ao carro.
 
 ### Motor e assoalho
 

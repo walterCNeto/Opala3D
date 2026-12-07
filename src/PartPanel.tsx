@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { figuraPorId, figuras, itemDoCatalogo, pecas } from './data'
+import { figuraPorId, figuras, itemDoCatalogo, pecas, type Peca } from './data'
 import { FiguraPeca, VisorItem } from './FiguraPeca'
 import { ListaItens } from './ListaItens'
 import { corDe } from './scene'
@@ -53,6 +53,7 @@ export function PartPanel() {
           Forma estimada: {p.itens_ref?.length ? 'o manual identifica a peça, mas não dá as medidas.' : 'o manual não tem figura numerada desta peça.'}
         </p>
       )}
+      {p.sistema === 'carroceria' && <Chapa p={p} />}
       <AvisoCorte />
       {p.id === 'monobloco' && <BotaoAbertura />}
       <BotaoFoco />
@@ -84,6 +85,18 @@ export function PartPanel() {
   )
 }
 
+/** Painel da carroceria: como se prende e a espessura estimada da chapa. */
+function Chapa({ p }: { p: Peca }) {
+  const como = { soldado: 'soldado', aparafusado: 'aparafusado', articulado: 'articulado, preso por dobradiças' }[p.junta ?? 'soldado']
+  return (
+    <p className="aviso">
+      <b>{como === 'soldado' ? 'Soldado' : como[0].toUpperCase() + como.slice(1)}:</b>{' '}
+      {p.junta === 'soldado' ? 'só sai cortando os pontos de solda; na vista explodida ele apenas se afasta. ' : ''}
+      Chapa de cerca de {p.espessura_mm} mm (estimada, o catálogo não dá a espessura).
+    </p>
+  )
+}
+
 /** Desmontar (vista explodida) e Funcionamento, para as peças da embreagem, do câmbio, do diferencial, dos freios e dos auxiliares. */
 function PorDentro({ id }: { id: string }) {
   const c = botoesDaPeca(id)
@@ -97,9 +110,11 @@ function PorDentro({ id }: { id: string }) {
         title={`Abre ${CONJUNTOS[c].nome.toLowerCase()} ao longo de ${CONJUNTOS[c].eixo}`}>
         {desmontando ? 'Montar' : 'Desmontar'}
       </button>
-      <button className="foco" onClick={() => (funcionando ? fecharFuncionamento() : abrirFuncionamento(c, id))} aria-pressed={funcionando}>
-        {funcionando ? 'Fechar funcionamento' : 'Funcionamento'}
-      </button>
+      {c !== 'carroceria' && (
+        <button className="foco" onClick={() => (funcionando ? fecharFuncionamento() : abrirFuncionamento(c, id))} aria-pressed={funcionando}>
+          {funcionando ? 'Fechar funcionamento' : 'Funcionamento'}
+        </button>
+      )}
     </div>
   )
 }

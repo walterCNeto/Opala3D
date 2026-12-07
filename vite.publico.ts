@@ -5,7 +5,7 @@ import type { Plugin } from 'vite'
 export const BASE_PUBLICA = '/Opala3D/'
 
 /** Os únicos modelos que podem sair no site: os gerados pelos scripts daqui (CC BY 4.0). */
-const MODELOS_PUBLICOS = new Set(['opala.glb', 'opala_detalhe.glb', 'lataria.glb', 'oficina.glb'])
+const MODELOS_PUBLICOS = new Set(['opala.glb', 'opala_detalhe.glb', 'lataria.glb', 'lataria_paineis.glb', 'oficina.glb'])
 
 /** Transcrição do catálogo da GM: fica em data/, fora do git, e só o build completo a leva, em dados_gm/. */
 export const DADOS_GM = ['catalogo_gm.json', 'fixadores_gm.json']

@@ -7,6 +7,8 @@ import { pecas, type Peca } from './data'
 
 export const ARQUIVO_PRINCIPAL = 'opala.glb'
 export const ARQUIVO_DETALHE = 'opala_detalhe.glb'
+/** A carroceria em painéis do catálogo (lote 17): carregada sob demanda, junto com o modo Lataria própria. */
+export const ARQUIVO_PAINEIS = 'lataria_paineis.glb'
 
 export const ehDetalhe = (p: Pick<Peca, 'glb'>) => !!p.glb?.startsWith(`${ARQUIVO_DETALHE}#`)
 

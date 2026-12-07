@@ -156,8 +156,7 @@ describe('folga e interferência (sem Blender)', () => {
     for (const { nome, poses } of posesExtremas())
       for (const l of seguem)
         for (const v of folgaDaLinha(l, obstaculos, poses, nome).violacoes)
-          // limite conhecido (estimado): o flexível dianteiro roça a ponta da travessa no fim do curso com o volante a fundo
-          if (!(l.id.startsWith('freio_flex_dia_') && v.peca === 'travessa_diant' && v.folgaMm > -10)) ruins.push(`${nome}: ${l.id} x ${v.peca} ${v.folgaMm.toFixed(1)} mm @${v.ponto}`)
+          ruins.push(`${nome}: ${l.id} x ${v.peca} ${v.folgaMm.toFixed(1)} mm @${v.ponto}`)
     expect(ruins).toEqual([])
   })
 

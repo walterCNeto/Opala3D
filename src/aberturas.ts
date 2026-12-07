@@ -10,6 +10,8 @@ export type Abertura = {
   graus: number
   /** Giro maior com o carro no chão, sem as colunas do elevador. */
   graus_chao?: number
+  /** Ponto da dobradiça no carro (mm), nos painéis soltos: o painel gira em torno dele no eixo `eixo`. */
+  pivo?: [number, number, number]
 }
 
 export const aberturas = dados as Abertura[]

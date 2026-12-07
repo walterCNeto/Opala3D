@@ -1,7 +1,13 @@
+import { pecas } from './data'
 import { Box3, Mesh, Raycaster, Vector3, type Intersection, type Object3D, type Plane } from 'three'
 
 /** Peças da carroceria: ficam transparentes no raio-X. */
-export const ID_CASCA = new Set(['monobloco', 'assoalho', 'assoalho_tras'])
+export const ID_CASCA = new Set([
+  'monobloco',
+  'assoalho',
+  'assoalho_tras',
+  ...pecas.filter((p) => p.sistema === 'carroceria').map((p) => p.id),
+])
 
 export const OPACIDADE_RAIOX = 0.12
 

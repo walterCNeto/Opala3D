@@ -1,8 +1,8 @@
 [
- {"id": "capo", "nome": "Capô", "eixo": "z", "graus": 45},
- {"id": "tampa_porta_malas", "nome": "Tampa do porta-malas", "eixo": "z", "graus": -50},
- {"id": "porta_diant_e", "nome": "Porta dianteira E", "eixo": "y", "graus": -28, "graus_chao": -60},
- {"id": "porta_diant_d", "nome": "Porta dianteira D", "eixo": "y", "graus": 28, "graus_chao": 60},
- {"id": "porta_tras_e", "nome": "Porta traseira E", "eixo": "y", "graus": -45},
- {"id": "porta_tras_d", "nome": "Porta traseira D", "eixo": "y", "graus": 45}
+ {"id": "capo", "nome": "Capô", "eixo": "z", "graus": 45, "pivo": [800.0, 939.6, -0.0]},
+ {"id": "tampa_porta_malas", "nome": "Tampa do porta-malas", "eixo": "z", "graus": -50, "pivo": [-1850.0, 945.77, -0.0]},
+ {"id": "porta_diant_e", "nome": "Porta dianteira E", "eixo": "y", "graus": -28, "graus_chao": -60, "pivo": [668.0, 600.0, -882.38]},
+ {"id": "porta_diant_d", "nome": "Porta dianteira D", "eixo": "y", "graus": 28, "graus_chao": 60, "pivo": [668.0, 600.0, 882.38]},
+ {"id": "porta_tras_e", "nome": "Porta traseira E", "eixo": "y", "graus": -45, "pivo": [-365.0, 600.0, -882.4]},
+ {"id": "porta_tras_d", "nome": "Porta traseira D", "eixo": "y", "graus": 45, "pivo": [-365.0, 600.0, 882.4]}
 ]

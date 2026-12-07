@@ -40,6 +40,18 @@ export type PecaRaw = {
   estimado?: boolean
   /** Fixadores da peça; a "_d" herda os da "_e", espelhados. */
   pontos_fixacao?: PontoFixacao[]
+  /** Painel da carroceria (lote 17): espessura estimada da chapa, em mm. */
+  espessura_mm?: number
+  /** Como o painel se prende: "soldado" não sai sem cortar o ponto de solda. */
+  junta?: 'soldado' | 'aparafusado' | 'articulado'
+  /** Abertura (aberturas.json) que leva o painel junto; a "_d" usa a "_d". */
+  abertura?: string
+  /** Número do item na figura do catálogo, que a vista explodida mostra. */
+  rotulo?: string
+  /** Vista explodida da carroceria: deslocamento do painel em mm (o da "_d" é o espelho). */
+  explode?: [number, number, number]
+  /** Seção do catálogo a que o painel pertence. */
+  secao_gm?: string
 }
 
 /** Tipos que a biblioteca procedural de src/fixadores.ts sabe modelar. */
@@ -113,6 +125,7 @@ export function expandirEspelhos(pecas: Peca[]): Peca[] {
         ...p,
         id,
         nome: p.nome.replace(/E$/, 'D'),
+        ...(p.abertura?.endsWith('_e') && { abertura: `${p.abertura.slice(0, -2)}_d` }),
         ...(p.pn_gm_d && { pn_gm: p.pn_gm_d }),
         ...(p.pontos_fixacao && { pontos_fixacao: p.pontos_fixacao.map(espelharPonto) }),
         geo: { ...p.geo, pos: [pos[0], pos[1], -pos[2]], ...(rot && { rot: [-rot[0], -rot[1], rot[2]] }) },

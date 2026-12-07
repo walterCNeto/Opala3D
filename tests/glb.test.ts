@@ -7,7 +7,7 @@ import { Euler, Matrix4, Quaternion, Vector3 } from 'three'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { aberturas, anguloDe } from '../src/aberturas'
 import { pecas } from '../src/data'
-import { ARQUIVO_DETALHE, ARQUIVO_PRINCIPAL, ehDetalhe } from '../src/etapas'
+import { ARQUIVO_DETALHE, ARQUIVO_PAINEIS, ARQUIVO_PRINCIPAL, ehDetalhe } from '../src/etapas'
 import { ehMovelInterna } from '../src/motor'
 
 const caminho = (arquivo: string) => fileURLToPath(new URL(`../public/models/${arquivo}`, import.meta.url))
@@ -110,7 +110,7 @@ describe('modelos glb', () => {
   it('os dois arquivos juntos têm todos os nodes das peças', () => {
     const dasPecas = doNode.filter((p) => p.id !== 'monobloco')
     expect(dasPecas.length).toBe(pecas.length - 1)
-    for (const p of dasPecas) expect([ARQUIVO_PRINCIPAL, ARQUIVO_DETALHE], p.id).toContain(p.glb!.split('#')[0])
+    for (const p of dasPecas) expect([ARQUIVO_PRINCIPAL, ARQUIVO_DETALHE, ARQUIVO_PAINEIS], p.id).toContain(p.glb!.split('#')[0])
     expect(dasPecas.filter((p) => !nodes.get(p.glb!)?.temMalha).map((p) => p.id)).toEqual([])
   })
 

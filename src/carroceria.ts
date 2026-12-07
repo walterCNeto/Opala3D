@@ -14,6 +14,13 @@ export function carroceriaAtual(escolha: Carroceria | null, temEscaneada: boolea
 }
 
 /**
+ * Na lataria própria a carroceria é a em painéis (sistema "carroceria"): o monobloco inteiro sai e os painéis entram.
+ * Na escaneada, que é de malha única, os painéis não existem.
+ */
+export const escondidaPorCarroceria = (p: Pick<Peca, 'id' | 'sistema'>, atual: Carroceria | undefined): boolean =>
+  p.sistema === 'carroceria' ? atual !== 'propria' : p.id === 'monobloco' && atual === 'propria'
+
+/**
  * A peça com o glb da carroceria escolhida; as que não têm malha própria saem como entraram.
  * Enquanto não há decisão, fica sem glb (placeholder).
  */

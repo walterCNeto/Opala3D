@@ -15,7 +15,7 @@ function Rotulo({ p, d }: { p: Peca; d: [number, number, number] }) {
   // número do item do manual; sem ele, o rótulo curto de data/freios.json ou auxiliares.json.
   // Nos auxiliares o corpo reúne itens de várias figuras: o rótulo curto vem primeiro
   const aux = useTransmissao((s) => ehAux(s.desmontado))
-  const item = ehRoda(p.id) ? undefined : aux ? (rotuloAux(p.id) ?? itemDaPeca(p)) : (itemDaPeca(p) ?? rotuloDaPeca(p.id))
+  const item = ehRoda(p.id) ? undefined : aux ? (rotuloAux(p.id) ?? itemDaPeca(p)) : (itemDaPeca(p) ?? rotuloDaPeca(p.id) ?? (p.rotulo ? Number(p.rotulo) : undefined))
   const centro = p.geo.envelope?.centro ?? [0, 0, 0]
   useFrame(() => {
     const t = useTransmissao.getState().desmontagem

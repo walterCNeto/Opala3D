@@ -8,9 +8,9 @@
 import { Matrix4, Vector3 } from 'three'
 import cfgJson from '../data/transmissao.json'
 import { ligacao, angulosRodas, setorDoVolante } from './chassi'
-import { CONJUNTOS_FREIO, ehRoda, type ConjuntoFreio } from './freios'
+import { CONJUNTOS_FREIO, ehRoda, espelharDeslocamento, type ConjuntoFreio } from './freios'
 import { CONJUNTOS_AUX, CONJUNTOS_AUXILIARES, idsDoConjunto, type ConjuntoAux } from './auxiliares'
-import { figuras, itemDoCatalogo, rawVeiculo, type Peca } from './data'
+import { figuras, itemDoCatalogo, pecas, rawVeiculo, type Peca } from './data'
 
 const MM = 1 / 1000
 const RAD = Math.PI / 180
@@ -221,7 +221,7 @@ export const giroSatelites = (e: number, d: number) => ((DENTES_DIF.plan / DENTE
 export type Fase = { crank: number; entrada: number; saida: number; cardan: number; coroa: number; esq: number; dir: number }
 export const FASE_ZERO: Fase = { crank: 0, entrada: 0, saida: 0, cardan: 0, coroa: 0, esq: 0, dir: 0 }
 
-export type Conjunto = 'embreagem' | 'cambio' | 'diferencial' | ConjuntoFreio | ConjuntoAux
+export type Conjunto = 'embreagem' | 'cambio' | 'diferencial' | 'carroceria' | ConjuntoFreio | ConjuntoAux
 
 const mover = (x: number, y: number, z: number) => new Matrix4().makeTranslation(x * MM, y * MM, z * MM)
 const girar = (eixo: Vector3, a: number) => new Matrix4().makeRotationAxis(eixo, a)
@@ -294,6 +294,13 @@ export const CONJUNTOS: Record<Conjunto, { nome: string; deslocamento: Desloc; c
       ...move(GRUPO_CAMBIO, ATRAS_DO_CAMBIO),
     },
   },
+  // a carroceria em painéis: cada painel sai pelo caminho de data/paineis.json (lado E; o D é o espelho)
+  carroceria: {
+    nome: 'Carroceria',
+    eixo: 'o caminho de cada painel (portas e capô soltam as dobradiças, os soldados só se afastam)',
+    casca: [],
+    deslocamento: espelharDeslocamento(Object.fromEntries(pecas.filter((p) => p.explode && !p.id.endsWith('_d')).map((p) => [p.id, p.explode!]))),
+  },
   cambio: { nome: 'Câmbio de 4 marchas', eixo: 'o eixo principal', casca: ['cambio', 'tampa_cambio'], deslocamento: GRUPO_CAMBIO },
   diferencial: {
     nome: 'Diferencial',
@@ -328,6 +335,7 @@ export const CONJUNTO_DA_PECA: Record<string, Conjunto> = (() => {
   for (const [c, { deslocamento }] of Object.entries(CONJUNTOS_FREIO))
     for (const id of Object.keys(deslocamento)) if (!ehRoda(id)) m[id] = c as Conjunto
   for (const c of CONJUNTOS_AUXILIARES) for (const id of idsDoConjunto(c)) m[id] = c
+  for (const id of Object.keys(CONJUNTOS.carroceria.deslocamento)) m[id] = 'carroceria'
   for (const id of ['tubo_freio_diant', 'flexivel_diant_e', 'flexivel_diant_d']) m[id] = 'freio_diant'
   for (const id of ['tubo_freio_tras', 'flexivel_tras_e', 'flexivel_tras_d']) m[id] = 'freio_tras'
   return m

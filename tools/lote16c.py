@@ -122,15 +122,15 @@ L += [
           presilhas=[clip(0.25, "assoalho_tras", EMBAIXO), clip(0.75, "assoalho_tras", EMBAIXO)], substitui="tubo_freio_tras"),
 ]
 for lado in ("e", "d"):
-    pe = [[x, y, (z if lado == "e" else -z)] for x, y, z in ([FL["flexivel_diant_e"]["chassi"]] + FL["flexivel_diant_e"]["caminho"] + [FL["flexivel_diant_e"]["roda"]])]
+    # traçado do lote 17: a ponta da roda sobe para o topo da pinça (y 436) e o caminho acompanha, de modo que o flexível
+    # fica a mais de 3 mm da travessa em todas as poses extremas de volante e de curso (tools/lote17_flex.mjs)
+    pe = [[x, y, (z if lado == "e" else -z)] for x, y, z in [[1209, 546, -492], [1204, 508, -522], [1208, 477, -552], [1223, 436, -604]]]
     pt = [[x, y, (z if lado == "e" else -z)] for x, y, z in [[-1247, 560, -509], [-1250, 522, -540], [-1270, 466, -574], [-1298, 424, -588], [-1333.5, 394, -588]]]
     L.append(linha(f"freio_flex_dia_{lado}", f"Freio: flexível dianteiro {lado.upper()}", "freio", "mangueira", 10, "flexivel_diant_" + lado,
                    "pinca_" + lado, pe, 20, dict(tipo="freio", circuito="dianteiro"), material="borracha com trama têxtil (SAE J1401)",
                    pn=["94609698"] if lado == "e" else [], presilhas=[clip(0.06, "monobloco", (0, 1, 0), pns=["07330730"], estimado=False)],
                    segue=f"flexivel_diant_{lado}", substitui=f"flexivel_diant_{lado}", cor="#1c1d1f",
                    isenta=[f"pinca_{lado}", f"suporte_pinca_{lado}"]))
-    # LIMITE CONHECIDO: com o volante a fundo e a roda no fim do curso de descida, o flexível encosta (até ~9 mm de
-    # invasão) na ponta da travessa; só aparece nas poses extremas e é registrado em AVISOS_EXTREMOS no teste
     L.append(linha(f"freio_flex_tras_{lado}", f"Freio: flexível traseiro {lado.upper()}", "freio", "mangueira", 9, "flexivel_tras_" + lado,
                    "cilindro_roda_tras_" + lado, pt, 22, dict(tipo="freio", circuito="traseiro"), material="borracha com trama têxtil (SAE J1401)",
                    pn=["94607730"] if lado == "e" else [], presilhas=[clip(0.05, "monobloco", (0, 1, 0))], segue=f"flexivel_tras_{lado}",
