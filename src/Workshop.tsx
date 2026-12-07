@@ -82,8 +82,9 @@ function useElevador(carro: RefObject<Group | null>) {
         seguirCarro(camera.position, c.target, alturaDoCarro() - antes)
         c.update()
       }
-      carro.current!.position.y = alturaDoCarro()
     }
+    // fora do bloco: uma vista de captura põe o carro no chão de uma vez (src/useInterior.ts)
+    carro.current!.position.y = alturaDoCarro()
     if (curso.valor === 1) carroErguido()
   })
 }

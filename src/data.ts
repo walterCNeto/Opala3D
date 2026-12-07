@@ -56,6 +56,11 @@ export type PecaRaw = {
   etapa?: number
   /** Peça gerada no navegador (src/acabamento.ts): chave em data/acabamento.json; a "_d" é o espelho exato da "_e". */
   forma?: string
+  /**
+   * Painel da carroceria a que a peça está presa (lote 19): na vista explodida e no Desmontar a peça anda com ele. A "_d" usa o
+   * painel "_d" quando o dado termina em "_e"; o `explode` e a `etapa` do painel passam para a peça (herdarDoHospedeiro).
+   */
+  hospedeiro?: string
 }
 
 /** Tipos que a biblioteca procedural de src/fixadores.ts sabe modelar. */
@@ -130,6 +135,7 @@ export function expandirEspelhos(pecas: Peca[]): Peca[] {
         id,
         nome: p.nome.replace(/E$/, 'D'),
         ...(p.abertura?.endsWith('_e') && { abertura: `${p.abertura.slice(0, -2)}_d` }),
+        ...(p.hospedeiro?.endsWith('_e') && { hospedeiro: `${p.hospedeiro.slice(0, -2)}_d` }),
         ...(p.pn_gm_d && { pn_gm: p.pn_gm_d }),
         ...(p.pontos_fixacao && { pontos_fixacao: p.pontos_fixacao.map(espelharPonto) }),
         geo: { ...p.geo, pos: [pos[0], pos[1], -pos[2]], ...(rot && { rot: [-rot[0], -rot[1], rot[2]] }) },
@@ -139,6 +145,21 @@ export function expandirEspelhos(pecas: Peca[]): Peca[] {
     }
   }
   return out
+}
+
+/** Peças presas a um painel (campo hospedeiro) herdam dele a etapa do Desmontar e o caminho da vista explodida (o "_d" já vem espelhado), a menos que a peça traga o seu `explode` (o forro da porta vai menos longe que a estrutura, para não cruzar o vão da porta). */
+export function herdarDoHospedeiro(lista: Peca[]): Peca[] {
+  const porId = new Map(lista.map((p) => [p.id, p]))
+  return lista.map((p) => {
+    const h = p.hospedeiro ? porId.get(p.hospedeiro) : undefined
+    if (!h) return p
+    const e = h.explode
+    return {
+      ...p,
+      ...(h.etapa && { etapa: h.etapa }),
+      ...(e && !p.explode && { explode: (h.id.endsWith('_d') ? [e[0], e[1], -e[2]] : e) as [number, number, number] }),
+    }
+  })
 }
 
 export function achatar(parts: PartsFile): Peca[] {
@@ -207,7 +228,7 @@ export function problemasFixadores(p: Peca): string[] {
 export function validar(parts: PartsFile, cat: CatalogoFile) {
   const erros: string[] = []
   const avisos: string[] = []
-  const pecas = expandirEspelhos(achatar(parts))
+  const pecas = herdarDoHospedeiro(expandirEspelhos(achatar(parts)))
   const ids = new Set<string>()
   for (const p of pecas) {
     if (ids.has(p.id)) erros.push(`id duplicado: ${p.id}`)
@@ -215,6 +236,7 @@ export function validar(parts: PartsFile, cat: CatalogoFile) {
     for (const m of problemasGeo(p.geo)) erros.push(`${p.id}: ${m}`)
   }
   for (const p of pecas) erros.push(...problemasFixadores(p))
+  for (const p of pecas) if (p.hospedeiro && !ids.has(p.hospedeiro)) erros.push(`${p.id}: hospedeiro ${p.hospedeiro} não existe`)
   for (const s of parts.sistemas) if (!s.pecas.length) erros.push(`sistema vazio: ${s.id}`)
   const figs = new Set(cat.figuras.map((f) => f.fig))
   for (const p of pecas)

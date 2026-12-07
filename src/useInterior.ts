@@ -1,0 +1,101 @@
+/** Estado do interior (lote 19): chave, luzes, banco, porta-luvas, freio de mão e as vistas de câmera. */
+import { useFrame } from '@react-three/fiber'
+import { create } from 'zustand'
+import { rpmEquivalente } from './auxiliares'
+import { CONTEXTO_PARADO, type Contexto } from './interior'
+import { useStore } from './store'
+import { marchaAtual, useTransmissao } from './useTransmissao'
+import { useMotor } from './useMotor'
+import { simulacao } from './useLinhas'
+import { alvoDoVidro, niveisVidro, passoVidro, useVidros } from './useVidros'
+import { aberturas } from './aberturas'
+import type { VistaNome } from './vistas'
+
+type Estado = {
+  chave: Contexto['chave']
+  luzes: Contexto['luzes']
+  alta: boolean
+  seta: Contexto['seta']
+  combustivel: number
+  bancoPosicao: number
+  bancoReclinacao: number
+  /** alvo do porta-luvas e do freio de mão (o nível anima em `niveis`) */
+  portaLuvasAberto: boolean
+  freioMaoPuxado: boolean
+  /** último pedido de vista de câmera; n distingue pedidos repetidos */
+  vista: { nome: VistaNome; n: number } | null
+  set: (p: Partial<Omit<Estado, 'set' | 'irParaVista'>>) => void
+  irParaVista: (nome: VistaNome) => void
+}
+
+export const useInterior = create<Estado>((set) => ({
+  chave: 'desligada',
+  luzes: 'desligado',
+  alta: false,
+  seta: 'desligada',
+  combustivel: 0.6,
+  bancoPosicao: 0.5,
+  bancoReclinacao: 0,
+  portaLuvasAberto: false,
+  freioMaoPuxado: false,
+  vista: null,
+  set: (p) => set(p),
+  irParaVista: (nome) => set((s) => ({ vista: { nome, n: (s.vista?.n ?? 0) + 1 } })),
+}))
+
+/** O contexto do quadro atual: o AnimadorDoInterior o atualiza antes das peças, que só leem (ProceduralPeca). */
+export const quadro: { ctx: Contexto } = { ctx: CONTEXTO_PARADO }
+
+/** Níveis animados (0 a 1) que mudam a cada quadro, fora do React. */
+export const niveis = { portaLuvas: 0, freioMao: 0 }
+
+const DURACAO_PORTA_LUVAS = 0.6
+const DURACAO_FREIO_MAO = 0.5
+
+/** Contexto do simulador agora: lê os stores, sem inscrever ninguém. */
+export function contextoAtual(tempo = performance.now() / 1000): Contexto {
+  const i = useInterior.getState()
+  const m = useMotor.getState()
+  const t = useTransmissao.getState()
+  return {
+    ...CONTEXTO_PARADO,
+    rpm: rpmEquivalente(m.rpm, m.girando),
+    girando: m.girando,
+    marcha: marchaAtual(),
+    embreagem: t.pedal,
+    temperatura: simulacao.temperatura,
+    combustivel: i.combustivel,
+    chave: i.chave,
+    luzes: i.luzes,
+    alta: i.alta,
+    seta: i.seta,
+    bancoPosicao: i.bancoPosicao,
+    bancoReclinacao: i.bancoReclinacao,
+    portaLuvas: niveis.portaLuvas,
+    freioMao: niveis.freioMao,
+    alavanca: { col: t.alavanca.col, lin: t.alavanca.lin },
+    vidros: niveisVidro,
+    tempo,
+  }
+}
+
+const anda = (n: number, alvo: number, dt: number, duracao: number) =>
+  n < alvo ? Math.min(alvo, n + dt / duracao) : Math.max(alvo, n - dt / duracao)
+
+/** Um só animador (dentro do Canvas): o vidro de cada porta, o porta-luvas e o freio de mão. */
+export function AnimadorDoInterior() {
+  useFrame(({ clock }, dt) => {
+    dt = Math.min(dt, 0.1)
+    const { abertas } = useStore.getState()
+    const { manual } = useVidros.getState()
+    for (const a of aberturas) {
+      if (!/^porta_/.test(a.id)) continue
+      niveisVidro[a.id] = passoVidro(niveisVidro[a.id] ?? 0, alvoDoVidro(manual, a.id, !!abertas[a.id]), dt)
+    }
+    const i = useInterior.getState()
+    niveis.portaLuvas = anda(niveis.portaLuvas, i.portaLuvasAberto ? 1 : 0, dt, DURACAO_PORTA_LUVAS)
+    niveis.freioMao = anda(niveis.freioMao, i.freioMaoPuxado ? 1 : 0, dt, DURACAO_FREIO_MAO)
+    quadro.ctx = contextoAtual(clock.elapsedTime)
+  })
+  return null
+}

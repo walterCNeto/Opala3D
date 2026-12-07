@@ -31,6 +31,9 @@ import { JatoBomba } from './JatoBomba'
 import { useAuxiliares } from './useAuxiliares'
 import { FOV } from './cenario'
 import { Ambiente, CargaOficina, Fundo, LimiteCamera, Sombra } from './Ambientacao'
+import { AnimadorDoInterior, useInterior } from './useInterior'
+import { vistaDe } from './vistas'
+import { alturaDoCarro, curso } from './elevador'
 
 /** O painel do quiz só é baixado quando o quiz é aberto. */
 const QuizPanel = lazy(() => import('./QuizPanel').then((m) => ({ default: m.QuizPanel })))
@@ -49,11 +52,29 @@ function Rig() {
 
   // só no servidor de desenvolvimento: câmera à mão para capturas de tela
   useEffect(() => {
-    if (import.meta.env.DEV) Object.assign(window, { __cena: get, __estado: { transmissao: useTransmissao, loja: useStore, fixadores: useFixadores, linhas: useLinhas, chassi: useChassi, motor: useMotor, detalhes: useDetalhes, auxiliares: useAuxiliares } })
+    if (import.meta.env.DEV) Object.assign(window, { __cena: get, __estado: { transmissao: useTransmissao, loja: useStore, interior: useInterior, fixadores: useFixadores, linhas: useLinhas, chassi: useChassi, motor: useMotor, detalhes: useDetalhes, auxiliares: useAuxiliares } })
   }, [get])
 
   const cancelar = useEnquadrar(controls)
   useCameraDaBancada(controls, cancelar)
+
+  // vistas do interior e da captura (lote 19): a câmera vai de uma vez, no referencial do carro
+  const pedidoDeVista = useInterior((s) => s.vista)
+  const tela = useThree((s) => s.size)
+  useEffect(() => {
+    if (!pedidoDeVista || !controls.current) return
+    cancelar()
+    const v = vistaDe(pedidoDeVista.nome, tela.width / tela.height)
+    if (v.noChao) {
+      useStore.getState().setElevador(false)
+      curso.valor = 0
+    }
+    const y = alturaDoCarro()
+    camera.position.set(v.pos[0], v.pos[1] + y, v.pos[2])
+    controls.current.target.set(v.alvo[0], v.alvo[1] + y, v.alvo[2])
+    controls.current.update()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pedidoDeVista?.n])
 
   useEffect(() => {
     if (!porBaixo || !controls.current) return
@@ -123,6 +144,7 @@ export default function App() {
         <directionalLight position={[4, 8, 5]} intensity={1.6} />
         <directionalLight position={[-5, 3, -4]} intensity={0.6} />
         <Relogio />
+        <AnimadorDoInterior />
         <Etapas />
         <CargaOficina />
         <SimuladorTransmissao />

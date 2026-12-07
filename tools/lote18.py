@@ -559,6 +559,34 @@ peca("antena", "Antena (AM/FM) do pára-lama direito", "Sistema de som", prims, 
      funcao="O catálogo traz dois números de antena (comum e de dois estágios), então o número não é ligado.")
 
 
+# ---------------------------------------------------------------- hospedeiros (lote 19)
+# Painel da carroceria a que cada peça do acabamento está presa: na vista explodida e no Desmontar ela anda com ele
+# (src/data.ts herda a etapa e o caminho). Ids com "_e" valem também para a "_d" (o lado D usa o painel "_d").
+HOSPEDEIRO = {
+    "vidro_parabrisa": "painel_superior_curvao", "guarnicao_parabrisa": "painel_superior_curvao", "grade_ventilacao_curvao": "painel_superior_curvao",
+    "vidro_traseiro": "painel_superior_traseiro", "guarnicao_vidro_traseiro": "painel_superior_traseiro",
+    "vedador_capo": "capo_externo", "guarnicao_tampa_porta_malas": "tampa_externo", "fechadura_externa_tampa": "tampa_externo",
+    "vidro_porta_diant_e": "porta_diant_armacao_janela_e", "quebra_vento_diant_e": "porta_diant_armacao_janela_e",
+    "regulador_vidro_diant_e": "porta_diant_estrutura_e", "guarnicao_porta_diant_e": "porta_diant_externo_e",
+    "raspador_vidro_porta_diant_e": "porta_diant_externo_e", "macaneta_externa_diant_e": "porta_diant_externo_e",
+    "retrovisor_externo_e": "porta_diant_externo_e",
+    "vidro_porta_tras_e": "porta_tras_armacao_janela_e", "vidro_fixo_porta_tras_e": "porta_tras_armacao_janela_e",
+    "regulador_vidro_tras_e": "porta_tras_estrutura_e", "guarnicao_porta_tras_e": "porta_tras_externo_e",
+    "raspador_vidro_porta_tras_e": "porta_tras_externo_e", "macaneta_externa_tras_e": "porta_tras_externo_e",
+    "calha_teto_diant_e": "teto", "calha_teto_tras_e": "teto",
+    "moldura_painel_traseiro_sup": "painel_traseiro", "moldura_painel_traseiro_inf": "painel_traseiro",
+    "emblema_diplomata": "painel_traseiro", "emblema_se": "painel_traseiro",
+    "grade_radiador": "avental_diant", "farol_e": "avental_diant", "farolete_e": "avental_diant",
+    "lanterna_tras_e": "painel_traseiro", "farol_re_e": "painel_traseiro", "luz_placa": "painel_traseiro",
+    "para_choque_diant": "avental_diant", "tira_protetora_diant_e": "avental_diant", "terminal_diant_e": "avental_diant",
+    "batente_diant": "avental_diant", "suporte_lateral_pc_diant_e": "avental_diant", "suporte_central_pc_diant_e": "avental_diant",
+    "para_choque_tras": "painel_traseiro", "tira_protetora_tras_e": "painel_traseiro", "terminal_tras_e": "painel_traseiro",
+    "batente_tras": "painel_traseiro", "suporte_superior_pc_tras_e": "painel_traseiro",
+    "antena": "paralama_diant_d", "vedadores_dreno_assoalho": "tunel_assoalho",
+    "coifa_coluna_direcao": "painel_corta_fogo", "coifa_pedal_freio": "painel_corta_fogo", "coifa_cabo_embreagem": "painel_corta_fogo",
+}
+
+
 # ---------------------------------------------------------------- escrita
 def peca_json(p):
     pid = p["id"]
@@ -579,6 +607,8 @@ def peca_json(p):
     d["geo"] = {"tipo": "box", "dim": dim, "pos": pos}
     d["espelhar"] = p["espelhar"]
     d["forma"] = pid
+    if pid in HOSPEDEIRO:
+        d["hospedeiro"] = HOSPEDEIRO[pid]
     d["estimado"] = True
     d["secao_gm"] = p["secao_gm"]
     return d
@@ -611,11 +641,15 @@ def escrever_parts(novas, existentes):
     texto = re.sub(r',\n    \{\n      "id": "acabamento",\n.*?\n      \]\n    \}(?=\n  \])', "", texto, flags=re.S)
     # luminárias que já existem: só o campo "forma" (e o limite da peça fica como estava)
     for pid in existentes:
-        if f'"id": "{pid}",\n          "forma"' in texto:
-            continue
+        forma = f'          "forma": "{pid}",\n'
+        host = f'          "hospedeiro": "{HOSPEDEIRO[pid]}",\n' if pid in HOSPEDEIRO else ""
         marca = f'          "id": "{pid}",\n'
+        if f'"id": "{pid}",\n          "forma"' in texto:
+            if host and host not in texto:
+                texto = texto.replace(marca + forma, marca + forma + host)
+            continue
         assert texto.count(marca) == 1, pid
-        texto = texto.replace(marca, marca + f'          "forma": "{pid}",\n')
+        texto = texto.replace(marca, marca + forma + host)
     marca = "\n  ],\n  \"schema_peca\""
     i = texto.index(marca)
     texto = texto[:i] + ",\n" + bloco(SISTEMA, novas) + texto[i:]

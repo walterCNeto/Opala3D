@@ -513,15 +513,9 @@ def regras_vao(pid, y_min_carter):
         return [("vão do motor", vao_motor)]
     if pid in ("embreagem", "cambio"):
         return [("sob o túnel", dict(y=(None, TUNEL_TOPO - CHAPA_E), z=tunel, so_x=TUNEL_X))]
-    if pid == "cardan":
-        return [("dentro do túnel", dict(y=(270, TUNEL_TOPO - CHAPA_E), z=tunel, so_x=TUNEL_X))]
+    # cardã e escapamento: não há mais regra de vão com intervalos fixos; verificar_tunel() confere pelas malhas do túnel
     if pid in ("tubo_escape_diant", "silenciador", "tubo_escape_tras", "ponteira"):
-        regras = [("sob o assoalho", sob_chapa)]
-        if pid in ("tubo_escape_diant", "silenciador"):
-            regras.append(("à esquerda do túnel", dict(z=(None, -TUNEL_MEIA), so_x=(-900, 250))))
-        else:
-            regras.append(("lado esquerdo", dict(z=(None, 0))))
-        return regras
+        return [("sob o assoalho", sob_chapa)]
     return []
 
 
@@ -635,6 +629,190 @@ def verificar_acabamento(solidos_painel, paineis, solidos, linha):
         confere(nome, g, "vidro baixado")
 
 
+def verificar_tunel(solidos, solidos_painel, linha):
+    """Cardã dentro do túnel e escapamento ao lado dele, pelas MALHAS (sem intervalos fixos de x):
+    o eixo do cardã coincide com o do túnel, o cardã não cruza as paredes nem o topo e sobra folga, e o escapamento
+    passa à esquerda (z menor) da capa do túnel sem cruzá-la. Substitui as antigas regras de vão do cardã e do escapamento."""
+    tun = solidos_painel.get("tunel_assoalho")
+    card = solidos.get("cardan")
+    if tun is None or card is None:
+        return
+    dz = (card.mn.z + card.mx.z) / 2 - (tun.mn.z + tun.mx.z) / 2
+    linha("cardan", "tunel", "tunel_assoalho", abs(dz), "ok" if abs(dz) < 1.0 else "fora",
+          "" if abs(dz) < 1.0 else f"alinhar o eixo do cardã ao do túnel: mover {-dz:+.1f} mm em z")
+    cruza = bool(card.arvore.overlap(tun.arvore))
+    linha("cardan", "tunel", "tunel_assoalho", 0.0, "penetra" if cruza else "ok", "a malha do cardã cruza a capa do túnel" if cruza else "")
+    # o trecho do cardã sob o comprimento do túnel: tem de caber entre as paredes e abaixo do topo
+    r = margem(card, y=(None, tun.mx.y - CHAPA_E), z=(tun.mn.z + CHAPA_E, tun.mx.z - CHAPA_E), so_x=(tun.mn.x, tun.mx.x))
+    if r is not None:
+        f, eixo, sentido = r
+        print(f"[tunel] cardã dentro do túnel: folga mínima {f:.1f} mm (eixo {eixo})")
+        linha("cardan", "tunel", "interior do tunel", f, "fora" if f < -0.0005 else "ok",
+              "" if f >= -0.0005 else f"mover {'+' if sentido > 0 else '-'}{-f:.1f} mm em {eixo}")
+    for pid in ("tubo_escape_diant", "silenciador", "tubo_escape_tras", "ponteira"):
+        s = solidos.get(pid)
+        if s is None:
+            continue
+        cruza = bool(s.arvore.overlap(tun.arvore))
+        linha(pid, "tunel", "tunel_assoalho", 0.0, "penetra" if cruza else "ok", "o escapamento cruza a capa do túnel" if cruza else "")
+        r = margem(s, z=(None, tun.mn.z), so_x=(tun.mn.x, tun.mx.x))
+        if r is not None:
+            f, eixo, sentido = r
+            linha(pid, "tunel", "lado esquerdo do túnel", f, "fora" if f < -0.0005 else "ok",
+                  "" if f >= -0.0005 else f"mover {-f:.1f} mm em z (para a esquerda)")
+
+
+# interior (lote 19): o que se encosta de propósito
+INTERIOR_GLB = SAIDA / "interior_ext.glb"
+INTERIOR_ACOPLADO = [
+    (r"^apoio_cabeca_diant_", r"^banco_dianteiro_", "hastes do apoio encaixadas no encosto"),
+    (r"^alavanca_freio_estacionamento$", r"^manopla_freio_estacionamento$", "manopla encaixada na haste da alavanca"),
+    (r"^(coifa|manopla)_alavanca_cambio$", r"^alavanca_cambio$", "a coifa e a manopla envolvem a alavanca e giram com ela"),
+    (r"^acabamento_coluna_[abc]_[ed]$", r"^(coluna_[abc]_[ed]|teto|painel_(superior_(curvao|traseiro)|lateral_tras_[ed])|guarnicao_[a-z_]+|vidro_(parabrisa|traseiro)|porta_(diant|tras)_armacao_janela_[ed]|chicote_G|cinto_seguranca_[ed])$",
+     "forro colado na face de dentro da coluna e recortado em volta do vidro, da guarnição e da armação"),
+    (r"^(alca_teto_|para_sol_|retrovisor_interno)", r"^(forro_teto|teto)$", "preso ao teto por parafusos que atravessam o forro"),
+    (r"^forro_teto$", r"^(chicote_G|luz_teto)$", "o chicote da luz do teto passa pelo recorte do forro"),
+    (r"^(almofada_painel|banco_traseiro|carpete_assoalho|painel_porta_)", r"^chicote_[A-Z]$", "o chicote corre atrás do revestimento / sob o estofamento e o carpete, pelos recortes dele"),
+    (r"^almofada_painel$", r"^(interruptor_|chave_|acendedor|pisca|painel_instrumentos)", "o interruptor, a chave e o quadro passam por furos da almofada"),
+    (r"^acabamento_coluna_b_[ed]$", r"^cinto_seguranca_[ed]$", "forro da coluna B atrás da cinta"),
+]
+
+
+def interior_acoplado(a, b):
+    for ra, rb, motivo in INTERIOR_ACOPLADO:
+        if (re.search(ra, a) and re.search(rb, b)) or (re.search(ra, b) and re.search(rb, a)):
+            return motivo
+    return None
+
+
+def deslocamento_explodido(paineis, pid):
+    d = paineis[pid].get("explode")
+    if d is None and pid.endswith("_d") and pid[:-2] + "_e" in paineis:
+        d = paineis[pid[:-2] + "_e"].get("explode")
+    if d is None:
+        return Vector((0, 0, 0))
+    return Vector((d[0], d[1], -d[2] if pid.endswith("_d") else d[2]))
+
+
+def verificar_interior(solidos_painel, paineis, solidos, linha):
+    """O interior procedural (blender/_check/interior_ext.glb, nós "id@pose") contra os painéis, as peças mecânicas, o acabamento
+    e ele mesmo: parado, com as portas a 50% e 100% (as peças de porta giram com ela), nos extremos dos bancos, com o porta-luvas
+    aberto, o freio puxado, a alavanca nos cantos e na vista explodida (as peças seguem o hospedeiro)."""
+    if not INTERIOR_GLB.is_file():
+        print(f"[interior] sem {INTERIOR_GLB}: rode node tools/lote19_exportar.mjs")
+        return
+    dados = json.loads(PARTS.read_text(encoding="utf-8-sig"))
+    meta = {}
+    for sis in dados["sistemas"]:
+        if sis["id"] != "interior":
+            continue
+        for p in sis["pecas"]:
+            ids = [p["id"]] + ([p["id"][:-2] + "_d"] if p.get("espelhar") is not False and p["id"].endswith("_e") else [])
+            for i in ids:
+                ab, hosp = p.get("abertura"), p.get("hospedeiro")
+                d = i.endswith("_d")
+                meta[i] = dict(p, abertura=ab[:-2] + "_d" if ab and ab.endswith("_e") and d else ab,
+                               hospedeiro=hosp[:-2] + "_d" if hosp and hosp.endswith("_e") and d else hosp)
+    ab_ac = {}
+    for sis in dados["sistemas"]:
+        if sis["id"] == "acabamento":
+            for p in sis["pecas"]:
+                ab = p.get("abertura")
+                ab_ac[p["id"]] = ab
+                if p["id"].endswith("_e") and p.get("espelhar") is not False:
+                    ab_ac[p["id"][:-2] + "_d"] = ab[:-2] + "_d" if ab and ab.endswith("_e") else ab
+    ac = {}
+    if ACABAMENTO_GLB.is_file():
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=str(ACABAMENTO_GLB))
+        ac = {ob.name: Solido(*malhas_de(ob)) for ob in bpy.context.scene.objects if malhas_de(ob)}
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(INTERIOR_GLB))
+    poses = {}
+    for ob in bpy.context.scene.objects:
+        if "@" in ob.name and malhas_de(ob):
+            base, pose = ob.name.split("@", 1)
+            poses.setdefault(base, {})[pose] = Solido(*malhas_de(ob))
+    faltam = sorted(set(meta) - set(poses))
+    if faltam:
+        sys.exit(f"ERRO: peças do interior sem malha: {faltam}")
+    alvos = {**solidos_painel, **solidos}
+    repouso = {n: p["repouso"] for n, p in poses.items()}
+    achados = set()
+
+    def acha(nome, outra, situacao, texto, folga=0.0):
+        chave = (nome, outra) if nome < outra else (outra, nome)
+        if chave in achados:
+            return
+        achados.add(chave)
+        linha(nome, "interior", outra, folga, situacao, texto)
+
+    def confere(nome, peca, caso, ignora=(), contra_interior=True):
+        for q, s in alvos.items():
+            if q in ignora or not caixas_cruzam(peca, s) or not peca.arvore.overlap(s.arvore):
+                continue
+            motivo = interior_acoplado(nome, q)
+            if motivo is None and caso != "parada" and meta[nome].get("abertura") and q in paineis and paineis[q].get("abertura") == meta[nome]["abertura"]:
+                motivo = "gira junto com a própria porta"
+            acha(nome, q, "acoplada" if motivo else "penetra", motivo or f"{caso}: a malha cruza {q}")
+        for q, s in ac.items():
+            if q in ignora or not caixas_cruzam(peca, s) or not peca.arvore.overlap(s.arvore):
+                continue
+            motivo = interior_acoplado(nome, q) or (
+                "gira junto com a própria porta" if caso != "parada" and meta[nome].get("abertura") and meta[nome]["abertura"] == ab_ac.get(q) else None)
+            if motivo is None and caso != "parada" and meta[nome].get("abertura") and meta[nome]["abertura"] == ab_ac.get(q):
+                continue
+            acha(nome, q, "acoplada" if motivo else "penetra", motivo or f"{caso}: a malha cruza {q} (acabamento)")
+        if not contra_interior:
+            return
+        for q, s in repouso.items():
+            if q == nome or q in ignora or not caixas_cruzam(peca, s) or not peca.arvore.overlap(s.arvore):
+                continue
+            if meta[nome].get("abertura") and meta[nome].get("abertura") == meta[q].get("abertura"):
+                continue
+            motivo = interior_acoplado(nome, q)
+            acha(nome, q, "acoplada" if motivo else "penetra", motivo or f"{caso}: cruza {q}")
+
+    # parado: contra tudo e entre as peças do interior
+    for nome, p in poses.items():
+        confere(nome, p["repouso"], "parada")
+    # bancos, porta-luvas, freio, alavanca, manivela: cada pose (o que já cruzava parado já foi dito)
+    for nome, p in poses.items():
+        for pose, s in p.items():
+            if pose != "repouso":
+                confere(nome, s, pose)
+    # portas abertas: as peças de porta giram com ela e não podem cruzar o que fica parado
+    for nome, p in poses.items():
+        ab = meta[nome].get("abertura")
+        if not ab:
+            continue
+        for f in (0.5, 1.0):
+            g = copia_girada(p["repouso"], ab, f)
+            parados = {q for q, m in paineis.items() if m.get("abertura") == ab}
+            confere(nome, g, f"porta a {f:.0%}", ignora=parados, contra_interior=True)
+    # vista explodida: as peças seguem o hospedeiro; só conta o que passa a se cruzar
+    mov = {}
+    for nome in poses:
+        h = meta[nome].get("hospedeiro") or meta[nome].get("abertura")
+        d = meta[nome].get("explode")
+        if d is not None:  # explode próprio (o forro da porta vai menos longe que a estrutura)
+            mov[nome] = Vector((d[0], d[1], -d[2] if nome.endswith("_d") else d[2]))
+        else:
+            mov[nome] = deslocamento_explodido(paineis, h) if h in paineis else Vector((0, 0, 0))
+    movidos = {n: copia(s, [v + mov[n] for v in s.verts]) for n, s in repouso.items()}
+    movidos_painel = {q: copia(s, [v + deslocamento_explodido(paineis, q) for v in s.verts]) for q, s in solidos_painel.items()}
+    novos = 0
+    for n, m in movidos.items():
+        for q, mp in movidos_painel.items():
+            if not (caixas_cruzam(m, mp) and m.arvore.overlap(mp.arvore)):
+                continue
+            if caixas_cruzam(repouso[n], solidos_painel[q]) and repouso[n].arvore.overlap(solidos_painel[q].arvore):
+                continue
+            acha(n, q, "conflito", f"explodida: a peça passa a cruzar {q} (conferir o hospedeiro e o explode)")
+            novos += 1
+    print(f"[interior] {len(poses)} peças, {sum(len(p) for p in poses.values())} poses; explodida: {novos} cruzamentos novos")
+
+
 def verificar(corpo_nome):
     """Confere todas as peças contra o node "monobloco" de <corpo_nome>.glb."""
     arquivo_corpo = ARQUIVO_DO_CORPO[corpo_nome]
@@ -643,8 +821,8 @@ def verificar(corpo_nome):
     dados = json.loads(PARTS.read_text(encoding="utf-8-sig"))
     pecas, paineis = {}, {}
     for s in dados["sistemas"]:
-        if s["id"] == "acabamento":
-            continue  # procedural: verificar_acabamento() lê blender/_check/acabamento_ext.glb
+        if s["id"] in ("acabamento", "interior"):
+            continue  # procedurais: verificar_acabamento() e verificar_interior() leem blender/_check/*_ext.glb
         for p in s["pecas"]:
             ids = [p["id"]]
             if s["id"] == "carroceria":
@@ -671,7 +849,7 @@ def verificar(corpo_nome):
         for ob in bpy.context.scene.objects:
             if corpo_nome == "paineis" and arquivo == "lataria.glb" and ob.name == "monobloco":
                 for m in malhas_de(ob):
-                    if m.name.endswith("lataria") or m.name == "caixas_roda":
+                    if m.name.endswith("lataria") or m.name in ("caixas_roda", "interior"):
                         continue
                     pai = m.parent
                     while pai is not None and pai.name not in {a["id"] for a in ABERTURAS} and pai.name != "monobloco":
@@ -765,6 +943,8 @@ def verificar(corpo_nome):
                 situacao, ajuste = "so_caixa", "nenhum: as bounding boxes se cruzam, as malhas não"
             linha(a, "sobreposicao", b, -prof[eixo], situacao, ajuste)
 
+    if corpo_nome == "paineis":
+        verificar_tunel(solidos, solidos_painel, linha)
     for pid, s in solidos.items():
         for nome, regra in regras_vao(pid, y_min):
             r = margem(s, **regra)
@@ -805,6 +985,7 @@ def verificar(corpo_nome):
     if corpo_nome == "paineis":
         verificar_explodida(solidos_painel, paineis, linha)
         verificar_acabamento(solidos_painel, paineis, solidos, linha)
+        verificar_interior(solidos_painel, paineis, solidos, linha)
 
     if corpo_nome in ("lataria", "paineis"):
         poses = poses_do_app()

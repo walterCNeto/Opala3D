@@ -4,6 +4,9 @@
  */
 import { create } from 'zustand'
 
+/** Nível atual do vidro de cada porta (0 em cima, 1 dentro da porta): quem anima é o AnimadorDoInterior; o vidro e a manivela só leem. */
+export const niveisVidro: Record<string, number> = {}
+
 /** Segundos que o vidro leva do alto ao fim do curso. */
 export const DURACAO_VIDRO = 1.6
 

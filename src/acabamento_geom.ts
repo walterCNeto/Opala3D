@@ -22,6 +22,8 @@ export type Malhas = {
 export type NomeMaterial =
   | 'vidro' | 'borracha' | 'cromo' | 'pintura' | 'cinza' | 'plastico' | 'metal'
   | 'lente_clara' | 'lente_ambar' | 'lente_vermelha' | 'lente_branca' | 'refletor' | 'lampada'
+  // interior (lote 19)
+  | 'tecido' | 'vinil' | 'carpete' | 'forro' | 'cinto' | 'mostrador' | 'ponteiro' | 'marca' | 'lente_verde' | 'lente_azul'
 
 /** Caminho de uma varredura: um contorno pelo nome (data/acabamento_malhas.json), pontos, ou uma elipse. */
 export type Caminho =
@@ -39,10 +41,29 @@ export type Prim = (
   | { p: 'varrer'; caminho: Caminho; secao: string; esc?: number; u0?: number; v0?: number; lado?: 1 | -1; normal?: V3; trecho?: [number, number]; m: NomeMaterial }
   | { p: 'vidro'; fonte: string; esp: number; m: NomeMaterial }
   | { p: 'texto'; texto: string; c: V3; alt: number; plano: 'yz'; sentido?: 1 | -1; relevo: number; m: NomeMaterial }
+  /** Cinta (cinto de segurança): fita de `larg` x `esp` mm ao longo dos pontos; a largura corre na direção `lat` (padrão z). */
+  | { p: 'faixa'; pontos: number[][]; larg: number; esp: number; lat?: V3; m: NomeMaterial }
+  /** Superfície com espessura sobre uma grade (x, z) de alturas y (forro do teto); `y[i][k]` é o topo em (x[i], z[k]). */
+  | { p: 'grade'; x: number[]; z: number[]; y: number[][]; esp: number; m: NomeMaterial }
 ) & { g?: string }
+
+/**
+ * Animação de um grupo de primitivas (campo `g`): uma lista de transformações aplicadas em ordem (a primeira é a mais interna).
+ * O valor de cada `fonte` vem de src/interior.ts (0 a 1 na maior parte). `rot` gira em torno do eixo que passa por `c`, de
+ * `de` graus (fonte = 0) a `ate` (fonte = 1); `desl` anda de `de` a `ate` (mm). `luz`: o grupo acende (emissivo) quando a
+ * fonte passa de 0,5.
+ */
+export type Transf = {
+  fonte: string
+  rot?: { c: V3; eixo: V3; de: number; ate: number }
+  desl?: { de: V3; ate: V3 }
+}
+export type Anim = { transf?: Transf[]; luz?: { fonte: string; cor: string; forca?: number } }
 
 export type Forma = {
   prims: Prim[]
+  /** animações por grupo (interior, lote 19) */
+  anim?: Record<string, Anim>
   /** vidro de porta: deslocamento (mm) com o vidro todo abaixado, dentro da porta */
   curso?: V3
 }
@@ -342,6 +363,54 @@ function vidro(acc: Acumulador, p: Extract<Prim, { p: 'vidro' }>, malhas: Malhas
   acc.suave(p.m, v, idx)
 }
 
+
+// ------------------------------------------------------------------ cinta e superfície sobre grade (interior, lote 19)
+
+/** Fita ao longo de uma poligonal: quatro faixas de quadrados entre quadros consecutivos e as duas tampas. */
+function faixa(acc: Acumulador, p: Extract<Prim, { p: 'faixa' }>) {
+  const pts = p.pontos
+  const n = pts.length
+  if (n < 2) return
+  const lat = unit(p.lat ?? [0, 0, 1])
+  const dirs: V3[] = []
+  for (let i = 0; i + 1 < n; i++) dirs.push(unit(sub(pts[i + 1], pts[i])))
+  const quadros = pts.map((c, i) => {
+    const t = i === 0 ? dirs[0] : i === n - 1 ? dirs[n - 2] : unit(add(dirs[i - 1], dirs[i]))
+    const w = unit(sub(lat, mul(t, dot(lat, t))))
+    return { c, w, h: unit(cruz(t, w)) }
+  })
+  const cantos = (q: { c: number[]; w: V3; h: V3 }): V3[] => {
+    const a = p.larg / 2, b = p.esp / 2
+    return [
+      add(add(q.c, mul(q.w, a)), mul(q.h, b)), add(add(q.c, mul(q.w, -a)), mul(q.h, b)),
+      add(add(q.c, mul(q.w, -a)), mul(q.h, -b)), add(add(q.c, mul(q.w, a)), mul(q.h, -b)),
+    ]
+  }
+  const cs = quadros.map(cantos)
+  for (let i = 0; i + 1 < n; i++) for (let k = 0; k < 4; k++) acc.quad(p.m, cs[i][k], cs[i][(k + 1) % 4], cs[i + 1][(k + 1) % 4], cs[i + 1][k])
+  for (const i of [0, n - 1]) acc.quad(p.m, cs[i][0], cs[i][1], cs[i][2], cs[i][3])
+}
+
+/** Tampo e fundo (esp mm abaixo) sobre uma grade de alturas, mais a borda de fora. */
+function grade(acc: Acumulador, p: Extract<Prim, { p: 'grade' }>) {
+  const nx = p.x.length, nz = p.z.length
+  const topo = (i: number, k: number): V3 => [p.x[i], p.y[i][k], p.z[k]]
+  const fundo = (i: number, k: number): V3 => [p.x[i], p.y[i][k] - p.esp, p.z[k]]
+  for (let i = 0; i + 1 < nx; i++)
+    for (let k = 0; k + 1 < nz; k++) {
+      acc.quad(p.m, topo(i, k), topo(i, k + 1), topo(i + 1, k + 1), topo(i + 1, k))
+      acc.quad(p.m, fundo(i, k), fundo(i + 1, k), fundo(i + 1, k + 1), fundo(i, k + 1))
+    }
+  for (let i = 0; i + 1 < nx; i++) {
+    acc.quad(p.m, topo(i, 0), topo(i + 1, 0), fundo(i + 1, 0), fundo(i, 0))
+    acc.quad(p.m, topo(i, nz - 1), fundo(i, nz - 1), fundo(i + 1, nz - 1), topo(i + 1, nz - 1))
+  }
+  for (let k = 0; k + 1 < nz; k++) {
+    acc.quad(p.m, topo(0, k), fundo(0, k), fundo(0, k + 1), topo(0, k + 1))
+    acc.quad(p.m, topo(nx - 1, k), topo(nx - 1, k + 1), fundo(nx - 1, k + 1), fundo(nx - 1, k))
+  }
+}
+
 // ------------------------------------------------------------------ texto em relevo (fonte de pontos 5x7, só as letras usadas)
 
 const LETRAS: Record<string, string[]> = {
@@ -355,6 +424,31 @@ const LETRAS: Record<string, string[]> = {
   T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
   S: ['0111', '1000', '1000', '0110', '0001', '0001', '1110'],
   E: ['1111', '1000', '1000', '1110', '1000', '1000', '1111'],
+  '0': ['0110', '1001', '1011', '1101', '1001', '1001', '0110'],
+  '1': ['010', '110', '010', '010', '010', '010', '111'],
+  '2': ['0110', '1001', '0001', '0010', '0100', '1000', '1111'],
+  '3': ['1110', '0001', '0001', '0110', '0001', '0001', '1110'],
+  '4': ['0010', '0110', '1010', '1010', '1111', '0010', '0010'],
+  '5': ['1111', '1000', '1110', '0001', '0001', '1001', '0110'],
+  '6': ['0110', '1000', '1110', '1001', '1001', '1001', '0110'],
+  '7': ['1111', '0001', '0010', '0100', '0100', '0100', '0100'],
+  '8': ['0110', '1001', '1001', '0110', '1001', '1001', '0110'],
+  '9': ['0110', '1001', '1001', '0111', '0001', '0001', '0110'],
+  C: ['0111', '1000', '1000', '1000', '1000', '1000', '0111'],
+  F: ['1111', '1000', '1000', '1110', '1000', '1000', '1000'],
+  H: ['1001', '1001', '1001', '1111', '1001', '1001', '1001'],
+  R: ['1110', '1001', '1001', '1110', '1010', '1001', '1001'],
+  X: ['1001', '1001', '0110', '0110', '0110', '1001', '1001'],
+  K: ['1001', '1010', '1100', '1100', '1010', '1001', '1001'],
+  B: ['1110', '1001', '1001', '1110', '1001', '1001', '1110'],
+  N: ['1001', '1101', '1101', '1011', '1011', '1001', '1001'],
+  U: ['1001', '1001', '1001', '1001', '1001', '1001', '0110'],
+  G: ['0111', '1000', '1000', '1011', '1001', '1001', '0111'],
+  V: ['1001', '1001', '1001', '1001', '1001', '0110', '0110'],
+  Z: ['1111', '0001', '0010', '0100', '1000', '1000', '1111'],
+  '/': ['0001', '0001', '0010', '0010', '0100', '0100', '1000'],
+  '-': ['0000', '0000', '0000', '1111', '0000', '0000', '0000'],
+  '.': ['0', '0', '0', '0', '0', '0', '1'],
 }
 
 /** Letras de bloco (pontos de 1/7 da altura), no plano yz, lendo da esquerda para a direita de quem olha de fora. */
@@ -430,6 +524,8 @@ export function construir(forma: Forma, malhas: Malhas, espelho = false): ParteG
       case 'varrer': varrer(acc, p, malhas); break
       case 'vidro': vidro(acc, p, malhas); break
       case 'texto': texto(acc, p); break
+      case 'faixa': faixa(acc, p); break
+      case 'grade': grade(acc, p); break
     }
   }
   const saida: ParteGeo[] = []

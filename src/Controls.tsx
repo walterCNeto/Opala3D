@@ -6,6 +6,7 @@ import { CENARIOS, type Cenario } from './cenario'
 import { useOficina } from './useOficina'
 import { PainelMotor } from './PainelMotor'
 import { PainelChassi } from './PainelChassi'
+import { PainelInterior } from './PainelInterior'
 import { useMontagem } from './useMontagem'
 import { useStore } from './store'
 import { useQuiz } from './useQuiz'
@@ -172,6 +173,8 @@ export function Controls() {
       )}
 
       <PainelChassi />
+
+      <PainelInterior />
 
       <PainelMotor />
     </aside>

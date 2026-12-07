@@ -1,14 +1,16 @@
 /** Peça do acabamento externo gerada no navegador (lote 18): vidros, borrachas, frisos, lanternas, para-choques… */
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Color, DoubleSide, MeshStandardMaterial, type Group, type Material } from 'three'
 import { geometriasDe, useDadosAcabamento } from './acabamento'
 import type { NomeMaterial } from './acabamento_geom'
 import type { Peca } from './data'
+import { valorFonte } from './interior'
+import { animDoLado, matrizDoGrupo } from './interior_transf'
 import { clonarMaterial, tamanhoGeo, useAparencia, usePrecompilar, type Proprio } from './Part'
 import { MM } from './scene'
-import { useStore } from './store'
-import { alvoDoVidro, passoVidro, useVidros } from './useVidros'
+import { quadro } from './useInterior'
+import { niveisVidro } from './useVidros'
 
 type Receita = { cor: string; metal?: number; rug?: number; opac?: number; emissivo?: string; brilha?: boolean }
 
@@ -27,6 +29,17 @@ const RECEITAS: Record<NomeMaterial, Receita> = {
   lente_vermelha: { cor: '#c01212', metal: 0, rug: 0.1, opac: 0.82, brilha: true },
   lente_branca: { cor: '#f3f3f3', metal: 0, rug: 0.1, opac: 0.7, brilha: true },
   lampada: { cor: '#fff1b8', metal: 0, rug: 0.3, emissivo: '#000000', brilha: true },
+  // interior (lote 19)
+  tecido: { cor: '#3b3e44', rug: 0.95 },
+  vinil: { cor: '#222427', rug: 0.7 },
+  carpete: { cor: '#2a2b2e', rug: 1 },
+  forro: { cor: '#8d8b86', rug: 0.95 },
+  cinto: { cor: '#17181a', rug: 0.9 },
+  mostrador: { cor: '#0b0c0d', rug: 0.5 },
+  ponteiro: { cor: '#ff7a1a', rug: 0.4, emissivo: '#000000' },
+  marca: { cor: '#e8e6df', rug: 0.5, emissivo: '#000000' },
+  lente_verde: { cor: '#1f8f3a', metal: 0, rug: 0.1, opac: 0.85, emissivo: '#000000', brilha: true },
+  lente_azul: { cor: '#2a55d8', metal: 0, rug: 0.1, opac: 0.85, emissivo: '#000000', brilha: true },
 }
 
 const modelos = new Map<NomeMaterial, MeshStandardMaterial>()
@@ -63,29 +76,59 @@ export function ProceduralPeca({ p, selecionada }: { p: Peca; selecionada: boole
     const c = dados?.formas[p.forma!]?.curso
     return c ? ([c[0], c[1], espelho ? -c[2] : c[2]] as const) : undefined
   }, [dados, p.forma, espelho])
+  // animações por grupo (interior, lote 19): ponteiros, banco, manivela, porta-luvas, luzes-espia
+  const anim = useMemo(() => animDoLado(dados?.formas[p.forma!]?.anim, espelho), [dados, p.forma, espelho])
+  const animados = useMemo(() => (anim ? [...new Set(partes.map((x) => x.grupo))].filter((g) => g in anim) : []), [anim, partes])
+  const grupos = useRef(new Map<string, Group>())
   const fixo = useRef<Group>(null)
   const movel = useRef<Group>(null)
-  const nivel = useRef(0)
   const porta = p.abertura
-  useEffect(() => {
-    // monta já no estado certo: sem repetir a animação ao religar o sistema
-    if (porta && curso) nivel.current = alvoDoVidro(useVidros.getState().manual, porta, !!useStore.getState().abertas[porta])
-  }, [porta, curso])
-  useFrame((_, dt) => {
-    if (!curso || !porta || !movel.current) return
-    const alvo = alvoDoVidro(useVidros.getState().manual, porta, !!useStore.getState().abertas[porta])
-    if (nivel.current === alvo) return
-    nivel.current = passoVidro(nivel.current, alvo, Math.min(dt, 0.1))
-    movel.current.position.set(curso[0] * MM * nivel.current, curso[1] * MM * nivel.current, curso[2] * MM * nivel.current)
+  useFrame(() => {
+    if (curso && porta && movel.current) {
+      const n = niveisVidro[porta] ?? 0
+      movel.current.position.set(curso[0] * MM * n, curso[1] * MM * n, curso[2] * MM * n)
+    }
+    if (!anim || !animados.length) return
+    const valor = (f: string) => valorFonte(f, quadro.ctx)
+    for (const g of animados) {
+      const a = anim[g]
+      const no = grupos.current.get(g)
+      if (a.transf && no) {
+        no.matrix.copy(matrizDoGrupo(a.transf, valor))
+        no.matrixWorldNeedsUpdate = true
+      }
+      if (a.luz) {
+        const aceso = valor(a.luz.fonte) > 0.5
+        partes.forEach((x, i) => {
+          if (x.grupo !== g) return
+          const m = proprios[i].material as MeshStandardMaterial
+          m.emissive.set(aceso ? a.luz!.cor : '#000000')
+          m.emissiveIntensity = aceso ? (a.luz!.forca ?? 1.6) : 0
+        })
+      }
+    }
   })
 
   const itens = partes.map((x, i) => (
     <mesh key={i} geometry={x.geometria} material={proprios[i].material as Material} userData={{ grupo: x.grupo }} />
   ))
+  const doGrupo = (g: string) => partes.map((x, i) => x.grupo === g && itens[i])
   return (
     <group ref={ref}>
       <group ref={fixo}>{partes.map((x, i) => x.grupo === 'fixo' && itens[i])}</group>
-      <group ref={movel}>{partes.map((x, i) => x.grupo !== 'fixo' && itens[i])}</group>
+      <group ref={movel}>{partes.map((x, i) => x.grupo !== 'fixo' && !animados.includes(x.grupo) && itens[i])}</group>
+      {animados.map((g) => (
+        <group
+          key={g}
+          matrixAutoUpdate={false}
+          ref={(no) => {
+            if (no) grupos.current.set(g, no)
+            else grupos.current.delete(g)
+          }}
+        >
+          {doGrupo(g)}
+        </group>
+      ))}
       {selecionada && (
         <mesh position={[p.geo.pos[0] * MM, p.geo.pos[1] * MM, p.geo.pos[2] * MM]}>
           <boxGeometry args={tamanhoGeo(p.geo)} />

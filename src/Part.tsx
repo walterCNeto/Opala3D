@@ -335,6 +335,8 @@ function Girando({ a, children }: { a: Abertura & { pivo: [number, number, numbe
   )
 }
 
+const pecaPorId = new Map(pecas.map((x) => [x.id, x]))
+
 export function Part({ p: peca }: { p: Peca }) {
   const carroceria = useCarroceria().atual
   const p = useMemo(() => comCarroceria(peca, carroceria), [peca, carroceria])
@@ -365,7 +367,9 @@ export function Part({ p: peca }: { p: Peca }) {
   // com glb_transform "node" a posição/rotação vêm do glb: ali só entra o deslocamento do explodir
   const { posicao, desloc, base } = useMemo(() => {
     const base = new Vector3(...p.geo.pos).multiplyScalar(MM)
-    const desloc = deslocamentoExplodir(p.geo.pos, p.sistema, explodir)
+    // presa a um painel (vidros, frisos, borrachas, forrações): anda com ele, e não para longe do centro do próprio sistema
+    const h = p.hospedeiro ? pecaPorId.get(p.hospedeiro) : undefined
+    const desloc = h ? deslocamentoExplodir(h.geo.pos, h.sistema, explodir) : deslocamentoExplodir(p.geo.pos, p.sistema, explodir)
     if (solta) desloc.add(new Vector3(...solta).multiplyScalar(MM))
     return { base, desloc, posicao: base.clone().add(desloc) }
   }, [p, explodir, solta])

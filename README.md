@@ -241,7 +241,7 @@ vez; `-- --corpo=lataria` confere só uma) e grava `blender/_check/interferencia
 folga de cada peça até a chapa da carroceria (o conjunto do motor exige 30 mm sob o capô),
 sobreposições de bounding box entre sistemas (`acoplada`: contato de propósito, listado no script;
 `so_caixa`: as caixas se cruzam mas as malhas não; `conflito`) e peças fora do vão do motor, do
-túnel ou de baixo do assoalho. Na lataria própria, gira cada abertura em oito passos até o fim do
+túnel ou de baixo do assoalho (o cardã e o escapamento, pelas malhas do túnel). Na lataria própria, gira cada abertura em oito passos até o fim do
 curso e não aceita que cruze uma peça.
 
 **Movimento** (só na lataria própria, que tem as caixas de roda): `tools/poses_chassi.mjs` calcula com
@@ -306,8 +306,8 @@ blender -b -t 2 -P blender/verificar_interferencias.py -- --corpo=paineis
 ```
 
 - **Túnel e travessas.** `tunel_assoalho` é uma capa de chapa por fora do túnel do assoalho (x −930..638); as cinco
-  travessas passam por cima dela, simétricas em z. O escapamento e o cardã continuam pelos vãos de `regras_vao`, à
-  esquerda do túnel: o túnel do assoalho existente não os envolve.
+  travessas passam por cima dela, simétricas em z. (Desde o lote 19 o cardã corre dentro do túnel e o escapamento ao
+  lado dele, conferidos pelas malhas em `verificar_tunel`; as regras de vão de x fixo saíram de `regras_vao`.)
 - **Corta-fogo.** Os furos da coluna, do cabo e do pedal saem da seção real das peças no plano da chapa (o do pedal
   cobre as poses a fundo, por isso é um oblongo alto); cada um tem uma coifa de borracha (`coifa_*`).
 - **Procedural.** As 44 peças do sistema `acabamento` (e as luminárias que já existiam) não têm glb: `Peca.forma` aponta
@@ -323,6 +323,54 @@ blender -b -t 2 -P blender/verificar_interferencias.py -- --corpo=paineis
   etapas (portas, capô e tampa; para-lamas e frente; laterais e teto; assoalho e estrutura interna); o painel diz em
   qual etapa sai. O controle Explodir afasta os painéis do centro do sistema (`deslocamentoExplodir`).
 - `tests/acabamento_ext.test.ts` confere ids, espelhamento, vidros, perfis fechados, circuitos, etapas, travessas e PN.
+- **Peças que seguem o painel (`hospedeiro`, lote 19).** Vidros, borrachas, frisos, maçanetas, lanternas e o forro do interior
+  apontam o painel em que estão presos: herdam dele a etapa do Desmontar e o caminho da vista explodida, e o controle
+  Explodir os leva junto (`herdarDoHospedeiro` em `src/data.ts`). Uma peça pode trazer o `explode` próprio (o forro da porta
+  vai menos longe que a estrutura, para não cruzar o vão da porta).
+
+### Interior, cardã no túnel e câmera de captura (lote 19)
+
+```powershell
+node tools/lote19_malhas.mjs     # altura de baixo do teto numa grade -> data/interior_malhas.json (forro do teto)
+python tools/lote18.py           # aplica os hospedeiros em parts.json (apaga o bloco interior: rode o lote19 depois)
+python tools/lote19.py ; node tools/lote19_exportar.mjs ; python tools/lote19.py   # formas, limites, parts.json (duas voltas)
+blender -b -t 2 -P blender/verificar_interferencias.py -- --corpo=paineis
+node tools/capturar.mjs capturas/lote19                          # 3 capturas 1280x720 (Chrome headless pelo CDP)
+```
+
+- **Peças.** O sistema `interior` tem 41 peças-base (57 com o lado D), todas procedurais como as do lote 18
+  (`data/interior.json`, `src/acabamento_geom.ts`): painel (almofada em casca, moldura/capuz, quatro mostradores, aro e
+  luzes-espia, reostato), comandos de ar-condicionado, rádio genérico (sem marca), cinzeiro, porta-luvas com tampa,
+  console, alavanca de câmbio MY6 (coifa e manopla), freio de estacionamento no assoalho, bancos dianteiros (assento,
+  encosto, apoio de cabeça e trilhos) e traseiro, cintos retráteis e fechos, forro do teto (`grade` que segue a curvatura do
+  teto medida na lataria), painéis de porta com descansa-braço, puxador, trava e manivela, colunas, lateral traseira,
+  porta-pacotes, carpete em tiras (acompanha o túnel), pára-sóis, retrovisor interno, alças e lente da luz de cortesia.
+  Só aparecem na lataria própria; `lataria.glb` ainda traz o interior de reserva (piso, painel e dois bancos), que o app não
+  mostra e o verificador ignora.
+- **Funcionamento.** Cada grupo animado tem `anim` (`src/interior_transf.ts`; fontes em `src/interior.ts`): o conta-giros
+  segue a rotação do motor (3000 rpm no meio do arco de 270°, fundo de escala 6000), o velocímetro a velocidade estimada
+  (rotação ÷ relação da marcha × diferencial 2,73 × perímetro do pneu), temperatura e combustível só leem com a chave ligada
+  (circuitos D e C); as luzes-espia acendem pelos passos de `circuitos.json` (óleo A, carga M, luz alta F, setas H piscando
+  a 1,5 Hz, iluminação E, luz de cortesia G com porta aberta); a manivela gira 5 voltas enquanto o vidro da porta (lote 18)
+  desce; o banco corre ±70 mm e reclina até 30°; o porta-luvas abre 75°; o freio de mão e a alavanca de câmbio andam.
+  Painel "Interior" na barra lateral: vistas, chave, luzes, seta, combustível, banco, porta-luvas, freio de mão e manivelas.
+- **Vistas.** "Vista do motorista" (olho em x −150, y 1215, z −385, olhando o quadro), "Vista do painel" (de perto) e "Vista do
+  banco traseiro" (x −980, y 1140, z 0, olhando os bancos da frente e o console), em `src/vistas.ts`.
+- **Câmera de captura.** Preset `captura` (`vistaCaptura`): elevador abaixado, carro no chão, câmera a 1,2 m de altura e 7,2 m
+  do centro, a 38° da frente pelo lado do motorista, carro inteiro enquadrado em 16:9 mesmo com as portas abertas. Em DEV:
+  `window.__estado.interior.getState().irParaVista('captura')`. `tools/capturar.mjs` usa os presets, sobe o `vite` e um
+  Chrome headless com perfil temporário e encerra só o que abriu.
+- **Cardã e escapamento.** O eixo do cardã coincide com o do túnel (Δz = 0), com 77 mm de folga em y sob o topo; o escapamento
+  passa à esquerda da capa do túnel. `verificar_tunel` confere isso pelas malhas (alinhamento, cruzamento, folga) e substituiu
+  as regras `dentro do túnel`, `à esquerda do túnel` e `lado esquerdo` de `regras_vao`, que usavam intervalos de x fixos.
+- **Verificação.** `verificar_interior` põe cada peça em 10 poses (repouso, banco nos quatro extremos, porta-luvas aberto,
+  freio puxado, alavanca nos cantos, vidros baixados), com as portas a 50% e 100% e na vista explodida; resultado: 0
+  penetrações, 0 conflitos. As `acopladas` são juntas de propósito (forro colado na coluna, apoio de cabeça no encosto,
+  chicote atrás do revestimento, parafuso do teto atravessando o forro), listadas em `INTERIOR_ACOPLADO`.
+- **PN.** `pn_gm` só onde o catálogo dá um número para o item (velocímetro, tacômetro, indicadores, moldura, aro, console,
+  manopla, retrovisor...); peças em várias cores (almofada, forro, tampa do porta-luvas, tapete) ficam sem número.
+- `tests/interior.test.ts` confere ids, espelhamento, ponteiros (a geometria gira para onde o valor manda), luzes-espia,
+  cardã no túnel, hospedeiros e explodido, PN e que nada do catálogo vai nos dados.
 
 ### Motor e assoalho
 

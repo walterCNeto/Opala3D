@@ -170,9 +170,10 @@ describe('carroceria em painéis', () => {
 
   it('a vista explodida da carroceria leva todos os painéis com caminho, e só eles', () => {
     const desloc = CONJUNTOS.carroceria.deslocamento
-    const comCaminho = paineis.filter((p) => p.explode)
+    // os painéis e, desde o lote 19, as peças presas a eles (campo hospedeiro: vidros, frisos, forros...), que herdam o caminho
+    const comCaminho = pecas.filter((p) => p.explode && (p.sistema === 'carroceria' || p.hospedeiro))
     expect(comCarroceriaIds()).toEqual(comCaminho.map((p) => p.id).sort())
-    expect(comCaminho.length).toBeGreaterThanOrEqual(paineis.length - 2)
+    expect(comCaminho.filter((p) => p.sistema === 'carroceria').length).toBeGreaterThanOrEqual(paineis.length - 2)
     for (const p of comCaminho) expect(CONJUNTO_DA_PECA[p.id], p.id).toBe('carroceria')
     // o lado D é o espelho do E em z
     for (const [id, d] of Object.entries(desloc)) {
