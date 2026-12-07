@@ -25,3 +25,4 @@ data/catalogo_gm.json
 data/fixadores_gm.json
 # chassi e numero do motor do carro (copia no repo privado)
 data/configuracao_privada.json
+capturas/

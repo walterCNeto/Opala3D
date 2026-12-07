@@ -7,7 +7,9 @@ import { idsEmFoco } from './foco'
 import { Workshop } from './Workshop'
 import { Part } from './Part'
 import { Fixadores } from './CamadaFixadores'
+import { Linhas } from './CamadaLinhas'
 import { useFixadores } from './useFixadores'
+import { useLinhas } from './useLinhas'
 import { PartPanel } from './PartPanel'
 import { useQuiz } from './useQuiz'
 import { Controls } from './Controls'
@@ -47,7 +49,7 @@ function Rig() {
 
   // só no servidor de desenvolvimento: câmera à mão para capturas de tela
   useEffect(() => {
-    if (import.meta.env.DEV) Object.assign(window, { __cena: get, __estado: { transmissao: useTransmissao, loja: useStore, fixadores: useFixadores, chassi: useChassi, motor: useMotor, detalhes: useDetalhes, auxiliares: useAuxiliares } })
+    if (import.meta.env.DEV) Object.assign(window, { __cena: get, __estado: { transmissao: useTransmissao, loja: useStore, fixadores: useFixadores, linhas: useLinhas, chassi: useChassi, motor: useMotor, detalhes: useDetalhes, auxiliares: useAuxiliares } })
   }, [get])
 
   const cancelar = useEnquadrar(controls)
@@ -135,6 +137,7 @@ export default function App() {
             </Suspense>
           )}
           <Fixadores />
+          <Linhas />
           {pecas.map((p) => (
             <Part key={p.id} p={p} />
           ))}

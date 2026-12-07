@@ -168,6 +168,17 @@ function anel(di: number, de: number, e: number, y0 = 0): BufferGeometry {
   return g
 }
 
+/**
+ * Argola da presilha (mm): espessura da chapa e raio do centro do aro. Sem `comprimento`, o raio sai da rosca; com ele
+ * (a presilha de uma linha), `comprimento` é o diâmetro do tubo ou da mangueira que ela abraça.
+ */
+export function argolaDaPresilha(rosca: string, comprimento?: number): { e: number; raio: number; altura: number } {
+  const { d } = dimensoes(rosca)
+  const e = Math.max(1, 0.25 * d)
+  const raio = comprimento === undefined ? 0.62 * (0.9 * d + 3) : comprimento / 2 + 0.55 * e
+  return { e, raio, altura: raio + e }
+}
+
 /** Geometria (em mm) do corpo de cada tipo; a rosca fica lisa. */
 function corpoMm(tipo: TipoFixador, rosca: string, comprimento: number | undefined): BufferGeometry {
   const dim = dimensoes(rosca, comprimento)
@@ -198,13 +209,12 @@ function corpoMm(tipo: TipoFixador, rosca: string, comprimento: number | undefin
       return cilindro(dim.d, L, -0.4 * L)
     case 'presilha': {
       // abraçadeira em P: chapa de fixação e a argola do tubo (eixo paralelo à superfície)
-      const e = Math.max(1, 0.25 * dim.d)
-      const aro = 0.9 * dim.d + 3
-      const placa = new CylinderGeometry(aro * 0.9, aro * 0.9, e, 4, 1)
+      const { e, raio } = argolaDaPresilha(rosca, comprimento)
+      const placa = new CylinderGeometry(raio * 1.45, raio * 1.45, e, 4, 1)
       placa.rotateY(Math.PI / 4)
       placa.translate(0, e / 2, 0)
-      const argola = new TorusGeometry(aro * 0.62, e * 0.55, 8, 18)
-      argola.translate(0, aro * 0.62 + e, 0)
+      const argola = new TorusGeometry(raio, e * 0.55, 8, 18)
+      argola.translate(0, raio + e, 0)
       return mergeGeometries([placa, argola])!
     }
   }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { avisoSemCatalogo, carregarCatalogoGm, cobertura, linhasDaPeca, percentual, type CatalogoGm, type Contagem } from './catalogoGm'
 import { pecas } from './data'
+import { linhas, pnsDasLinhas } from './linhas'
 import { GRUPOS_FIXADOR, totalFixadores } from './fixadores'
 
 function useCatalogoGm() {
@@ -62,7 +63,9 @@ export function CoberturaCatalogo() {
         <p className="dica">{avisoSemCatalogo(__PUBLICO__)}</p>
       </>
     )
-  const c = cobertura(catalogo.itens, pecas)
+  const c = cobertura(catalogo.itens, pecas, undefined, linhas)
+  const semLinhas = cobertura(catalogo.itens, pecas)
+  const ligadosPelasLinhas = c.pecas.ligados - semLinhas.pecas.ligados + (c.fixadores.ligados - semLinhas.fixadores.ligados)
   const linha = (nome: string, n: Contagem) => (
     <p className="dica">
       {nome}: {n.ligados}/{n.total} ({percentual(n)})
@@ -78,6 +81,9 @@ export function CoberturaCatalogo() {
       </p>
       <p className="dica">
         Itens que aplicam: {c.classes.modelavel} modeláveis, {c.classes.consumivel_kit} consumíveis/kits, {c.classes.duplicado} duplicados — só os modeláveis entram na conta.
+      </p>
+      <p className="dica">
+        Linhas (tubos, mangueiras, cabos e chicote): {pnsDasLinhas().pecas.length} números e {pnsDasLinhas().presilhas.length} de presilhas ligados; {ligadosPelasLinhas} itens a mais que sem elas.
       </p>
       <p className="dica">{c.verificar} itens a verificar ficam fora da conta.</p>
     </>

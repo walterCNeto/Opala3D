@@ -13,6 +13,7 @@ import { useCircuitos } from './useCircuitos'
 import { useCarroceria } from './useCarroceria'
 import { DICA_SEM_ABERTURAS, aberturas } from './aberturas'
 import { CoberturaCatalogo } from './PainelCatalogoGm'
+import { PainelLinhas } from './PainelLinhas'
 import { useFixadores } from './useFixadores'
 import { totalFixadores } from './fixadores'
 
@@ -73,6 +74,8 @@ export function Controls() {
         <input type="checkbox" checked={escondeFixadores} onChange={(e) => useFixadores.getState().setEsconder(e.target.checked)} />
         Esconder fixadores ({totalFixadores})
       </label>
+
+      <PainelLinhas />
 
       <CoberturaCatalogo />
 

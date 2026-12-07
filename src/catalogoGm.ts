@@ -145,10 +145,19 @@ export type Cobertura = {
  * Dos itens que aplicam ao carro e são modeláveis (não kits/consumíveis nem repetidos), quantos têm o número numa
  * peça 3D (pn_gm) ou, nos fixadores, num ponto de fixação instanciado (pontos_fixacao). Catálogo sem classe (tools/classificar_itens.py não rodou): todos contam como modeláveis.
  */
-export function cobertura(itens: ItemGm[], pecas: { pn_gm?: string[]; pontos_fixacao?: { pns?: string[] }[] }[], cfg: Configuracao = configuracao): Cobertura {
-  const ligados = new Set(pecas.flatMap((p) => p.pn_gm ?? []))
-  // um fixador está coberto quando o item do catálogo tem ao menos um ponto instanciado (pontos_fixacao)
-  const instanciados = new Set(pecas.flatMap((p) => p.pontos_fixacao?.flatMap((q) => q.pns ?? []) ?? []))
+export function cobertura(
+  itens: ItemGm[],
+  pecas: { pn_gm?: string[]; pontos_fixacao?: { pns?: string[] }[] }[],
+  cfg: Configuracao = configuracao,
+  /** tubos, mangueiras, cabos e chicote (data/linhas.json): o número da linha e o das presilhas instanciadas nela contam */
+  linhas: { pn_gm?: string[]; presilhas?: { pns?: string[] }[] }[] = [],
+): Cobertura {
+  const ligados = new Set([...pecas.flatMap((p) => p.pn_gm ?? []), ...linhas.flatMap((l) => l.pn_gm ?? [])])
+  // um fixador está coberto quando o item do catálogo tem ao menos um ponto instanciado (pontos_fixacao ou presilha de linha)
+  const instanciados = new Set([
+    ...pecas.flatMap((p) => p.pontos_fixacao?.flatMap((q) => q.pns ?? []) ?? []),
+    ...linhas.flatMap((l) => l.presilhas?.flatMap((q) => q.pns ?? []) ?? []),
+  ])
   const r: Cobertura = { pecas: { ligados: 0, total: 0 }, fixadores: { ligados: 0, total: 0 }, classes: { modelavel: 0, consumivel_kit: 0, duplicado: 0 }, verificar: 0 }
   for (const i of itens) {
     const s = situacao(i, cfg)

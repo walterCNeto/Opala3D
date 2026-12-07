@@ -26,6 +26,7 @@ import { useDobradica } from './useAberturas'
 import { ARQUIVO_DETALHE, ARQUIVO_PRINCIPAL, ehDetalhe, useDetalhes } from './etapas'
 import { DRACO } from './draco'
 import { QuadroFixadores } from './CamadaFixadores'
+import { useSubstituida } from './useLinhas'
 
 const RAD = Math.PI / 180
 const SEM_PLANOS: Plane[] = []
@@ -326,6 +327,8 @@ export function Part({ p: peca }: { p: Peca }) {
   const visivel = bancada ?? sistemaVisivel
   const solta = useMontagem((s) => desvioDe(s, p.id))
   const explodir = useStore((s) => s.explodir)
+  // virou linha (tubo, mangueira ou cabo): a peça antiga some enquanto a linha está à vista
+  const virouLinha = useSubstituida(p.id)
   const selecionada = useStore((s) => s.selecionada === p.id)
   const selecionar = useStore((s) => s.selecionar)
   const temGlb = useModeloDisponivel(p.glb)
@@ -354,7 +357,7 @@ export function Part({ p: peca }: { p: Peca }) {
     return new Euler(r[0] * RAD, r[1] * RAD, r[2] * RAD)
   }, [p])
 
-  if (!visivel || pendente) return null
+  if (!visivel || pendente || virouLinha) return null
   const clique = (e: ThreeEvent<MouseEvent>) => {
     // o que o corte removeu não captura o clique: o evento segue para a peça de trás
     const { corteAtivo, corteX, corteEixo, poupaMoveis } = useStore.getState()
