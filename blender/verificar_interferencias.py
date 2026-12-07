@@ -119,6 +119,39 @@ ACOPLADAS += [
 ]
 
 
+# mecânica do lote 20: o que se encosta ou se prende de propósito
+_BORRACHA_SUSP = r"^(isolador_(sup|inf)_mola|batente_mola|bucha_(sup|inf)_amort|bucha_braco_(inf|sup)_(dian|tras)|coxim_[a-z_]+)" + _L
+_SUSP_TRAS = (r"^(mola_tras|amort_tras|braco_ctrl_(inf|sup)|barra_lateral|carcaca_eixo|diferencial|semi_arvore|tambor_tras|roda_tras|"
+              r"longarina|assoalho|assoalho_tras|caixa_roda_tras|monobloco)" + _L)
+ACOPLADAS += [
+    (_BORRACHA_SUSP, _SUSP_TRAS, "borracha assentada na mola, no olhal do braço ou do amortecedor e na chapa"),
+    (r"^bucha_barra_lateral_(eixo|chassi)$", _SUSP_TRAS, "bucha no olhal da barra lateral, presa ao eixo e à carroceria"),
+    (_BORRACHA_SUSP, r"^bucha_", "buchas vizinhas"),
+    (r"^junta_flange_escape$", r"^(coletor_escape|tubo_escape_diant)$", "junta comprimida entre o coletor e o flange"),
+    (r"^(suspensor_silenciador|cinta_silenciador|bracadeira_u_escape)$", r"^(silenciador|tubo_escape_diant|tubo_escape_tras|suportes_escape|assoalho|assoalho_tras|longarina_[ed]|tunel_assoalho|monobloco|cinta_silenciador|suspensor_silenciador)$",
+     "suspensor, cinta e braçadeira prendem o silencioso e o tubo ao assoalho"),
+    (r"^(unidade_medidor_combustivel|boia_combustivel|gargalo_combustivel|tampa_combustivel)$", r"^(tanque|assoalho_tras|gargalo_combustivel|unidade_medidor_combustivel|boia_combustivel|monobloco|[a-z_]*(paralama|lateral)[a-z_]*_tras[a-z_]*|[a-z_]*quarto[a-z_]*|chicote_[A-M])$",
+     "medidor e gargalo atravessam o tanque (o medidor sai por um furo de acesso do assoalho); o bocal e a tampa passam pelo recorte do paralama"),
+    (r"^(camara_termostato|valvula_termostatica|corpo_camara_termostato)$", r"^(cabecote|camara_termostato|valvula_termostatica|corpo_camara_termostato|mangueiras|bloco)$",
+     "câmara aparafusada no cabeçote; válvula entre a câmara e o corpo"),
+    (r"^(defletor_radiador|suporte_radiador_[ed]|tampa_radiador)$", r"^(radiador|ventilador|travessa_diant|suporte_radiador_[ed]|painel_frontal|mangueiras|[a-z_]*painel_dianteiro[a-z_]*)$",
+     "defletor, coxim e tampa presos ao radiador; o defletor tem recortes para as mangueiras chegarem aos bocais"),
+    (r"^(compressor_ar|polia_compressor_ar|embreagem_compressor_ar|suporte_compressor_ar|correia_compressor_ar)$",
+     r"^(compressor_ar|polia_compressor_ar|embreagem_compressor_ar|suporte_compressor_ar|correia_compressor_ar|correia_bomba_direcao|polia_virabrequim|correia|bloco)$",
+     "polia no mancal do compressor, prato junto à polia, suporte no bloco, correia nos canais"),
+    (r"^(condensador|suporte_condensador_[ed]|defletor_condensador_[ed])$", r"^(condensador|suporte_condensador_[ed]|defletor_condensador_[ed]|radiador|travessa_diant|painel_frontal)$",
+     "condensador preso aos suportes e encostado ao radiador"),
+    (r"^(evaporador|caixa_evaporador_(entrada|saida)|motor_ventilador_evaporador|tubo_expansao)$", r"^(evaporador|caixa_evaporador_(entrada|saida)|motor_ventilador_evaporador|tubo_expansao|painel_corta_fogo|aquecedor)$",
+     "caixa do evaporador montada no painel corta-fogo, com o ventilador e o tubo de expansão"),
+    (r"^(isolador_|bucha_|batente_|condensador|suporte_condensador_|defletor_condensador_|evaporador|caixa_evaporador_|motor_ventilador_evaporador|tubo_expansao|"
+     r"unidade_medidor_combustivel|boia_combustivel|gargalo_combustivel|tampa_combustivel|filtro_secador|filtro_combustivel)", r"^chicote_[A-M]$",
+     "o chicote corre junto: a caixa dele é a do carro inteiro e cruza o que se afasta na vista explodida"),
+    (r"^(bomba_direcao_hidraulica|polia_bomba_direcao|suporte_bomba_direcao|reservatorio_direcao|correia_bomba_direcao)$",
+     r"^(bomba_direcao_hidraulica|polia_bomba_direcao|suporte_bomba_direcao|reservatorio_direcao|correia_bomba_direcao|correia_compressor_ar|polia_virabrequim|correia|bloco)$",
+     "bomba no suporte, reservatório sobre a bomba, polia no eixo, correia nos canais"),
+]
+
+
 ATRAVESSA_CORTA_FOGO = r"^(coluna_direcao|cabo_embreagem|pedal_freio|pedal_embreagem|haste_servo|cabo_acelerador|chicote_[A-M])$"
 
 
@@ -371,7 +404,7 @@ def varrer_movimento(solidos, corpo, casos, barra_x):
 
     achados = {}
     for n, caso in enumerate(casos):
-        movidas = {pid: posar(solidos[pid], e) for pid, e in caso["poses"].items()}
+        movidas = {pid: posar(solidos[pid], e) for pid, e in caso["poses"].items() if pid in solidos}  # as procedurais: verificar_mecanica20
         if any(caso["barra"]):
             movidas["barra_estab_diant"] = torcer_barra(solidos["barra_estab_diant"], caso["barra"], barra_x)
         vistos = set()
@@ -813,6 +846,105 @@ def verificar_interior(solidos_painel, paineis, solidos, linha):
     print(f"[interior] {len(poses)} peças, {sum(len(p) for p in poses.values())} poses; explodida: {novos} cruzamentos novos")
 
 
+# mecânica (lote 20): as peças procedurais (blender/_check/mecanica20_ext.glb, nós "id@pose") contra tudo
+MECANICA_GLB = SAIDA / "mecanica20_ext.glb"
+SISTEMAS_MECANICA = ("susp_tras_borrachas", "arrefecimento", "escapamento_fixacao", "combustivel", "ar_condicionado", "direcao_hidraulica")
+
+
+def verificar_mecanica20(solidos_painel, paineis, solidos, linha, poses):
+    """Parado e em cada pose (boia, ventilador); com a suspensão traseira nos extremos (as peças das pontas do eixo vão com ele);
+    com o termostato aberto e a embreagem acoplada; e na vista explodida do app (cada peça sai do centro do sistema dela)."""
+    if not MECANICA_GLB.is_file():
+        print(f"[mecanica20] sem {MECANICA_GLB}: rode node tools/lote20_exportar.mjs")
+        return
+    dados = json.loads(PARTS.read_text(encoding="utf-8-sig"))
+    meta = {}
+    for sis in dados["sistemas"]:
+        for p in sis["pecas"]:
+            if sis["id"] not in SISTEMAS_MECANICA or not p.get("forma") or p.get("glb"):
+                continue
+            for i in [p["id"]] + ([p["id"][:-2] + "_d"] if p.get("espelhar") is not False and p["id"].endswith("_e") else []):
+                meta[i] = p
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(MECANICA_GLB))
+    formas = {}
+    for ob in bpy.context.scene.objects:
+        if "@" in ob.name and malhas_de(ob):
+            base, pose = ob.name.split("@", 1)
+            formas.setdefault(base, {})[pose] = Solido(*malhas_de(ob))
+    faltam = sorted(set(meta) - set(formas))
+    if faltam:
+        sys.exit(f"ERRO: peças da mecânica sem malha: {faltam}")
+    alvos = {**solidos_painel, **solidos}
+    repouso = {n: p["repouso"] for n, p in formas.items()}
+    cruzam = lambda a, b: caixas_cruzam(a, b) and bool(a.arvore.overlap(b.arvore))
+    achados = set()
+
+    def acoplado(a, b):
+        return motivo_acoplamento(a, b) or interior_acoplado(a, b)
+
+    def acha(nome, outra, situacao, texto):
+        chave = tuple(sorted((nome, outra)))
+        if chave not in achados:
+            achados.add(chave)
+            linha(nome, "mecanica20", outra, 0.0, situacao, texto)
+
+    def confere(nome, peca, caso):
+        for q, s in {**alvos, **repouso}.items():
+            if q != nome and cruzam(peca, s):
+                motivo = acoplado(nome, q)
+                acha(nome, q, "acoplada" if motivo else "penetra", motivo or f"{caso}: a malha cruza {q}")
+
+    for nome, s in repouso.items():
+        confere(nome, s, "parada")
+    for nome, p in formas.items():
+        for pose, s in p.items():
+            if pose != "repouso":
+                confere(nome, s, pose)
+
+    # suspensão traseira (e qualquer peça com pose do chassi) nos extremos: só conta o que passa a se cruzar
+    casos = [c for c in poses["casos"] if any(i in c["poses"] for i in repouso)]
+    for n, caso in enumerate(casos):
+        movidas = {pid: posar(solidos[pid], e) for pid, e in caso["poses"].items() if pid in solidos}
+        for nome in [i for i in repouso if i in caso["poses"]]:
+            s = posar(repouso[nome], caso["poses"][nome])
+            for q, fixa in {**alvos, **{k: v for k, v in repouso.items() if k != nome and k not in caso["poses"]}}.items():
+                if caso["poses"].get(q) == caso["poses"][nome]:
+                    continue
+                if cruzam(s, movidas.get(q, fixa)) and not cruzam(repouso[nome], alvos.get(q, repouso.get(q))):
+                    motivo = acoplado(nome, q)
+                    if motivo is None:
+                        acha(nome, q, "colide", f"{descrever(caso)}: passa a cruzar {q}")
+    print(f"[mecanica20] {len(formas)} peças procedurais; {len(casos)} casos de suspensão")
+
+    # termostato aberto, embreagem acoplada, polias girando: as peças de malha com pose própria
+    for caso in poses.get("mecanica20", []):
+        for pid, e in caso["poses"].items():
+            if pid not in solidos:
+                continue
+            s = posar(solidos[pid], e)
+            for q, fixa in {**alvos, **repouso}.items():
+                if q != pid and cruzam(s, fixa) and not cruzam(solidos[pid], alvos.get(q, repouso.get(q))) and acoplado(pid, q) is None:
+                    acha(pid, q, "colide", f"{caso['nome']}: passa a cruzar {q}")
+
+    # vista explodida (controle 100%): cada peça vai para longe do centro do sistema dela
+    ex = poses.get("explodida", {})
+    mec = {**solidos, **repouso}
+    movidas = {n: copia(s, [v + Vector(ex[n]) for v in s.verts]) for n, s in mec.items() if n in ex}
+    novos = 0
+    for nome in repouso:
+        if nome not in movidas:
+            continue
+        for q, m in movidas.items():
+            if q == nome or q not in mec:
+                continue
+            if cruzam(movidas[nome], m) and not cruzam(mec[nome], mec[q]):
+                if acoplado(nome, q) is None:
+                    acha(nome, q, "conflito", "explodida: as peças passam a se cruzar")
+                    novos += 1
+    print(f"[mecanica20] explodida: {novos} cruzamentos novos")
+
+
 def verificar(corpo_nome):
     """Confere todas as peças contra o node "monobloco" de <corpo_nome>.glb."""
     arquivo_corpo = ARQUIVO_DO_CORPO[corpo_nome]
@@ -824,6 +956,8 @@ def verificar(corpo_nome):
         if s["id"] in ("acabamento", "interior"):
             continue  # procedurais: verificar_acabamento() e verificar_interior() leem blender/_check/*_ext.glb
         for p in s["pecas"]:
+            if p.get("forma") and not p.get("glb"):
+                continue  # procedurais (lote 20: sistemas novos da mecânica): verificar_mecanica20() lê blender/_check/mecanica20_ext.glb
             ids = [p["id"]]
             if s["id"] == "carroceria":
                 # os painéis são a carroceria do corpo "paineis"; nos outros corpos não existem
@@ -986,6 +1120,7 @@ def verificar(corpo_nome):
         verificar_explodida(solidos_painel, paineis, linha)
         verificar_acabamento(solidos_painel, paineis, solidos, linha)
         verificar_interior(solidos_painel, paineis, solidos, linha)
+        verificar_mecanica20(solidos_painel, paineis, solidos, linha, poses_do_app())
 
     if corpo_nome in ("lataria", "paineis"):
         poses = poses_do_app()

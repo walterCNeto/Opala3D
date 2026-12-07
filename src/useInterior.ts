@@ -6,7 +6,8 @@ import { CONTEXTO_PARADO, type Contexto } from './interior'
 import { useStore } from './store'
 import { marchaAtual, useTransmissao } from './useTransmissao'
 import { useMotor } from './useMotor'
-import { simulacao } from './useLinhas'
+import { aberturaTermostato, compressorAcoplado, estadoMecanica, fasesDeGiro, passoFases } from './mecanica20'
+import { simulacao, useLinhas } from './useLinhas'
 import { alvoDoVidro, niveisVidro, passoVidro, useVidros } from './useVidros'
 import { aberturas } from './aberturas'
 import type { VistaNome } from './vistas'
@@ -76,6 +77,8 @@ export function contextoAtual(tempo = performance.now() / 1000): Contexto {
     alavanca: { col: t.alavanca.col, lin: t.alavanca.lin },
     vidros: niveisVidro,
     tempo,
+    compressor: useLinhas.getState().compressor,
+    fases: fasesDeGiro.atual,
   }
 }
 
@@ -95,6 +98,12 @@ export function AnimadorDoInterior() {
     const i = useInterior.getState()
     niveis.portaLuvas = anda(niveis.portaLuvas, i.portaLuvasAberto ? 1 : 0, dt, DURACAO_PORTA_LUVAS)
     niveis.freioMao = anda(niveis.freioMao, i.freioMaoPuxado ? 1 : 0, dt, DURACAO_FREIO_MAO)
+    const m = useMotor.getState()
+    fasesDeGiro.atual = passoFases(fasesDeGiro.atual, dt, {
+      rpmDemo: m.rpm, girando: m.girando, compressor: useLinhas.getState().compressor, corrente: m.girando || i.chave !== 'desligada',
+    })
+    estadoMecanica.acoplado = compressorAcoplado({ compressor: useLinhas.getState().compressor, girando: m.girando })
+    estadoMecanica.termostato = aberturaTermostato(simulacao.temperatura)
     quadro.ctx = contextoAtual(clock.elapsedTime)
   })
   return null

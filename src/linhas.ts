@@ -74,6 +74,10 @@ export type Linha = {
   conectores: boolean
   /** peça do chassi cuja pose (flexível do freio) leva a linha inteira */
   segue?: string
+  /** a primeira ponta é que está na peça que se mexe (o respiro do diferencial): a pose entra do primeiro ponto ao último, ao contrário */
+  segue_invertido?: boolean
+  /** expoente do peso da pose ao longo da linha (1 = linear; maior = o meio fica mais solto) */
+  segue_expoente?: number
   /** peça 3D antiga que a linha substitui (some do 3D enquanto as linhas aparecem) */
   substitui?: string
   circuito?: string
@@ -128,7 +132,8 @@ export function pontosDe(l: Linha, pose?: Matrix4): Vector3[] {
   return l.pontos.map((p, i) => {
     const fixo = V(p)
     if (!pose) return fixo
-    return l.segue ? fixo.clone().lerp(fixo.clone().applyMatrix4(pose), i / n) : fixo.applyMatrix4(pose)
+    if (!l.segue) return fixo.applyMatrix4(pose)
+    return fixo.clone().lerp(fixo.clone().applyMatrix4(pose), (l.segue_invertido ? 1 - i / n : i / n) ** (l.segue_expoente ?? 1))
   })
 }
 
@@ -290,7 +295,7 @@ export function presilhasDe(l: Linha, pose?: Matrix4): PresilhaPosta[] {
 
 /** Peças que não são obstáculo: a carroceria (as linhas correm dentro das caixas delas), o que é fio ou tubo, e as internas. */
 const NAO_E_OBSTACULO =
-  /^(monobloco|assoalho|assoalho_tras|longarina_[ed]|chicote_|cabo|tubo_freio|flexivel|mangueiras|pistao_|biela_|dist_|alt_|partida_|carb_|valvulas_|molas_valvulas|balancins|tuchos|varetas|arvore_comando|engrenagem|velas|virabrequim|sangrador|sapata_|mola_retorno|coifa_|regulador_freio|espelho_freio|pastilha_|pinos_guia|haste_|setor_|sincronizador|trem_|eixo_|rolamento|planetaria|satelite|pinhao|disco_pressao|diafragma|disco_embreagem|interruptor|luz_|pisca|farol|lanterna|buzina|rele_|comutador|chave_|botao|acendedor|boia_|bulbo|cardan)/
+  /^(monobloco|assoalho|assoalho_tras|longarina_[ed]|chicote_|cabo|tubo_freio|flexivel|mangueiras|pistao_|biela_|dist_|alt_|partida_|carb_|valvulas_|molas_valvulas|balancins|tuchos|varetas|arvore_comando|engrenagem|velas|virabrequim|sangrador|sapata_|mola_retorno|coifa_|regulador_freio|espelho_freio|pastilha_|pinos_guia|haste_|setor_|sincronizador|trem_|eixo_|rolamento|planetaria|satelite|pinhao|disco_pressao|diafragma|disco_embreagem|interruptor|luz_|pisca|farol|lanterna|buzina|rele_|comutador|chave_|botao|acendedor|boia_|bulbo|cardan|defletor_|correia_|bucha_|isolador_|batente_|junta_flange|cinta_|bracadeira_u|suspensor_|tampa_radiador|tampa_combustivel|caixa_evaporador|suporte_condensador|suporte_radiador|suporte_compressor|suporte_bomba|gargalo_)/
 
 export type Obstaculo = {
   id: string

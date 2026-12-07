@@ -261,6 +261,9 @@ const NO_EIXO = ['carcaca_eixo', 'diferencial', 'tampa_diferencial', 'semi_arvor
   // o interior do diferencial (lote 15a) acompanha a carcaça
   'pinhao_diferencial', 'satelite_dif_a', 'satelite_dif_b', 'planetaria_e', 'planetaria_d', 'eixo_satelites',
   'rolamento_dif_e', 'rolamento_dif_d', 'rolamento_pinhao',
+  // as buchas e o isolador de baixo da suspensão traseira (lote 20): as pontas que estão no eixo
+  'isolador_inf_mola_e', 'isolador_inf_mola_d', 'bucha_inf_amort_e', 'bucha_inf_amort_d', 'bucha_braco_inf_tras_e',
+  'bucha_braco_inf_tras_d', 'bucha_braco_sup_tras_e', 'bucha_braco_sup_tras_d', 'bucha_barra_lateral_eixo',
   // o freio traseiro por dentro (lote 15b)
   ...['espelho_freio', 'sapata_prim', 'sapata_sec', 'pistao_cil_frente', 'pistao_cil_tras', 'coifa_cil_frente', 'coifa_cil_tras',
     'mola_retorno_sup', 'mola_retorno_inf', 'regulador_freio', 'alavanca_estac'].flatMap((id) => [`${id}_e`, `${id}_d`])]

@@ -24,6 +24,8 @@ export type NomeMaterial =
   | 'lente_clara' | 'lente_ambar' | 'lente_vermelha' | 'lente_branca' | 'refletor' | 'lampada'
   // interior (lote 19)
   | 'tecido' | 'vinil' | 'carpete' | 'forro' | 'cinto' | 'mostrador' | 'ponteiro' | 'marca' | 'lente_verde' | 'lente_azul'
+  // mecânica (lote 20)
+  | 'aluminio' | 'ferro' | 'latao' | 'translucido'
 
 /** Caminho de uma varredura: um contorno pelo nome (data/acabamento_malhas.json), pontos, ou uma elipse. */
 export type Caminho =

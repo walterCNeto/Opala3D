@@ -40,6 +40,11 @@ const RECEITAS: Record<NomeMaterial, Receita> = {
   marca: { cor: '#e8e6df', rug: 0.5, emissivo: '#000000' },
   lente_verde: { cor: '#1f8f3a', metal: 0, rug: 0.1, opac: 0.85, emissivo: '#000000', brilha: true },
   lente_azul: { cor: '#2a55d8', metal: 0, rug: 0.1, opac: 0.85, emissivo: '#000000', brilha: true },
+  // mecânica (lote 20)
+  aluminio: { cor: '#b9bec4', metal: 0.9, rug: 0.35 },
+  ferro: { cor: '#4b4e53', metal: 0.7, rug: 0.55 },
+  latao: { cor: '#c4a04a', metal: 0.85, rug: 0.3 },
+  translucido: { cor: '#e6dfc4', metal: 0, rug: 0.3, opac: 0.55 },
 }
 
 const modelos = new Map<NomeMaterial, MeshStandardMaterial>()

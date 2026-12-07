@@ -28,6 +28,7 @@ import {
   type Marcha,
   type PosicaoH,
 } from './transmissao'
+import { posesMecanica20 } from './poses_mecanica20'
 import { CASCAS_FREIOS, IDS_FREIOS, ehFreio, estadoDosFreios, posesFreios } from './freios'
 import { destacarFluido, useFreios } from './useFreios'
 import { abaDoConjunto, cascasDaAba, ehAux, idsDaAba, posesAuxiliares, CFG as AUX, type Aba, type ConjuntoAux } from './auxiliares'
@@ -273,6 +274,8 @@ export function SimuladorTransmissao() {
     destacarFluido(freando)
     // distribuidor, alternador, arranque e carburador seguem o motor mesmo com o painel fechado
     for (const [id, m] of posesAuxiliares(estadoAux())) poses.set(id, (poses.get(id) ?? new Matrix4()).multiply(m))
+    // polias, embreagem do compressor e válvula do termostato (lote 20)
+    for (const [id, m] of posesMecanica20()) poses.set(id, (poses.get(id) ?? new Matrix4()).multiply(m))
     // a engrenagem engatada acende enquanto o painel do câmbio está aberto
     destacarEngatada(s.funcionamento === 'cambio' ? marchaAtual() : null)
   }, -1)

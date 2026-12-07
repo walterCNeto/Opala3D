@@ -4,7 +4,7 @@
  */
 import { MM } from './scene'
 
-export type VistaNome = 'captura' | 'motorista' | 'banco_traseiro' | 'painel'
+export type VistaNome = 'captura' | 'motorista' | 'banco_traseiro' | 'painel' | 'susp_tras' | 'cofre_ac' | 'escapamento'
 
 export type Vista = {
   nome: string
@@ -61,5 +61,30 @@ export const VISTA_BANCO_TRASEIRO: Vista = {
   alvo: mm(300, 880, 0),
 }
 
-export const vistaDe = (nome: VistaNome, aspecto = 16 / 9): Vista =>
-  nome === 'captura' ? vistaCaptura(aspecto) : nome === 'motorista' ? VISTA_MOTORISTA : nome === 'painel' ? VISTA_PAINEL : VISTA_BANCO_TRASEIRO
+/** Lote 20: o eixo traseiro, as molas, os braços e os amortecedores vistos de baixo e de trás (o carro fica no elevador). */
+export const VISTA_SUSP_TRAS: Vista = {
+  nome: 'Suspensão traseira',
+  descricao: 'Eixo rígido, molas, braços, barra lateral e amortecedores vistos por baixo, de trás e do lado direito.',
+  pos: mm(-2350, -450, 1500),
+  alvo: mm(-1300, 330, -80),
+}
+
+/** Lote 20: o cofre do motor com o capô aberto: compressor do A/C, bomba da direção, câmara do termostato e reservatório. */
+export const VISTA_COFRE_AC: Vista = {
+  nome: 'Cofre do motor (A/C)',
+  descricao: 'Compressor do ar-condicionado, bomba da direção, câmara do termostato, reservatório e mangueiras, com o capô aberto.',
+  pos: mm(2650, 1250, 1500),
+  alvo: mm(1560, 540, 120),
+  noChao: true,
+}
+
+/** Lote 20: o escapamento inteiro, do coletor ao tubo final, visto por baixo e pelo lado esquerdo. */
+export const VISTA_ESCAPAMENTO: Vista = {
+  nome: 'Escapamento',
+  descricao: 'Coletor, tubo dianteiro, silencioso, suspensores e tubo final, vistos por baixo.',
+  pos: mm(-400, -450, -1900),
+  alvo: mm(-500, 260, -300),
+}
+
+const VISTAS_FIXAS = { motorista: VISTA_MOTORISTA, painel: VISTA_PAINEL, banco_traseiro: VISTA_BANCO_TRASEIRO, susp_tras: VISTA_SUSP_TRAS, cofre_ac: VISTA_COFRE_AC, escapamento: VISTA_ESCAPAMENTO }
+export const vistaDe = (nome: VistaNome, aspecto = 16 / 9): Vista => (nome === 'captura' ? vistaCaptura(aspecto) : VISTAS_FIXAS[nome])

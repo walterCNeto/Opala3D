@@ -67,8 +67,24 @@ try {
       [id, new Matrix4().makeTranslation(...d.map((v) => v / 1000)).multiply(base.get(id) ?? new Matrix4())]))
     casoAux(`${c} desmontado`, 'explodido', mapa)
   }
+  // mecânica (lote 20): termostato aberto, embreagem do compressor acoplada e polias girando; e a vista explodida inteira
+  const m20 = await vite.ssrLoadModule('/src/mecanica20.ts')
+  const pm = await vite.ssrLoadModule('/src/poses_mecanica20.ts')
+  const mecanica20 = []
+  for (const [nome, termostato, acoplado, motor] of [['termostato aberto', 1, false, 0.1], ['A/C ligado: embreagem acoplada', 0.5, true, 0.37], ['A/C ligado, outra fase', 1, true, 0.81]]) {
+    m20.estadoMecanica.termostato = termostato
+    m20.estadoMecanica.acoplado = acoplado
+    m20.fasesDeGiro.atual = { motor, compressor: motor, evaporador: 0.3 }
+    mecanica20.push({ nome, poses: Object.fromEntries([...pm.posesMecanica20()].map(([id, m]) => [id, emMm(m)])) })
+  }
+  const { pecas } = await vite.ssrLoadModule('/src/data.ts')
+  const { deslocamentoExplodir } = await vite.ssrLoadModule('/src/scene.ts')
+  const explodida = Object.fromEntries(pecas.map((p) => {
+    const h = (p.hospedeiro && pecas.find((x) => x.id === p.hospedeiro)) || p
+    return [p.id, deslocamentoExplodir(h.geo.pos, h.sistema, 1).toArray().map((v) => v * 1000)]
+  }))
   mkdirSync(dirname(saida), { recursive: true })
-  writeFileSync(saida, JSON.stringify({ casos, freios, auxiliares, barraX: [c.BARRA_FIXA_X, c.BARRA_PONTA.x] }))
+  writeFileSync(saida, JSON.stringify({ casos, freios, auxiliares, mecanica20, explodida, barraX: [c.BARRA_FIXA_X, c.BARRA_PONTA.x] }))
   console.log(`[poses] ${casos.length} casos em ${saida}`)
 } finally {
   await vite.close()

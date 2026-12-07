@@ -94,7 +94,7 @@ describe('dados das linhas', () => {
 describe('curva, raio mínimo e geometria', () => {
   it('só as linhas justificadas ficam abaixo do raio mínimo, e nunca abaixo de um quarto dele', () => {
     const avisos = avisosDeRaio()
-    expect(avisos.map((a) => a.linha).sort()).toEqual(['arref_superior', 'chicote_G', 'chicote_H'])
+    expect(avisos.map((a) => a.linha).sort()).toEqual(['chicote_G', 'chicote_H'])
     for (const a of avisos) expect(a.raioMm, a.linha).toBeGreaterThan(0.2 * a.minimoMm)
   })
 
@@ -152,7 +152,7 @@ describe('folga e interferência (sem Blender)', () => {
   it('nas poses extremas de volante e de curso, as linhas que acompanham a suspensão e a direção não encostam em nada', () => {
     const ruins: string[] = []
     const seguem = linhas.filter((l) => l.segue)
-    expect(seguem.length).toBe(4)
+    expect(seguem.length).toBe(7) // 4 flexíveis, os dois cabos do freio de mão e o respiro do diferencial (lote 20)
     for (const { nome, poses } of posesExtremas())
       for (const l of seguem)
         for (const v of folgaDaLinha(l, obstaculos, poses, nome).violacoes)

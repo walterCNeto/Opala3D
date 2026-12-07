@@ -3,6 +3,7 @@ import { useStore } from './store'
 import { SISTEMAS_LINHA, TERMOSTATO, aberturaTermostato, avisosDeRaio, curvaDe, linhaPorId, linhas, nomeDoSistema, pnsDasLinhas, resumoPorSistema } from './linhas'
 import { simulacao, useLinhas } from './useLinhas'
 import { useMotor } from './useMotor'
+import { circuitoDoArrefecimento } from './mecanica20'
 
 const metros = (mm: number) => (mm / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -51,7 +52,8 @@ export function PainelLinhas() {
           </label>
           <p className="dica">
             Líquido de arrefecimento: {temperatura.toFixed(0)} °C (estimado; tempo 12× mais rápido). Termostato {abertura <= 0 ? 'fechado' : `aberto ${(100 * abertura).toFixed(0)} %`} (abre
-            em {TERMOSTATO.abre} °C). Ligue o motor para ver o fluxo; freio, direção, acelerador e circuitos também o animam.
+            em {TERMOSTATO.abre} °C): o líquido anda no circuito {{ curto: 'curto, pelo by-pass do cabeçote', misto: 'misto', radiador: 'longo, pelo radiador' }[circuitoDoArrefecimento(temperatura)]}.
+            {compressor ? ' A/C ligado: a embreagem acopla e o fluido circula nas linhas do ar-condicionado (com o motor girando).' : ''} Ligue o motor para ver o fluxo; freio, direção, acelerador e circuitos também o animam.
           </p>
           <p className="dica">
             À vista: {visiveis.size} de {linhas.length}.{' '}

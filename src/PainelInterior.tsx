@@ -1,6 +1,7 @@
 /** Comandos do interior (lote 19): vistas de câmera, chave, luzes, banco, porta-luvas, freio de mão e manivelas. */
 import { useStore } from './store'
 import { useInterior } from './useInterior'
+import { useLinhas } from './useLinhas'
 import { alvoDoVidro, useVidros } from './useVidros'
 import { VISTA_BANCO_TRASEIRO, VISTA_MOTORISTA, VISTA_PAINEL } from './vistas'
 
@@ -10,6 +11,7 @@ const PORTAS: [string, string][] = [
 
 export function PainelInterior() {
   const i = useInterior()
+  const ac = useLinhas((s) => s.compressor)
   const abertas = useStore((s) => s.abertas)
   const manual = useVidros((s) => s.manual)
   const alternarVidro = useVidros((s) => s.alternar)
@@ -44,6 +46,10 @@ export function PainelInterior() {
           <option value="faroletes">Lanternas</option>
           <option value="farois">Faróis</option>
         </select>
+      </label>
+      <label className="linha">
+        <input type="checkbox" checked={ac} onChange={(e) => useLinhas.getState().setCompressor(e.target.checked)} />
+        Ar-condicionado (botão do painel: a embreagem do compressor acopla com o motor girando)
       </label>
       <label className="linha">
         <input type="checkbox" checked={i.alta} onChange={(e) => i.set({ alta: e.target.checked })} />

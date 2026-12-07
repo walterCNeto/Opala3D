@@ -23,6 +23,13 @@ export const COR_SISTEMA: Record<string, string> = {
   chicote: '#00b8a9',
   carroceria: '#9aa3ad',
   acabamento: '#c9ced4',
+  // lote 20
+  susp_tras_borrachas: '#1e8449',
+  arrefecimento: '#39d98a',
+  escapamento_fixacao: '#a1887f',
+  combustivel: '#ffc400',
+  ar_condicionado: '#4dd0ff',
+  direcao_hidraulica: '#ff7043',
 }
 export const corDe = (sistema: string) => COR_SISTEMA[sistema] ?? '#888888'
 

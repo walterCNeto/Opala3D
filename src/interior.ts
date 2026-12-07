@@ -5,6 +5,7 @@
  */
 import { DESLIGADO, circuitoPorId, energizado, type Estado } from './circuitos'
 import { MARCHAS, RELACAO_DIF, relacaoMarcha, type Marcha } from './transmissao'
+import { FASES_ZERO, FONTES_MECANICA, anguloDaBoia, leituraDoMedidor, valorMecanica, type Fases, type FonteMecanica } from './mecanica20'
 
 /** Fundo de escala dos mostradores. */
 export const FUNDO = { rpm: 6000, velocidade: 220, tempMin: 40, tempMax: 120 }
@@ -44,12 +45,15 @@ export type Contexto = {
   vidros: Record<string, number>
   /** segundos desde a partida do app; só para o pisca */
   tempo: number
+  /** ar-condicionado ligado no painel (a embreagem do compressor só acopla com o motor girando) e as voltas dos eixos (lote 20) */
+  compressor: boolean
+  fases: Fases
 }
 
 export const CONTEXTO_PARADO: Contexto = {
   rpm: 0, girando: false, marcha: 'N', embreagem: 0, temperatura: 25, combustivel: 0.6, chave: 'desligada', luzes: 'desligado',
   alta: false, seta: 'desligada', freio: false, re: false, bancoPosicao: 0.5, bancoReclinacao: 0, portaLuvas: 0, freioMao: 0,
-  alavanca: { col: 1, lin: 0 }, porta: false, vidros: {}, tempo: 0,
+  alavanca: { col: 1, lin: 0 }, porta: false, vidros: {}, tempo: 0, compressor: false, fases: FASES_ZERO,
 }
 
 const lim = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v))
@@ -129,7 +133,8 @@ export function valorFonte(nome: string, c: Contexto): number {
     case 'temperatura':
       return lendo('D', c) ? lim((c.temperatura - FUNDO.tempMin) / (FUNDO.tempMax - FUNDO.tempMin)) : 0
     case 'combustivel':
-      return lendo('C', c) ? lim(c.combustivel) : 0
+      // o ponteiro lê a haste da boia (lote 20): nível -> ângulo da haste -> resistência do reostato -> deflexão
+      return lendo('C', c) ? leituraDoMedidor(anguloDaBoia(c.combustivel)) : 0
     case 'banco_posicao':
       return lim(c.bancoPosicao)
     case 'banco_reclinacao':
@@ -143,6 +148,7 @@ export function valorFonte(nome: string, c: Contexto): number {
     case 'cambio_frente':
       return lim((c.alavanca.lin + 1) / 2)
     default: {
+      if ((FONTES_MECANICA as readonly string[]).includes(nome)) return valorMecanica(nome as FonteMecanica, c)
       const v = /^vidro:(.+)$/.exec(nome)
       if (v) return lim(c.vidros[v[1]] ?? 0)
       const l = /^luz_(.+)$/.exec(nome)
@@ -161,7 +167,7 @@ export const FONTES_FIXAS = [
   'cambio_lateral', 'cambio_frente',
 ]
 export const fonteValida = (nome: string) =>
-  FONTES_FIXAS.includes(nome) || /^vidro:porta_(diant|tras)_[ed]$/.test(nome) || LUZES_ESPIA.some((l) => nome === `luz_${l.id}`)
+  FONTES_FIXAS.includes(nome) || (FONTES_MECANICA as readonly string[]).includes(nome) || /^vidro:porta_(diant|tras)_[ed]$/.test(nome) || LUZES_ESPIA.some((l) => nome === `luz_${l.id}`)
 
 /** O ponteiro do mostrador (graus de giro, no sentido horário visto de quem dirige) para `valor` de 0 a 1 do fundo de escala. */
 export const anguloDoPonteiro = (valor: number, varredura: number) => lim(valor) * varredura

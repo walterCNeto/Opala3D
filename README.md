@@ -372,6 +372,41 @@ node tools/capturar.mjs capturas/lote19                          # 3 capturas 12
 - `tests/interior.test.ts` confere ids, espelhamento, ponteiros (a geometria gira para onde o valor manda), luzes-espia,
   cardã no túnel, hospedeiros e explodido, PN e que nada do catálogo vai nos dados.
 
+### Mecânica restante (lote 20)
+
+```powershell
+python pecas_cad/gerar_todas.py --pecas compressor_ar,polia_compressor_ar,embreagem_compressor_ar,bomba_direcao_hidraulica,polia_bomba_direcao,camara_termostato,valvula_termostatica,corpo_camara_termostato,reservatorio_expansao,mangueiras
+python tools/lote20.py ; node tools/lote20_exportar.mjs ; python tools/lote20.py --linhas   # formas, limites, parts.json e linhas.json
+$env:NAO_GRAVAR_PARTS=1 ; blender -b -t 2 -P blender/gerar_pecas.py ; npm run otimizar-glb
+node tools/poses_chassi.mjs blender/_check/poses_chassi.json ; blender -b -t 2 -P blender/verificar_interferencias.py -- --corpo=paineis
+node tools/capturar.mjs capturas/lote20                          # 3 capturas 1280x720 (suspensão por baixo, escapamento, cofre)
+```
+
+- **Peças.** Seis sistemas novos: `susp_tras_borrachas` (batente, isoladores de mola, buchas de amortecedor, dos braços e da barra
+  lateral), `arrefecimento` (defletor, tampa e coxins do radiador, câmara, válvula e corpo do termostato, reservatório de expansão),
+  `escapamento_fixacao` (junta, suspensor, cinta e braçadeira em U), `combustivel` (boia com haste, medidor, gargalo, tampa, filtro),
+  `ar_condicionado` (compressor com polia e embreagem, suporte, correia, condensador, secador, evaporador, caixas, ventilador e tubo
+  de expansão) e `direcao_hidraulica` (bomba, polia, suporte, reservatório, correia). Nove peças usinadas/fundidas vêm de STL
+  (`pecas_cad/`, build123d); as demais são procedurais (`data/mecanica20.json`, mesma geometria do lote 18/19). As mangueiras do radiador
+  foram refeitas: a superior sai da câmara nova e a inferior passa por cima do compressor.
+- **Funcionamento** (`src/mecanica20.ts`, `src/poses_mecanica20.ts`). O termostato abre com a temperatura do 16c (82 a 94 °C): a válvula
+  sobe 9 mm e o fluxo das mangueiras passa do circuito curto (by-pass) para o radiador. O botão do A/C do painel "Interior" (o mesmo
+  interruptor do painel "Linhas") acopla a embreagem (o prato anda 3 mm) só com o motor girando; então gira o rotor do compressor e o
+  fluido circula nas linhas do 16c. As polias giram com o motor. A haste da boia gira de −38° a 34° com o nível do tanque e o ponteiro
+  do combustível (lote 19) lê esse ângulo. A suspensão traseira (poses do lote 15) leva as buchas das pontas do eixo; o cabo do freio
+  de estacionamento e o respiro do diferencial seguem o eixo.
+- **Catálogo (o que não se aplica ou não existe).** Não há barra Panhard separada: a `barra_lateral` (barra do eixo traseiro) faz o
+  papel. A embreagem do ventilador não se aplica (a seção só traz o cubo da polia; o ventilador é fixo) e o catalisador também não.
+  Tanque e medidor trazem dois números cada e ficam sem `pn_gm`; filtro de combustível, tanque de expansão e tampa do bocal não estão
+  no catálogo (estimados, sem número). O A/C do catálogo tem acumulador e tubo de orifício, não secador/válvula de expansão; o
+  `filtro_secador` didático do 16c continua sem número.
+- **Verificação.** `verificar_mecanica20` põe as peças procedurais paradas, em cada pose (boia vazia e cheia, ventilador), com a suspensão
+  traseira nos extremos, com a válvula aberta e a embreagem acoplada, e na vista explodida (que o `tools/poses_chassi.mjs` reproduz);
+  resultado: 0 penetrações, 0 conflitos. Os contatos de propósito (borracha na mola, junta no coletor, correia nos canais, caixa do
+  evaporador no corta-fogo) estão em `ACOPLADAS`.
+- `tests/mecanica20.test.ts`: ids únicos e espelhamento E/D, braços mantendo o comprimento, termostato (82/94 °C), compressor só com A/C
+  ligado, ponteiro seguindo a boia, PN no catálogo (se existir) e que nada privado vai nos dados.
+
 ### Motor e assoalho
 
 - Referência vertical do motor: eixo do virabrequim (y = 403,4). Cárter 180 mm abaixo do eixo

@@ -4980,9 +4980,9 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              199.56,
+              208.371,
               434.36,
-              485.82
+              516.392
             ],
             "pos": [
               1590,
@@ -4991,14 +4991,14 @@
             ],
             "envelope": {
               "dim": [
-                199.56,
-                434.36,
-                485.82
+              208.371,
+              434.36,
+              516.392
               ],
               "centro": [
-                3.78,
-                -2.01,
-                9.71
+              8.185,
+              -2.012,
+              24.996
               ]
             }
           },
@@ -8181,6 +8181,7 @@
         },
         {
           "id": "boia_combustivel",
+          "forma": "boia_combustivel",
           "nome": "Medidor de gasolina (boia)",
           "geo": {
             "tipo": "box",
@@ -12901,6 +12902,1358 @@
           "forma": "lente_luz_cortesia",
           "estimado": true,
           "secao_gm": "Fusíveis, relés e interruptores"
+        }
+      ]
+    },
+    {
+      "id": "susp_tras_borrachas",
+      "nome": "Suspensão traseira: buchas, isoladores e batentes",
+      "pecas": [
+        {
+          "id": "isolador_sup_mola_e",
+          "nome": "Isolador superior da mola traseira E",
+          "pn_gm": [
+            "94608781"
+          ],
+          "pn_gm_d": [],
+          "itens_gm": [
+            "275:9"
+          ],
+          "funcao": "Anel de borracha entre a espira de cima da mola e a carroceria: isola o ruído e centra a mola no assento. Sem ele a espira bateria metal contra metal a cada buraco. Com o tempo a borracha endurece e a mola passa a estalar ao subir e descer.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              140.0,
+              14,
+              140
+            ],
+            "pos": [
+              -1333.5,
+              627.0,
+              -520.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "isolador_sup_mola_e",
+          "estimado": true,
+          "secao_gm": "Suspensão traseira"
+        },
+        {
+          "id": "isolador_inf_mola_e",
+          "nome": "Isolador inferior da mola traseira E",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "275:11"
+          ],
+          "funcao": "Anel de borracha sob a mola, no assento do eixo; acompanha o eixo quando a suspensão trabalha. O catálogo traz dois números, então o número não é ligado.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              140.0,
+              8,
+              140
+            ],
+            "pos": [
+              -1333.5,
+              338.0,
+              -520.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "isolador_inf_mola_e",
+          "estimado": true,
+          "secao_gm": "Suspensão traseira"
+        },
+        {
+          "id": "batente_mola_e",
+          "nome": "Batente de fim de curso (mola dissipadora) E",
+          "pn_gm": [
+            "52286742"
+          ],
+          "pn_gm_d": [],
+          "itens_gm": [
+            "275:5"
+          ],
+          "funcao": "Bloco de borracha celular preso à carroceria, dentro da mola: no fim do curso para cima ele é comprimido antes de a suspensão bater no limite. Quando a roda sobe demais ele encosta no eixo e vai endurecendo aos poucos. Assim a mola não fecha de uma vez e o eixo não bate na carroceria.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              52.0,
+              60,
+              52
+            ],
+            "pos": [
+              -1333.5,
+              590.0,
+              -520.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "batente_mola_e",
+          "estimado": true,
+          "secao_gm": "Suspensão traseira"
+        },
+        {
+          "id": "bucha_sup_amort_e",
+          "nome": "Bucha superior do amortecedor traseiro E",
+          "pn_gm": [
+            "52284407"
+          ],
+          "pn_gm_d": [],
+          "itens_gm": [
+            "275:7"
+          ],
+          "funcao": "Olhal de borracha que prende o amortecedor à carroceria e deixa a ponta inclinar. A borracha deixa a ponta inclinar quando o eixo sobe de um lado só. Folga ou rachadura nela aparece como batida seca na traseira.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              40.0,
+              32,
+              32
+            ],
+            "pos": [
+              -1213.5,
+              636.0,
+              -560.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "bucha_sup_amort_e",
+          "estimado": true,
+          "secao_gm": "Suspensão traseira"
+        },
+        {
+          "id": "bucha_inf_amort_e",
+          "nome": "Bucha inferior do amortecedor traseiro E",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "275:2"
+          ],
+          "funcao": "Olhal de borracha na base do amortecedor, presa ao eixo. O catálogo traz dois números, então o número não é ligado.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              40.0,
+              32,
+              32
+            ],
+            "pos": [
+              -1213.5,
+              264.0,
+              -560.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "bucha_inf_amort_e",
+          "estimado": true,
+          "secao_gm": "Suspensão traseira"
+        },
+        {
+          "id": "bucha_braco_inf_dian_e",
+          "nome": "Bucha dianteira do braço inferior E",
+          "pn_gm": [
+            "09304437"
+          ],
+          "pn_gm_d": [],
+          "itens_gm": [
+            "275:23"
+          ],
+          "funcao": "Bucha de borracha no olhal da frente do braço inferior (preso à carroceria): o braço gira em torno dela quando o eixo sobe e desce. É por ela que o braço gira quando o eixo sobe e desce. Quando cede, o eixo anda para os lados e o carro perde a estabilidade em curva.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              42,
+              42.0,
+              76
+            ],
+            "pos": [
+              -795.0,
+              236.5,
+              -520.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "bucha_braco_inf_dian_e",
+          "estimado": true,
+          "secao_gm": "Suspensão traseira"
+        },
+        {
+          "id": "bucha_braco_inf_tras_e",
+          "nome": "Bucha traseira do braço inferior E",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "275:22"
+          ],
+          "funcao": "Bucha de borracha do olhal de trás do braço inferior, no suporte do eixo (acompanha o eixo). O catálogo traz dois números, então o número não é ligado.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              42,
+              42.0,
+              76
+            ],
+            "pos": [
+              -1305.0,
+              236.5,
+              -520.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "bucha_braco_inf_tras_e",
+          "estimado": true,
+          "secao_gm": "Suspensão traseira"
+        },
+        {
+          "id": "bucha_braco_sup_dian_e",
+          "nome": "Bucha dianteira do braço superior E",
+          "pn_gm": [
+            "07334733"
+          ],
+          "pn_gm_d": [],
+          "itens_gm": [
+            "275:13"
+          ],
+          "funcao": "Bucha do olhal da frente do braço superior, na carroceria; o catálogo dá um número só para as quatro buchas do braço superior. O braço superior controla o giro do eixo na frenagem e na arrancada. A bucha mole deixa o diferencial se mexer mais do que devia.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              51.14,
+              34,
+              64.26
+            ],
+            "pos": [
+              -992.0,
+              420.0,
+              -387.5
+            ]
+          },
+          "espelhar": true,
+          "forma": "bucha_braco_sup_dian_e",
+          "estimado": true,
+          "secao_gm": "Suspensão traseira"
+        },
+        {
+          "id": "bucha_braco_sup_tras_e",
+          "nome": "Bucha traseira do braço superior E",
+          "pn_gm": [
+            "07334733"
+          ],
+          "pn_gm_d": [],
+          "itens_gm": [
+            "275:13"
+          ],
+          "funcao": "Bucha do olhal de trás do braço superior, no suporte do eixo (acompanha o eixo). Como o suporte é do eixo, ela sobe e desce junto com ele. Trabalha torcida toda vez que as duas rodas se movem de forma diferente.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              51.14,
+              34,
+              64.26
+            ],
+            "pos": [
+              -1308.0,
+              420.0,
+              -272.5
+            ]
+          },
+          "espelhar": true,
+          "forma": "bucha_braco_sup_tras_e",
+          "estimado": true,
+          "secao_gm": "Suspensão traseira"
+        },
+        {
+          "id": "bucha_barra_lateral_eixo",
+          "nome": "Bucha da barra lateral (ponta do eixo)",
+          "itens_gm": [
+            "275:26"
+          ],
+          "funcao": "Bucha da ponta da barra lateral no suporte do eixo (acompanha o eixo). O catálogo chama a peça de barra estabilizadora e traz dois números.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              64,
+              48,
+              48
+            ],
+            "pos": [
+              -1250.0,
+              355.0,
+              -545.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "bucha_barra_lateral_eixo",
+          "estimado": true,
+          "secao_gm": "Suspensão traseira"
+        },
+        {
+          "id": "bucha_barra_lateral_chassi",
+          "nome": "Bucha da barra lateral (ponta da carroceria)",
+          "itens_gm": [
+            "275:26"
+          ],
+          "funcao": "Bucha da ponta da barra lateral presa à carroceria: segura o eixo de lado enquanto os braços o deixam subir e descer. A outra ponta fica no eixo, e a barra faz o papel de limitar o balanço lateral. Aqui o catálogo não traz uma barra Panhard própria.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              64,
+              48,
+              48
+            ],
+            "pos": [
+              -1250.0,
+              355.0,
+              545.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "bucha_barra_lateral_chassi",
+          "estimado": true,
+          "secao_gm": "Suspensão traseira"
+        }
+      ]
+    },
+    {
+      "id": "arrefecimento",
+      "nome": "Arrefecimento",
+      "pecas": [
+        {
+          "id": "defletor_radiador",
+          "pontos_fixacao": [
+            {"pos": [27.0, 206.6, -150.0], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["90354256"], "estimado": true},
+            {"pos": [27.0, 206.6, 150.0], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["90354256"], "estimado": true}
+          ],
+          "nome": "Defletor de ar do ventilador (cobertura)",
+          "pn_gm": [
+            "94650303"
+          ],
+          "itens_gm": [
+            "22:13"
+          ],
+          "funcao": "Cobertura em volta do ventilador, presa ao radiador: força o ar a passar pela colmeia em vez de recircular em volta das pás. Sem ele o ventilador puxa ar do espaço em volta e não só pela colmeia. Por isso o rendimento do arrefecimento cai muito se ele estiver quebrado ou faltando.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              62,
+              510.0,
+              510
+            ],
+            "pos": [
+              1637.0,
+              583.4,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "defletor_radiador",
+          "estimado": true,
+          "secao_gm": "Radiador - defletor e mangueiras"
+        },
+        {
+          "id": "tampa_radiador",
+          "nome": "Tampa do radiador (15 libras)",
+          "pn_gm": [
+            "09301477"
+          ],
+          "itens_gm": [
+            "22:2"
+          ],
+          "funcao": "Mantém o sistema a cerca de 15 libras: a pressão eleva o ponto de ebulição do líquido; passando do limite, a válvula da tampa sangra para o reservatório de expansão. Ela abre uma válvula de alívio quando a pressão passa do limite e outra deixa o ar voltar quando o líquido esfria. Nunca se abre com o motor quente.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              56,
+              23,
+              56
+            ],
+            "pos": [
+              1715.0,
+              811.5,
+              150.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "tampa_radiador",
+          "estimado": true,
+          "secao_gm": "Radiador - defletor e mangueiras"
+        },
+        {
+          "id": "suporte_radiador_e",
+          "nome": "Suporte (coxim) inferior do radiador E",
+          "pn_gm": [
+            "94608404"
+          ],
+          "pn_gm_d": [
+            "94608404"
+          ],
+          "itens_gm": [
+            "22:4"
+          ],
+          "funcao": "Coxim de borracha sob o canto do radiador, preso à carroceria: o radiador fica solto de vibração. Os dois coxins seguram o radiador pela base e deixam as vibrações do motor longe da colmeia. Borracha gasta faz o radiador balançar e trinca os bocais.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              90,
+              23,
+              80
+            ],
+            "pos": [
+              1710.0,
+              338.5,
+              -290.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "suporte_radiador_e",
+          "estimado": true,
+          "secao_gm": "Radiador - defletor e mangueiras"
+        },
+        {
+          "id": "camara_termostato",
+          "pontos_fixacao": [
+            {"pos": [3, 0, -40], "normal": [-1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["00122126"]},
+            {"pos": [3, 0, 40], "normal": [-1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["00122126"]}
+          ],
+          "nome": "Câmara da válvula termostática",
+          "pn_gm": [
+            "05743084"
+          ],
+          "itens_gm": [
+            "27:1"
+          ],
+          "funcao": "Fundida na frente do cabeçote, guarda a válvula termostática no caminho da água quente; o assento é o anel onde a válvula fecha. Aparafusada na frente do cabeçote, é por ela que a água quente sai em direção ao radiador. Também tem a saída pequena do circuito curto, que volta direto para a bomba.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              36.0,
+              52.0,
+              94.0
+            ],
+            "pos": [
+              1508.0,
+              700.0,
+              10.0
+            ],
+            "envelope": {
+              "dim": [
+                36.0,
+                52.0,
+                94.0
+              ],
+              "centro": [
+                18.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "espelhar": false,
+          "glb": "opala.glb#camara_termostato",
+          "glb_transform": "node",
+          "estimado": true,
+          "secao_gm": "Arrefecimento do motor"
+        },
+        {
+          "id": "valvula_termostatica",
+          "nome": "Válvula termostática",
+          "pn_gm": [
+            "94618609"
+          ],
+          "itens_gm": [
+            "27:4"
+          ],
+          "funcao": "A cera do elemento dilata com o calor e empurra o disco para fora do assento por volta de 82 °C: aberta, a água passa ao radiador; fechada, ela só circula no motor pelo by-pass. Uma cera dentro dela dilata com o calor e empurra a válvula para cima, em torno dos 82 °C. Fechada, a água faz o circuito curto e o motor esquenta mais depressa.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              22.0,
+              29.986,
+              29.972
+            ],
+            "pos": [
+              1508.0,
+              700.0,
+              10.0
+            ],
+            "envelope": {
+              "dim": [
+                22.0,
+                29.986,
+                29.972
+              ],
+              "centro": [
+                21.0,
+                0.0,
+                0.014
+              ]
+            }
+          },
+          "espelhar": false,
+          "glb": "opala.glb#valvula_termostatica",
+          "glb_transform": "node",
+          "estimado": true,
+          "secao_gm": "Arrefecimento do motor"
+        },
+        {
+          "id": "corpo_camara_termostato",
+          "pontos_fixacao": [
+            {"pos": [36, 0, -20], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 20.0, "pns": ["00179838"], "estimado": true},
+            {"pos": [36, 0, 20], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 20.0, "pns": ["00179838"], "estimado": true}
+          ],
+          "nome": "Corpo (tampa) da câmara da válvula",
+          "pn_gm": [
+            "52287341"
+          ],
+          "itens_gm": [
+            "27:5"
+          ],
+          "funcao": "Fecha a câmara e leva o bocal da mangueira superior do radiador. Fecha a câmara por cima e leva o bocal da mangueira superior. É por ele que a água quente, depois de passar pela válvula aberta, segue para o radiador.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              51.277,
+              65.686,
+              79.698
+            ],
+            "pos": [
+              1508.0,
+              700.0,
+              10.0
+            ],
+            "envelope": {
+              "dim": [
+                51.277,
+                65.686,
+                79.698
+              ],
+              "centro": [
+                49.17,
+                6.851,
+                -13.876
+              ]
+            }
+          },
+          "espelhar": false,
+          "glb": "opala.glb#corpo_camara_termostato",
+          "glb_transform": "node",
+          "estimado": true,
+          "secao_gm": "Arrefecimento do motor"
+        },
+        {
+          "id": "reservatorio_expansao",
+          "nome": "Reservatório de expansão",
+          "funcao": "Guarda o líquido que dilata com o calor e devolve o que falta ao esfriar. Não consta nas figuras do catálogo consultadas, por isso a posição e a forma são estimadas.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              107.0,
+              151.0,
+              112.0
+            ],
+            "pos": [
+              1460.0,
+              785.0,
+              330.0
+            ],
+            "envelope": {
+              "dim": [
+                107.0,
+                151.0,
+                112.0
+              ],
+              "centro": [
+                8.5,
+                10.5,
+                0.0
+              ]
+            }
+          },
+          "espelhar": false,
+          "glb": "opala.glb#reservatorio_expansao",
+          "glb_transform": "node",
+          "estimado": true,
+          "secao_gm": "Radiador - defletor e mangueiras"
+        }
+      ]
+    },
+    {
+      "id": "escapamento_fixacao",
+      "nome": "Escapamento: juntas, cintas e braçadeiras",
+      "pecas": [
+        {
+          "id": "junta_flange_escape",
+          "nome": "Junta do flange do tubo de escape dianteiro",
+          "pn_gm": [
+            "07330625"
+          ],
+          "itens_gm": [
+            "102:5"
+          ],
+          "funcao": "Chapa de vedação entre o coletor e o flange do tubo dianteiro: sem ela, o gás quente vaza pela junta. É uma junta metálica fina que se deforma ao apertar os parafusos. Vazamento aqui aparece como chiado e cheiro de gás perto do motor.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              88,
+              3,
+              88
+            ],
+            "pos": [
+              960.0,
+              594.5,
+              -185.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "junta_flange_escape",
+          "estimado": true,
+          "secao_gm": "Sistema de escapamento do motor"
+        },
+        {
+          "id": "suspensor_silenciador",
+          "nome": "Suspensor (coxim) do silencioso",
+          "pn_gm": [
+            "07324697"
+          ],
+          "itens_gm": [
+            "102:7"
+          ],
+          "funcao": "Borracha que pendura o silencioso no assoalho e deixa o escape vibrar sem passar o ruído à carroceria. Os suspensores de borracha deixam o silenciador balançar sem passar a vibração ao assoalho. Se rasgam, o escape cai e arrasta no chão.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              70,
+              18,
+              40
+            ],
+            "pos": [
+              -650.0,
+              303.0,
+              -290.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "suspensor_silenciador",
+          "estimado": true,
+          "secao_gm": "Sistema de escapamento do motor"
+        },
+        {
+          "id": "cinta_silenciador",
+          "nome": "Cinta inferior do silencioso",
+          "pn_gm": [
+            "07324816"
+          ],
+          "itens_gm": [
+            "102:9"
+          ],
+          "funcao": "Cinta de aço que abraça o silencioso por baixo e sobe nas laterais até o suspensor. A cinta abraça o corpo do silenciador e o prende ao suspensor. Ela é de chapa e enferruja primeiro por causa da umidade que o escape condensa.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              60,
+              146,
+              258
+            ],
+            "pos": [
+              -650.0,
+              221.0,
+              -290.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "cinta_silenciador",
+          "estimado": true,
+          "secao_gm": "Sistema de escapamento do motor"
+        },
+        {
+          "id": "bracadeira_u_escape",
+          "nome": "Braçadeira (U) do tubo no silencioso",
+          "pn_gm": [
+            "94606784"
+          ],
+          "itens_gm": [
+            "102:15"
+          ],
+          "funcao": "Braçadeira em U que aperta a ponta do tubo dentro do silencioso; o selo é feito só pelo aperto. Dois parafusos apertam o tubo contra a sela e fecham a emenda entre os trechos. Se afrouxa, o escape fica mais barulhento e solta fumaça na emenda.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              24,
+              75,
+              74
+            ],
+            "pos": [
+              -238.0,
+              225.5,
+              -289.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "bracadeira_u_escape",
+          "estimado": true,
+          "secao_gm": "Sistema de escapamento do motor"
+        }
+      ]
+    },
+    {
+      "id": "combustivel",
+      "nome": "Combustível",
+      "pecas": [
+        {
+          "id": "unidade_medidor_combustivel",
+          "nome": "Unidade do medidor de combustível (no tanque)",
+          "itens_gm": [
+            "64:1",
+            "64:2"
+          ],
+          "funcao": "Flange presa ao tanque que leva a haste da boia e o reostato; o medidor do painel mede a corrente que passa por ele. O catálogo traz um número para o tanque de 65 L e outro para o de 84 L, então o número não é ligado.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              84,
+              256,
+              84
+            ],
+            "pos": [
+              -2040.0,
+              609.0,
+              -90.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "unidade_medidor_combustivel",
+          "estimado": true,
+          "secao_gm": "Medidor de combustível do reservatório"
+        },
+        {
+          "id": "gargalo_combustivel",
+          "nome": "Gargalo e mangueira de abastecimento",
+          "pn_gm": [
+            "94621461"
+          ],
+          "itens_gm": [
+            "59:15",
+            "59:14",
+            "59:16"
+          ],
+          "funcao": "Tubo que leva o combustível da bomba da bomba do posto ao tanque: mangueira de borracha no tanque e bocal de chapa no paralama. Leva o álcool do bocal na lateral até o tanque e tem um respiro que deixa o ar sair enquanto abastece. Entupido, o bico da bomba desarma a todo momento.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              63.97,
+              81.69,
+              315.86
+            ],
+            "pos": [
+              -2428.005,
+              706.945,
+              -610.59
+            ]
+          },
+          "espelhar": false,
+          "forma": "gargalo_combustivel",
+          "estimado": true,
+          "secao_gm": "Reservatório de combustível"
+        },
+        {
+          "id": "tampa_combustivel",
+          "nome": "Tampa do bocal de combustível",
+          "funcao": "Fecha o bocal com vedação; não está nas figuras do catálogo consultadas, por isso a forma e o número são estimados. Veda o bocal e impede que o álcool respingue ou evapore no uso. É fechada por uma rosca curta que trava com um quarto de volta.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              76,
+              76,
+              60
+            ],
+            "pos": [
+              -2432.0,
+              720.0,
+              -779.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "tampa_combustivel",
+          "estimado": true,
+          "secao_gm": "Reservatório de combustível"
+        },
+        {
+          "id": "filtro_combustivel",
+          "nome": "Filtro de combustível",
+          "funcao": "Retém a sujeira e a água antes do carburador; o corpo é transparente para ver o estado do elemento. Não consta nas figuras do catálogo consultadas, então a forma e a posição são estimadas.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              40,
+              34,
+              64
+            ],
+            "pos": [
+              882.0,
+              560.0,
+              290.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "filtro_combustivel",
+          "estimado": true,
+          "secao_gm": "Linha do combustível"
+        }
+      ]
+    },
+    {
+      "id": "ar_condicionado",
+      "nome": "Ar-condicionado",
+      "pecas": [
+        {
+          "id": "suporte_compressor_ar",
+          "nome": "Suporte do compressor do ar-condicionado",
+          "funcao": "Chapa que prende as orelhas do compressor à frente do bloco; os parafusos de fixação não constam no catálogo consultado. É uma chapa presa no bloco que mantém o compressor alinhado com a polia da manivela. Um furo oblongo permite esticar a correia.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              10,
+              118,
+              60
+            ],
+            "pos": [
+              1514.0,
+              380.0,
+              138.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "suporte_compressor_ar",
+          "estimado": true,
+          "secao_gm": "Compressor e linha do ar condicionado"
+        },
+        {
+          "id": "correia_compressor_ar",
+          "nome": "Correia do compressor do ar-condicionado",
+          "funcao": "Liga a polia do virabrequim à do compressor, num plano à frente da correia do alternador. Dois canais em V dão aderência na polia da manivela e na do compressor. Frouxa, ela patina e o ar do carro sai morno.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              10,
+              164.12,
+              323.08
+            ],
+            "pos": [
+              1574.0,
+              403.4,
+              79.48
+            ]
+          },
+          "espelhar": false,
+          "forma": "correia_compressor_ar",
+          "estimado": true,
+          "secao_gm": "Compressor e linha do ar condicionado"
+        },
+        {
+          "id": "condensador",
+          "nome": "Condensador do ar-condicionado",
+          "pn_gm": [
+            "03059083"
+          ],
+          "itens_gm": [
+            "348:12"
+          ],
+          "funcao": "Radiador do gás: o ar da frente do carro tira o calor do refrigerante comprimido e o faz condensar. O gás quente entra pelo tubo de baixo e sai líquido por cima, rumo ao filtro secador.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              34,
+              380,
+              610
+            ],
+            "pos": [
+              1771.0,
+              590.0,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "condensador",
+          "estimado": true,
+          "secao_gm": "Montagem do evaporador e condensador do ar condicionado"
+        },
+        {
+          "id": "suporte_condensador_e",
+          "pontos_fixacao": [
+            {"pos": [0.0, 20.0, -10.0], "normal": [0, 1, 0], "tipo": "parafuso_sextavado", "rosca": "M6", "comprimento": 16.0, "pns": ["11059621"], "estimado": true},
+            {"pos": [0.0, 20.0, 10.0], "normal": [0, 1, 0], "tipo": "parafuso_sextavado", "rosca": "M6", "comprimento": 16.0, "pns": ["11059621"], "estimado": true}
+          ],
+          "nome": "Suporte do condensador E",
+          "pn_gm": [
+            "94651459"
+          ],
+          "pn_gm_d": [
+            "94651460"
+          ],
+          "itens_gm": [
+            "348:14"
+          ],
+          "funcao": "Berço inferior que prende o condensador à carroceria. Prendem o condensador na frente do radiador, com borracha nos pontos de apoio. Assim ele aguenta as pancadas da estrada sem rachar os tubos.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              36,
+              48,
+              40
+            ],
+            "pos": [
+              1771.0,
+              374.0,
+              -290.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "suporte_condensador_e",
+          "estimado": true,
+          "secao_gm": "Montagem do evaporador e condensador do ar condicionado"
+        },
+        {
+          "id": "defletor_condensador_e",
+          "nome": "Defletor de ar do condensador E (borracha)",
+          "pn_gm": [
+            "94613799"
+          ],
+          "pn_gm_d": [],
+          "itens_gm": [
+            "348:13"
+          ],
+          "funcao": "Tira de borracha na lateral do condensador: impede que o ar contorne a colmeia em vez de passar por ela. A tira de borracha tapa a folga entre a colmeia e a carroceria. O ar então passa pela colmeia e não pelas laterais.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              40,
+              380,
+              4
+            ],
+            "pos": [
+              1771.0,
+              590.0,
+              -312.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "defletor_condensador_e",
+          "estimado": true,
+          "secao_gm": "Montagem do evaporador e condensador do ar condicionado"
+        },
+        {
+          "id": "filtro_secador",
+          "nome": "Filtro secador do ar-condicionado",
+          "funcao": "Retém a umidade e a sujeira do refrigerante líquido antes da válvula; a janela mostra se há bolhas. Aqui é a forma didática da linha do 16c: o catálogo deste carro traz acumulador e tubo de expansão, e não um filtro de linha.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              70,
+              154,
+              68
+            ],
+            "pos": [
+              1759.0,
+              527.0,
+              360.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "filtro_secador",
+          "estimado": true,
+          "secao_gm": "Montagem do evaporador e condensador do ar condicionado"
+        },
+        {
+          "id": "evaporador",
+          "nome": "Evaporador do ar-condicionado",
+          "pn_gm": [
+            "03058955"
+          ],
+          "itens_gm": [
+            "348:1"
+          ],
+          "funcao": "Serpentina onde o refrigerante líquido evapora e rouba calor do ar da cabine; o ventilador a atravessa e o ar sai frio. O gás sai por baixo, a caminho do compressor.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              108,
+              141,
+              164
+            ],
+            "pos": [
+              638.0,
+              559.5,
+              360.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "evaporador",
+          "estimado": true,
+          "secao_gm": "Montagem do evaporador e condensador do ar condicionado"
+        },
+        {
+          "id": "caixa_evaporador_entrada",
+          "nome": "Caixa de entrada do evaporador",
+          "pn_gm": [
+            "03042197"
+          ],
+          "itens_gm": [
+            "348:3"
+          ],
+          "funcao": "Metade da caixa de ar que recebe a corrente do ventilador e a distribui sobre a face do evaporador. Recebe o ar do ventilador e o encaminha para a colmeia do evaporador. Fica sob o painel, no lado do passageiro.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              50,
+              160,
+              180
+            ],
+            "pos": [
+              590.0,
+              560.0,
+              360.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "caixa_evaporador_entrada",
+          "estimado": true,
+          "secao_gm": "Montagem do evaporador e condensador do ar condicionado"
+        },
+        {
+          "id": "caixa_evaporador_saida",
+          "nome": "Caixa de saída do evaporador",
+          "pn_gm": [
+            "03042023"
+          ],
+          "itens_gm": [
+            "348:2"
+          ],
+          "funcao": "Metade da caixa que leva o ar já resfriado à cabine. Depois de gelado, o ar sai por aqui e vai para as saídas do painel. A caixa também tem um dreno que joga fora a água condensada.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              56,
+              160,
+              180
+            ],
+            "pos": [
+              644.0,
+              560.0,
+              360.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "caixa_evaporador_saida",
+          "estimado": true,
+          "secao_gm": "Montagem do evaporador e condensador do ar condicionado"
+        },
+        {
+          "id": "motor_ventilador_evaporador",
+          "nome": "Motor e ventilador do evaporador",
+          "pn_gm": [
+            "52461233"
+          ],
+          "itens_gm": [
+            "348:8"
+          ],
+          "funcao": "Ventilador centrífugo que sopra o ar pelo evaporador; só recebe corrente com o A/C ligado. Gira o rotor que sopra ar pela colmeia gelada. Sua velocidade muda com a chave do painel e só tem corrente com a ignição ligada.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              120,
+              120,
+              88
+            ],
+            "pos": [
+              590.0,
+              560.0,
+              496.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "motor_ventilador_evaporador",
+          "estimado": true,
+          "secao_gm": "Montagem do evaporador e condensador do ar condicionado"
+        },
+        {
+          "id": "tubo_expansao",
+          "nome": "Tubo de expansão (orifício calibrado)",
+          "pn_gm": [
+            "03033879"
+          ],
+          "itens_gm": [
+            "348:5"
+          ],
+          "funcao": "Um orifício calibrado no fim da linha de líquido: o refrigerante passa dele ao evaporador e despressuriza, esfriando de uma vez. Estreita o caminho do fluido em alta pressão, que se expande e esfria ao chegar no evaporador. Um filtro de tela evita que sujeira entupa o orifício.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              32,
+              24,
+              24
+            ],
+            "pos": [
+              708.0,
+              520.0,
+              385.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "tubo_expansao",
+          "estimado": true,
+          "secao_gm": "Montagem do evaporador e condensador do ar condicionado"
+        },
+        {
+          "id": "compressor_ar",
+          "nome": "Compressor do ar-condicionado",
+          "pn_gm": [
+            "94614707"
+          ],
+          "itens_gm": [
+            "346:1"
+          ],
+          "funcao": "Comprime o gás refrigerante e o empurra ao condensador. Só gira junto com a polia quando a embreagem magnética é acionada: sem ela, a polia roda solta no eixo.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              43.0,
+              125.993,
+              149.0
+            ],
+            "pos": [
+              1560.0,
+              380.0,
+              190.0
+            ],
+            "envelope": {
+              "dim": [
+                43.0,
+                125.993,
+                149.0
+              ],
+              "centro": [
+                -16.5,
+                9.003,
+                -1.5
+              ]
+            }
+          },
+          "espelhar": false,
+          "glb": "opala.glb#compressor_ar",
+          "glb_transform": "node",
+          "estimado": true,
+          "secao_gm": "Compressor e linha do ar condicionado"
+        },
+        {
+          "id": "polia_compressor_ar",
+          "nome": "Polia do compressor do ar-condicionado",
+          "funcao": "Recebe a correia do virabrequim e gira o tempo todo com o motor, mas solta no eixo do compressor (gira sobre o rolamento). Ela gira solta no mancal sempre que o motor funciona. Só quando a embreagem aperta o prato contra ela o eixo do compressor passa a girar.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              19.0,
+              99.952,
+              99.905
+            ],
+            "pos": [
+              1560.0,
+              380.0,
+              190.0
+            ],
+            "envelope": {
+              "dim": [
+                19.0,
+                99.952,
+                99.905
+              ],
+              "centro": [
+                14.5,
+                0.0,
+                0.047
+              ]
+            }
+          },
+          "espelhar": false,
+          "glb": "opala.glb#polia_compressor_ar",
+          "glb_transform": "node",
+          "estimado": true,
+          "secao_gm": "Compressor e linha do ar condicionado"
+        },
+        {
+          "id": "embreagem_compressor_ar",
+          "nome": "Embreagem magnética do compressor (prato)",
+          "funcao": "Com o A/C ligado, a bobina atrai o prato contra a polia e o eixo do compressor passa a girar com ela; ao desligar, a mola devolve o prato e deixa a folga de cerca de 3 mm. Uma bobina magnética puxa o prato contra a polia e liga o compressor. Sem corrente o prato volta e o compressor para, mesmo com o motor girando.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              40.0,
+              91.956,
+              91.913
+            ],
+            "pos": [
+              1560.0,
+              380.0,
+              190.0
+            ],
+            "envelope": {
+              "dim": [
+                40.0,
+                91.956,
+                91.913
+              ],
+              "centro": [
+                24.0,
+                0.0,
+                0.044
+              ]
+            }
+          },
+          "espelhar": false,
+          "glb": "opala.glb#embreagem_compressor_ar",
+          "glb_transform": "node",
+          "estimado": true,
+          "secao_gm": "Compressor e linha do ar condicionado"
+        }
+      ]
+    },
+    {
+      "id": "direcao_hidraulica",
+      "nome": "Direção hidráulica",
+      "pecas": [
+        {
+          "id": "suporte_bomba_direcao",
+          "nome": "Suporte da bomba da direção hidráulica",
+          "funcao": "Chapa que prende a bomba à frente do bloco; o braço de ajuste dá a tensão da correia. Prende a bomba no bloco e deixa um pequeno ajuste para esticar a correia. A chapa tem de ser rígida: se flexiona, a correia perde tensão.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              8,
+              52,
+              74
+            ],
+            "pos": [
+              1506.0,
+              614.0,
+              -281.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "suporte_bomba_direcao",
+          "estimado": true,
+          "secao_gm": "Bomba da direção hidráulica"
+        },
+        {
+          "id": "reservatorio_direcao",
+          "nome": "Reservatório do óleo da direção hidráulica",
+          "funcao": "Guarda o óleo da direção sobre a bomba; a vareta da tampa mostra o nível. Não consta nas figuras do catálogo consultadas, então a forma é estimada.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              76,
+              110,
+              76
+            ],
+            "pos": [
+              1542.0,
+              663.0,
+              -355.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "reservatorio_direcao",
+          "estimado": true,
+          "secao_gm": "Bomba da direção hidráulica"
+        },
+        {
+          "id": "correia_bomba_direcao",
+          "nome": "Correia da bomba da direção hidráulica",
+          "funcao": "Liga a polia do virabrequim à da bomba da direção, no mesmo plano da correia do compressor. Ela liga a polia da manivela à da bomba por dois canais. Se patina, a direção fica pesada principalmente com o carro parado.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              10,
+              288.68,
+              487.08
+            ],
+            "pos": [
+              1574.0,
+              465.68,
+              -161.48
+            ]
+          },
+          "espelhar": false,
+          "forma": "correia_bomba_direcao",
+          "estimado": true,
+          "secao_gm": "Bomba da direção hidráulica"
+        },
+        {
+          "id": "bomba_direcao_hidraulica",
+          "nome": "Bomba da direção hidráulica (palhetas)",
+          "funcao": "Bomba de palhetas movida pela correia: empurra o óleo a pressão para a caixa de direção, onde ele ajuda o movimento da cremalheira. O catálogo traz dois números para a bomba, então o número não é ligado.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              108.0,
+              100.994,
+              124.0
+            ],
+            "pos": [
+              1542.0,
+              560.0,
+              -355.0
+            ],
+            "envelope": {
+              "dim": [
+                108.0,
+                100.994,
+                124.0
+              ],
+              "centro": [
+                -8.0,
+                -0.497,
+                -4.0
+              ]
+            }
+          },
+          "espelhar": false,
+          "glb": "opala.glb#bomba_direcao_hidraulica",
+          "glb_transform": "node",
+          "estimado": true,
+          "secao_gm": "Bomba da direção hidráulica"
+        },
+        {
+          "id": "polia_bomba_direcao",
+          "nome": "Polia da bomba da direção",
+          "funcao": "Gira com o virabrequim pela correia e leva o eixo da bomba. A polia de dois canais é prensada no eixo da bomba, que gira o tempo todo com o motor. A bomba só ganha pressão quando a direção é esterçada.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              20.0,
+              95.954,
+              95.909
+            ],
+            "pos": [
+              1542.0,
+              560.0,
+              -355.0
+            ],
+            "envelope": {
+              "dim": [
+                20.0,
+                95.954,
+                95.909
+              ],
+              "centro": [
+                34.0,
+                0.0,
+                0.046
+              ]
+            }
+          },
+          "espelhar": false,
+          "glb": "opala.glb#polia_bomba_direcao",
+          "glb_transform": "node",
+          "estimado": true,
+          "secao_gm": "Bomba da direção hidráulica"
         }
       ]
     }

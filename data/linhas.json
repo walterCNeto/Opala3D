@@ -1,5 +1,5 @@
 {
- "gerado_por": "tools/lote16c.py",
+ "gerado_por": "tools/lote16c.py; lote 20 (tools/lote20.py) trocou os componentes estimados pelas peças reais",
  "_comentario": "Linhas (tubos, mangueiras, cabos e chicote). mm, referencial do carro (x frente, y cima, +z direita). Posições e traçados estimados a partir das caixas das peças; os componentes ausentes do parts.json estão em 'componentes'.",
  "folga_mm": 3,
  "amostra_mm": 10,
@@ -9,108 +9,6 @@
   "separador de vapor"
  ],
  "componentes": {
-  "bomba_direcao": {
-   "nome": "Bomba da direção hidráulica",
-   "sistema": "direcao_hidraulica",
-   "cor": "#6e7378",
-   "geo": {
-    "tipo": "box",
-    "dim": [
-     90,
-     100,
-     90
-    ],
-    "pos": [
-     1495,
-     560,
-     -355
-    ]
-   }
-  },
-  "reservatorio_direcao": {
-   "nome": "Reservatório da direção hidráulica",
-   "sistema": "direcao_hidraulica",
-   "cor": "#8a8f94",
-   "geo": {
-    "tipo": "cyl",
-    "r": 35,
-    "h": 80,
-    "pos": [
-     1495,
-     650,
-     -355
-    ]
-   }
-  },
-  "compressor_ar": {
-   "nome": "Compressor do ar-condicionado",
-   "sistema": "ar_condicionado",
-   "cor": "#5b6066",
-   "geo": {
-    "tipo": "box",
-    "dim": [
-     68,
-     120,
-     140
-    ],
-    "pos": [
-     1546,
-     380,
-     190
-    ]
-   }
-  },
-  "condensador": {
-   "nome": "Condensador do ar-condicionado",
-   "sistema": "ar_condicionado",
-   "cor": "#4a4f55",
-   "geo": {
-    "tipo": "box",
-    "dim": [
-     36,
-     380,
-     600
-    ],
-    "pos": [
-     1771,
-     590,
-     0
-    ]
-   }
-  },
-  "filtro_secador": {
-   "nome": "Filtro secador do ar-condicionado",
-   "sistema": "ar_condicionado",
-   "cor": "#9aa0a6",
-   "geo": {
-    "tipo": "cyl",
-    "r": 35,
-    "h": 150,
-    "pos": [
-     1760,
-     520,
-     360
-    ]
-   }
-  },
-  "evaporador": {
-   "nome": "Evaporador do ar-condicionado",
-   "sistema": "ar_condicionado",
-   "cor": "#4a4f55",
-   "geo": {
-    "tipo": "box",
-    "dim": [
-     100,
-     160,
-     170
-    ],
-    "pos": [
-     630,
-     560,
-     360
-    ]
-   }
-  },
   "aquecedor": {
    "nome": "Aquecedor (radiador de calefação)",
    "sistema": "aquecimento",
@@ -126,44 +24,6 @@
      640,
      650,
      150
-    ]
-   }
-  },
-  "reservatorio_expansao": {
-   "nome": "Reservatório de expansão",
-   "sistema": "arrefecimento",
-   "cor": "#d8d2b8",
-   "geo": {
-    "tipo": "box",
-    "dim": [
-     100,
-     140,
-     80
-    ],
-    "pos": [
-     1460,
-     830,
-     330
-    ]
-   }
-  },
-  "filtro_combustivel": {
-   "nome": "Filtro de combustível",
-   "sistema": "combustivel",
-   "cor": "#c9a227",
-   "geo": {
-    "tipo": "cyl",
-    "r": 15,
-    "h": 70,
-    "pos": [
-     880,
-     560,
-     290
-    ],
-    "rot": [
-     90,
-     0,
-     0
     ]
    }
   },
@@ -1385,28 +1245,23 @@
    "cor": "#1b1d20",
    "modo": "curva",
    "raio_min_mm": 40,
-   "origem": "cabecote",
+   "origem": "corpo_camara_termostato",
    "destino": "radiador",
    "pontos": [
     [
-     1508,
-     705,
-     10
-    ],
-    [
-     1556,
-     724,
-     -35
+     1562,
+     721,
+     -30
     ],
     [
      1568,
-     752,
-     -110
+     745,
+     -90
     ],
     [
      1572,
      785,
-     -170
+     -160
     ],
     [
      1604,
@@ -1434,7 +1289,11 @@
    ],
    "estimado": true,
    "conectores": true,
-   "substitui": "mangueiras"
+   "substitui": "mangueiras",
+   "isenta": [
+    "camara_termostato",
+    "valvula_termostatica"
+   ]
   },
   {
    "id": "arref_inferior",
@@ -1503,37 +1362,22 @@
    "cor": "#1b1d20",
    "modo": "curva",
    "raio_min_mm": 15,
-   "origem": "cabecote",
+   "origem": "camara_termostato",
    "destino": "bomba_agua",
    "pontos": [
     [
-     1500,
+     1530,
      690,
-     -35
+     58
     ],
     [
-     1522,
-     722,
-     -60
-    ],
-    [
-     1556,
-     742,
-     -48
-    ],
-    [
-     1574,
-     712,
-     -5
-    ],
-    [
-     1566,
+     1538,
      672,
-     35
+     62
     ],
     [
      1545,
-     655,
+     656,
      60
     ]
    ],
@@ -1546,7 +1390,11 @@
     "94632377"
    ],
    "estimado": true,
-   "conectores": true
+   "conectores": true,
+   "isenta": [
+    "corpo_camara_termostato",
+    "valvula_termostatica"
+   ]
   },
   {
    "id": "arref_reservatorio",
@@ -1568,22 +1416,17 @@
     ],
     [
      1640,
-     850,
-     285
+     822,
+     282
     ],
     [
      1580,
-     868,
-     315
+     805,
+     316
     ],
     [
-     1520,
-     858,
-     335
-    ],
-    [
-     1500,
-     848,
+     1522,
+     803,
      332
     ]
    ],
@@ -1731,13 +1574,13 @@
    "cor": "#1c1e21",
    "modo": "curva",
    "raio_min_mm": 15,
-   "origem": "bomba_direcao",
+   "origem": "bomba_direcao_hidraulica",
    "destino": "caixa_direcao",
    "pontos": [
     [
-     1520,
+     1564,
      522,
-     -398
+     -418
     ],
     [
      1556,
@@ -1838,20 +1681,25 @@
    "modo": "curva",
    "raio_min_mm": 22,
    "origem": "reservatorio_direcao",
-   "destino": "bomba_direcao",
+   "destino": "bomba_direcao_hidraulica",
    "pontos": [
     [
-     1470,
-     632,
-     -320
+     1508,
+     636,
+     -338
     ],
     [
-     1440,
-     600,
-     -330
+     1496,
+     612,
+     -343
     ],
     [
-     1445,
+     1486,
+     586,
+     -345
+    ],
+    [
+     1480,
      560,
      -345
     ]
@@ -1879,9 +1727,9 @@
    "destino": "condensador",
    "pontos": [
     [
-     1560,
+     1556,
      440,
-     250
+     262
     ],
     [
      1596,
@@ -1985,18 +1833,18 @@
    "destino": "evaporador",
    "pontos": [
     [
-     1760,
-     445,
-     362
+     1722,
+     468,
+     364
     ],
     [
-     1700,
-     440,
-     405
+     1692,
+     454,
+     396
     ],
     [
-     1400,
-     440,
+     1620,
+     442,
      405
     ],
     [
@@ -2038,7 +1886,10 @@
     "03033879"
    ],
    "estimado": true,
-   "conectores": true
+   "conectores": true,
+   "isenta": [
+    "tubo_expansao"
+   ]
   },
   {
    "id": "ac_succao",
@@ -2459,7 +2310,9 @@
     "03889578"
    ],
    "estimado": true,
-   "conectores": true
+   "conectores": true,
+   "segue": "carcaca_eixo",
+   "segue_invertido": true
   },
   {
    "id": "cabo_acelerador",
@@ -2757,7 +2610,9 @@
    ],
    "pn_gm": [],
    "estimado": true,
-   "conectores": true
+   "conectores": true,
+   "segue": "carcaca_eixo",
+   "segue_expoente": 0.3
   },
   {
    "id": "cabo_estac_d",
@@ -2848,7 +2703,9 @@
    ],
    "pn_gm": [],
    "estimado": true,
-   "conectores": true
+   "conectores": true,
+   "segue": "carcaca_eixo",
+   "segue_expoente": 0.3
   },
   {
    "id": "chicote_A",
@@ -3173,7 +3030,8 @@
    "conectores": false,
    "circuito": "C",
    "isenta": [
-    "tanque"
+    "tanque",
+    "unidade_medidor_combustivel"
    ]
   },
   {

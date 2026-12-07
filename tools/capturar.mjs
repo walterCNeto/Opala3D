@@ -1,5 +1,5 @@
 /**
- * Capturas do lote 19 (Chrome headless pelo protocolo CDP, 1280x720). Sobe o `vite` e o Chrome, tira as 3 imagens e encerra
+ * Capturas do lote 20 (e do 19) (Chrome headless pelo protocolo CDP, 1280x720). Sobe o `vite` e o Chrome, tira as 3 imagens e encerra
  * os dois processos que ele mesmo abriu (nunca o Chrome do usuário). Câmera: preset de src/vistas.ts (carro no chão).
  * Uso: node tools/capturar.mjs <pasta de saída> [chrome.exe]      (só com o app em modo DEV: usa window.__estado)
  */
@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const saida = process.argv[2] ?? 'capturas/lote19'
+const saida = process.argv[2] ?? 'capturas/lote20'
 const chrome = process.argv[3] ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const PORTA_APP = 5199
 const PORTA_CDP = 9333
@@ -55,18 +55,19 @@ try {
   await avaliar(`(document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.painel{display:none!important}' })), true)`)
   for (let i = 0; i < 360; i++) { if (!(await avaliar(`document.body.innerText.includes('carregando')`))) break; await espera(1000) }
   console.log('detalhes carregados')
-  // estado do carro: chave ligada, motor a 3000 rpm na 3ª, faróis com luz alta, seta à esquerda, combustível 3/4
-  await avaliar(`(${e}.interior.getState().set({ chave: 'ignicao', luzes: 'farois', alta: true, seta: 'esquerda', combustivel: 0.75 }), ${e}.motor.setState({ girando: true, rpm: 200 }), ${e}.transmissao.setState({ alavanca: { col: 1, lin: 1 } }), true)`)
+  // lote 20: motor girando, A/C ligado (a embreagem acopla), líquido quente (termostato aberto), tanque a 3/4
+  await avaliar(`(${e}.interior.getState().set({ chave: 'ignicao', combustivel: 0.75 }), ${e}.motor.setState({ girando: true, rpm: 200 }), ${e}.linhas.getState().setCompressor(true), ${e}.linhas.getState().setLigado(true), true)`)
   const tirar = async (nome, antes) => {
     await avaliar(antes)
-    await espera(4000)
+    await espera(5000)
     const img = await cmd('Page.captureScreenshot', { format: 'png' })
     writeFileSync(join(saida, nome), Buffer.from(img.result.data, 'base64'))
     console.log('capturado', nome)
   }
-  await tirar('1_painel_de_instrumentos.png', `${e}.interior.getState().irParaVista('painel')`)
-  await tirar('2_vista_do_motorista.png', `${e}.interior.getState().irParaVista('motorista')`)
-  await tirar('3_portas_abertas.png', `(${e}.loja.getState().abrirTudo(true), ${e}.interior.getState().irParaVista('captura'), true)`)
+  // o escapamento e a suspensão são vistos por baixo (carro no elevador); o cofre por último, com o carro no chão
+  await tirar('1_suspensao_traseira_por_baixo.png', `${e}.interior.getState().irParaVista('susp_tras')`)
+  await tirar('2_escapamento.png', `${e}.interior.getState().irParaVista('escapamento')`)
+  await tirar('3_cofre_do_motor_com_ar_condicionado.png', `(${e}.loja.getState().abrirTudo(false), ${e}.loja.getState().alternarAbertura('capo'), ${e}.interior.getState().irParaVista('cofre_ac'), true)`)
 } finally {
   try { ws.close() } catch { /* já fechado */ }
   matar()

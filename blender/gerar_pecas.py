@@ -14,6 +14,7 @@ A exportação glTF com +Y up desfaz essa troca, então o node no .glb volta a t
 posição = geo.pos (em m) e rotação = geo.rot.
 """
 import json
+import os
 import math
 import re
 import struct
@@ -93,8 +94,19 @@ MATERIAL_SISTEMA = {
     "rodas": "aco_zincado",
     "eletrica": "el_plastico",
     "chicote": "el_plastico",
+    # lote 20
+    "arrefecimento": "aluminio",
+    "ar_condicionado": "aluminio",
+    "direcao_hidraulica": "aluminio",
 }
 MATERIAL_PECA = {
+    "polia_compressor_ar": "aco_pintado_preto",
+    "embreagem_compressor_ar": "aco_zincado",
+    "polia_bomba_direcao": "aco_pintado_preto",
+    "valvula_termostatica": "latao",
+    "camara_termostato": "ferro_fundido",
+    "corpo_camara_termostato": "ferro_fundido",
+    "reservatorio_expansao": "el_plastico",
     "monobloco": "pintura_preta_metalica",
     "tanque": "aco_zincado",
     "travessa_diant": "fundo_grafite",
@@ -1265,6 +1277,8 @@ def main():
     etapas = {PRINCIPAL: [], DETALHE: []}
     for sistema, p in lista:
         pid, geo = p["id"], p["geo"]
+        if p.get("forma") and not p.get("glb"):  # peça procedural (lotes 18 a 20): o app a monta, não há malha
+            continue
         if p.get("glb") and p["glb"].split("#")[0] not in (PRINCIPAL, DETALHE):
             print(f"[pular] {pid}: usa modelo externo {p['glb']}")
             continue
@@ -1331,6 +1345,9 @@ def main():
             sys.exit(f"ERRO: {arquivo} saiu sem compressão Draco")
         print(f"[bruto] {saida} ({saida.stat().st_size / 1e6:.1f} MB)")
 
+    if os.environ.get("NAO_GRAVAR_PARTS"):  # o parts.json já traz o campo "glb" (tools/lote20.py): não reescreve o arquivo
+        print(f"[ok] {total} objetos; parts.json intacto; agora: npm run otimizar-glb")
+        return
     texto = json.dumps(dados, ensure_ascii=False, indent=1)
     if bruto.endswith(b"\n"):
         texto += "\n"
