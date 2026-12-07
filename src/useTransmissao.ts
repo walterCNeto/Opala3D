@@ -37,6 +37,8 @@ const RAD = Math.PI / 180
 const VEL_ALAVANCA = 6 // unidades do padrão em H por segundo
 export const OPACIDADE_CASCA = 0.2
 const DURACAO_DESMONTAGEM = 1.2 // s
+/** A carroceria sai em quatro etapas, uma depois da outra. */
+const DURACAO_CARROCERIA = 4.4 // s
 
 type Estado = {
   /** conjunto cujo painel Funcionamento está aberto */
@@ -212,7 +214,7 @@ function avancar(dt: number) {
   // vista explodida
   const alvoD = s.desmontando ? 1 : 0
   if (s.desmontagem !== alvoD) {
-    const passo = dt / DURACAO_DESMONTAGEM
+    const passo = dt / (s.desmontado === 'carroceria' ? DURACAO_CARROCERIA : DURACAO_DESMONTAGEM)
     const d = s.desmontagem < alvoD ? Math.min(alvoD, s.desmontagem + passo) : Math.max(alvoD, s.desmontagem - passo)
     useTransmissao.setState({ desmontagem: d })
     if (d === 0 && s.desmontado) {

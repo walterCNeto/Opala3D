@@ -1,0 +1,98 @@
+{
+ "descricao": "Seção de cada peça no plano do painel corta-fogo (mm, y e z do carro) e os furos com coifa que o painel leva; gerado por tools/lote18_furos.mjs",
+ "plano_x": 641.5,
+ "chapa_x": [
+  640,
+  643
+ ],
+ "coifa": {
+  "espessura_mm": 8,
+  "aba_mm": 7,
+  "folga_labio_mm": 1.5
+ },
+ "secoes": {
+  "coluna_direcao": {
+   "y": [
+    780.3,
+    835
+   ],
+   "z": [
+    -415.2,
+    -365.4
+   ],
+   "pontos": 128
+  },
+  "cabo_embreagem": {
+   "y": [
+    659,
+    671
+   ],
+   "z": [
+    -504.2,
+    -492.8
+   ],
+   "pontos": 40
+  },
+  "pedal_freio": {
+   "y": [
+    475.5,
+    665.3
+   ],
+   "z": [
+    -437.5,
+    -422.5
+   ],
+   "pontos": 1424
+  }
+ },
+ "furos": [
+  {
+   "peca": "coluna_direcao",
+   "nome": "coluna de direção",
+   "centro_yz": [
+    807.6,
+    -390.3
+   ],
+   "semi_peca_yz": [
+    27.4,
+    24.9
+   ],
+   "semi_furo_yz": [
+    35.4,
+    32.9
+   ]
+  },
+  {
+   "peca": "cabo_embreagem",
+   "nome": "cabo da embreagem",
+   "centro_yz": [
+    665,
+    -498.5
+   ],
+   "semi_peca_yz": [
+    6,
+    5.7
+   ],
+   "semi_furo_yz": [
+    14,
+    13.7
+   ]
+  },
+  {
+   "peca": "pedal_freio",
+   "nome": "haste do pedal de freio",
+   "centro_yz": [
+    570.4,
+    -430
+   ],
+   "semi_peca_yz": [
+    94.9,
+    7.5
+   ],
+   "semi_furo_yz": [
+    100.9,
+    13.5
+   ]
+  }
+ ]
+}

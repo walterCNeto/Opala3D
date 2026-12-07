@@ -350,7 +350,7 @@ export function obstaculosDoCarro(): Obstaculo[] {
   const porId = new Map(pecas.map((p) => [p.id, p]))
   return pecas
     .filter((p) => p.sistema !== 'estrutura' || p.id === 'tanque' || p.id === 'travessa_diant')
-    .filter((p) => p.sistema !== 'chicote' && p.sistema !== 'rodas' && p.sistema !== 'carroceria' && !NAO_E_OBSTACULO.test(p.id))
+    .filter((p) => p.sistema !== 'chicote' && p.sistema !== 'rodas' && p.sistema !== 'carroceria' && p.sistema !== 'acabamento' && !NAO_E_OBSTACULO.test(p.id))
     .map((p) => {
       // a "_d" (espelhada em parts.json só em pos e rot) é a "_e" refletida
       const gemea = p.id.endsWith('_d') ? porId.get(p.id.slice(0, -2) + '_e') : undefined

@@ -408,6 +408,9 @@ NO_FREIO = [
 ]
 
 
+PAINEIS_ATUAIS = {}
+
+
 def verificar_freios(solidos, corpo, casos):
     """[(a, b, caso)]: pares de NO_FREIO que se cruzam (em repouso ou no caso) e peças movidas pelo pedal ou
     pela vista explodida que passam a cruzar a lataria ou peça de outro conjunto."""
@@ -442,7 +445,10 @@ def verificar_freios(solidos, corpo, casos):
                     continue
                 if motivo_acoplamento(pid, outra) and caso["tipo"] == "pedal":
                     continue
-                achados.append((pid, outra, caso["nome"]))
+                detalhe = ""
+                if outra == "monobloco" and PAINEIS_ATUAIS:
+                    detalhe = " | painéis: " + ", ".join(q for q, sp in PAINEIS_ATUAIS.items() if cruzam(s, sp)) + (" (sem painel: acessório da lataria)" if not any(cruzam(s, sp) for sp in PAINEIS_ATUAIS.values()) else "")
+                achados.append((pid, outra, caso["nome"] + detalhe))
         print(f"[freios] {caso['nome']}: conferido", flush=True)
     return achados
 
@@ -530,6 +536,105 @@ def corpos_pedidos():
     return [c for c in CORPOS if (MODELOS / ARQUIVO_DO_CORPO[c]).is_file()]
 
 
+# acabamento externo (lote 18): peças procedurais que o node escreve em blender/_check/acabamento_ext.glb
+ACABAMENTO_GLB = SAIDA / "acabamento_ext.glb"
+# o que se encosta de propósito (junta de borracha, vidro na guarnição, emblema colado, coifa no furo...)
+ACABAMENTO_ACOPLADO = [
+    (r"^(guarnicao|vedador|raspador|calha|moldura)_", r".*", "borracha ou moldura assentada na borda da chapa"),
+    (r"^(vidro|quebra_vento|regulador)_", r".*", "vidro e máquina na porta e na guarnição"),
+    (r"^coifa_", r"^(painel_corta_fogo|coluna_direcao|pedal_freio|cabo_embreagem)$", "coifa entre o furo e a peça que passa"),
+    (r"^(macaneta|emblema|fechadura|retrovisor|antena|grade|farol|farolete|lanterna|luz_placa|para_choque|tira_|terminal_|batente_|suporte_|moldura_)",
+     r"^(painel_|porta_|capo|tampa|para_lama|coluna|teto|para_choque|grade|lateral|soleira)", "peça colada ou aparafusada na chapa"),
+    (r"^(para_choque|tira_|terminal_|batente_|suporte_)", r"^(para_choque|tira_|terminal_|batente_|suporte_|longarina)", "conjunto do pára-choque"),
+    (r"^(grade_|terminal_|suporte_|antena)", r"^(avental|paralama)", "peça aparafusada ou assentada na chapa"),
+    (r"^vedadores_dreno", r"^assoalho", "tampão no furo de dreno do assoalho"),
+    (r"^coifa_", r"^chicote_", "o chicote passa pela coifa do corta-fogo"),
+    (r"^guarnicao_porta", r"^dobradica_porta", "borracha interrompida na dobradiça"),
+]
+
+
+def acabamento_acoplado(a, b):
+    for ra, rb, motivo in ACABAMENTO_ACOPLADO:
+        if (re.search(ra, a) and re.search(rb, b)) or (re.search(ra, b) and re.search(rb, a)):
+            return motivo
+    return None
+
+
+def verificar_acabamento(solidos_painel, paineis, solidos, linha):
+    """Cada peça do acabamento contra os painéis e as peças mecânicas: parada, com a porta aberta (as de porta giram com ela),
+    com o vidro baixado (curso) e na vista explodida das peças que se movem com os painéis."""
+    if not ACABAMENTO_GLB.is_file():
+        print(f"[acabamento] sem {ACABAMENTO_GLB}: rode node tools/lote18_exportar.mjs")
+        return
+    dados = json.loads(PARTS.read_text(encoding="utf-8-sig"))
+    meta = {}
+    for sis in dados["sistemas"]:
+        if sis["id"] != "acabamento":
+            continue
+        for p in sis["pecas"]:
+            ids = [p["id"]] + ([p["id"][:-2] + "_d"] if p.get("espelhar") is not False and p["id"].endswith("_e") else [])
+            for i in ids:
+                ab = p.get("abertura")
+                meta[i] = dict(p, abertura=ab[:-2] + "_d" if ab and ab.endswith("_e") and i.endswith("_d") else ab)
+    formas = json.loads((RAIZ / "data" / "acabamento.json").read_text(encoding="utf-8"))["formas"]
+    for i, m in meta.items():
+        m["curso"] = formas.get(re.sub(r"_d$", "_e", i) if i.endswith("_d") else i, {}).get("curso")
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(ACABAMENTO_GLB))
+    ac = {}
+    for ob in bpy.context.scene.objects:
+        if ob.name in meta and malhas_de(ob):
+            ac[ob.name] = Solido(*malhas_de(ob))
+    faltam = sorted(set(meta) - set(ac))
+    if faltam:
+        sys.exit(f"ERRO: peças do acabamento sem malha: {faltam}")
+    # alvos: painéis (rotulados pelo id) e mecânicas
+    alvos = {**{q: s for q, s in solidos_painel.items()}, **{q: s for q, s in solidos.items()}}
+
+    def confere(nome, peca, caso, ignora=()):
+        for q, s in alvos.items():
+            if q in ignora or not caixas_cruzam(peca, s):
+                continue
+            if not peca.arvore.overlap(s.arvore):
+                continue
+            motivo = acabamento_acoplado(nome, q) if (caso == "parada" or q.startswith("dobradica")) else None
+            if motivo is None and caso != "parada" and nome in meta and meta[nome].get("abertura") and q in paineis                     and paineis[q].get("abertura") == meta[nome]["abertura"]:
+                motivo = "gira junto com a própria porta"
+            linha(nome, "acabamento", q, 0.0, "acoplada" if motivo else "penetra", motivo or f"{caso}: a malha cruza {q}")
+
+    for nome, s in ac.items():
+        confere(nome, s, "parada")
+    # entre si: só os pares que não são montados um no outro
+    nomes = list(ac)
+    for i, a in enumerate(nomes):
+        for b in nomes[i + 1:]:
+            if not caixas_cruzam(ac[a], ac[b]) or not ac[a].arvore.overlap(ac[b].arvore):
+                continue
+            motivo = acabamento_acoplado(a, b) or (
+                "parte do mesmo conjunto" if re.sub(r"_(e|d)$", "", a).split("_")[0] == re.sub(r"_(e|d)$", "", b).split("_")[0] else None)
+            linha(a, "acabamento", b, 0.0, "acoplada" if motivo else "penetra", motivo or f"cruza {b}")
+    # portas abertas: a peça gira com a abertura e não pode cruzar o que fica parado
+    for nome, s in ac.items():
+        ab = meta[nome].get("abertura")
+        if not ab:
+            continue
+        for f in (0.5, 1.0):
+            g = copia_girada(s, ab, f)
+            parados = {q for q, m in paineis.items() if m.get("abertura") == ab}
+            confere(nome, g, f"porta a {f:.0%}", ignora=parados)
+    # vidros baixados
+    for nome, s in ac.items():
+        c = meta[nome].get("curso")
+        if not c:
+            continue
+        d = Vector(c)  # o glb do lado D já vem espelhado: o curso dele é o da _e com z invertido
+        if nome.endswith("_d"):
+            d.z = -d.z
+        # só o que sobe com o vidro (grupo "carro" dos reguladores) e o vidro todo; a peça inteira serve de pior caso
+        g = copia(s, [v + d for v in s.verts])
+        confere(nome, g, "vidro baixado")
+
+
 def verificar(corpo_nome):
     """Confere todas as peças contra o node "monobloco" de <corpo_nome>.glb."""
     arquivo_corpo = ARQUIVO_DO_CORPO[corpo_nome]
@@ -538,6 +643,8 @@ def verificar(corpo_nome):
     dados = json.loads(PARTS.read_text(encoding="utf-8-sig"))
     pecas, paineis = {}, {}
     for s in dados["sistemas"]:
+        if s["id"] == "acabamento":
+            continue  # procedural: verificar_acabamento() lê blender/_check/acabamento_ext.glb
         for p in s["pecas"]:
             ids = [p["id"]]
             if s["id"] == "carroceria":
@@ -598,6 +705,7 @@ def verificar(corpo_nome):
         faltam_p = sorted(set(paineis) - set(solidos_painel))
         if faltam_p:
             sys.exit(f"ERRO: painéis sem malha em {arquivo_corpo}: {faltam_p}")
+        PAINEIS_ATUAIS.update(solidos_painel)
         corpo = unir([*solidos_painel.values(), *acessorios])
         abertas = aberturas_dos_paineis(solidos_painel, paineis, acessorios_aberturas)
     if corpo is None:
@@ -696,6 +804,7 @@ def verificar(corpo_nome):
 
     if corpo_nome == "paineis":
         verificar_explodida(solidos_painel, paineis, linha)
+        verificar_acabamento(solidos_painel, paineis, solidos, linha)
 
     if corpo_nome in ("lataria", "paineis"):
         poses = poses_do_app()

@@ -109,7 +109,8 @@ describe('modelos glb', () => {
 
   it('os dois arquivos juntos têm todos os nodes das peças', () => {
     const dasPecas = doNode.filter((p) => p.id !== 'monobloco')
-    expect(dasPecas.length).toBe(pecas.length - 1)
+    // o acabamento externo (lote 18) é procedural: não tem node em glb nenhum
+    expect(dasPecas.length).toBe(pecas.filter((p) => p.sistema !== 'acabamento').length - 1)
     for (const p of dasPecas) expect([ARQUIVO_PRINCIPAL, ARQUIVO_DETALHE, ARQUIVO_PAINEIS], p.id).toContain(p.glb!.split('#')[0])
     expect(dasPecas.filter((p) => !nodes.get(p.glb!)?.temMalha).map((p) => p.id)).toEqual([])
   })

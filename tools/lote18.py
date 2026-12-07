@@ -1,0 +1,651 @@
+"""Lote 18: acabamento externo (vidros, borrachas, frisos, grade, para-choques, faróis, lanternas, maçanetas, retrovisores, emblemas).
+
+Uso:  python tools/lote18.py      (só a biblioteca padrão; idempotente)
+      node tools/lote18_malhas.mjs     antes (contornos e superfícies da lataria -> data/acabamento_malhas.json)
+      node tools/lote18_exportar.mjs   depois (mede cada forma e grava os limites em data/acabamento.json; roda este script de novo)
+
+O que faz:
+  1. define cada peça do acabamento: a forma (primitivas de src/acabamento_geom.ts, em mm, só o lado E; o D é o espelho),
+     a seção do catálogo, os itens do manual e o número GM;
+  2. confere cada número GM no catálogo (data/catalogo_gm.json, privado): o número só é ligado quando, entre os itens que
+     aplicam ao carro, a descrição e o lado dão UM único número; do contrário a peça fica sem pn_gm (e estimado = true);
+  3. grava data/acabamento.json (as formas, lidas pelo app) e o sistema "acabamento" em data/parts.json; nas luminárias que
+     já existiam (eletrica) só acrescenta o campo "forma".
+O catálogo fica fora do git: no JSON entram só os números e os itens.
+"""
+import json
+import math
+import pathlib
+import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from catalogo_regras import carregar_config, situacao  # noqa: E402
+
+R = pathlib.Path(__file__).resolve().parents[1]
+PARTS = R / "data" / "parts.json"
+SAIDA = R / "data" / "acabamento.json"
+MAL = json.loads((R / "data" / "acabamento_malhas.json").read_text(encoding="utf-8"))
+FUROS = json.loads((R / "data" / "corta_fogo_furos.json").read_text(encoding="utf-8"))
+CATFIG = {f["fig"] for f in json.loads((R / "data" / "catalogo_pecas.json").read_text(encoding="utf-8"))["figuras"]}
+CAT = json.loads((R / "data" / "catalogo_gm.json").read_text(encoding="utf-8"))
+EXTRACAO = json.loads((R / "data" / "fixadores_gm.json").read_text(encoding="utf-8"))["fixadores"]
+CFG = carregar_config(R / "data")
+SISTEMA = {"id": "acabamento", "nome": "Acabamento externo"}
+ANT = json.loads(SAIDA.read_text(encoding="utf-8")) if SAIDA.exists() else {"limites": {}}
+LIMITES = ANT.get("limites", {})
+POL = 25.4
+
+# ---------------------------------------------------------------- catálogo
+
+
+def normaliza(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower().encode("ascii", "ignore").decode()) if False else re.sub(r"\W", "", s.lower())
+
+
+def itens_da_secao(secao):
+    return [i for i in CAT["itens"] if normaliza(i["secao"]).startswith(normaliza(secao)) and situacao(i, CFG) == "aplica"]
+
+
+def pn_unico(secao, descricao, lado=None, item=None):
+    """(pn, 'fig:item') se, entre os itens que aplicam ao carro, a descrição (e o lado, LE/LD) dão um número só; senão None."""
+    c = [i for i in itens_da_secao(secao) if i["pn"] and re.search(descricao, i["descricao"], re.I) and (item is None or i["item"] == item)]
+    if lado:
+        c = [i for i in c if re.search(rf"\bL{lado.upper()}\b", i["descricao"])]
+    pns = {i["pn"] for i in c}
+    if len(pns) != 1:
+        return None
+    i = c[0]
+    return i["pn"], f"{i['figura']}:{i['item']}" if i["figura"] and i["item"] else None
+
+
+def item_ref(secao, descricao, item=None):
+    """'fig:item' do primeiro item que casa (mesmo sem número) e que existe nas figuras do manual."""
+    c = [i for i in itens_da_secao(secao) if re.search(descricao, i["descricao"], re.I) and (item is None or i["item"] == item)]
+    for i in c:
+        if i["figura"] and i["item"]:
+            return f"{i['figura']}:{i['item']}"
+    return None
+
+
+MEDIDA_DO_PN = {}
+for _f in EXTRACAO:
+    if _f["pn"] and _f["rosca"]:
+        MEDIDA_DO_PN.setdefault(_f["pn"], _f)
+
+
+def ponto(pn, pos, normal, rosca, comp, tipo="parafuso_sextavado"):
+    """Ponto de fixação (lote 16b); a medida vem da extração do catálogo quando existe, senão é estimada."""
+    f = MEDIDA_DO_PN.get(pn)
+    est = True
+    if f:
+        pol = f["unidade"] == "pol"
+        c = f["comprimento"] * (POL if pol else 1) if f["comprimento"] else None
+        if c or tipo in ("porca", "porca_trava", "arruela_lisa", "arruela_pressao", "presilha"):
+            rosca, comp, est = f["rosca"], round(c, 1) if c else None, False
+    d = {"pos": [round(x, 1) for x in pos], "normal": normal, "tipo": tipo, "rosca": rosca}
+    if tipo in ("parafuso_sextavado", "parafuso_flangeado", "prisioneiro"):
+        d["comprimento"] = comp or 20.0
+    d["pns"] = [pn]
+    if est:
+        d["estimado"] = True
+    return d
+
+
+# ---------------------------------------------------------------- primitivas (JSON de src/acabamento_geom.ts)
+
+
+def caixa(c, d, m, r=None):
+    p = {"p": "caixa", "c": [round(x, 1) for x in c], "d": [round(x, 1) for x in d], "m": m}
+    if r:
+        p["r"] = r
+    return p
+
+
+def cil(a, b, r, m, r2=None, ri=None, seg=None):
+    p = {"p": "cil", "a": [round(x, 1) for x in a], "b": [round(x, 1) for x in b], "r": r, "m": m}
+    if r2 is not None:
+        p["r2"] = r2
+    if ri is not None:
+        p["ri"] = ri
+    if seg:
+        p["seg"] = seg
+    return p
+
+
+def esfera(c, r, m, esc=None):
+    p = {"p": "esfera", "c": [round(x, 1) for x in c], "r": r, "m": m}
+    if esc:
+        p["esc"] = esc
+    return p
+
+
+def rev(a, eixo, perfil, m, seg=24):
+    return {"p": "rev", "a": [round(x, 1) for x in a], "eixo": eixo, "perfil": perfil, "seg": seg, "m": m}
+
+
+def ext(plano, poly, c, h, m):
+    return {"p": "ext", "plano": plano, "poly": poly, "c": [round(x, 1) for x in c], "h": h, "m": m}
+
+
+def varrer(caminho, secao, m, esc=1.0, u0=0.0, v0=0.0, lado=1, normal=None, trecho=None):
+    p = {"p": "varrer", "caminho": caminho, "secao": secao, "m": m}
+    if esc != 1.0:
+        p["esc"] = esc
+    if u0:
+        p["u0"] = u0
+    if v0:
+        p["v0"] = v0
+    if lado != 1:
+        p["lado"] = lado
+    if normal:
+        p["normal"] = normal
+    if trecho:
+        p["trecho"] = trecho
+    return p
+
+
+def vidro(fonte, esp, m="vidro"):
+    return {"p": "vidro", "fonte": fonte, "esp": esp, "m": m}
+
+
+def texto(t, c, alt, relevo, m, sentido=1):
+    return {"p": "texto", "texto": t, "c": [round(x, 1) for x in c], "alt": alt, "plano": "yz", "relevo": relevo, "sentido": sentido, "m": m}
+
+
+def sobre(ancora, dx=0.0, dy=0.0, saliencia=0.0):
+    """Ponto na chapa (plano tangente da âncora) deslocado dx em x e dy em y, e `saliencia` mm para fora, ao longo da normal."""
+    p, n = ancora["p"], ancora["n"]
+    # n . (r - p) = 0 -> resolve z
+    z = p[2] - (n[0] * dx + n[1] * dy) / n[2]
+    return [p[0] + dx + n[0] * saliencia, p[1] + dy + n[1] * saliencia, z + n[2] * saliencia]
+
+
+# ---------------------------------------------------------------- peças
+PECAS = []
+
+
+def peca(pid, nome, secao, prims, *, grupo=None, pn=None, pn_d=None, itens=None, abertura=None, curso=None, pontos=None,
+         espelhar=None, glow=False, existente=False, funcao=None, ref_fig=None):
+    """grupo: seção do catálogo (para o texto do painel). pn/pn_d: (pn, 'fig:item') de pn_unico, ou None."""
+    lado_e = pid.endswith("_e")
+    d = {"id": pid, "nome": nome, "secao_gm": grupo or secao, "prims": prims}
+    if curso:
+        d["curso"] = curso
+    if pn:
+        d["pn_gm"] = [pn[0]]
+        itens = [pn[1]] + [i for i in (itens or []) if i != pn[1]] if pn[1] else itens
+    if lado_e:
+        d["pn_gm_d"] = [pn_d[0]] if pn_d else []
+        if pn_d and pn_d[1]:
+            itens = (itens or []) + [i for i in [pn_d[1]] if i not in (itens or [])]
+    # itens do catálogo GM ("figura:item"); itens_ref é só das figuras do manual do proprietário
+    itens = [i for i in (itens or []) if i]
+    if itens:
+        d["itens_gm"] = itens
+    if abertura:
+        d["abertura"] = abertura
+    if pontos:
+        d["pontos_fixacao"] = pontos
+    if funcao:
+        d["funcao"] = funcao
+    d["existente"] = existente
+    d["espelhar"] = lado_e if espelhar is None else espelhar
+    PECAS.append(d)
+    return d
+
+
+def lados(secao, descricao, item=None):
+    return pn_unico(secao, descricao, "e", item), pn_unico(secao, descricao, "d", item)
+
+
+# ======================================================================= 1. Vidros (fig. 327)
+V = "Vidros"
+ESP_LAMINADO, ESP_TEMPERADO = 5.4, 3.5
+peca("vidro_parabrisa", "Vidro do pára-brisa (laminado)", V, [vidro("parabrisa", ESP_LAMINADO)],
+     pn=pn_unico(V, r"VIDRO do p.ra-brisa", item=1), itens=[item_ref(V, r"VIDRO do p.ra-brisa", 1)],
+     funcao="Vidro laminado colado na moldura de guarnição; espessura estimada de 5,4 mm (duas lâminas e o filme).")
+peca("vidro_traseiro", "Vidro traseiro (vigia)", V, [vidro("vigia", ESP_TEMPERADO)], itens=[item_ref(V, r"VIDRO traseiro", 5)],
+     funcao="Vidro temperado; o catálogo traz três números (incolor, verde e a substituição), então o número não é ligado.")
+CURSO_DIANT = [0.0, -335.0, -48.0]
+CURSO_TRAS = [0.0, -335.0, -48.0]
+peca("vidro_porta_diant_e", "Vidro da porta dianteira E", V, [vidro("porta_diant_e", ESP_TEMPERADO)], abertura="porta_diant_e",
+     curso=CURSO_DIANT, itens=[item_ref(V, r"VIDRO da porta dianteira", 11)],
+     funcao="Desce para dentro da porta pela máquina de vidro (botão do painel, ou com a porta aberta).")
+peca("quebra_vento_diant_e", "Quebra-vento (vidro do ventilador) da porta dianteira E", V, [vidro("quebravento_e", ESP_TEMPERADO)],
+     abertura="porta_diant_e", itens=[item_ref(V, r"VIDRO do ventilador", 10)],
+     funcao="Vidro fixo à frente do vidro da porta; não desce.")
+peca("vidro_porta_tras_e", "Vidro da porta traseira E", V, [vidro("porta_tras_e", ESP_TEMPERADO)], abertura="porta_tras_e",
+     curso=CURSO_TRAS, itens=[item_ref(V, r"VIDRO lateral e porta traseira", 12)],
+     funcao="Desce para dentro da porta pela máquina de vidro.")
+peca("vidro_fixo_porta_tras_e", "Vidro fixo da porta traseira E", V, [vidro("fixo_tras_e", ESP_TEMPERADO)], abertura="porta_tras_e",
+     itens=[item_ref(V, r"VIDRO fixo da porta traseira", 13)])
+
+# máquina de vidro (regulador manual, fig. 320): placa, braços em tesoura e o carro que sobe com o vidro
+CONT = MAL["contornos"]
+
+
+def regulador(prefixo, porta, x0, x1):
+    xm = (x0 + x1) / 2
+    z_in = -812.0 if prefixo == "diant" else -812.0  # no vão da porta, entre a chapa de fora e a de dentro
+    ya, yb = 560.0, 880.0
+    base = [
+        caixa([xm, (ya + yb) / 2, z_in - 6], [150.0, 340.0, 3.0], "metal"),  # placa de fixação na chapa de dentro
+        cil([x0 + 40, ya, z_in - 10], [x0 + 40, yb, z_in - 10], 6.0, "metal"),  # trilho do carro
+        cil([x1 - 40, ya, z_in - 10], [x1 - 40, yb, z_in - 10], 6.0, "metal"),
+        # braços em tesoura (posição média)
+        cil([x0 + 50, ya + 20, z_in - 14], [x1 - 50, yb - 40, z_in - 14], 5.0, "metal"),
+        cil([x1 - 50, ya + 20, z_in - 14], [x0 + 50, yb - 40, z_in - 14], 5.0, "metal"),
+        cil([xm, (ya + yb) / 2 - 10, z_in - 18], [xm, (ya + yb) / 2 - 10, z_in - 28], 9.0, "metal"),  # pivô central
+        # setor dentado e manivela
+        cil([xm - 60, ya + 40, z_in - 18], [xm - 60, ya + 40, z_in - 24], 22.0, "metal", seg=24),
+        cil([xm - 60, ya + 40, z_in - 24], [xm - 60, ya + 40, z_in - 80], 5.0, "metal"),
+    ]
+    # a placa, os trilhos, o setor e a manivela ficam; os braços e o pivô sobem com o vidro (metade do curso)
+    for i, p in enumerate(base):
+        p["g"] = "fixo" if i in (0, 1, 2, 6, 7) else "carro"
+    return base
+
+
+peca("regulador_vidro_diant_e", "Máquina de vidro da porta dianteira E", "Maçaneta externa e regulador manual do vidro",
+     regulador("diant", "porta_diant_e", -250.0, 200.0), abertura="porta_diant_e", curso=[c / 2 for c in CURSO_DIANT], itens=[item_ref("Maçaneta externa", r"REGULADOR do vidro da janela dianteira")],
+     funcao="Regulador manual de vidro com braços em tesoura; o carro (a calha do vidro) sobe e desce com a manivela.")
+peca("regulador_vidro_tras_e", "Máquina de vidro da porta traseira E", "Maçaneta externa e regulador manual do vidro",
+     regulador("tras", "porta_tras_e", -950.0, -500.0), abertura="porta_tras_e", curso=[c / 2 for c in CURSO_TRAS], itens=[item_ref("Maçaneta externa", r"REGULADOR do vidro da janela traseira")])
+
+# ======================================================================= 2. Vedações e borrachas
+VG = "Vidros"
+VD = "Vedadores da carroceria"
+GP = "Guarnição das portas"
+peca("guarnicao_parabrisa", "Guarnição do vidro do pára-brisa", VG,
+     [varrer({"ref": "vidro_parabrisa"}, "U", "borracha", esc=0.9)], pn=pn_unico(VG, r"GUARNI..O do vidro do p.ra-brisa", item=2),
+     itens=[item_ref(VG, r"GUARNI..O do vidro do p.ra-brisa", 2)], funcao="Perfil em U: abraça a borda do vão e o vidro, vedando a água.")
+peca("guarnicao_vidro_traseiro", "Guarnição do vidro traseiro", VG,
+     [varrer({"ref": "vidro_vigia"}, "U", "borracha", esc=0.9)], pn=pn_unico(VG, r"GUARNI..O do vidro traseiro", item=6),
+     itens=[item_ref(VG, r"GUARNI..O do vidro traseiro", 6)])
+peca("vedador_capo", "Vedador do capô (borracha da borda)", VD,
+     [varrer({"ref": "borda_capo"}, "bulbo", "borracha", esc=0.8, u0=-14.0, v0=-12.0)], funcao="Bulbo de borracha ao longo da borda do vão do capô; o catálogo não dá número para ele.")
+peca("guarnicao_tampa_porta_malas", "Guarnição da tampa do porta-malas", "Tampa do porta-malas",
+     [varrer({"ref": "borda_tampa"}, "bulbo", "borracha", esc=0.8, u0=-14.0, v0=-12.0)], pn=pn_unico("Tampa do porta-malas", r"GUARNI..O da tampa do porta-malas", item=4),
+     itens=[item_ref("Tampa do porta-malas", r"GUARNI..O da tampa do porta-malas", 4)])
+pn_gt = pn_unico(GP, r"GUARNI..O da porta traseiro c/ retentor", "e", 7)
+pn_gt_d = pn_unico(GP, r"GUARNI..O da porta traseiro c/ retentor", "d", 7)
+peca("guarnicao_porta_diant_e", "Guarnição da porta dianteira E (com retentor)", GP,
+     [varrer({"ref": "borda_porta_diant_e"}, "bulbo", "borracha", esc=0.8, u0=-10.0, v0=-6.0)],
+     pn=pn_unico(GP, r"GUARNI..O c/ retentor da porta dianteira", "e", 3), pn_d=pn_unico(GP, r"GUARNI..O c/ retentor da porta dianteira", "d", 3),
+     itens=[item_ref(GP, r"GUARNI..O c/ retentor da porta dianteira", 3)], abertura="porta_diant_e")
+peca("guarnicao_porta_tras_e", "Guarnição da porta traseira E (com retentor)", GP,
+     [varrer({"ref": "borda_porta_tras_e"}, "bulbo", "borracha", esc=0.8, u0=-10.0, v0=-6.0)], pn=pn_gt, pn_d=pn_gt_d,
+     itens=[item_ref(GP, r"GUARNI..O da porta traseiro c/ retentor", 7)], abertura="porta_tras_e")
+
+
+def borda_inferior(nome, folga_y=3.0):
+    """Trecho da borda de baixo de um vidro (a soleira da janela), de trás para a frente, como pontos."""
+    c = CONT[nome]
+    ymin = min(p[1] for p in c)
+    t = sorted([p for p in c if p[1] <= ymin + folga_y], key=lambda p: p[0])
+    return [[p[0], p[1] - 4.0, p[2]] for p in t]
+
+
+peca("raspador_vidro_porta_diant_e", "Vedador do vidro da porta dianteira E (raspador)", GP,
+     [varrer({"pontos": borda_inferior("vidro_porta_diant_e"), "fechado": False}, "labio", "borracha", esc=0.9, lado=-1, normal=[0, 1, 0])],
+     abertura="porta_diant_e", itens=[item_ref(GP, r"VEDADOR do vidro da janela da porta dianteira", 4)],
+     funcao="Raspador de borracha na soleira da janela: limpa o vidro quando ele sobe e desce.")
+peca("raspador_vidro_porta_tras_e", "Vedador do vidro da porta traseira E (raspador)", GP,
+     [varrer({"pontos": borda_inferior("vidro_porta_tras_e"), "fechado": False}, "labio", "borracha", esc=0.9, lado=-1, normal=[0, 1, 0])],
+     abertura="porta_tras_e", itens=[item_ref(GP, r"GUARNI..O do do vidro da porta", 8)])
+
+# coifas do painel corta-fogo (furos de data/corta_fogo_furos.json; o painel é feito em pecas_cad/carroceria/gerar_estrutura.py)
+X_CF = 641.5
+for f in FUROS["furos"]:
+    cy, cz = f["centro_yz"]
+    sy, sz = f["semi_furo_yz"]
+    py, pz = f["semi_peca_yz"]
+    if sy - py > 20:  # furo oblongo (pedal de freio): a coifa acompanha a borda do furo
+        r = sz - 4.0
+        ex = max(0.0, sy - sz)
+        n = 10
+        pts = [[X_CF, cy - ex + r * math.sin(a), cz + r * math.cos(a)] for a in [math.pi * k / n for k in range(n + 1)]]
+        pts += [[X_CF, cy + ex - r * math.sin(a), cz - r * math.cos(a)] for a in [math.pi * k / n for k in range(n + 1)]]
+        cam = {"pontos": [[round(c, 1) for c in p] for p in pts], "fechado": True}
+    else:
+        cam = {"elipse": {"c": [X_CF, cy, cz], "semi": [round(py + 4.5, 1), round(pz + 4.5, 1)], "plano": "x", "n": 28}}
+    peca(f"coifa_{f['peca']}", f"Coifa do painel corta-fogo ({f['nome']})", "Painel dianteiro",
+         [varrer(cam, "coifa", "borracha", esc=1.0)], funcao=f"Borracha que veda o furo do corta-fogo por onde passa a {f['nome']}; sem número no catálogo.",
+         espelhar=False)
+
+# vedadores de drenagem do assoalho (fig. 280): tampões de borracha nos furos de dreno
+drenos = [cil([x, 293.0, s * 620.0], [x, 300.4, s * 620.0], 13.0, "borracha", seg=16) for x in (380.0, -150.0, -600.0) for s in (-1, 1)]
+peca("vedadores_dreno_assoalho", "Vedadores de drenagem do assoalho", VD, drenos, itens=[item_ref(VD, r"VEDADOR de drenagem", 5)],
+     espelhar=False, funcao="Tampões de borracha dos furos de dreno do assoalho (o catálogo traz dez números diferentes, então o número não é ligado).")
+
+# ======================================================================= 3. Frisos, grade e para-choques
+GR = "Grade do radiador"
+x_g = 2124.0
+prims = []
+for s in (0, 1):  # moldura cromada: duas barras horizontais e duas laterais
+    prims.append(caixa([x_g, 575.0 + s * 150.0, 0.0], [30.0, 12.0, 884.0], "cromo"))
+for s in (-1, 1):
+    prims.append(caixa([x_g, 650.0, s * 436.0], [30.0, 162.0, 12.0], "cromo"))
+for k in range(7):
+    prims.append(caixa([x_g - 2.0, 596.0 + k * 21.0, 0.0], [20.0, 6.0, 860.0], "plastico"))
+prims.append(caixa([x_g - 2.0, 650.0, 0.0], [20.0, 140.0, 8.0], "plastico"))  # montante central
+# ferragens que o catálogo lista para a grade (as 3 porcas de pressão e os 4 parafusos da extensão do capuz); o parafuso da
+# grade em si (11041732) já é o do retentor da alavanca em outra seção e conta lá
+fix_grade = [ponto("11073181", [x_g, 574.0 + 150.0 * (k // 2), -400.0 + 800.0 * (k % 2)], [0, 1, 0] if k // 2 else [0, -1, 0], "M6", 16.0) for k in range(4)]
+fix_grade += [ponto("09300722", [x_g - 10.0, 650.0 + dy, dz], [-1, 0, 0], "M6", None, "porca_trava") for dy, dz in ((60, -300), (-60, 0), (60, 300))]
+peca("grade_radiador", "Grade do radiador (Diplomata SE)", GR, prims, itens=[item_ref(GR, r"PARAFUSO da grade do radiador", 7)], espelhar=False, pontos=fix_grade,
+     funcao="Moldura cromada com aletas pretas, presa ao painel dianteiro por três parafusos e porcas de pressão; o catálogo só lista as ferragens, a forma é estimada.")
+a_cv = MAL["ancoras"].get("grade_curvao")
+if a_cv:
+    prims = [caixa([a_cv["p"][0], a_cv["p"][1] + 3.0, 0.0], [60.0, 6.0, 780.0], "plastico")] + [
+        caixa([a_cv["p"][0], a_cv["p"][1] + 7.0, z], [50.0, 3.0, 6.0], "plastico") for z in range(-360, 361, 40)]
+    peca("grade_ventilacao_curvao", "Grade de ventilação do curvão", "Painel dianteiro", prims, pn=pn_unico("Painel dianteiro", r"GRADE de ventila", item=4),
+         itens=[item_ref("Painel dianteiro", r"GRADE de ventila", 4)], espelhar=False)
+
+
+def pc_caminho(frente):
+    # plano (x, z), do lado E para o D; y constante no centro do para-choque
+    if frente:
+        ptos = [(2102, -812), (2127, -760), (2150, -650), (2158, -500), (2158, 500), (2150, 650), (2127, 760), (2102, 812)]
+        y = 465.0
+    else:
+        ptos = [(-2570, -812), (-2595, -760), (-2618, -650), (-2628, -500), (-2628, 500), (-2618, 650), (-2595, 760), (-2570, 812)]
+        y = 515.0
+    return y, ptos
+
+
+def interpola(ptos, n_por_trecho=4):
+    out = []
+    for (a, b) in zip(ptos, ptos[1:]):
+        for k in range(n_por_trecho):
+            t = k / n_por_trecho
+            out.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+    out.append(ptos[-1])
+    return out
+
+
+def pc_pecas(frente):
+    sufixo = "diant" if frente else "tras"
+    sec = "Pára-choque dianteiro" if frente else "Pára-choque traseiro"
+    y, ptos = pc_caminho(frente)
+    lado = 1 if frente else -1  # u para fora = +x na frente, -x atrás
+    pts = [[round(x, 1), y, round(z, 1)] for x, z in interpola(ptos)]
+    centro = [p for p in pts if abs(p[2]) <= 700.0]
+    ponta_e = [p for p in pts if p[2] <= -700.0 or p is pts[0]]
+    ponta_e = [p for p in pts if p[2] <= -690.0]
+    # barra: de -700 a +700 (o ponto de corte cai num ponto do caminho: z = ±650/±760 não; usa 650 e 760 interpolado)
+    pts_barra = [p for p in pts if abs(p[2]) <= 760.0]
+    sinal = 1 if frente else -1
+    desc = "cinza" if frente else "primer"
+    peca(f"para_choque_{sufixo}", f"Pára-choque {'dianteiro' if frente else 'traseiro'} ({desc})", sec,
+         [varrer({"pontos": [p for p in pts_barra], "fechado": False}, "pc", "cinza", lado=lado)], pn=pn_unico(sec, r"P.RA-CHOQUE (dianteiro|traseiro)", item=1),
+         itens=[item_ref(sec, r"P.RA-CHOQUE (dianteiro|traseiro)", 1)], espelhar=False,
+         funcao="Chapa de aço estampada em C; o catálogo diz cinza (dianteiro) e primer (traseiro), sem cromado nesta versão.")
+    # tira protetora (borracha) na face, do lado E
+    tira = [p for p in pts if -690.0 <= p[2] <= -60.0]
+    pn_t = lados(sec, r"TIRA PROTETORA", item=2)
+    peca(f"tira_protetora_{sufixo}_e", f"Tira protetora do pára-choque {'dianteiro' if frente else 'traseiro'} E", sec,
+         [varrer({"pontos": tira, "fechado": False}, "tira", "borracha", u0=22.0 + 1.5, lado=lado)], pn=pn_t[0], pn_d=pn_t[1], itens=[item_ref(sec, r"TIRA PROTETORA", 2)])
+    ter = [p for p in pts if p[2] <= -650.0]
+    pn_x = lados(sec, r"TERMINAL", item=6)
+    peca(f"terminal_{sufixo}_e", f"Terminal do pára-choque {'dianteiro' if frente else 'traseiro'} E", sec,
+         [varrer({"pontos": ter, "fechado": False}, "pc", "cinza", esc=1.0, lado=lado)], pn=pn_x[0], pn_d=pn_x[1], itens=[item_ref(sec, r"TERMINAL", 6)])
+    xf = (2158.0 + 22.0 if frente else -2628.0 - 22.0)
+    peca(f"batente_{sufixo}", f"Batente do pára-choque {'dianteiro' if frente else 'traseiro'} (moldura central)", sec,
+         [caixa([xf + sinal * 6.0, y, 0.0], [14.0, 70.0, 150.0], "borracha"), caixa([xf, y, 0.0], [8.0, 100.0, 190.0], "cinza")],
+         pn=pn_unico(sec, r"BATENTE", item=3), itens=[item_ref(sec, r"BATENTE", 3)], espelhar=False)
+    # suportes parafusados entre o pára-choque e a longarina (atrás da chapa): lateral e central
+    xs = 2158.0 if frente else -2628.0
+    suportes = (("lateral", -640.0, "lateral"), ("central", -250.0, "central")) if frente else (("superior", -520.0, "do p.ra-choque traseiro superior"),)
+    for nome, z, rotulo in suportes:
+        x0 = xs - sinal * 36.0
+        pontos = []
+        # o catálogo dá 2 parafusos do suporte no pára-choque dianteiro (um por lado, no suporte central) e 2 "frontais" no traseiro
+        if (frente and nome == "central") or not frente:
+            pn_p, rosca = ("06698204", "3/8") if frente else ("52270678", "M8")
+            pontos.append(ponto(pn_p, [x0 + sinal * 16.0, y + 20.0, z], [sinal, 0, 0], rosca, 30.0))
+        padrao = rf"SUPORTE {rotulo}"
+        pn_s = lados(sec, padrao, item=7)
+        peca(f"suporte_{nome}_pc_{sufixo}_e", f"Suporte {nome} do pára-choque {'dianteiro' if frente else 'traseiro'} E", sec,
+             [caixa([x0, y, z], [36.0, 66.0, 90.0], "metal")], pn=pn_s[0], pn_d=pn_s[1], itens=[item_ref(sec, padrao, 7)], pontos=pontos)
+
+
+pc_pecas(True)
+pc_pecas(False)
+
+# frisos e calhas do teto (fig. 434)
+MO = "Molduras"
+bt = CONT["borda_teto_e"]
+corte = max(i for i, p in enumerate(bt) if p[0] >= -365.0)
+fr_d = lados(MO, r"MOLDURA da calha do teto diant", item=34)
+fr_t = lados(MO, r"MOLDURA da calha do teto tras", item=35)
+peca("calha_teto_diant_e", "Moldura da calha do teto, dianteira E", MO,
+     [varrer({"ref": "borda_teto_e"}, "calha", "cromo", trecho=[0, corte], lado=-1, normal=[0, 1, 0], v0=3.0)], pn=fr_d[0], pn_d=fr_d[1], itens=[item_ref(MO, r"calha do teto diant", 34)])
+peca("calha_teto_tras_e", "Moldura da calha do teto, traseira E", MO,
+     [varrer({"ref": "borda_teto_e"}, "calha", "cromo", trecho=[corte, len(bt) - 1], lado=-1, normal=[0, 1, 0], v0=3.0)], pn=fr_t[0], pn_d=fr_t[1], itens=[item_ref(MO, r"calha do teto tras", 35)])
+peca("moldura_painel_traseiro_sup", "Moldura superior do painel traseiro", MO,
+     [varrer({"pontos": [[-2592.0, 826.0, z] for z in range(-740, 741, 80)], "fechado": False}, "friso", "cromo", normal=[-1, 0, 0])],
+     pn=pn_unico(MO, r"MOLDURA do painel traseiro superior", item=22), itens=[item_ref(MO, r"MOLDURA do painel traseiro superior", 22)], espelhar=False)
+peca("moldura_painel_traseiro_inf", "Moldura inferior do painel traseiro", MO,
+     [varrer({"pontos": [[-2592.0, 600.0, z] for z in range(-640, 641, 80)], "fechado": False}, "friso", "cromo", normal=[-1, 0, 0])],
+     pn=pn_unico(MO, r"MOLDURA do painel traseiro inferior", item=23), itens=[item_ref(MO, r"MOLDURA do painel traseiro inferior", 23)], espelhar=False)
+
+# ======================================================================= 4. Faróis, lanternas e luz da placa
+FL = "Farol e lanterna dianteira"
+LT = "Lanterna traseira e lanterna da licença"
+
+
+def lampada(a, b, r=7.0):
+    return [cil(a, b, r, "lampada", seg=12), esfera(b, r * 1.15, "lampada")]
+
+
+def moldura(x, y, z, dy, dz, esp, m="cromo", prof=9.0):
+    """Quadro retangular (a moldura da lente), em x."""
+    h = esp
+    return [
+        caixa([x, y + dy / 2 - h / 2, z], [prof, h, dz], m), caixa([x, y - dy / 2 + h / 2, z], [prof, h, dz], m),
+        caixa([x, y, z - dz / 2 + h / 2], [prof, dy, h], m), caixa([x, y, z + dz / 2 - h / 2], [prof, dy, h], m),
+    ]
+
+
+XF = 2132.0
+yf, zf = 654.0, -603.0
+prims = [
+    # carcaça (casca aberta para a frente)
+    caixa([XF - 21.0, yf, zf], [2.0, 134.0, 312.0], "plastico"), caixa([XF - 21.0 + 0.0, yf + 66.0, zf], [40.0, 2.0, 312.0], "plastico"),
+    caixa([XF - 21.0, yf - 66.0, zf], [40.0, 2.0, 312.0], "plastico"), caixa([XF - 21.0, yf, zf - 155.0], [40.0, 134.0, 2.0], "plastico"),
+    caixa([XF - 21.0, yf, zf + 155.0], [40.0, 134.0, 2.0], "plastico"),
+    # refletor parabólico atrás, voltado para a frente
+    rev([XF - 38.0, yf, zf], [1, 0, 0], [[0, 0], [22, 5], [44, 17], [60, 36], [66, 40]], "refletor", seg=32),
+    *lampada([XF - 36.0, yf, zf], [XF - 14.0, yf, zf], 8.0),
+    caixa([XF - 0.5, yf, zf], [3.0, 128.0, 306.0], "lente_clara"),  # lente
+    *moldura(XF + 3.0, yf, zf, 140.0, 318.0, 6.0),
+]
+fix_farol = [ponto("11035602", [XF - 40.0, yf + dy, zf + dz], [-1, 0, 0], "M6", None, "arruela_lisa") for dy, dz in ((55, -135), (55, 0), (55, 135), (-55, -135), (-55, 0), (-55, 135))]
+peca("farol_e", "Farol E", FL, prims, existente=True, pn=pn_unico(FL, r"FAROL conj", "e", 1), pn_d=pn_unico(FL, r"FAROL conj", "d", 1),
+     itens=[item_ref(FL, r"FAROL conj", 1)], pontos=fix_farol, funcao="Conjunto óptico retangular: carcaça, refletor, lâmpada H4 e lente lisa.")
+yl = 556.0
+prims = [
+    caixa([XF - 16.0, yl, zf], [30.0, 44.0, 310.0], "plastico"),
+    caixa([XF - 29.5, yl, zf], [1.0, 38.0, 300.0], "refletor"),  # fundo refletor
+    caixa([XF - 0.5, yl, zf], [3.0, 40.0, 304.0], "lente_ambar"),
+    *moldura(XF + 2.5, yl, zf, 50.0, 316.0, 5.0, prof=7.0),
+    *lampada([XF - 25.0, yl, zf - 90.0], [XF - 8.0, yl, zf - 90.0], 6.0), *lampada([XF - 25.0, yl, zf + 90.0], [XF - 8.0, yl, zf + 90.0], 6.0),
+]
+peca("farolete_e", "Farolete / lanterna dianteira E", FL, prims, existente=True, pn=pn_unico(FL, r"LANTERNA dianteira", "e", 4), pn_d=pn_unico(FL, r"LANTERNA dianteira", "d", 4),
+     itens=[item_ref(FL, r"LANTERNA dianteira", 4)], funcao="Lanterna de posição e indicador de direção (lente âmbar), com duas lâmpadas de 21 W.")
+# traseira: o x cresce para a frente; a lente fica atrás (x mais negativo)
+XT = -2590.0
+yt, zt = 715.0, -584.0
+lente_z = [(-765.0, -500.0, "lente_vermelha"), (-500.0, -440.0, "lente_ambar"), (-440.0, -403.0, "lente_branca")]
+prims = [
+    caixa([XT - 8.0, yt, zt], [16.0, 144.0, 360.0], "plastico"),
+    caixa([XT + 1.0, yt, zt], [2.0, 138.0, 354.0], "refletor"),
+]
+for z0, z1, m in lente_z:
+    prims.append(caixa([XT - 18.0, yt, (z0 + z1) / 2], [6.0, 140.0, (z1 - z0) - 2.0], m))
+    prims += lampada([XT - 2.0, yt, (z0 + z1) / 2], [XT - 14.0, yt, (z0 + z1) / 2], 7.0 if z1 - z0 > 100 else 6.0)
+prims += lampada([XT - 2.0, yt + 36.0, -640.0], [XT - 14.0, yt + 36.0, -640.0], 7.0) + lampada([XT - 2.0, yt - 36.0, -640.0], [XT - 14.0, yt - 36.0, -640.0], 7.0)
+prims += moldura(XT - 20.0, yt, zt, 146.0, 362.0, 5.0, "cromo", prof=4.0)
+fix_lt = [ponto("11024191", [XT + 4.0, yt, zt], [1, 0, 0], "M5", None, "arruela_pressao")]
+peca("lanterna_tras_e", "Lanterna traseira E (R69)", LT, prims, existente=True, pn=pn_unico(LT, r"LANTERNA traseira", "e", 1), pn_d=pn_unico(LT, r"LANTERNA traseira", "d", 1),
+     itens=[item_ref(LT, r"LANTERNA traseira", 1)], pontos=fix_lt,
+     funcao="Lanterna traseira da série R: lente vermelha (posição e freio), âmbar (seta) e branca (ré), com junta e soquetes.")
+xr = -2603.0
+prims = [caixa([xr + 6.0, 668.0, -346.0], [12.0, 36.0, 106.0], "plastico"), caixa([xr - 1.0, 668.0, -346.0], [4.0, 32.0, 100.0], "lente_branca"),
+         caixa([xr + 11.5, 668.0, -346.0], [1.0, 30.0, 96.0], "refletor"), *lampada([xr + 6.0, 668.0, -346.0], [xr - 3.0, 668.0, -346.0], 6.0)]
+peca("farol_re_e", "Farol de marcha à ré E", LT, prims, existente=True, funcao="Lâmpada de ré sob o pára-choque traseiro; sem número próprio no catálogo desta série.")
+prims = [caixa([-2594.0, 783.0, 0.0], [20.0, 14.0, 72.0], "plastico"), caixa([-2595.0 - 9.0, 779.0, 0.0], [3.0, 8.0, 64.0], "lente_clara"),
+         caixa([-2583.5, 783.0, 0.0], [1.0, 12.0, 68.0], "refletor"), *lampada([-2594.0, 783.0, 0.0], [-2601.0, 779.0, 0.0], 3.0)]
+peca("luz_placa", "Luz da placa (licença)", LT, prims, existente=True, espelhar=False, funcao="Lanterna da licença, no painel traseiro; o catálogo não traz a peça para esta série.")
+
+# ======================================================================= 5. Maçanetas, fechaduras, retrovisores, emblemas, antena
+MC = "Maçaneta externa"
+a = MAL["ancoras"]
+
+
+def macaneta(nome, ancora_nome, dx, pn_sec, com_cilindro):
+    anc = a[ancora_nome]
+    n = anc["n"]
+    rx = round(math.degrees(math.asin(n[1])), 1)
+    c = sobre(anc, 0.0, 0.0, 11.0)
+    prims = [
+        caixa(sobre(anc, 0.0, 0.0, 1.0), [180.0, 44.0, 2.0], "cromo", r=[rx, 0, 0]),  # espelho (placa)
+        caixa(c, [140.0, 20.0, 9.0], "cromo", r=[rx, 0, 0]),  # alça
+        caixa(sobre(anc, -66.0, 0.0, 5.0), [12.0, 18.0, 10.0], "cromo", r=[rx, 0, 0]),
+        caixa(sobre(anc, 66.0, 0.0, 5.0), [12.0, 18.0, 10.0], "cromo", r=[rx, 0, 0]),
+    ]
+    if com_cilindro:
+        e = sobre(anc, 130.0, 6.0, 0.0)
+        # cilindro da fechadura, atrás da alça (o carro anda para +x; a maçaneta fica no fim da porta, atrás)
+        prims.append(cil(e, [e[0] + n[0] * 5.0, e[1] + n[1] * 5.0, e[2] + n[2] * 5.0], 11.0, "cromo", seg=16))
+    return prims
+
+
+pn_m = lados(MC, r"MA.ANETA externa da porta", item=1)
+peca("macaneta_externa_diant_e", "Maçaneta externa da porta dianteira E", MC, macaneta("diant", "macaneta_diant_e", 0, MC, True), abertura="porta_diant_e",
+     pn=pn_m[0], pn_d=pn_m[1], itens=[item_ref(MC, r"MA.ANETA externa da porta", 1)])
+peca("macaneta_externa_tras_e", "Maçaneta externa da porta traseira E", MC, macaneta("tras", "macaneta_tras_e", 0, MC, False), abertura="porta_tras_e",
+     pn=pn_m[0], pn_d=pn_m[1], itens=[item_ref(MC, r"MA.ANETA externa da porta", 1)],
+     funcao="O catálogo dá uma só maçaneta externa para as quatro portas (sem cilindro nas traseiras).")
+an = a["retrovisor_e"]
+b0 = sobre(an, 0.0, 15.0, 4.0)
+prims = [
+    caixa(b0, [52.0, 26.0, 36.0], "plastico"),
+    cil(b0, [b0[0] - 14.0, b0[1] + 62.0, b0[2] - 110.0], 6.0, "metal", seg=12),
+    caixa([b0[0] - 16.0, b0[1] + 78.0, b0[2] - 150.0], [64.0, 118.0, 170.0], "plastico"),
+    caixa([b0[0] - 49.0, b0[1] + 78.0, b0[2] - 150.0], [4.0, 106.0, 158.0], "cromo"),  # o vidro do espelho, voltado para trás
+]
+peca("retrovisor_externo_e", "Espelho retrovisor externo E", "Espelho retrovisor externo", prims, abertura="porta_diant_e",
+     itens=[item_ref("Espelho retrovisor externo", r"PARAFUSO do ret", 7)],
+     funcao="Forma genérica: o catálogo lista só os parafusos e a moldura do espelho (sem número do conjunto).")
+# emblemas: só texto em relevo
+rel = -2.0
+peca("emblema_diplomata", "Emblema \"Diplomata\" (texto em relevo)", "Emblemas", [texto("DIPLOMATA", [-2590.0, 630.0, 170.0], 30.0, rel, "cromo")], espelhar=False,
+     itens=[item_ref("Emblemas", r"EMBLEMA do painel traseiro", 9)], funcao="Letras em relevo simples; não reproduz logotipos de marca.")
+peca("emblema_se", "Emblema \"SE\" (texto em relevo)", "Emblemas", [texto("SE", [-2590.0, 630.0, -470.0], 30.0, rel, "cromo")], espelhar=False)
+# fechadura externa da tampa do porta-malas
+peca("fechadura_externa_tampa", "Fechadura externa da tampa do porta-malas", "Tampa do porta-malas",
+     [cil([-2589.0, 851.0, 0.0], [-2600.0, 851.0, 0.0], 14.0, "cromo", seg=20), cil([-2600.0, 851.0, 0.0], [-2601.5, 851.0, 0.0], 8.0, "metal", seg=16)],
+     espelhar=False, itens=[item_ref("Tampa do porta-malas", r"FECHADURA da tampa", 45)])
+# antena no pára-lama direito
+aa = a["antena"]
+base = aa["p"]
+prims = [cil([base[0], base[1] - 2.0, base[2]], [base[0], base[1] + 22.0, base[2]], 14.0, "plastico", seg=16),
+         cil([base[0], base[1] + 22.0, base[2]], [base[0] - 150.0, base[1] + 680.0, base[2] + 20.0], 3.0, "metal", seg=8),
+         esfera([base[0] - 150.0, base[1] + 684.0, base[2] + 20.0], 5.0, "metal")]
+peca("antena", "Antena (AM/FM) do pára-lama direito", "Sistema de som", prims, espelhar=False, itens=[item_ref("Sistema de som", r"ANTENA", None)],
+     funcao="O catálogo traz dois números de antena (comum e de dois estágios), então o número não é ligado.")
+
+
+# ---------------------------------------------------------------- escrita
+def peca_json(p):
+    pid = p["id"]
+    d = {"id": pid, "nome": p["nome"]}
+    pontos = p.get("pontos_fixacao")
+    lim = LIMITES.get(pid)
+    if lim:
+        mn, mx = lim["min"], lim["max"]
+        pos = [round((a_ + b_) / 2, 3) for a_, b_ in zip(mn, mx)]
+        dim = [round(max(b_ - a_, 1.0), 3) for a_, b_ in zip(mn, mx)]
+    else:
+        pos, dim = [0.0, 700.0, 0.0], [100.0, 100.0, 100.0]
+    if pontos:
+        d["pontos_fixacao"] = [dict(q, pos=[round(c - o, 1) for c, o in zip(q["pos"], pos)]) for q in pontos]
+    for k in ("pn_gm", "pn_gm_d", "itens_gm", "funcao", "abertura"):
+        if k in p:
+            d[k] = p[k]
+    d["geo"] = {"tipo": "box", "dim": dim, "pos": pos}
+    d["espelhar"] = p["espelhar"]
+    d["forma"] = pid
+    d["estimado"] = True
+    d["secao_gm"] = p["secao_gm"]
+    return d
+
+
+NL = chr(10)
+
+
+def bloco(sistema, pecas):
+    def uma(p):
+        pontos = p.pop("pontos_fixacao", None)
+        campos = []
+        for k, v in p.items():
+            campos.append(f'  "{k}": ' + json.dumps(v, ensure_ascii=False, indent=2).replace(NL, NL + "  "))
+            if k == "id" and pontos:
+                linhas = ("," + NL).join("    " + json.dumps(q, ensure_ascii=False, separators=(", ", ": ")) for q in pontos)
+                campos.append('  "pontos_fixacao": [' + NL + linhas + NL + "  ]")
+        corpo = "{" + NL + ("," + NL).join(campos) + NL + "}"
+        return NL.join("        " + ln for ln in corpo.split(NL))
+
+    itens = ("," + NL).join(uma(dict(p)) for p in pecas)
+    cab = f'    {{{NL}      "id": {json.dumps(sistema["id"])},{NL}      "nome": {json.dumps(sistema["nome"], ensure_ascii=False)},{NL}'
+    return cab + f'      "pecas": [{NL}{itens}{NL}      ]{NL}    }}'
+
+
+def escrever_parts(novas, existentes):
+    texto = PARTS.read_bytes().decode("utf-8")
+    fim = "\r\n" if "\r\n" in texto else "\n"
+    texto = texto.replace("\r\n", "\n")
+    texto = re.sub(r',\n    \{\n      "id": "acabamento",\n.*?\n      \]\n    \}(?=\n  \])', "", texto, flags=re.S)
+    # luminárias que já existem: só o campo "forma" (e o limite da peça fica como estava)
+    for pid in existentes:
+        if f'"id": "{pid}",\n          "forma"' in texto:
+            continue
+        marca = f'          "id": "{pid}",\n'
+        assert texto.count(marca) == 1, pid
+        texto = texto.replace(marca, marca + f'          "forma": "{pid}",\n')
+    marca = "\n  ],\n  \"schema_peca\""
+    i = texto.index(marca)
+    texto = texto[:i] + ",\n" + bloco(SISTEMA, novas) + texto[i:]
+    json.loads(texto)
+    PARTS.write_bytes(texto.replace("\n", fim).encode("utf-8"))
+
+
+def main():
+    ids = [p["id"] for p in PECAS]
+    assert len(ids) == len(set(ids)), "ids repetidos: " + str({i for i in ids if ids.count(i) > 1})
+    formas = {}
+    for p in PECAS:
+        f = {"prims": p["prims"]}
+        if p.get("curso"):
+            f["curso"] = p["curso"]
+        formas[p["id"]] = f
+    novas = [peca_json(p) for p in PECAS if not p["existente"]]
+    existentes = [p["id"] for p in PECAS if p["existente"]]
+    escrever_parts(novas, existentes)
+    out = {
+        "versao": 1,
+        "descricao": "Formas do acabamento externo (lote 18): primitivas lidas por src/acabamento_geom.ts, em mm, só o lado E (o D é o espelho z -> -z). Geradas por tools/lote18.py; os limites, por tools/lote18_exportar.mjs.",
+        "formas": formas,
+        "limites": LIMITES,
+    }
+    SAIDA.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + NL, encoding="utf-8")
+    com_pn = sum(1 for p in PECAS if p.get("pn_gm"))
+    com_pn_d = sum(1 for p in PECAS if p.get("pn_gm_d"))
+    print(f"{len(novas)} peças novas + {len(existentes)} luminárias com forma; {com_pn} com PN (E/central), {com_pn_d} com PN do lado D; limites: {len(LIMITES)}/{len(PECAS)}")
+
+
+if __name__ == "__main__":
+    main()

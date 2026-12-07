@@ -8467,6 +8467,7 @@
         },
         {
           "id": "farol_e",
+          "forma": "farol_e",
           "pn_gm": ["52250315"],
           "pn_gm_d": ["52250316"],
           "nome": "Farol E",
@@ -8491,6 +8492,7 @@
         },
         {
           "id": "farolete_e",
+          "forma": "farolete_e",
           "pn_gm": ["52288729"],
           "pn_gm_d": ["52288730"],
           "nome": "Farolete e seta dianteira E",
@@ -8515,6 +8517,7 @@
         },
         {
           "id": "lanterna_tras_e",
+          "forma": "lanterna_tras_e",
           "pn_gm": ["52257025"],
           "pn_gm_d": ["52257026"],
           "nome": "Lanterna traseira E",
@@ -8539,6 +8542,7 @@
         },
         {
           "id": "farol_re_e",
+          "forma": "farol_re_e",
           "nome": "Farol de marcha à ré E",
           "geo": {
             "tipo": "box",
@@ -8561,6 +8565,7 @@
         },
         {
           "id": "luz_placa",
+          "forma": "luz_placa",
           "nome": "Luz da placa",
           "geo": {
             "tipo": "box",
@@ -8862,6 +8867,7 @@
             900,
             0
           ],
+          "etapa": 3,
           "secao_gm": "Teto"
         },
         {
@@ -8897,6 +8903,7 @@
             380,
             0
           ],
+          "etapa": 4,
           "secao_gm": "Painel dianteiro",
           "rotulo": "3"
         },
@@ -8933,6 +8940,7 @@
             380,
             0
           ],
+          "etapa": 3,
           "secao_gm": "Painel traseiro e assoalho",
           "rotulo": "1"
         },
@@ -8969,6 +8977,7 @@
             0,
             0
           ],
+          "etapa": 2,
           "secao_gm": "Grade do radiador e pára-lama",
           "rotulo": "6"
         },
@@ -8999,6 +9008,7 @@
             0,
             0
           ],
+          "etapa": 3,
           "secao_gm": "Painel traseiro e assoalho"
         },
         {
@@ -9028,6 +9038,7 @@
             420,
             -520
           ],
+          "etapa": 3,
           "secao_gm": "Painel dianteiro"
         },
         {
@@ -9057,6 +9068,7 @@
             420,
             -520
           ],
+          "etapa": 3,
           "secao_gm": "Painel lateral e estrutura interna"
         },
         {
@@ -9086,6 +9098,7 @@
             420,
             -520
           ],
+          "etapa": 3,
           "secao_gm": "Painel lateral e estrutura interna"
         },
         {
@@ -9124,6 +9137,7 @@
             0,
             -380
           ],
+          "etapa": 3,
           "secao_gm": "Painel lateral e estrutura interna",
           "rotulo": "6"
         },
@@ -9163,6 +9177,7 @@
             -250,
             -700
           ],
+          "etapa": 3,
           "secao_gm": "Painel lateral e estrutura interna",
           "rotulo": "4"
         },
@@ -9210,6 +9225,7 @@
             0,
             -700
           ],
+          "etapa": 2,
           "secao_gm": "Grade do radiador e pára-lama",
           "rotulo": "1"
         },
@@ -9249,6 +9265,7 @@
             0,
             -700
           ],
+          "etapa": 3,
           "secao_gm": "Painel lateral e estrutura interna",
           "rotulo": "1"
         },
@@ -9279,6 +9296,7 @@
             0,
             -300
           ],
+          "etapa": 2,
           "secao_gm": "Painel lateral e estrutura interna"
         },
         {
@@ -9308,6 +9326,7 @@
             0,
             -300
           ],
+          "etapa": 3,
           "secao_gm": "Painel lateral e estrutura interna"
         },
         {
@@ -9343,6 +9362,7 @@
             700,
             0
           ],
+          "etapa": 1,
           "secao_gm": "Capuz do motor",
           "abertura": "capo",
           "rotulo": "1"
@@ -9374,6 +9394,7 @@
             480,
             0
           ],
+          "etapa": 1,
           "secao_gm": "Capuz do motor",
           "abertura": "capo"
         },
@@ -9404,6 +9425,7 @@
             700,
             0
           ],
+          "etapa": 1,
           "secao_gm": "Tampa do porta-malas, engate e fechadura",
           "abertura": "tampa_porta_malas"
         },
@@ -9434,6 +9456,7 @@
             480,
             0
           ],
+          "etapa": 1,
           "secao_gm": "Tampa do porta-malas, engate e fechadura",
           "abertura": "tampa_porta_malas"
         },
@@ -9473,6 +9496,7 @@
             220,
             -420
           ],
+          "etapa": 1,
           "secao_gm": "Capuz do motor",
           "rotulo": "17"
         },
@@ -9503,6 +9527,7 @@
             220,
             -420
           ],
+          "etapa": 1,
           "secao_gm": "Tampa do porta-malas, engate e fechadura"
         },
         {
@@ -9532,6 +9557,7 @@
             420,
             -820
           ],
+          "etapa": 1,
           "secao_gm": "Porta dianteira e componentes - 4 portas",
           "abertura": "porta_diant_e"
         },
@@ -9569,6 +9595,7 @@
             0,
             -820
           ],
+          "etapa": 1,
           "secao_gm": "Porta dianteira e componentes - 4 portas",
           "abertura": "porta_diant_e",
           "rotulo": "2"
@@ -9600,6 +9627,7 @@
             0,
             -640
           ],
+          "etapa": 1,
           "secao_gm": "Porta dianteira e componentes - 4 portas",
           "abertura": "porta_diant_e"
         },
@@ -9630,6 +9658,7 @@
             0,
             -520
           ],
+          "etapa": 1,
           "secao_gm": "Porta dianteira e componentes - 4 portas",
           "abertura": "porta_diant_e"
         },
@@ -9660,6 +9689,7 @@
             0,
             -600
           ],
+          "etapa": 1,
           "secao_gm": "Porta dianteira e componentes - 4 portas",
           "abertura": "porta_diant_e"
         },
@@ -9699,6 +9729,7 @@
             300,
             -260
           ],
+          "etapa": 1,
           "secao_gm": "Porta dianteira e componentes - 4 portas",
           "rotulo": "5"
         },
@@ -9738,6 +9769,7 @@
             -300,
             -260
           ],
+          "etapa": 1,
           "secao_gm": "Porta dianteira e componentes - 4 portas",
           "rotulo": "5"
         },
@@ -9777,6 +9809,7 @@
             420,
             -820
           ],
+          "etapa": 1,
           "secao_gm": "Porta traseira e componentes",
           "abertura": "porta_tras_e",
           "rotulo": "20"
@@ -9817,6 +9850,7 @@
             0,
             -820
           ],
+          "etapa": 1,
           "secao_gm": "Porta traseira e componentes",
           "abertura": "porta_tras_e",
           "rotulo": "2"
@@ -9848,6 +9882,7 @@
             0,
             -640
           ],
+          "etapa": 1,
           "secao_gm": "Porta traseira e componentes",
           "abertura": "porta_tras_e"
         },
@@ -9878,6 +9913,7 @@
             0,
             -520
           ],
+          "etapa": 1,
           "secao_gm": "Porta traseira e componentes",
           "abertura": "porta_tras_e"
         },
@@ -9908,6 +9944,7 @@
             0,
             -600
           ],
+          "etapa": 1,
           "secao_gm": "Porta traseira e componentes",
           "abertura": "porta_tras_e"
         },
@@ -9938,6 +9975,7 @@
             300,
             -260
           ],
+          "etapa": 1,
           "secao_gm": "Porta traseira e componentes"
         },
         {
@@ -9967,7 +10005,38 @@
             -300,
             -260
           ],
+          "etapa": 1,
           "secao_gm": "Porta traseira e componentes"
+        },
+        {
+          "id": "tunel_assoalho",
+          "nome": "Capa do túnel do assoalho",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1568.0,
+              233.5,
+              333.0
+            ],
+            "pos": [
+              -146.0,
+              417.75,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "glb": "lataria_paineis.glb#tunel_assoalho",
+          "glb_transform": "node",
+          "estimado": true,
+          "espessura_mm": 1.5,
+          "junta": "soldado",
+          "explode": [
+            0,
+            350,
+            0
+          ],
+          "etapa": 4,
+          "secao_gm": "Painel traseiro e assoalho"
         },
         {
           "id": "travessa_assoalho_diant",
@@ -9981,14 +10050,14 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              106.0,
-              34.0,
-              126.0
+              70.0,
+              236.0,
+              512.0
             ],
             "pos": [
               540.0,
-              279.0,
-              193.0
+              419.0,
+              0.0
             ]
           },
           "espelhar": false,
@@ -10002,6 +10071,7 @@
             -500,
             0
           ],
+          "etapa": 4,
           "secao_gm": "Armação do assoalho",
           "rotulo": "1"
         },
@@ -10017,13 +10087,13 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              106.0,
-              34.0,
+              70.0,
+              236.0,
               512.0
             ],
             "pos": [
-              280.0,
-              279.0,
+              240.0,
+              419.0,
               0.0
             ]
           },
@@ -10038,6 +10108,7 @@
             -500,
             0
           ],
+          "etapa": 4,
           "secao_gm": "Armação do assoalho",
           "rotulo": "11"
         },
@@ -10053,13 +10124,13 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              106.0,
-              34.0,
+              70.0,
+              236.0,
               512.0
             ],
             "pos": [
               20.0,
-              279.0,
+              419.0,
               0.0
             ]
           },
@@ -10074,6 +10145,7 @@
             -500,
             0
           ],
+          "etapa": 4,
           "secao_gm": "Armação do assoalho",
           "rotulo": "9"
         },
@@ -10089,14 +10161,14 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              126.0,
-              48.0,
-              126.0
+              90.0,
+              246.0,
+              512.0
             ],
             "pos": [
               -330.0,
-              272.0,
-              193.0
+              424.0,
+              0.0
             ]
           },
           "espelhar": false,
@@ -10110,6 +10182,7 @@
             -500,
             0
           ],
+          "etapa": 4,
           "secao_gm": "Armação do assoalho",
           "rotulo": "5"
         },
@@ -10125,14 +10198,14 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              106.0,
-              34.0,
-              126.0
+              70.0,
+              236.0,
+              512.0
             ],
             "pos": [
               -840.0,
-              279.0,
-              193.0
+              419.0,
+              0.0
             ]
           },
           "espelhar": false,
@@ -10146,6 +10219,7 @@
             -500,
             0
           ],
+          "etapa": 4,
           "secao_gm": "Armação do assoalho",
           "rotulo": "8"
         },
@@ -10185,6 +10259,7 @@
             -450,
             -300
           ],
+          "etapa": 4,
           "secao_gm": "Armação do assoalho",
           "rotulo": "2"
         },
@@ -10224,6 +10299,7 @@
             -450,
             -300
           ],
+          "etapa": 4,
           "secao_gm": "Armação do assoalho",
           "rotulo": "4"
         },
@@ -10263,6 +10339,7 @@
             -450,
             -300
           ],
+          "etapa": 4,
           "secao_gm": "Armação do assoalho",
           "rotulo": "3"
         },
@@ -10302,6 +10379,7 @@
             -450,
             -300
           ],
+          "etapa": 4,
           "secao_gm": "Armação do assoalho",
           "rotulo": "7"
         },
@@ -10341,6 +10419,7 @@
             -450,
             -300
           ],
+          "etapa": 4,
           "secao_gm": "Armação do assoalho",
           "rotulo": "10"
         },
@@ -10377,8 +10456,1214 @@
             200,
             0
           ],
+          "etapa": 4,
           "secao_gm": "Painel dianteiro",
           "rotulo": "1"
+        }
+      ]
+    },
+    {
+      "id": "acabamento",
+      "nome": "Acabamento externo",
+      "pecas": [
+        {
+          "id": "vidro_parabrisa",
+          "nome": "Vidro do pára-brisa (laminado)",
+          "pn_gm": [
+            "52262897"
+          ],
+          "itens_gm": [
+            "327:1"
+          ],
+          "funcao": "Vidro laminado colado na moldura de guarnição; espessura estimada de 5,4 mm (duas lâminas e o filme).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              458.41,
+              355.94,
+              1412.6
+            ],
+            "pos": [
+              505.495,
+              1135.33,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "vidro_parabrisa",
+          "estimado": true,
+          "secao_gm": "Vidros"
+        },
+        {
+          "id": "vidro_traseiro",
+          "nome": "Vidro traseiro (vigia)",
+          "itens_gm": [
+            "327:5"
+          ],
+          "funcao": "Vidro temperado; o catálogo traz três números (incolor, verde e a substituição), então o número não é ligado.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              543.79,
+              346.57,
+              1407.7
+            ],
+            "pos": [
+              -1501.905,
+              1135.315,
+              -0.05
+            ]
+          },
+          "espelhar": false,
+          "forma": "vidro_traseiro",
+          "estimado": true,
+          "secao_gm": "Vidros"
+        },
+        {
+          "id": "vidro_porta_diant_e",
+          "nome": "Vidro da porta dianteira E",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "327:11"
+          ],
+          "funcao": "Desce para dentro da porta pela máquina de vidro (botão do painel, ou com a porta aberta).",
+          "abertura": "porta_diant_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              580.94,
+              322.34,
+              149.91
+            ],
+            "pos": [
+              -30.47,
+              1109.73,
+              -733.745
+            ]
+          },
+          "espelhar": true,
+          "forma": "vidro_porta_diant_e",
+          "estimado": true,
+          "secao_gm": "Vidros"
+        },
+        {
+          "id": "quebra_vento_diant_e",
+          "nome": "Quebra-vento (vidro do ventilador) da porta dianteira E",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "327:10"
+          ],
+          "funcao": "Vidro fixo à frente do vidro da porta; não desce.",
+          "abertura": "porta_diant_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              212.71,
+              230.93,
+              108.73
+            ],
+            "pos": [
+              370.245,
+              1064.535,
+              -753.735
+            ]
+          },
+          "espelhar": true,
+          "forma": "quebra_vento_diant_e",
+          "estimado": true,
+          "secao_gm": "Vidros"
+        },
+        {
+          "id": "vidro_porta_tras_e",
+          "nome": "Vidro da porta traseira E",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "327:12"
+          ],
+          "funcao": "Desce para dentro da porta pela máquina de vidro.",
+          "abertura": "porta_tras_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              593.19,
+              322.14,
+              151.64
+            ],
+            "pos": [
+              -711.475,
+              1111.33,
+              -732.78
+            ]
+          },
+          "espelhar": true,
+          "forma": "vidro_porta_tras_e",
+          "estimado": true,
+          "secao_gm": "Vidros"
+        },
+        {
+          "id": "vidro_fixo_porta_tras_e",
+          "nome": "Vidro fixo da porta traseira E",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "327:13"
+          ],
+          "abertura": "porta_tras_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              156.32,
+              282.01,
+              137.11
+            ],
+            "pos": [
+              -1090.04,
+              1093.495,
+              -738.645
+            ]
+          },
+          "espelhar": true,
+          "forma": "vidro_fixo_porta_tras_e",
+          "estimado": true,
+          "secao_gm": "Vidros"
+        },
+        {
+          "id": "regulador_vidro_diant_e",
+          "nome": "Máquina de vidro da porta dianteira E",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "320:16"
+          ],
+          "funcao": "Regulador manual de vidro com braços em tesoura; o carro (a calha do vidro) sobe e desce com a manivela.",
+          "abertura": "porta_diant_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              382,
+              340,
+              76
+            ],
+            "pos": [
+              -25.0,
+              720.0,
+              -854.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "regulador_vidro_diant_e",
+          "estimado": true,
+          "secao_gm": "Maçaneta externa e regulador manual do vidro"
+        },
+        {
+          "id": "regulador_vidro_tras_e",
+          "nome": "Máquina de vidro da porta traseira E",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "320:16"
+          ],
+          "abertura": "porta_tras_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              382,
+              340,
+              76
+            ],
+            "pos": [
+              -725.0,
+              720.0,
+              -854.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "regulador_vidro_tras_e",
+          "estimado": true,
+          "secao_gm": "Maçaneta externa e regulador manual do vidro"
+        },
+        {
+          "id": "guarnicao_parabrisa",
+          "nome": "Guarnição do vidro do pára-brisa",
+          "pn_gm": [
+            "94602190"
+          ],
+          "itens_gm": [
+            "327:2"
+          ],
+          "funcao": "Perfil em U: abraça a borda do vão e o vidro, vedando a água.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              473.18,
+              368.99,
+              1426.98
+            ],
+            "pos": [
+              507.11,
+              1137.505,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "guarnicao_parabrisa",
+          "estimado": true,
+          "secao_gm": "Vidros"
+        },
+        {
+          "id": "guarnicao_vidro_traseiro",
+          "nome": "Guarnição do vidro traseiro",
+          "pn_gm": [
+            "94602189"
+          ],
+          "itens_gm": [
+            "327:6"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              559.9,
+              360.3,
+              1422.1
+            ],
+            "pos": [
+              -1502.82,
+              1136.85,
+              -0.05
+            ]
+          },
+          "espelhar": false,
+          "forma": "guarnicao_vidro_traseiro",
+          "estimado": true,
+          "secao_gm": "Vidros"
+        },
+        {
+          "id": "vedador_capo",
+          "nome": "Vedador do capô (borracha da borda)",
+          "funcao": "Bulbo de borracha ao longo da borda do vão do capô; o catálogo não dá número para ele.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1235.96,
+              125.48,
+              1332.62
+            ],
+            "pos": [
+              1425.94,
+              874.67,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "vedador_capo",
+          "estimado": true,
+          "secao_gm": "Vedadores da carroceria"
+        },
+        {
+          "id": "guarnicao_tampa_porta_malas",
+          "nome": "Guarnição da tampa do porta-malas",
+          "pn_gm": [
+            "09300725"
+          ],
+          "itens_gm": [
+            "309:4"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              671.3,
+              51.57,
+              1279.18
+            ],
+            "pos": [
+              -2194.01,
+              919.065,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "guarnicao_tampa_porta_malas",
+          "estimado": true,
+          "secao_gm": "Tampa do porta-malas"
+        },
+        {
+          "id": "guarnicao_porta_diant_e",
+          "nome": "Guarnição da porta dianteira E (com retentor)",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "304:3"
+          ],
+          "abertura": "porta_diant_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1027.87,
+              623.28,
+              108.17
+            ],
+            "pos": [
+              148.895,
+              616.27,
+              -827.715
+            ]
+          },
+          "espelhar": true,
+          "forma": "guarnicao_porta_diant_e",
+          "estimado": true,
+          "secao_gm": "Guarnição das portas"
+        },
+        {
+          "id": "guarnicao_porta_tras_e",
+          "nome": "Guarnição da porta traseira E (com retentor)",
+          "pn_gm": [
+            "08941507"
+          ],
+          "pn_gm_d": [],
+          "itens_gm": [
+            "304:7"
+          ],
+          "abertura": "porta_tras_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              889.7,
+              621.06,
+              78.77
+            ],
+            "pos": [
+              -812.34,
+              613.91,
+              -842.415
+            ]
+          },
+          "espelhar": true,
+          "forma": "guarnicao_porta_tras_e",
+          "estimado": true,
+          "secao_gm": "Guarnição das portas"
+        },
+        {
+          "id": "raspador_vidro_porta_diant_e",
+          "nome": "Vedador do vidro da porta dianteira E (raspador)",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "304:4"
+          ],
+          "funcao": "Raspador de borracha na soleira da janela: limpa o vidro quando ele sobe e desce.",
+          "abertura": "porta_diant_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              346.27,
+              11.0,
+              15.0
+            ],
+            "pos": [
+              86.905,
+              951.3,
+              -806.6
+            ]
+          },
+          "espelhar": true,
+          "forma": "raspador_vidro_porta_diant_e",
+          "estimado": true,
+          "secao_gm": "Guarnição das portas"
+        },
+        {
+          "id": "raspador_vidro_porta_tras_e",
+          "nome": "Vedador do vidro da porta traseira E (raspador)",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "304:8"
+          ],
+          "abertura": "porta_tras_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              395.63,
+              10.8,
+              15.89
+            ],
+            "pos": [
+              -819.185,
+              952.9,
+              -806.055
+            ]
+          },
+          "espelhar": true,
+          "forma": "raspador_vidro_porta_tras_e",
+          "estimado": true,
+          "secao_gm": "Guarnição das portas"
+        },
+        {
+          "id": "coifa_coluna_direcao",
+          "nome": "Coifa do painel corta-fogo (coluna de direção)",
+          "funcao": "Borracha que veda o furo do corta-fogo por onde passa a coluna de direção; sem número no catálogo.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              6.0,
+              83.8,
+              78.8
+            ],
+            "pos": [
+              641.5,
+              807.6,
+              -390.3
+            ]
+          },
+          "espelhar": false,
+          "forma": "coifa_coluna_direcao",
+          "estimado": true,
+          "secao_gm": "Painel dianteiro"
+        },
+        {
+          "id": "coifa_cabo_embreagem",
+          "nome": "Coifa do painel corta-fogo (cabo da embreagem)",
+          "funcao": "Borracha que veda o furo do corta-fogo por onde passa a cabo da embreagem; sem número no catálogo.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              6.0,
+              41.0,
+              40.4
+            ],
+            "pos": [
+              641.5,
+              665.0,
+              -498.5
+            ]
+          },
+          "espelhar": false,
+          "forma": "coifa_cabo_embreagem",
+          "estimado": true,
+          "secao_gm": "Painel dianteiro"
+        },
+        {
+          "id": "coifa_pedal_freio",
+          "nome": "Coifa do painel corta-fogo (haste do pedal de freio)",
+          "funcao": "Borracha que veda o furo do corta-fogo por onde passa a haste do pedal de freio; sem número no catálogo.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              6.0,
+              218.8,
+              44
+            ],
+            "pos": [
+              641.5,
+              570.4,
+              -430.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "coifa_pedal_freio",
+          "estimado": true,
+          "secao_gm": "Painel dianteiro"
+        },
+        {
+          "id": "vedadores_dreno_assoalho",
+          "nome": "Vedadores de drenagem do assoalho",
+          "itens_gm": [
+            "280:5"
+          ],
+          "funcao": "Tampões de borracha dos furos de dreno do assoalho (o catálogo traz dez números diferentes, então o número não é ligado).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1006,
+              7.4,
+              1266
+            ],
+            "pos": [
+              -110.0,
+              296.7,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "vedadores_dreno_assoalho",
+          "estimado": true,
+          "secao_gm": "Vedadores da carroceria"
+        },
+        {
+          "id": "grade_radiador",
+          "pontos_fixacao": [
+            {"pos": [0.0, -76.0, -400.0], "normal": [0, -1, 0], "tipo": "parafuso_sextavado", "rosca": "M6", "comprimento": 16.0, "pns": ["11073181"], "estimado": true},
+            {"pos": [0.0, -76.0, 400.0], "normal": [0, -1, 0], "tipo": "parafuso_sextavado", "rosca": "M6", "comprimento": 16.0, "pns": ["11073181"], "estimado": true},
+            {"pos": [0.0, 74.0, -400.0], "normal": [0, 1, 0], "tipo": "parafuso_sextavado", "rosca": "M6", "comprimento": 16.0, "pns": ["11073181"], "estimado": true},
+            {"pos": [0.0, 74.0, 400.0], "normal": [0, 1, 0], "tipo": "parafuso_sextavado", "rosca": "M6", "comprimento": 16.0, "pns": ["11073181"], "estimado": true},
+            {"pos": [-10.0, 60.0, -300.0], "normal": [-1, 0, 0], "tipo": "porca_trava", "rosca": "M6", "pns": ["09300722"], "estimado": true},
+            {"pos": [-10.0, -60.0, 0.0], "normal": [-1, 0, 0], "tipo": "porca_trava", "rosca": "M6", "pns": ["09300722"], "estimado": true},
+            {"pos": [-10.0, 60.0, 300.0], "normal": [-1, 0, 0], "tipo": "porca_trava", "rosca": "M6", "pns": ["09300722"], "estimado": true}
+          ],
+          "nome": "Grade do radiador (Diplomata SE)",
+          "itens_gm": [
+            "282:7"
+          ],
+          "funcao": "Moldura cromada com aletas pretas, presa ao painel dianteiro por três parafusos e porcas de pressão; o catálogo só lista as ferragens, a forma é estimada.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              30,
+              162,
+              884
+            ],
+            "pos": [
+              2124.0,
+              650.0,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "grade_radiador",
+          "estimado": true,
+          "secao_gm": "Grade do radiador"
+        },
+        {
+          "id": "grade_ventilacao_curvao",
+          "nome": "Grade de ventilação do curvão",
+          "pn_gm": [
+            "94643683"
+          ],
+          "itens_gm": [
+            "284:4"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              60,
+              8.5,
+              780
+            ],
+            "pos": [
+              765.0,
+              955.65,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "grade_ventilacao_curvao",
+          "estimado": true,
+          "secao_gm": "Painel dianteiro"
+        },
+        {
+          "id": "para_choque_diant",
+          "nome": "Pára-choque dianteiro (cinza)",
+          "pn_gm": [
+            "52270652"
+          ],
+          "itens_gm": [
+            "268:1"
+          ],
+          "funcao": "Chapa de aço estampada em C; o catálogo diz cinza (dianteiro) e primer (traseiro), sem cromado nesta versão.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              53,
+              120,
+              1529.08
+            ],
+            "pos": [
+              2153.5,
+              465.0,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "para_choque_diant",
+          "estimado": true,
+          "secao_gm": "Pára-choque dianteiro"
+        },
+        {
+          "id": "tira_protetora_diant_e",
+          "nome": "Tira protetora do pára-choque dianteiro E",
+          "pn_gm": [
+            "52270657"
+          ],
+          "pn_gm_d": [
+            "52270658"
+          ],
+          "itens_gm": [
+            "268:2"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              18.26,
+              44,
+              432.76
+            ],
+            "pos": [
+              2174.37,
+              465.0,
+              -466.38
+            ]
+          },
+          "espelhar": true,
+          "forma": "tira_protetora_diant_e",
+          "estimado": true,
+          "secao_gm": "Pára-choque dianteiro"
+        },
+        {
+          "id": "terminal_diant_e",
+          "nome": "Terminal do pára-choque dianteiro E",
+          "pn_gm": [
+            "52270659"
+          ],
+          "pn_gm_d": [
+            "52270660"
+          ],
+          "itens_gm": [
+            "268:6"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              69.53,
+              120,
+              171.47
+            ],
+            "pos": [
+              2136.765,
+              465.0,
+              -735.735
+            ]
+          },
+          "espelhar": true,
+          "forma": "terminal_diant_e",
+          "estimado": true,
+          "secao_gm": "Pára-choque dianteiro"
+        },
+        {
+          "id": "batente_diant",
+          "nome": "Batente do pára-choque dianteiro (moldura central)",
+          "pn_gm": [
+            "52270655"
+          ],
+          "itens_gm": [
+            "268:3"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              17,
+              100,
+              190
+            ],
+            "pos": [
+              2184.5,
+              465.0,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "batente_diant",
+          "estimado": true,
+          "secao_gm": "Pára-choque dianteiro"
+        },
+        {
+          "id": "suporte_lateral_pc_diant_e",
+          "nome": "Suporte lateral do pára-choque dianteiro E",
+          "pn_gm": [
+            "94645019"
+          ],
+          "pn_gm_d": [
+            "94645020"
+          ],
+          "itens_gm": [
+            "268:7"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              36,
+              66,
+              90
+            ],
+            "pos": [
+              2122.0,
+              465.0,
+              -640.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "suporte_lateral_pc_diant_e",
+          "estimado": true,
+          "secao_gm": "Pára-choque dianteiro"
+        },
+        {
+          "id": "suporte_central_pc_diant_e",
+          "pontos_fixacao": [
+            {"pos": [16.0, 20.0, 0.0], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 30.0, "pns": ["06698204"], "estimado": true}
+          ],
+          "nome": "Suporte central do pára-choque dianteiro E",
+          "pn_gm": [
+            "94645017"
+          ],
+          "pn_gm_d": [
+            "94645018"
+          ],
+          "itens_gm": [
+            "268:7"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              36,
+              66,
+              90
+            ],
+            "pos": [
+              2122.0,
+              465.0,
+              -250.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "suporte_central_pc_diant_e",
+          "estimado": true,
+          "secao_gm": "Pára-choque dianteiro"
+        },
+        {
+          "id": "para_choque_tras",
+          "nome": "Pára-choque traseiro (primer)",
+          "pn_gm": [
+            "52270666"
+          ],
+          "itens_gm": [
+            "271:1"
+          ],
+          "funcao": "Chapa de aço estampada em C; o catálogo diz cinza (dianteiro) e primer (traseiro), sem cromado nesta versão.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              55,
+              120,
+              1529.08
+            ],
+            "pos": [
+              -2622.5,
+              515.0,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "para_choque_tras",
+          "estimado": true,
+          "secao_gm": "Pára-choque traseiro"
+        },
+        {
+          "id": "tira_protetora_tras_e",
+          "nome": "Tira protetora do pára-choque traseiro E",
+          "pn_gm": [
+            "52270671"
+          ],
+          "pn_gm_d": [
+            "52270672"
+          ],
+          "itens_gm": [
+            "271:2"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              20.26,
+              44,
+              432.76
+            ],
+            "pos": [
+              -2643.37,
+              515.0,
+              -466.38
+            ]
+          },
+          "espelhar": true,
+          "forma": "tira_protetora_tras_e",
+          "estimado": true,
+          "secao_gm": "Pára-choque traseiro"
+        },
+        {
+          "id": "terminal_tras_e",
+          "nome": "Terminal do pára-choque traseiro E",
+          "pn_gm": [
+            "52270683"
+          ],
+          "pn_gm_d": [
+            "52270684"
+          ],
+          "itens_gm": [
+            "271:6"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              69.53,
+              120,
+              171.47
+            ],
+            "pos": [
+              -2604.765,
+              515.0,
+              -735.735
+            ]
+          },
+          "espelhar": true,
+          "forma": "terminal_tras_e",
+          "estimado": true,
+          "secao_gm": "Pára-choque traseiro"
+        },
+        {
+          "id": "batente_tras",
+          "nome": "Batente do pára-choque traseiro (moldura central)",
+          "pn_gm": [
+            "52270682"
+          ],
+          "itens_gm": [
+            "271:3"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              17,
+              100,
+              190
+            ],
+            "pos": [
+              -2654.5,
+              515.0,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "batente_tras",
+          "estimado": true,
+          "secao_gm": "Pára-choque traseiro"
+        },
+        {
+          "id": "suporte_superior_pc_tras_e",
+          "pontos_fixacao": [
+            {"pos": [-16.0, 20.0, 0.0], "normal": [-1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 30.0, "pns": ["52270678"], "estimado": true}
+          ],
+          "nome": "Suporte superior do pára-choque traseiro E",
+          "pn_gm": [
+            "94645029"
+          ],
+          "pn_gm_d": [
+            "94645030"
+          ],
+          "itens_gm": [
+            "271:7"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              36,
+              66,
+              90
+            ],
+            "pos": [
+              -2592.0,
+              515.0,
+              -520.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "suporte_superior_pc_tras_e",
+          "estimado": true,
+          "secao_gm": "Pára-choque traseiro"
+        },
+        {
+          "id": "calha_teto_diant_e",
+          "nome": "Moldura da calha do teto, dianteira E",
+          "pn_gm": [
+            "07323601"
+          ],
+          "pn_gm_d": [
+            "07323602"
+          ],
+          "itens_gm": [
+            "434:34"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              680,
+              114.0,
+              55.7
+            ],
+            "pos": [
+              -20.0,
+              1244.6,
+              -671.55
+            ]
+          },
+          "espelhar": true,
+          "forma": "calha_teto_diant_e",
+          "estimado": true,
+          "secao_gm": "Molduras"
+        },
+        {
+          "id": "calha_teto_tras_e",
+          "nome": "Moldura da calha do teto, traseira E",
+          "pn_gm": [
+            "07323603"
+          ],
+          "pn_gm_d": [
+            "07323604"
+          ],
+          "itens_gm": [
+            "434:35"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              920.04,
+              138.3,
+              71.8
+            ],
+            "pos": [
+              -819.98,
+              1232.75,
+              -676.7
+            ]
+          },
+          "espelhar": true,
+          "forma": "calha_teto_tras_e",
+          "estimado": true,
+          "secao_gm": "Molduras"
+        },
+        {
+          "id": "moldura_painel_traseiro_sup",
+          "nome": "Moldura superior do painel traseiro",
+          "pn_gm": [
+            "94614943"
+          ],
+          "itens_gm": [
+            "434:22"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              3,
+              8,
+              1440
+            ],
+            "pos": [
+              -2592.5,
+              826.0,
+              -20.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "moldura_painel_traseiro_sup",
+          "estimado": true,
+          "secao_gm": "Molduras"
+        },
+        {
+          "id": "moldura_painel_traseiro_inf",
+          "nome": "Moldura inferior do painel traseiro",
+          "pn_gm": [
+            "52270782"
+          ],
+          "itens_gm": [
+            "434:23"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              3,
+              8,
+              1280
+            ],
+            "pos": [
+              -2592.5,
+              600.0,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "moldura_painel_traseiro_inf",
+          "estimado": true,
+          "secao_gm": "Molduras"
+        },
+        {
+          "id": "macaneta_externa_diant_e",
+          "nome": "Maçaneta externa da porta dianteira E",
+          "pn_gm": [
+            "52271861"
+          ],
+          "pn_gm_d": [
+            "52271862"
+          ],
+          "itens_gm": [
+            "320:1"
+          ],
+          "abertura": "porta_diant_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              231,
+              43.58,
+              21.25
+            ],
+            "pos": [
+              -204.5,
+              880.2,
+              -852.085
+            ]
+          },
+          "espelhar": true,
+          "forma": "macaneta_externa_diant_e",
+          "estimado": true,
+          "secao_gm": "Maçaneta externa"
+        },
+        {
+          "id": "macaneta_externa_tras_e",
+          "nome": "Maçaneta externa da porta traseira E",
+          "pn_gm": [
+            "52271861"
+          ],
+          "pn_gm_d": [
+            "52271862"
+          ],
+          "itens_gm": [
+            "320:1"
+          ],
+          "funcao": "O catálogo dá uma só maçaneta externa para as quatro portas (sem cilindro nas traseiras).",
+          "abertura": "porta_tras_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              180,
+              43.6,
+              21.15
+            ],
+            "pos": [
+              -1120.0,
+              880.2,
+              -851.705
+            ]
+          },
+          "espelhar": true,
+          "forma": "macaneta_externa_tras_e",
+          "estimado": true,
+          "secao_gm": "Maçaneta externa"
+        },
+        {
+          "id": "retrovisor_externo_e",
+          "nome": "Espelho retrovisor externo E",
+          "pn_gm_d": [],
+          "itens_gm": [
+            "439:7"
+          ],
+          "funcao": "Forma genérica: o catálogo lista só os parafusos e a moldura do espelho (sem número do conjunto).",
+          "abertura": "porta_diant_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              77,
+              150.0,
+              253.0
+            ],
+            "pos": [
+              547.5,
+              983.9,
+              -939.1
+            ]
+          },
+          "espelhar": true,
+          "forma": "retrovisor_externo_e",
+          "estimado": true,
+          "secao_gm": "Espelho retrovisor externo"
+        },
+        {
+          "id": "emblema_diplomata",
+          "nome": "Emblema \"Diplomata\" (texto em relevo)",
+          "itens_gm": [
+            "430:9"
+          ],
+          "funcao": "Letras em relevo simples; não reproduz logotipos de marca.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              2,
+              30,
+              192.86
+            ],
+            "pos": [
+              -2591.0,
+              645.0,
+              266.43
+            ]
+          },
+          "espelhar": false,
+          "forma": "emblema_diplomata",
+          "estimado": true,
+          "secao_gm": "Emblemas"
+        },
+        {
+          "id": "emblema_se",
+          "nome": "Emblema \"SE\" (texto em relevo)",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              2,
+              30,
+              38.57
+            ],
+            "pos": [
+              -2591.0,
+              645.0,
+              -450.715
+            ]
+          },
+          "espelhar": false,
+          "forma": "emblema_se",
+          "estimado": true,
+          "secao_gm": "Emblemas"
+        },
+        {
+          "id": "fechadura_externa_tampa",
+          "nome": "Fechadura externa da tampa do porta-malas",
+          "itens_gm": [
+            "309:45"
+          ],
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              12.5,
+              28,
+              28
+            ],
+            "pos": [
+              -2595.25,
+              851.0,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "fechadura_externa_tampa",
+          "estimado": true,
+          "secao_gm": "Tampa do porta-malas"
+        },
+        {
+          "id": "antena",
+          "nome": "Antena (AM/FM) do pára-lama direito",
+          "funcao": "O catálogo traz dois números de antena (comum e de dois estágios), então o número não é ligado.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              169,
+              691.0,
+              38.87
+            ],
+            "pos": [
+              1079.5,
+              1266.0,
+              705.435
+            ]
+          },
+          "espelhar": false,
+          "forma": "antena",
+          "estimado": true,
+          "secao_gm": "Sistema de som"
         }
       ]
     }

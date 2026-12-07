@@ -8,11 +8,12 @@ import { DICA_SEM_ABERTURAS, aberturaPorId } from './aberturas'
 import { useCarroceria } from './useCarroceria'
 import { circuitosDaPeca } from './circuitos'
 import { useCircuitos } from './useCircuitos'
-import { botoesDaPeca, CONJUNTOS } from './transmissao'
+import { botoesDaPeca, CONJUNTOS, ETAPAS_CARROCERIA, ETAPA_DO_PAINEL, etapaEmCurso } from './transmissao'
 import { PecaNoCatalogoGm } from './PainelCatalogoGm'
 import { useTransmissao } from './useTransmissao'
 import { PainelFixador } from './PainelFixador'
 import { useFixadores } from './useFixadores'
+import { alvoDoVidro, portaDoVidro, useVidros } from './useVidros'
 
 export function PartPanel() {
   const id = useStore((s) => s.selecionada)
@@ -57,6 +58,7 @@ export function PartPanel() {
       <AvisoCorte />
       {p.id === 'monobloco' && <BotaoAbertura />}
       <BotaoFoco />
+      <BotaoVidro id={p.id} />
       <PorDentro id={p.id} />
       {campos.map(([k, v]) =>
         v === undefined ? null : (
@@ -102,20 +104,47 @@ function PorDentro({ id }: { id: string }) {
   const c = botoesDaPeca(id)
   const desmontando = useTransmissao((s) => s.desmontando && s.desmontado === c)
   const funcionando = useTransmissao((s) => s.funcionamento === c)
+  const t = useTransmissao((s) => (s.desmontado === 'carroceria' ? s.desmontagem : 0))
   if (!c) return null
   const { desmontar, montar, abrirFuncionamento, fecharFuncionamento } = useTransmissao.getState()
+  const etapa = etapaEmCurso(t)
   return (
-    <div className="par">
-      <button className="foco" onClick={() => (desmontando ? montar() : desmontar(c, id))} aria-pressed={desmontando}
-        title={`Abre ${CONJUNTOS[c].nome.toLowerCase()} ao longo de ${CONJUNTOS[c].eixo}`}>
-        {desmontando ? 'Montar' : 'Desmontar'}
-      </button>
-      {c !== 'carroceria' && (
-        <button className="foco" onClick={() => (funcionando ? fecharFuncionamento() : abrirFuncionamento(c, id))} aria-pressed={funcionando}>
-          {funcionando ? 'Fechar funcionamento' : 'Funcionamento'}
+    <>
+      <div className="par">
+        <button className="foco" onClick={() => (desmontando ? montar() : desmontar(c, id))} aria-pressed={desmontando}
+          title={`Abre ${CONJUNTOS[c].nome.toLowerCase()} ao longo de ${CONJUNTOS[c].eixo}`}>
+          {desmontando ? 'Montar' : c === 'carroceria' ? 'Desmontar a carroceria' : 'Desmontar'}
         </button>
+        {c !== 'carroceria' && (
+          <button className="foco" onClick={() => (funcionando ? fecharFuncionamento() : abrirFuncionamento(c, id))} aria-pressed={funcionando}>
+            {funcionando ? 'Fechar funcionamento' : 'Funcionamento'}
+          </button>
+        )}
+      </div>
+      {c === 'carroceria' && (
+        <p className="dica" role="status">
+          {etapa ? `Etapa ${etapa} de ${ETAPAS_CARROCERIA.length}: ${ETAPAS_CARROCERIA[etapa - 1]}.` : `Sai em ${ETAPAS_CARROCERIA.length} etapas: ${ETAPAS_CARROCERIA.join('; ').toLowerCase()}.`}
+          {ETAPA_DO_PAINEL[id] ? ` Este painel sai na etapa ${ETAPA_DO_PAINEL[id]}.` : ''}
+        </p>
       )}
-    </div>
+    </>
+  )
+}
+
+/** Vidros das portas e a máquina de vidro: baixa e sobe o vidro (a porta aberta também o baixa, no modo Abrir). */
+function BotaoVidro({ id }: { id: string }) {
+  const porta = portaDoVidro(id)
+  const aberta = useStore((s) => !!(porta && s.abertas[porta]))
+  const manual = useVidros((s) => s.manual)
+  if (!porta || id.startsWith('quebra') || id.includes('fixo')) return null
+  const baixo = alvoDoVidro(manual, porta, aberta) === 1
+  return (
+    <>
+      <button className="foco" onClick={() => useVidros.getState().alternar(porta, aberta)} aria-pressed={baixo}>
+        {baixo ? 'Subir o vidro' : 'Baixar o vidro'}
+      </button>
+      <p className="dica">O vidro desce para dentro da porta, empurrado pela máquina de vidro; com a porta aberta ele também desce.</p>
+    </>
   )
 }
 

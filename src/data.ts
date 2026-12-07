@@ -52,6 +52,10 @@ export type PecaRaw = {
   explode?: [number, number, number]
   /** Seção do catálogo a que o painel pertence. */
   secao_gm?: string
+  /** Etapa do Desmontar da carroceria (1 = portas, capô e tampa … 4 = assoalho e estrutura); a "_d" herda a da "_e". */
+  etapa?: number
+  /** Peça gerada no navegador (src/acabamento.ts): chave em data/acabamento.json; a "_d" é o espelho exato da "_e". */
+  forma?: string
 }
 
 /** Tipos que a biblioteca procedural de src/fixadores.ts sabe modelar. */

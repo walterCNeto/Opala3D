@@ -41,7 +41,7 @@ export function useAcender(grupo: RefObject<Object3D | null>, id: string) {
       if (!(o as Mesh).isMesh) return
       const alvo = alvoDe(o, g, id, alvos)
       for (const m of [(o as Mesh).material].flat() as MeshStandardMaterial[]) {
-        if (!m.emissive) continue
+        if (!m.emissive || m.userData.semBrilho) continue
         const antes = originais.current.get(m)
         if (!alvo) {
           if (!antes) continue

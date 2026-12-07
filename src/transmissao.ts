@@ -297,7 +297,7 @@ export const CONJUNTOS: Record<Conjunto, { nome: string; deslocamento: Desloc; c
   // a carroceria em painéis: cada painel sai pelo caminho de data/paineis.json (lado E; o D é o espelho)
   carroceria: {
     nome: 'Carroceria',
-    eixo: 'o caminho de cada painel (portas e capô soltam as dobradiças, os soldados só se afastam)',
+    eixo: 'o caminho de cada painel, em quatro etapas (portas, capô e tampa; para-lamas; laterais e teto; assoalho); os soldados só se afastam',
     casca: [],
     deslocamento: espelharDeslocamento(Object.fromEntries(pecas.filter((p) => p.explode && !p.id.endsWith('_d')).map((p) => [p.id, p.explode!]))),
   },
@@ -324,6 +324,25 @@ export const CONJUNTOS: Record<Conjunto, { nome: string; deslocamento: Desloc; c
     },
   },
 }
+
+// ---------------------------------------------------------------- carroceria por etapas (lote 18)
+
+/** As etapas do Desmontar da carroceria, na ordem em que saem (a volta é a inversa). */
+export const ETAPAS_CARROCERIA = ['Portas, capô e tampa', 'Para-lamas e frente', 'Laterais e teto', 'Assoalho e estrutura interna']
+/** Etapa (1..4) de cada painel; a "_d" tem a da "_e". */
+export const ETAPA_DO_PAINEL: Record<string, number> = Object.fromEntries(pecas.filter((p) => p.etapa).map((p) => [p.id, p.etapa!]))
+
+/**
+ * Quanto a etapa `etapa` (1..n) já andou quando a vista explodida toda está em `t` (0..1): as etapas saem uma depois da
+ * outra, cada uma com a sua fatia de t. Sem etapa (outros conjuntos), anda junto com t.
+ */
+export function progressoDaEtapa(etapa: number | undefined, t: number, n = ETAPAS_CARROCERIA.length): number {
+  if (!etapa) return t
+  return limitar(t * n - (etapa - 1), 0, 1)
+}
+
+/** A etapa em curso (1..n) para o progresso t, ou 0 com tudo montado. */
+export const etapaEmCurso = (t: number, n = ETAPAS_CARROCERIA.length): number => (t <= 0 ? 0 : Math.min(n, Math.ceil(t * n - 1e-9)))
 
 /** Conjunto a que uma peça pertence (a que abre pelo botão Desmontar / Funcionamento). */
 export const CONJUNTO_DA_PECA: Record<string, Conjunto> = (() => {
@@ -427,7 +446,8 @@ export function posesTransmissao(e: EstadoPoses): Map<string, Matrix4> {
   // --- vista explodida do conjunto aberto
   if (e.conjunto && e.desmontagem > 0) {
     for (const [id, d] of Object.entries(CONJUNTOS[e.conjunto].deslocamento)) {
-      const t = mover(d[0] * e.desmontagem, d[1] * e.desmontagem, d[2] * e.desmontagem)
+      const f = e.conjunto === 'carroceria' ? progressoDaEtapa(ETAPA_DO_PAINEL[id], e.desmontagem) : e.desmontagem
+      const t = mover(d[0] * f, d[1] * f, d[2] * f)
       m.set(id, t.multiply(m.get(id) ?? new Matrix4()))
     }
   }

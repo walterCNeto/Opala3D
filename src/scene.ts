@@ -22,6 +22,7 @@ export const COR_SISTEMA: Record<string, string> = {
   eletrica: '#ff5c8a',
   chicote: '#00b8a9',
   carroceria: '#9aa3ad',
+  acabamento: '#c9ced4',
 }
 export const corDe = (sistema: string) => COR_SISTEMA[sistema] ?? '#888888'
 
@@ -35,6 +36,12 @@ export const centroSistema: Record<string, Vector3> = (() => {
   }
   return Object.fromEntries(Object.entries(soma).map(([k, s]) => [k, s.v.divideScalar(s.n)]))
 })()
+
+/** Deslocamento (m) que o controle "Explodir" dá a uma peça: para longe do centro do sistema dela. */
+export function deslocamentoExplodir(pos: [number, number, number], sistema: string, explodir: number): Vector3 {
+  const centro = centroSistema[sistema]
+  return new Vector3(...pos).multiplyScalar(MM).sub(centro ?? new Vector3()).multiplyScalar(explodir * 1.5)
+}
 
 /** Planos de corte das peças do carro; null (e não undefined, que o R3F ignora) quando desligado. */
 export function useClipping(movel = false): Plane[] | null {

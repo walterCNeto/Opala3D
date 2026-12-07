@@ -3,7 +3,7 @@ import { Box3, Vector3, Euler, DoubleSide, FrontSide, Mesh, type Group, type Mat
 import { Outlines, useGLTF } from '@react-three/drei'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { pecas, type Peca } from './data'
-import { MM, centroSistema, corDe, useClipping } from './scene'
+import { MM, corDe, deslocamentoExplodir, useClipping } from './scene'
 import { useStore } from './store'
 import { useQuiz } from './useQuiz'
 import { planoDeCorte } from './corte'
@@ -27,19 +27,20 @@ import { ARQUIVO_DETALHE, ARQUIVO_PRINCIPAL, ehDetalhe, useDetalhes } from './et
 import { DRACO } from './draco'
 import { QuadroFixadores } from './CamadaFixadores'
 import { useSubstituida } from './useLinhas'
+import { ProceduralPeca } from './ProceduralPeca'
 
 const RAD = Math.PI / 180
 const SEM_PLANOS: Plane[] = []
 /** Pixels que o ponteiro pode andar e o gesto ainda contar como clique. */
 const ARRASTO_MAX = 5
 
-type Proprio = { material: Material; lado: Side }
+export type Proprio = { material: Material; lado: Side }
 
 /** Opacidade que o material traz do arquivo (lanternas translúcidas); raio-X e foco voltam a ela. */
 const opacidadeBase = (m: Material) => (m.userData.opacidadeBase as number | undefined) ?? 1
 
 /** Cópia exclusiva da peça (o glb compartilha materiais entre peças), guardando o lado original. */
-function clonarMaterial(origem: Material): Proprio {
+export function clonarMaterial(origem: Material): Proprio {
   const material = origem.clone()
   material.userData.opacidadeBase = origem.transparent ? origem.opacity : 1
   return { material, lado: material.side }
@@ -60,7 +61,7 @@ function clonesDe<T>(node: Object3D, id: string, criar: () => T): T {
 }
 
 /** Aplica corte e raio-X aos materiais próprios de uma peça; no corte, os dois lados mostram o interior. */
-function useAparencia(materiais: Proprio[], casca: boolean, movel = false) {
+export function useAparencia(materiais: Proprio[], casca: boolean, movel = false) {
   const planos = useClipping(movel)
   const raioX = useStore((s) => s.raioX)
   const transp = raioX && casca
@@ -79,7 +80,7 @@ function useAparencia(materiais: Proprio[], casca: boolean, movel = false) {
 }
 
 /** Pré-compila os materiais transparentes quando a malha do glb entra na cena. */
-function usePrecompilar(materiais: Proprio[]) {
+export function usePrecompilar(materiais: Proprio[]) {
   const ref = useRef<Group>(null)
   const get = useThree((s) => s.get)
   useEffect(() => {
@@ -123,7 +124,7 @@ function Forma({ geo }: { geo: Peca['geo'] }) {
 }
 
 /** Tamanho (m) da bounding box local de geo, antes da rotação. */
-function tamanhoGeo(geo: Peca['geo']): [number, number, number] {
+export function tamanhoGeo(geo: Peca['geo']): [number, number, number] {
   if (geo.tipo === 'box') return geo.dim!.map((d) => d * MM) as [number, number, number]
   if (geo.tipo === 'cyl') return [2 * geo.r! * MM, geo.h! * MM, 2 * geo.r! * MM]
   return [2 * geo.r! * MM, 2 * geo.r! * MM, 2 * geo.r! * MM]
@@ -364,7 +365,7 @@ export function Part({ p: peca }: { p: Peca }) {
   // com glb_transform "node" a posição/rotação vêm do glb: ali só entra o deslocamento do explodir
   const { posicao, desloc, base } = useMemo(() => {
     const base = new Vector3(...p.geo.pos).multiplyScalar(MM)
-    const desloc = base.clone().sub(centroSistema[p.sistema]).multiplyScalar(explodir * 1.5)
+    const desloc = deslocamentoExplodir(p.geo.pos, p.sistema, explodir)
     if (solta) desloc.add(new Vector3(...solta).multiplyScalar(MM))
     return { base, desloc, posicao: base.clone().add(desloc) }
   }, [p, explodir, solta])
@@ -403,6 +404,21 @@ export function Part({ p: peca }: { p: Peca }) {
     else arrasteVolante?.(e)
   }
   const placeholder = <Placeholder p={p} selecionada={selecionada} />
+  if (p.forma) {
+    // acabamento procedural (lote 18): a geometria sai de src/acabamento_geom.ts, já nas coordenadas do carro
+    return (
+      <group ref={grupo} userData={{ pecaId: p.id }} position={desloc} onClick={clique} onPointerDown={apertar}>
+        <group ref={movimento}>
+          <NaDobradica abertura={p.abertura}>
+            <Suspense fallback={null}>
+              <ProceduralPeca p={p} selecionada={selecionada} />
+            </Suspense>
+            <QuadroFixadores p={p} base={base} node />
+          </NaDobradica>
+        </group>
+      </group>
+    )
+  }
   if (p.glb && p.glb_transform === 'node') {
     // o placeholder (carregando ou erro) precisa da transformação de geo; o node do glb, não
     const reserva = (

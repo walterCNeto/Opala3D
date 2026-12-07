@@ -289,10 +289,40 @@ python tools/lote17.py                                                 # liga os
 - A carroceria escaneada não tem painéis: o `monobloco` volta e os painéis somem.
 - `-- --corpo=paineis` em `blender/verificar_interferencias.py` confere os painéis como carroceria: sem penetração das peças,
   portas, capô e tampa abertos em oito passos, vista explodida sem cruzamentos novos e o movimento do chassi. O pedal,
-  a coluna de direção e o cabo da embreagem atravessam o painel corta-fogo pelos furos dele, e o chicote e o interruptor
-  da porta passam pelo furo da estrutura interna (saem como `na_chapa` e `acoplada`).
+  a coluna de direção e o cabo da embreagem atravessam o painel corta-fogo pelos furos com coifa dele (desde o lote 18
+  não saem mais como `na_chapa`); o chicote e o interruptor da porta passam pelo furo da estrutura interna (`acoplada`).
 - `tests/paineis.test.ts` confere ids, espelhamento (no parts.json e no glb), espessura, envoltória, cobertura da lataria,
   pivôs, vista explodida e, havendo o catálogo, que todo `pn_gm` existe e aplica ao carro.
+
+### Acabamento externo, túnel do assoalho e desmontar a carroceria (lote 18)
+
+```powershell
+node tools/lote18_furos.mjs      # seção (e curso) das peças que atravessam o corta-fogo -> data/corta_fogo_furos.json
+.venv-cad/Scripts/python pecas_cad/carroceria/gerar_estrutura.py painel_corta_fogo tunel_assoalho   # túnel, travessas e furos
+blender -b -t 2 -P blender/segmentar_lataria.py -- --dump ; python tools/lote17.py
+node tools/lote18_malhas.mjs     # contornos e âncoras da lataria -> data/acabamento_malhas.json
+python tools/lote18.py ; node tools/lote18_exportar.mjs ; python tools/lote18.py   # formas, medidas, parts.json (duas voltas)
+blender -b -t 2 -P blender/verificar_interferencias.py -- --corpo=paineis
+```
+
+- **Túnel e travessas.** `tunel_assoalho` é uma capa de chapa por fora do túnel do assoalho (x −930..638); as cinco
+  travessas passam por cima dela, simétricas em z. O escapamento e o cardã continuam pelos vãos de `regras_vao`, à
+  esquerda do túnel: o túnel do assoalho existente não os envolve.
+- **Corta-fogo.** Os furos da coluna, do cabo e do pedal saem da seção real das peças no plano da chapa (o do pedal
+  cobre as poses a fundo, por isso é um oblongo alto); cada um tem uma coifa de borracha (`coifa_*`).
+- **Procedural.** As 44 peças do sistema `acabamento` (e as luminárias que já existiam) não têm glb: `Peca.forma` aponta
+  uma entrada de `data/acabamento.json`, e `src/acabamento_geom.ts` constrói a geometria (varredura de perfis ao longo dos
+  contornos de `acabamento_malhas.json`, casca de vidro, caixas, revoluções) no navegador e no node, igual. Os dados
+  carregam sob demanda (`src/acabamento.ts`); só valem na lataria própria. `blender/_check/acabamento_ext.glb`, só para
+  o verificador, sai de `tools/lote18_exportar.mjs`.
+- **Vidros.** Espessura de 3 a 6 mm, material transparente esverdeado. Os das portas descem com a máquina de vidro:
+  automático com a porta aberta (modo Abrir) ou pelo botão "Baixar o vidro" do painel da peça (`src/useVidros.ts`).
+- **PN.** Só entra `pn_gm` quando o catálogo dá um número só para o item e o lado, sempre com `estimado: true`; os
+  vidros com versões incolor, verde e de substituição ficam sem número.
+- **Desmontar a carroceria.** Botão "Desmontar a carroceria" no painel de qualquer painel da carroceria: sai em quatro
+  etapas (portas, capô e tampa; para-lamas e frente; laterais e teto; assoalho e estrutura interna); o painel diz em
+  qual etapa sai. O controle Explodir afasta os painéis do centro do sistema (`deslocamentoExplodir`).
+- `tests/acabamento_ext.test.ts` confere ids, espelhamento, vidros, perfis fechados, circuitos, etapas, travessas e PN.
 
 ### Motor e assoalho
 

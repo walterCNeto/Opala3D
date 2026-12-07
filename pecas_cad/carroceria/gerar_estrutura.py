@@ -8,6 +8,7 @@ estão e mede a caixa de cada peça. Os STL ficam em pecas_cad/out_carroceria/ (
 lataria_paineis.glb). Todas as formas são estimadas: o manual não traz figura com cotas dessas chapas; as posições
 vêm das aberturas e das chapas já modeladas (assoalho, longarinas) e das caixas das portas na lataria.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -44,21 +45,57 @@ PISO_BAIXO = 296.0  # 1 mm abaixo da face de baixo do assoalho (297, em pecas_ca
 PISO_CIMA = 301.0  # 1 mm acima do assoalho de 3 mm: o que assenta por cima
 LONG_Z = 256.0  # |z| da face de dentro das longarinas (que ocupam 258..544): as travessas ficam entre elas
 
-# ---------------------------------------------------------------- assoalho
-def travessa_assoalho(x, largura=70.0, altura=34.0, z0=-LONG_Z, z1=LONG_Z, rebaixo_cambio=False):
-    def f():
-        peca = canal_z(x, PISO_BAIXO, z0, z1, largura, altura)
-        if rebaixo_cambio:
-            # o fundo do câmbio passa por cima da travessa: o recorte tira o topo da alma, e o fundo do U segue inteiro
-            peca -= caixa((x - largura, x + largura), (283.0, PISO_BAIXO + 2), (-130.0, 130.0))
-        return peca
+# ---------------------------------------------------------------- túnel do assoalho (lote 18)
+# Cotas do túnel que o assoalho (blender/gerar_pecas.py: TUNEL_MEIA, TUNEL_TOPO, TUNEL_X) já tem; a capa de chapa do painel
+# assenta por fora dele com FOLGA de 1 mm, e as travessas passam por cima da capa, também com 1 mm.
+TUNEL_MEIA, TUNEL_TOPO = 150.0, 532.0
+TUNEL_X = (-930.0, 638.0)  # do assoalho traseiro (começa em -937) até a frente do câmbio; o painel corta-fogo (x 640..643) vem logo depois
+FOLGA = 1.0
+FURO_ALAVANCA = (350.0, 40.0)  # x e raio do furo da alavanca de câmbio (o do assoalho tem 34)
 
-    return f
+
+def tunel_assoalho():
+    """Capa do túnel central: U invertido (duas paredes e o teto) por fora do túnel do assoalho, aberto por baixo,
+    com abas de solda no piso e o furo por onde sai a alavanca do câmbio. O escapamento passa ao lado (z < -150, sob o
+    assoalho); o cardã e o câmbio ficam dentro."""
+    z_in, y_in = TUNEL_MEIA + FOLGA, TUNEL_TOPO + FOLGA
+    x0, x1 = TUNEL_X
+    peca = caixa((x0, x1), (y_in, y_in + E_CHAPA), (-z_in - E_CHAPA, z_in + E_CHAPA))
+    for s in (-1, 1):
+        z = sorted((s * z_in, s * (z_in + E_CHAPA)))
+        peca += caixa((x0, x1), (PISO_CIMA, y_in + E_CHAPA), z)
+        aba = sorted((s * (z_in + E_CHAPA), s * (z_in + E_CHAPA + 14.0)))
+        peca += caixa((x0, x1), (PISO_CIMA, PISO_CIMA + E_CHAPA), aba)
+    peca -= cil(FURO_ALAVANCA[1], (FURO_ALAVANCA[0], y_in - 1, 0), (FURO_ALAVANCA[0], y_in + E_CHAPA + 1, 0))
+    return peca
+
+
+# ---------------------------------------------------------------- assoalho
+def travessa_ponte(x, largura=70.0, costela=20.0, altura_extra=0.0):
+    """Travessa do assoalho, simétrica em E/D (z -> -z): chapa com costelas que assenta no piso, sobe pela capa do túnel
+    e passa por cima dela de um lado ao outro. As duas metades se encontram em z = 0 (uma peça só, soldada à capa)."""
+    meia = largura / 2
+    zc = TUNEL_MEIA + FOLGA + E_CHAPA + FOLGA  # face de fora da capa + 1 mm
+    yc = TUNEL_TOPO + FOLGA + E_CHAPA + FOLGA + altura_extra
+    peca = caixa((x - meia, x + meia), (yc, yc + E_CHAPA), (-zc - E_CHAPA, zc + E_CHAPA))
+    for s in (-1, 1):
+        parede = sorted((s * zc, s * (zc + E_CHAPA)))
+        peca += caixa((x - meia, x + meia), (PISO_CIMA, yc + E_CHAPA), parede)
+        pe = sorted((s * (zc + E_CHAPA), s * LONG_Z))
+        peca += caixa((x - meia, x + meia), (PISO_CIMA, PISO_CIMA + E_CHAPA), pe)
+        for lado in (-1, 1):
+            xa = x + lado * (meia - E_CHAPA)
+            peca += caixa(sorted((xa, xa + lado * E_CHAPA)), (PISO_CIMA, PISO_CIMA + costela), pe)
+    return peca
+
+
+def travessa_assoalho(x, largura=70.0):
+    return lambda: travessa_ponte(x, largura)
 
 
 def travessa_transmissao():
-    # a que segura o coxim traseiro do câmbio: mais alta; só do lado direito, porque a esquerda é do escapamento
-    return canal_z(-330.0, PISO_BAIXO, 130.0, LONG_Z, 90.0, 48.0)
+    # a do coxim traseiro do câmbio: mais larga e mais alta (a ponte sobe 10 mm acima da capa)
+    return travessa_ponte(-330.0, 90.0, costela=34.0, altura_extra=10.0)
 
 
 def reforco_quadro_e():
@@ -86,12 +123,29 @@ def extensao_armacao_diant_e():
     return canal_x(-562.0, PISO_CIMA + 50.0, 640.0, 745.0, 36.0, 50.0)
 
 
+def furos_corta_fogo():
+    """Furos (data/corta_fogo_furos.json, de tools/lote18_furos.mjs): coluna de direção, haste do pedal de freio e cabo."""
+    return json.loads((AQUI.parent.parent / "data" / "corta_fogo_furos.json").read_text(encoding="utf-8"))["furos"]
+
+
 def painel_corta_fogo():
-    """Curvão (painel corta-fogo): chapa entre o cofre do motor e a cabine, com o recorte do túnel do câmbio."""
+    """Curvão (painel corta-fogo): chapa entre o cofre do motor e a cabine, com o recorte do túnel do câmbio e os furos
+    (elípticos) por onde passam a coluna de direção, a haste do pedal de freio e o cabo da embreagem; a coifa de borracha
+    de cada furo é gerada no navegador (src/acabamento.ts)."""
     peca = caixa((640.0, 640.0 + E_CHAPA * 2), (320.0, 945.0), (-655.0, 655.0))
     peca -= caixa((639.0, 644.0), (319.0, 640.0), (-170.0, 170.0))
     # nervura horizontal
     peca += caixa((640.0 - 10.0, 640.0), (700.0, 720.0), (-640.0, 640.0))
+    for f in furos_corta_fogo():
+        (cy, cz), (sy, sz) = f["centro_yz"], f["semi_furo_yz"]
+        # elipse = cilindro de raio 1 esticado: cortamos com um cilindro de raio sz e um alongamento em y por união de dois
+        # cilindros e uma caixa (oblongo), que é como o furo é estampado
+        r = sz
+        extra = max(0.0, sy - sz)
+        corte = cil(r, (638.0, cy - extra, cz), (645.0, cy - extra, cz)) + cil(r, (638.0, cy + extra, cz), (645.0, cy + extra, cz))
+        if extra > 0:
+            corte += caixa((638.0, 645.0), (cy - extra, cy + extra), (cz - r, cz + r))
+        peca -= corte
     return peca
 
 
@@ -138,13 +192,13 @@ def fechadura(x, y=850.0, z=-815.0):
 
 
 PECAS = {
-    # o câmbio (z ±120) e o tubo de escape (z -320..90) passam por baixo do assoalho aqui: só o trecho do lado direito
-    "travessa_assoalho_diant": travessa_assoalho(540.0, z0=130.0),
-    "travessa_assoalho_central": travessa_assoalho(280.0),
+    "tunel_assoalho": tunel_assoalho,
+    # lote 18: as travessas passam por cima da capa do túnel e são simétricas (E = espelho de D)
+    "travessa_assoalho_diant": travessa_assoalho(540.0),
+    "travessa_assoalho_central": travessa_assoalho(240.0),
     "travessa_assoalho_intermediaria": travessa_assoalho(20.0),
     "travessa_caixa_transmissao": travessa_transmissao,
-    # o cardã (z 0) e o escapamento (z < 0) passam por baixo: só o trecho do lado direito
-    "travessa_assoalho_tras": travessa_assoalho(-840.0, z0=130.0),
+    "travessa_assoalho_tras": travessa_assoalho(-840.0),
     "reforco_quadro_diant_e": reforco_quadro_e,
     "suporte_tras_assoalho_e": suporte_traseiro_e,
     "armacao_interna_assoalho_diant_e": armacao_interna_diant_e,

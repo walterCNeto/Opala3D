@@ -120,6 +120,8 @@ def peca_json(p):
     d["junta"] = p["junta"]
     if p.get("explode"):
         d["explode"] = p["explode"]
+    if p.get("etapa"):
+        d["etapa"] = p["etapa"]
     d["secao_gm"] = p["secao"]
     if p.get("abertura"):
         d["abertura"] = p["abertura"]
