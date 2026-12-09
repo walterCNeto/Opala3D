@@ -399,7 +399,7 @@ node tools/capturar.mjs capturas/lote20                          # 3 capturas 12
   papel. A embreagem do ventilador não se aplica (a seção só traz o cubo da polia; o ventilador é fixo) e o catalisador também não.
   Tanque e medidor trazem dois números cada e ficam sem `pn_gm`; filtro de combustível, tanque de expansão e tampa do bocal não estão
   no catálogo (estimados, sem número). O A/C do catálogo tem acumulador e tubo de orifício, não secador/válvula de expansão; o
-  `filtro_secador` didático do 16c continua sem número.
+  `filtro_secador` didático do 16c foi removido no lote 21 (acumulador na sucção, tubo de orifício no líquido).
 - **Verificação.** `verificar_mecanica20` põe as peças procedurais paradas, em cada pose (boia vazia e cheia, ventilador), com a suspensão
   traseira nos extremos, com a válvula aberta e a embreagem acoplada, e na vista explodida (que o `tools/poses_chassi.mjs` reproduz);
   resultado: 0 penetrações, 0 conflitos. Os contatos de propósito (borracha na mola, junta no coletor, correia nos canais, caixa do
@@ -749,3 +749,14 @@ o item do catálogo tem ao menos um ponto.
 - `peca.glb` (`arquivo.glb#Node`): carregado de `public/models/`; se faltar o arquivo ou o node, cai no placeholder.
   - com `glb_transform: "node"`: usa posição, rotação e escala do próprio node (é o caso das peças geradas aqui);
   - sem ele: o node é ajustado à bounding box de `geo` (para modelos externos avulsos).
+
+## Lote 21 — elétrica completa e acumulador do A/C
+
+- `python tools/lote21.py ; node tools/lote21_exportar.mjs ; python tools/lote21.py` gera `data/eletrica21.json` (formas procedurais, 66 peças, sem STL nem glb novos),
+  `data/eletrica21_cfg.json` (cinemática do limpador, amperagens, cores dos fios) e as peças em `data/parts.json` (sistema `eletrica`). O acumulador (PN 01132040)
+  entra em `ar_condicionado` (forma em `data/mecanica20.json`: rode antes `node tools/lote20_exportar.mjs`); `data/linhas.json` ganha a sucção em dois trechos.
+- Lógica em `src/eletrica21.ts`: chave (desligada, acessórios, ignição, partida), fusível queimado por ramo (`Estado.queimados`), limpador (quatro barras, estaciona sozinho),
+  corrente por circuito e tensão estimada (três decimais, estimativa didática). Modo Circuitos: "Girar a chave até o motor pegar", queimar/trocar fusíveis, tampa da caixa.
+- `blender -b -t 2 -P blender/verificar_interferencias.py -- --corpo=paineis` confere também `blender/_check/eletrica21_ext.glb` (limpador nos extremos, tampa aberta, explodida).
+- Não se aplicam: antena motorizada (a do catálogo é telescópica) e relé da ventoinha (a ventoinha é presa à correia). O fusível 5 é modelado em 10 A (sem desembaçador).
+

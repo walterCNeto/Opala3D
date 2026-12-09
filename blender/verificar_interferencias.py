@@ -152,6 +152,34 @@ ACOPLADAS += [
 ]
 
 
+# elétrica do lote 21: o que se encaixa, se prende ou atravessa a chapa de propósito
+_FIOS = r"^(chicote_[A-M]|conector_[A-M]_[12]|passa_fio_[a-z_]+_[A-M])$"
+ACOPLADAS += [
+    (r"^marca_fusivel_[1-9]$", r"^(caixa_fusiveis|tampa_caixa_fusiveis)$", "amperagem e filete em relevo sobre a lâmina do fusível, na caixa"),
+    (r"^suporte_reles$", r"^(rele_ar_condicionado|rele_farol_neblina|caixa_fusiveis)$", "relés encaixados nos soquetes da placa, parafusada sob a caixa"),
+    (r"^tampa_caixa_fusiveis$", r"^caixa_fusiveis$", "tampa articulada na borda da caixa"),
+    (r"^atuador_luz_freio$", r"^interruptor_luz_freio$", "o pino corre dentro do interruptor"),
+    (r"^atuador_re$", r"^(interruptor_re|cambio)$", "o pino corre dentro do interruptor, roscado na caixa de câmbio"),
+    (r"^pino_interruptor_porta_[ed]$", r"^(interruptor_porta_[ed]|estrutura_abertura_portas_[ed]|porta_(diant|tras)_estrutura_[ed])$",
+     "o pino corre dentro do interruptor, na coluna da porta"),
+    (_FIOS, r"^(chicote_[A-M]|conector_[A-M]_[12]|passa_fio_[a-z_]+_[A-M]|bateria|cabo_bateria|cabo_fusivel|caixa_fusiveis|painel_instrumentos|chave_ignicao|bulbo_temperatura|"
+            r"boia_combustivel|partida_solenoide|rele_buzina|(buzina|farolete|lanterna_tras|farol_re)_[ed]|painel_corta_fogo|painel_traseiro|assoalho_tras|tampa_valvulas|valvulas_esc)$",
+     "plugue na ponta do tronco, passa-fio no furo da chapa: o chicote corre junto e termina nas peças que alimenta"),
+    (r"^mancal_limpador_[ed]$", r"^(painel_superior_curvao|grade_ventilacao_curvao|braco_limpador_[ed]|liame_limpador_(motor|mancais)|palheta_limpador_[ed])$",
+     "o eixo atravessa o painel do curvão; o braço em cima e as alavancas embaixo presos a ele"),
+    (r"^braco_limpador_[ed]$", r"^palheta_limpador_[ed]$", "palheta presa ao braço"),
+    (r"^(braco|palheta)_limpador_[ed]$", r"^(braco|palheta)_limpador_[ed]$", "os dois lados andam juntos: a pose de um é comparada com o outro parado"),
+    (r"^mancal_limpador_[ed]$", r"^filtro_ar$", "só na vista explodida: o mancal, longe do centro do sistema, cruza o filtro em trânsito"),
+    (r"^manivela_limpador$", r"^(motor_limpador|liame_limpador_motor)$", "manivela no eixo de saída do motor; o pino puxa a haste"),
+    (r"^liame_limpador_(motor|mancais)$", r"^liame_limpador_(motor|mancais)$", "as duas hastes se articulam na alavanca do mancal do passageiro"),
+    (r"^(esguicho_lavador_[ed]|mangueira_lavador)$", r"^(painel_superior_curvao|grade_ventilacao_curvao|esguicho_lavador_[ed]|mangueira_lavador|bomba_lavador)$",
+     "o esguicho atravessa o painel do curvão e a mangueira sobe por baixo até ele"),
+    (r"^(reservatorio_lavador|suporte_reservatorio_lavador|bomba_lavador)$", r"^(reservatorio_lavador|suporte_reservatorio_lavador|bomba_lavador|mangueira_lavador)$",
+     "bomba na base do reservatório, cinta em volta dele, mangueira no bocal"),
+    (r"^(bandeja_bateria|retentor_bateria)$", r"^(bateria|bandeja_bateria|retentor_bateria)$", "bateria assentada na bandeja e presa pelo retentor"),
+]
+
+
 ATRAVESSA_CORTA_FOGO = r"^(coluna_direcao|cabo_embreagem|pedal_freio|pedal_embreagem|haste_servo|cabo_acelerador|chicote_[A-M])$"
 
 
@@ -851,22 +879,28 @@ MECANICA_GLB = SAIDA / "mecanica20_ext.glb"
 SISTEMAS_MECANICA = ("susp_tras_borrachas", "arrefecimento", "escapamento_fixacao", "combustivel", "ar_condicionado", "direcao_hidraulica")
 
 
-def verificar_mecanica20(solidos_painel, paineis, solidos, linha, poses):
+ELETRICA_GLB = SAIDA / "eletrica21_ext.glb"
+SISTEMAS_ELETRICA = ("eletrica",)  # só as peças procedurais (as do glb são conferidas no laço principal)
+
+
+def verificar_mecanica20(solidos_painel, paineis, solidos, linha, poses, glb=None, sistemas=None, rotulo="mecanica20", alem=()):
     """Parado e em cada pose (boia, ventilador); com a suspensão traseira nos extremos (as peças das pontas do eixo vão com ele);
     com o termostato aberto e a embreagem acoplada; e na vista explodida do app (cada peça sai do centro do sistema dela)."""
-    if not MECANICA_GLB.is_file():
-        print(f"[mecanica20] sem {MECANICA_GLB}: rode node tools/lote20_exportar.mjs")
+    glb = glb or MECANICA_GLB
+    sistemas = sistemas or SISTEMAS_MECANICA
+    if not glb.is_file():
+        print(f"[{rotulo}] sem {glb}: rode node tools/lote{'21' if rotulo == 'eletrica21' else '20'}_exportar.mjs")
         return
     dados = json.loads(PARTS.read_text(encoding="utf-8-sig"))
     meta = {}
     for sis in dados["sistemas"]:
         for p in sis["pecas"]:
-            if sis["id"] not in SISTEMAS_MECANICA or not p.get("forma") or p.get("glb"):
+            if sis["id"] not in sistemas or not p.get("forma") or p.get("glb"):
                 continue
             for i in [p["id"]] + ([p["id"][:-2] + "_d"] if p.get("espelhar") is not False and p["id"].endswith("_e") else []):
                 meta[i] = p
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=str(MECANICA_GLB))
+    bpy.ops.import_scene.gltf(filepath=str(glb))
     formas = {}
     for ob in bpy.context.scene.objects:
         if "@" in ob.name and malhas_de(ob):
@@ -874,8 +908,17 @@ def verificar_mecanica20(solidos_painel, paineis, solidos, linha, poses):
             formas.setdefault(base, {})[pose] = Solido(*malhas_de(ob))
     faltam = sorted(set(meta) - set(formas))
     if faltam:
-        sys.exit(f"ERRO: peças da mecânica sem malha: {faltam}")
-    alvos = {**solidos_painel, **solidos}
+        sys.exit(f"ERRO: peças de {rotulo} sem malha: {faltam}")
+    # outros arquivos de peças procedurais só como alvo (o para-brisa e o painel de instrumentos, para o limpador e a chave)
+    extras = {}
+    for g in alem:
+        if g.is_file():
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            bpy.ops.import_scene.gltf(filepath=str(g))
+            for ob in bpy.context.scene.objects:
+                if ("@" not in ob.name or ob.name.endswith("@repouso")) and malhas_de(ob):
+                    extras[ob.name.split("@")[0]] = Solido(*malhas_de(ob))
+    alvos = {**solidos_painel, **solidos, **{k: v for k, v in extras.items() if k not in formas}}
     repouso = {n: p["repouso"] for n, p in formas.items()}
     cruzam = lambda a, b: caixas_cruzam(a, b) and bool(a.arvore.overlap(b.arvore))
     achados = set()
@@ -887,7 +930,7 @@ def verificar_mecanica20(solidos_painel, paineis, solidos, linha, poses):
         chave = tuple(sorted((nome, outra)))
         if chave not in achados:
             achados.add(chave)
-            linha(nome, "mecanica20", outra, 0.0, situacao, texto)
+            linha(nome, rotulo, outra, 0.0, situacao, texto)
 
     def confere(nome, peca, caso):
         for q, s in {**alvos, **repouso}.items():
@@ -915,7 +958,7 @@ def verificar_mecanica20(solidos_painel, paineis, solidos, linha, poses):
                     motivo = acoplado(nome, q)
                     if motivo is None:
                         acha(nome, q, "colide", f"{descrever(caso)}: passa a cruzar {q}")
-    print(f"[mecanica20] {len(formas)} peças procedurais; {len(casos)} casos de suspensão")
+    print(f"[{rotulo}] {len(formas)} peças procedurais; {len(casos)} casos de suspensão")
 
     # termostato aberto, embreagem acoplada, polias girando: as peças de malha com pose própria
     for caso in poses.get("mecanica20", []):
@@ -942,7 +985,7 @@ def verificar_mecanica20(solidos_painel, paineis, solidos, linha, poses):
                 if acoplado(nome, q) is None:
                     acha(nome, q, "conflito", "explodida: as peças passam a se cruzar")
                     novos += 1
-    print(f"[mecanica20] explodida: {novos} cruzamentos novos")
+    print(f"[{rotulo}] explodida: {novos} cruzamentos novos")
 
 
 def verificar(corpo_nome):
@@ -1120,7 +1163,10 @@ def verificar(corpo_nome):
         verificar_explodida(solidos_painel, paineis, linha)
         verificar_acabamento(solidos_painel, paineis, solidos, linha)
         verificar_interior(solidos_painel, paineis, solidos, linha)
-        verificar_mecanica20(solidos_painel, paineis, solidos, linha, poses_do_app())
+        poses = poses_do_app()
+        verificar_mecanica20(solidos_painel, paineis, solidos, linha, poses)
+        verificar_mecanica20(solidos_painel, paineis, solidos, linha, poses, ELETRICA_GLB, SISTEMAS_ELETRICA, "eletrica21",
+                           (SAIDA / "acabamento_ext.glb", SAIDA / "interior_ext.glb", MECANICA_GLB))
 
     if corpo_nome in ("lataria", "paineis"):
         poses = poses_do_app()

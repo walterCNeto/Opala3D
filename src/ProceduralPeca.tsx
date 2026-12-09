@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { Color, DoubleSide, MeshStandardMaterial, type Group, type Material } from 'three'
 import { geometriasDe, useDadosAcabamento } from './acabamento'
 import type { NomeMaterial } from './acabamento_geom'
+import { cores_fio as coresFio } from '../data/eletrica21_cfg.json'
 import type { Peca } from './data'
 import { valorFonte } from './interior'
 import { animDoLado, matrizDoGrupo } from './interior_transf'
@@ -15,7 +16,7 @@ import { niveisVidro } from './useVidros'
 type Receita = { cor: string; metal?: number; rug?: number; opac?: number; emissivo?: string; brilha?: boolean }
 
 /** Aparência de cada material; só os que acendem (lâmpada e lentes) deixam o modo Circuitos mexer no brilho. */
-const RECEITAS: Record<NomeMaterial, Receita> = {
+const RECEITAS: Record<Exclude<NomeMaterial, `fio_${string}`>, Receita> = {
   vidro: { cor: '#9fc6b4', metal: 0, rug: 0.04, opac: 0.3 },
   borracha: { cor: '#151515', rug: 0.92 },
   cromo: { cor: '#dfe3e6', metal: 1, rug: 0.14 },
@@ -45,13 +46,23 @@ const RECEITAS: Record<NomeMaterial, Receita> = {
   ferro: { cor: '#4b4e53', metal: 0.7, rug: 0.55 },
   latao: { cor: '#c4a04a', metal: 0.85, rug: 0.3 },
   translucido: { cor: '#e6dfc4', metal: 0, rug: 0.3, opac: 0.55 },
+  // elétrica (lote 21)
+  etiqueta: { cor: '#ece9e0', rug: 0.6 },
+  filete: { cor: '#d6d8da', metal: 0.8, rug: 0.3 },
+  carbonizado: { cor: '#060606', rug: 0.9 },
+  conector: { cor: '#2a2c30', rug: 0.55 },
+  rele: { cor: '#33363b', rug: 0.5 },
+  agua: { cor: '#4aa3d6', metal: 0, rug: 0.1, opac: 0.6 },
 }
+/** Fios (lote 21): a cor do código no data/eletrica21_cfg.json. */
+const receitaDe = (nome: NomeMaterial): Receita =>
+  nome.startsWith('fio_') ? { cor: (coresFio as Record<string, string>)[nome] ?? '#888888', rug: 0.55 } : RECEITAS[nome as keyof typeof RECEITAS]
 
 const modelos = new Map<NomeMaterial, MeshStandardMaterial>()
 function modelo(nome: NomeMaterial): MeshStandardMaterial {
   let m = modelos.get(nome)
   if (!m) {
-    const r = RECEITAS[nome]
+    const r = receitaDe(nome)
     m = new MeshStandardMaterial({
       color: new Color(r.cor),
       metalness: r.metal ?? 0,

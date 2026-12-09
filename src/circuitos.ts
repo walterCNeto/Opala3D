@@ -4,6 +4,7 @@
  */
 import dados from '../data/circuitos.json'
 import auxiliares from '../data/auxiliares.json'
+import eletrica21 from '../data/eletrica21_cfg.json'
 
 export type Passo = { de: string; fio: string; para: string }
 export type Circuito = {
@@ -58,7 +59,8 @@ export function componentesDe(c: Circuito): string[] {
 /** Tudo o que fica aceso no 3D: componentes, cabos prontos e o chicote do circuito. */
 export function pecasDoCircuito(c: Circuito): string[] {
   const cabos = passosDe(c).flatMap((p) => pecaDoFio(p) ?? [])
-  return [...new Set([...componentesDe(c), ...cabos, `chicote_${c.id}`])]
+  const lote21 = (eletrica21.por_circuito as Record<string, string[]>)[c.id] ?? [] // conectores, passa-fios, fusíveis, chave, limpador…
+  return [...new Set([...componentesDe(c), ...cabos, `chicote_${c.id}`, ...lote21])]
 }
 
 /** Peça interna de um auxiliar (rotor, estator, solenoide…): vale o circuito do componente que a contém. */
@@ -72,7 +74,8 @@ export const circuitosDaPeca = (id: string) => circuitos.filter((c) => pecasDoCi
 // ---------------------------------------------------------------- interruptores
 
 export type Estado = {
-  ignicao: 'desligada' | 'ignicao' | 'partida'
+  /** chave: desligada, acessórios (limpador, acendedor, rádio), ignição (tudo) e partida (volta sozinha à ignição ao soltar) */
+  ignicao: 'desligada' | 'acessorios' | 'ignicao' | 'partida'
   /** motor funcionando (com a chave na ignição) */
   motor: boolean
   luzes: 'desligado' | 'faroletes' | 'farois'
@@ -82,6 +85,12 @@ export type Estado = {
   re: boolean
   buzina: boolean
   limpador: boolean
+  /** velocidade do limpador (1 ou 2), quando ligado */
+  limpadorVel?: 1 | 2
+  /** botão do lavador apertado */
+  lavador?: boolean
+  /** posições dos fusíveis queimados (o ramo de cada um fica sem corrente; os outros circuitos seguem) */
+  queimados?: number[]
   acendedor: boolean
   porta: boolean
   capo: boolean
@@ -93,14 +102,14 @@ export const DESLIGADO: Estado = {
   buzina: false, limpador: false, acendedor: false, porta: false, capo: false, portaMalas: false,
 }
 
-export type Controle = keyof Estado
+export type Controle = Exclude<keyof Estado, 'queimados'>
 
 /** Controles que fazem sentido em cada circuito. */
 export const CONTROLES: Record<string, Controle[]> = {
   A: ['ignicao', 'motor'],
   C: ['ignicao'],
   D: ['ignicao'],
-  E: ['limpador', 'luzes'],
+  E: ['limpador', 'limpadorVel', 'lavador', 'luzes'],
   F: ['luzes', 'alta'],
   G: ['luzes', 'porta'],
   H: ['ignicao', 'seta', 'freio', 're'],
@@ -114,12 +123,12 @@ const INICIAL: Record<string, Partial<Estado>> = {
   A: { ignicao: 'ignicao' },
   C: { ignicao: 'ignicao' },
   D: { ignicao: 'ignicao' },
-  E: { limpador: true, luzes: 'faroletes' },
+  E: { ignicao: 'acessorios', limpador: true, luzes: 'faroletes' },
   F: { luzes: 'farois' },
   G: { luzes: 'faroletes', porta: true },
   H: { ignicao: 'ignicao', seta: 'esquerda', freio: true },
   I: { buzina: true },
-  J: { acendedor: true, luzes: 'faroletes', capo: true, portaMalas: true },
+  J: { ignicao: 'acessorios', acendedor: true, luzes: 'faroletes', capo: true, portaMalas: true },
   L: { ignicao: 'ignicao' },
   M: { ignicao: 'ignicao', motor: true },
 }
@@ -129,9 +138,48 @@ export const estadoInicial = (id: string): Estado => ({ ...DESLIGADO, ...INICIAL
 
 const girando = (e: Estado) => e.motor && e.ignicao === 'ignicao'
 
-/** true se passa corrente pelo fio no estado dado dos interruptores. */
-export function energizado(f: Pick<Fio, 'circuito' | 'cadeia' | 'fio' | 'de' | 'para'>, e: Estado): boolean {
-  const chave = e.ignicao !== 'desligada'
+/**
+ * Posição do fusível que protege o ramo (circuito, cadeia, passo), do desenho do manual; undefined onde nenhum fusível o protege
+ * (a lanterna XL do painel, a bateria até a caixa, os fios a montante da caixa). Sem `passo` vale o último trecho da cadeia.
+ */
+export function fusivelDoRamo(f: Pick<Fio, 'circuito' | 'cadeia'> & { passo?: number }): number | undefined {
+  const p = f.passo ?? 99
+  switch (f.circuito) {
+    case 'E':
+      return f.cadeia === 0 ? (p >= 1 ? 3 : undefined) : p >= 1 ? 9 : undefined
+    case 'F':
+      if (f.cadeia === 0) return p >= 3 ? 7 : undefined
+      if (f.cadeia === 1) return p >= 1 ? 6 : undefined
+      return f.cadeia === 3 && p >= 1 ? 9 : undefined
+    case 'G':
+      return f.cadeia === 0 ? (p >= 1 ? 8 : undefined) : 3
+    case 'H':
+      if (f.cadeia === 0) return p >= 1 ? 2 : undefined
+      return f.cadeia === 1 ? (p >= 1 ? 4 : undefined) : 4
+    case 'I':
+      return 1 // a bobina do relé; sem ela o relé não fecha e a buzina fica muda
+    case 'J':
+      if (f.cadeia === 0) return p >= 1 ? 5 : undefined
+      return f.cadeia === 1 ? (p >= 1 ? 8 : undefined) : 2
+  }
+}
+
+/** Com corrente nos acessórios (chave em acessórios, ignição ou partida). */
+export const comAcessorios = (e: Estado) => e.ignicao !== 'desligada'
+/** Com corrente na ignição (ignição ou partida): painel, setas, ré, carga. */
+export const comIgnicao = (e: Estado) => e.ignicao === 'ignicao' || e.ignicao === 'partida'
+
+/** true se passa corrente pelo fio no estado dado dos interruptores e se o fusível do ramo não queimou. */
+export function energizado(f: Pick<Fio, 'circuito' | 'cadeia' | 'fio' | 'de' | 'para'> & { passo?: number }, e: Estado): boolean {
+  if (e.queimados?.length) {
+    const n = fusivelDoRamo(f)
+    if (n !== undefined && e.queimados.includes(n)) return false
+  }
+  return energizadoSemFusivel(f, e)
+}
+
+function energizadoSemFusivel(f: Pick<Fio, 'circuito' | 'cadeia' | 'fio' | 'de' | 'para'>, e: Estado): boolean {
+  const chave = comIgnicao(e)
   const luzes = e.luzes !== 'desligado'
   const farois = e.luzes === 'farois'
   switch (f.circuito) {
@@ -141,7 +189,7 @@ export function energizado(f: Pick<Fio, 'circuito' | 'cadeia' | 'fio' | 'de' | '
     case 'D':
       return chave
     case 'E':
-      return f.cadeia === 0 ? e.limpador : luzes
+      return f.cadeia === 0 ? e.limpador && comAcessorios(e) : luzes
     case 'F':
       if (f.cadeia === 3) return luzes
       if (f.cadeia === 2) return farois && e.alta
@@ -161,7 +209,7 @@ export function energizado(f: Pick<Fio, 'circuito' | 'cadeia' | 'fio' | 'de' | '
     case 'I':
       return e.buzina
     case 'J':
-      if (f.cadeia === 0) return e.acendedor
+      if (f.cadeia === 0) return e.acendedor && comAcessorios(e)
       return f.cadeia === 1 ? luzes && e.capo : e.portaMalas
     case 'L':
       if (f.fio === 'TP' || f.fio === 'XJ') return e.ignicao === 'partida'

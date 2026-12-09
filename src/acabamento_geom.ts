@@ -26,6 +26,8 @@ export type NomeMaterial =
   | 'tecido' | 'vinil' | 'carpete' | 'forro' | 'cinto' | 'mostrador' | 'ponteiro' | 'marca' | 'lente_verde' | 'lente_azul'
   // mecânica (lote 20)
   | 'aluminio' | 'ferro' | 'latao' | 'translucido'
+  // elétrica (lote 21); "fio_<código>" é a cor do fio no data/eletrica21_cfg.json
+  | 'etiqueta' | 'filete' | 'carbonizado' | 'conector' | 'rele' | 'agua' | `fio_${string}`
 
 /** Caminho de uma varredura: um contorno pelo nome (data/acabamento_malhas.json), pontos, ou uma elipse. */
 export type Caminho =

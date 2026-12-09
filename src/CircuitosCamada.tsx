@@ -59,6 +59,12 @@ function brilhos(id: string, doCircuito: Fio[], e: Estado) {
   if (alvos.has('caixa_fusiveis')) alvos.set('caixa_fusiveis', { cor: '#2f9be0', forca: 0.12 })
   for (const n of c.fusiveis ?? []) alvos.set(`fusivel_${n}`, { cor: '#5b6b75', forca: 0.5 })
   for (const n of fusiveisAtivos(doCircuito, e)) alvos.set(`fusivel_${n}`, { cor: '#ffe14d', forca: 2.2, pisca: 2.5 })
+  // fusível queimado: a lâmina fica vermelha e fixa; o filete derretido aparece na peça marca_fusivel_N
+  for (const n of c.fusiveis ?? []) {
+    const queimado = !!e.queimados?.includes(n)
+    alvos.set(`marca_fusivel_${n}`, queimado ? { cor: '#ff2a1a', forca: 1.8 } : { cor: '#5b6b75', forca: 0.3 })
+    if (queimado) alvos.set(`fusivel_${n}`, { cor: '#ff2a1a', forca: 1.8 })
+  }
   for (const p of pecasDoCircuito(c)) if (!alvos.has(p)) alvos.set(p, { forca: 0.45 })
   return alvos
 }

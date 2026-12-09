@@ -5,6 +5,7 @@ import {
   CONTROLES,
   circuitoPorId,
   circuitos,
+  comAcessorios,
   energizado,
   fusiveis,
   fusiveisAtivos,
@@ -14,6 +15,10 @@ import {
   type Estado,
 } from './circuitos'
 import { fios, legenda } from './CircuitosCamada'
+import { rpmEquivalente } from './auxiliares'
+import { AMPERES_FUSIVEL, CIRCUITOS_DO_FUSIVEL, ROTULO_CHAVE, SEQUENCIA_PARTIDA, correntePorFusivel, correntesPorCircuito, tensaoEstimada } from './eletrica21'
+import { useInterior } from './useInterior'
+import { useMotor } from './useMotor'
 import { useCircuitos } from './useCircuitos'
 
 export function CircuitosPanel() {
@@ -52,6 +57,11 @@ function Detalhe({ id }: { id: string }) {
   const estado = useCircuitos((s) => s.estado)
   const doCircuito = useMemo(() => fios.filter((f) => f.circuito === id), [id])
   const ativos = fusiveisAtivos(doCircuito, estado)
+  const { alternarFusivel: queimar } = useCircuitos.getState()
+  const alternarFusivel = (n: number) => {
+    queimar(n)
+    useInterior.setState({ caixaFusiveisAberta: true }) // a tampa abre para mostrar o filete derretido
+  }
   const posicoes = [...new Set([...(c.fusiveis ?? []), ...ativos])].sort((a, b) => a - b)
   const vivo = (i: number) => doCircuito.some((f) => passosDe(c)[i] === c.trechos[f.cadeia][f.passo] && energizado(f, estado))
   return (
@@ -66,6 +76,9 @@ function Detalhe({ id }: { id: string }) {
         ))}
       </div>
 
+      {CONTROLES[id].includes('ignicao') && <Partida />}
+      <Eletricidade circuito={id} />
+
       <h3>Funcionamento (p. {c.pag})</h3>
       <p>{c.funcionamento}</p>
       {c.observacao && <p className="dica">{c.observacao}</p>}
@@ -75,9 +88,14 @@ function Detalhe({ id }: { id: string }) {
         <ul className="fusiveis">
           {posicoes.map((n) => {
             const f = fusiveis.find((x) => x.pos === n)!
+            const queimado = !!estado.queimados?.includes(n)
             return (
               <li key={n} className={ativos.includes(n) ? 'vivo' : undefined}>
                 <b>{n}</b> {f.rotulo} — {f.amperes}
+                {queimado && ' — QUEIMADO'}{' '}
+                <button aria-pressed={queimado} onClick={() => alternarFusivel(n)}>
+                  {queimado ? 'Trocar' : 'Queimar'}
+                </button>
               </li>
             )
           })}
@@ -132,7 +150,10 @@ function Detalhe({ id }: { id: string }) {
 type Opcoes = { rotulo: string; opcoes?: [string, string][] }
 
 const INTERRUPTORES: Record<Controle, Opcoes> = {
-  ignicao: { rotulo: 'Chave de ignição', opcoes: [['desligada', 'Desligada'], ['ignicao', 'Ignição'], ['partida', 'Partida']] },
+  ignicao: {
+    rotulo: 'Chave de ignição',
+    opcoes: [['desligada', ROTULO_CHAVE.desligada], ['acessorios', ROTULO_CHAVE.acessorios], ['ignicao', ROTULO_CHAVE.ignicao], ['partida', ROTULO_CHAVE.partida]],
+  },
   motor: { rotulo: 'Motor funcionando' },
   luzes: { rotulo: 'Interruptor de luzes', opcoes: [['desligado', 'Desligado'], ['faroletes', 'Faroletes'], ['farois', 'Faróis']] },
   alta: { rotulo: 'Comutador de pé: luz alta' },
@@ -141,6 +162,8 @@ const INTERRUPTORES: Record<Controle, Opcoes> = {
   re: { rotulo: 'Marcha à ré engatada' },
   buzina: { rotulo: 'Botão da buzina' },
   limpador: { rotulo: 'Limpador de para-brisa' },
+  limpadorVel: { rotulo: 'Velocidade do limpador', opcoes: [['1', 'Vel. 1'], ['2', 'Vel. 2']] },
+  lavador: { rotulo: 'Lavador (botão apertado)' },
   acendedor: { rotulo: 'Acendedor de cigarros' },
   porta: { rotulo: 'Porta aberta' },
   capo: { rotulo: 'Capô aberto' },
@@ -148,10 +171,10 @@ const INTERRUPTORES: Record<Controle, Opcoes> = {
 }
 
 function Interruptor({ k }: { k: Controle }) {
-  const valor = useCircuitos((s) => s.estado[k])
+  const valor = useCircuitos((s) => (k === 'limpadorVel' ? String(s.estado.limpadorVel ?? 1) : s.estado[k]))
   const mudar = useCircuitos((s) => s.mudar)
   const { rotulo, opcoes } = INTERRUPTORES[k]
-  const por = (v: string | boolean) => mudar({ [k]: v } as Partial<Estado>)
+  const por = (v: string | boolean) => mudar({ [k]: k === 'limpadorVel' ? Number(v) : v } as Partial<Estado>)
   const botao = (v: string | boolean, texto: ReactNode, ligado: boolean) => (
     <button key={String(v)} aria-pressed={ligado} onClick={() => por(v)}>
       {texto}
@@ -163,5 +186,72 @@ function Interruptor({ k }: { k: Controle }) {
       <span>{rotulo}</span>
       <div className="par">{opcoes.map(([v, texto]) => botao(v, texto, valor === v))}</div>
     </div>
+  )
+}
+
+/** A chave girando pela sequência até o motor pegar, e a tampa da caixa de fusíveis. */
+function Partida() {
+  const { darPartida } = useCircuitos.getState()
+  const ignicao = useCircuitos((s) => s.estado.ignicao)
+  const aberta = useInterior((s) => s.caixaFusiveisAberta)
+  return (
+    <>
+      <h3>Chave e partida</h3>
+      <p className="dica">
+        Chave em <b>{ROTULO_CHAVE[ignicao]}</b>. A sequência acende, em ordem: acessórios, ignição (luzes-espia de óleo e de carga), partida
+        (motor de partida girando o volante) e, com o motor funcionando, o alternador carregando.
+      </p>
+      <div className="interruptor">
+        <button onClick={darPartida}>Girar a chave até o motor pegar</button>
+      </div>
+      <ol className="dica">
+        {SEQUENCIA_PARTIDA.map((p, i) => (
+          <li key={i}>{p.texto}</li>
+        ))}
+      </ol>
+      <div className="interruptor">
+        <button aria-pressed={aberta} onClick={() => useInterior.setState({ caixaFusiveisAberta: !aberta })}>
+          Tampa da caixa de fusíveis: {aberta ? 'aberta' : 'fechada'}
+        </button>
+      </div>
+    </>
+  )
+}
+
+/** Corrente estimada do circuito, o fusível que protege cada carga e a tensão do sistema (tudo estimativa didática). */
+function Eletricidade({ circuito }: { circuito: string }) {
+  const estado = useCircuitos((s) => s.estado)
+  const rpm = useMotor((s) => rpmEquivalente(s.rpm, s.girando))
+  const c = correntesPorCircuito(estado).find((x) => x.circuito === circuito)
+  const v = tensaoEstimada(estado, rpm)
+  const porFusivel = correntePorFusivel(estado)
+  return (
+    <>
+      <h3>Eletricidade (estimativa didática)</h3>
+      <p>
+        Tensão nos bornes da bateria: <b>{v.tensao.toFixed(3)} V</b> ({v.fonte === 'alternador' ? 'alternador carregando' : 'bateria'}); corrente total{' '}
+        {v.corrente.toFixed(1)} A.
+      </p>
+      <p className="dica">
+        Números típicos (lâmpadas e motores a 12 V), não medidos neste carro. Circuito {circuito}:{' '}
+        <b>{c ? `${c.amperes.toFixed(1)} A` : '0,0 A'}</b>
+        {c && c.fusiveis.length ? `, protegido pelo(s) fusível(is) ${c.fusiveis.map((n) => `${n} (${AMPERES_FUSIVEL[n - 1]} A, carga ${(porFusivel[n] ?? 0).toFixed(1)} A)`).join('; ')}` : ''}.
+      </p>
+      {c && (
+        <ul className="fusiveis">
+          {c.cargas.map((x, i) => (
+            <li key={i}>
+              {x.nome}: {x.amperes.toFixed(1)} A{x.fusivel !== undefined ? ` — fusível ${x.fusivel}` : ' — sem fusível da caixa'}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!comAcessorios(estado) && <p className="dica">Chave desligada: nada que passe pela chave tem corrente (faróis e buzina não dependem dela).</p>}
+      {estado.queimados?.length ? (
+        <p className="aviso">
+          Fusíveis queimados: {estado.queimados.join(', ')}. Cada um só apaga os circuitos dele ({estado.queimados.map((n) => `${n}: ${(CIRCUITOS_DO_FUSIVEL[n] ?? []).join(', ')}`).join('; ')}).
+        </p>
+      ) : null}
+    </>
   )
 }

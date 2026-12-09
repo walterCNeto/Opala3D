@@ -1,5 +1,5 @@
 {
- "gerado_por": "tools/lote16c.py; lote 20 (tools/lote20.py) trocou os componentes estimados pelas peças reais",
+ "gerado_por": "tools/lote16c.py; lote 20 (tools/lote20.py) trocou os componentes estimados pelas peças reais; lote 21 (tools/lote21.py): acumulador na sucção, tubo de orifício no líquido",
  "_comentario": "Linhas (tubos, mangueiras, cabos e chicote). mm, referencial do carro (x frente, y cima, +z direita). Posições e traçados estimados a partir das caixas das peças; os componentes ausentes do parts.json estão em 'componentes'.",
  "folga_mm": 3,
  "amostra_mm": 10,
@@ -1767,61 +1767,8 @@
    "conectores": true
   },
   {
-   "id": "ac_liquido_secador",
-   "nome": "Ar-condicionado: líquido (condensador ao filtro secador)",
-   "sistema": "ar_condicionado",
-   "tipo": "tubo_rigido",
-   "diametro_mm": 10,
-   "material": "alumínio",
-   "cor": "#9ea4aa",
-   "modo": "curva",
-   "raio_min_mm": 30,
-   "origem": "condensador",
-   "destino": "filtro_secador",
-   "pontos": [
-    [
-     1771,
-     700,
-     285
-    ],
-    [
-     1768,
-     650,
-     350
-    ],
-    [
-     1762,
-     598,
-     362
-    ]
-   ],
-   "fluxo": {
-    "tipo": "ac",
-    "ramo": "liquido"
-   },
-   "presilhas": [
-    {
-     "s": 0.5,
-     "peca": "condensador",
-     "n": [
-      -1,
-      0,
-      0
-     ],
-     "tipo": "presilha",
-     "rosca": "M6",
-     "pns": [
-      "94651485"
-     ]
-    }
-   ],
-   "pn_gm": [],
-   "estimado": true,
-   "conectores": true
-  },
-  {
    "id": "ac_liquido_evaporador",
-   "nome": "Ar-condicionado: líquido (filtro secador ao evaporador)",
+   "nome": "Ar-condicionado: líquido (condensador ao evaporador, pelo tubo de orifício)",
    "sistema": "ar_condicionado",
    "tipo": "mangueira",
    "diametro_mm": 10,
@@ -1829,18 +1776,28 @@
    "cor": "#2b2e33",
    "modo": "curva",
    "raio_min_mm": 30,
-   "origem": "filtro_secador",
+   "origem": "condensador",
    "destino": "evaporador",
    "pontos": [
     [
-     1722,
-     468,
+     1771,
+     700,
+     285
+    ],
+    [
+     1766,
+     640,
+     352
+    ],
+    [
+     1745,
+     560,
      364
     ],
     [
-     1692,
-     454,
-     396
+     1715,
+     495,
+     376
     ],
     [
      1620,
@@ -1869,7 +1826,21 @@
    },
    "presilhas": [
     {
-     "s": 0.5,
+     "s": 0.04,
+     "peca": "condensador",
+     "n": [
+      -1,
+      0,
+      0
+     ],
+     "tipo": "presilha",
+     "rosca": "M6",
+     "pns": [
+      "94651485"
+     ]
+    },
+    {
+     "s": 0.55,
      "peca": "monobloco",
      "n": [
       0,
@@ -1892,8 +1863,8 @@
    ]
   },
   {
-   "id": "ac_succao",
-   "nome": "Ar-condicionado: sucção (evaporador ao compressor)",
+   "id": "ac_succao_evaporador",
+   "nome": "Ar-condicionado: sucção (evaporador ao acumulador)",
    "sistema": "ar_condicionado",
    "tipo": "mangueira",
    "diametro_mm": 22,
@@ -1902,7 +1873,7 @@
    "modo": "curva",
    "raio_min_mm": 50,
    "origem": "evaporador",
-   "destino": "compressor_ar",
+   "destino": "acumulador_ac",
    "pontos": [
     [
      682,
@@ -1910,8 +1881,56 @@
      335
     ],
     [
-     760,
-     470,
+     713,
+     510,
+     317.5
+    ],
+    [
+     744,
+     520,
+     300
+    ]
+   ],
+   "fluxo": {
+    "tipo": "ac",
+    "ramo": "baixa"
+   },
+   "presilhas": [],
+   "pn_gm": [],
+   "estimado": true,
+   "conectores": true
+  },
+  {
+   "id": "ac_succao",
+   "nome": "Ar-condicionado: sucção (acumulador ao compressor)",
+   "sistema": "ar_condicionado",
+   "tipo": "mangueira",
+   "diametro_mm": 22,
+   "material": "borracha barreira",
+   "cor": "#2b2e33",
+   "modo": "curva",
+   "raio_min_mm": 50,
+   "origem": "acumulador_ac",
+   "destino": "compressor_ar",
+   "pontos": [
+    [
+     856,
+     520,
+     300
+    ],
+    [
+     885,
+     505,
+     315
+    ],
+    [
+     940,
+     485,
+     335
+    ],
+    [
+     1000,
+     474,
      342
     ],
     [

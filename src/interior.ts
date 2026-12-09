@@ -5,7 +5,8 @@
  */
 import { DESLIGADO, circuitoPorId, energizado, type Estado } from './circuitos'
 import { MARCHAS, RELACAO_DIF, relacaoMarcha, type Marcha } from './transmissao'
-import { FASES_ZERO, FONTES_MECANICA, anguloDaBoia, leituraDoMedidor, valorMecanica, type Fases, type FonteMecanica } from './mecanica20'
+import { fonteEletricaValida, valorEletrica } from './eletrica21'
+import { FASES_ZERO, FONTES_MECANICA, anguloDaBoia, compressorAcoplado, leituraDoMedidor, valorMecanica, type Fases, type FonteMecanica } from './mecanica20'
 
 /** Fundo de escala dos mostradores. */
 export const FUNDO = { rpm: 6000, velocidade: 220, tempMin: 40, tempMax: 120 }
@@ -48,12 +49,18 @@ export type Contexto = {
   /** ar-condicionado ligado no painel (a embreagem do compressor só acopla com o motor girando) e as voltas dos eixos (lote 20) */
   compressor: boolean
   fases: Fases
+  /** lote 21: fusíveis queimados, a tampa da caixa de fusíveis (0 a 1), a fase do limpador (0 a 1) e a do motor do lavador */
+  queimados: number[]
+  caixaFusiveis: number
+  limpFase: number
+  lavFase: number
 }
 
 export const CONTEXTO_PARADO: Contexto = {
   rpm: 0, girando: false, marcha: 'N', embreagem: 0, temperatura: 25, combustivel: 0.6, chave: 'desligada', luzes: 'desligado',
   alta: false, seta: 'desligada', freio: false, re: false, bancoPosicao: 0.5, bancoReclinacao: 0, portaLuvas: 0, freioMao: 0,
   alavanca: { col: 1, lin: 0 }, porta: false, vidros: {}, tempo: 0, compressor: false, fases: FASES_ZERO,
+  queimados: [], caixaFusiveis: 0, limpFase: 0, lavFase: 0,
 }
 
 const lim = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v))
@@ -84,6 +91,7 @@ export function estadoDoPainel(c: Contexto): Estado {
     freio: c.freio,
     re: c.re || c.marcha === 'R',
     porta: c.porta,
+    queimados: c.queimados,
   }
 }
 
@@ -156,6 +164,7 @@ export function valorFonte(nome: string, c: Contexto): number {
         const luz = LUZES_ESPIA.find((x) => x.id === l[1])
         return luz && luzAcesa(luz, estadoDoPainel(c), c.tempo) ? 1 : 0
       }
+      if (fonteEletricaValida(nome)) return valorEletrica(nome, { ...c, freio: c.freio, re: c.re || c.marcha === 'R', caixaFusiveis: c.caixaFusiveis, compressorAcoplado: compressorAcoplado(c) })
       throw new Error(`fonte desconhecida: ${nome}`)
     }
   }
@@ -167,7 +176,7 @@ export const FONTES_FIXAS = [
   'cambio_lateral', 'cambio_frente',
 ]
 export const fonteValida = (nome: string) =>
-  FONTES_FIXAS.includes(nome) || (FONTES_MECANICA as readonly string[]).includes(nome) || /^vidro:porta_(diant|tras)_[ed]$/.test(nome) || LUZES_ESPIA.some((l) => nome === `luz_${l.id}`)
+  FONTES_FIXAS.includes(nome) || (FONTES_MECANICA as readonly string[]).includes(nome) || fonteEletricaValida(nome) || /^vidro:porta_(diant|tras)_[ed]$/.test(nome) || LUZES_ESPIA.some((l) => nome === `luz_${l.id}`)
 
 /** O ponteiro do mostrador (graus de giro, no sentido horário visto de quem dirige) para `valor` de 0 a 1 do fundo de escala. */
 export const anguloDoPonteiro = (valor: number, varredura: number) => lim(valor) * varredura

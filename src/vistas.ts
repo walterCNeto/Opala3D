@@ -4,7 +4,7 @@
  */
 import { MM } from './scene'
 
-export type VistaNome = 'captura' | 'motorista' | 'banco_traseiro' | 'painel' | 'susp_tras' | 'cofre_ac' | 'escapamento'
+export type VistaNome = 'captura' | 'motorista' | 'banco_traseiro' | 'painel' | 'susp_tras' | 'cofre_ac' | 'escapamento' | 'fusiveis' | 'limpador'
 
 export type Vista = {
   nome: string
@@ -86,5 +86,22 @@ export const VISTA_ESCAPAMENTO: Vista = {
   alvo: mm(-500, 260, -300),
 }
 
-const VISTAS_FIXAS = { motorista: VISTA_MOTORISTA, painel: VISTA_PAINEL, banco_traseiro: VISTA_BANCO_TRASEIRO, susp_tras: VISTA_SUSP_TRAS, cofre_ac: VISTA_COFRE_AC, escapamento: VISTA_ESCAPAMENTO }
+/** Lote 21: a caixa de fusíveis (tampa aberta) no canto do painel, vista de dentro do carro pelo lado do passageiro. */
+export const VISTA_FUSIVEIS: Vista = {
+  nome: 'Caixa de fusíveis',
+  descricao: 'A caixa de fusíveis com a tampa aberta, as amperagens em relevo e os relés embaixo.',
+  pos: mm(150, 760, -330),
+  alvo: mm(560, 700, -634),
+}
+
+/** Lote 21: o para-brisa com os dois braços e palhetas, vistos de cima e da frente, do lado do motorista. */
+export const VISTA_LIMPADOR: Vista = {
+  nome: 'Limpador de para-brisa',
+  descricao: 'Os dois braços e palhetas sobre o vidro, o painel do cofre, os esguichos e o motor do limpador.',
+  pos: mm(1500, 1800, -900),
+  alvo: mm(740, 1060, -150),
+  noChao: true,
+}
+
+const VISTAS_FIXAS = { fusiveis: VISTA_FUSIVEIS, limpador: VISTA_LIMPADOR, motorista: VISTA_MOTORISTA, painel: VISTA_PAINEL, banco_traseiro: VISTA_BANCO_TRASEIRO, susp_tras: VISTA_SUSP_TRAS, cofre_ac: VISTA_COFRE_AC, escapamento: VISTA_ESCAPAMENTO }
 export const vistaDe = (nome: VistaNome, aspecto = 16 / 9): Vista => (nome === 'captura' ? vistaCaptura(aspecto) : VISTAS_FIXAS[nome])

@@ -52,7 +52,7 @@ function Rig() {
 
   // só no servidor de desenvolvimento: câmera à mão para capturas de tela
   useEffect(() => {
-    if (import.meta.env.DEV) Object.assign(window, { __cena: get, __estado: { transmissao: useTransmissao, loja: useStore, interior: useInterior, fixadores: useFixadores, linhas: useLinhas, chassi: useChassi, motor: useMotor, detalhes: useDetalhes, auxiliares: useAuxiliares } })
+    if (import.meta.env.DEV) Object.assign(window, { __cena: get, __estado: { transmissao: useTransmissao, loja: useStore, interior: useInterior, fixadores: useFixadores, linhas: useLinhas, chassi: useChassi, motor: useMotor, detalhes: useDetalhes, auxiliares: useAuxiliares, circuitos: useCircuitos } })
   }, [get])
 
   const cancelar = useEnquadrar(controls)

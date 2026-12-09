@@ -8588,6 +8588,1600 @@
           "glb": "opala_detalhe.glb#luz_placa",
           "glb_transform": "node",
           "glb_proprio": "lataria.glb#luz_placa"
+        },
+        {
+          "id": "marca_fusivel_1",
+          "nome": "Fusível 1 (15 A): amperagem e filete",
+          "pn_gm": [
+            "07362488"
+          ],
+          "itens_gm": [
+            "366:4"
+          ],
+          "funcao": "Lâmina 1 da caixa, de 15 A, com a amperagem em relevo. Quando a corrente passa do valor, o filete derrete e o circuito dela fica sem corrente.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1.0,
+              53.0,
+              6.17
+            ],
+            "pos": [
+              557.65,
+              700.0,
+              -694.515
+            ]
+          },
+          "espelhar": false,
+          "forma": "marca_fusivel_1",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "marca_fusivel_2",
+          "nome": "Fusível 2 (5 A): amperagem e filete",
+          "itens_gm": [
+            "366:4"
+          ],
+          "funcao": "Lâmina 2 da caixa, de 5 A, com a amperagem em relevo. Quando a corrente passa do valor, o filete derrete e o circuito dela fica sem corrente.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1.0,
+              53.0,
+              3.2
+            ],
+            "pos": [
+              557.65,
+              700.0,
+              -679.4
+            ]
+          },
+          "espelhar": false,
+          "forma": "marca_fusivel_2",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "marca_fusivel_3",
+          "nome": "Fusível 3 (15 A): amperagem e filete",
+          "pn_gm": [
+            "07362488"
+          ],
+          "itens_gm": [
+            "366:4"
+          ],
+          "funcao": "Lâmina 3 da caixa, de 15 A, com a amperagem em relevo. Quando a corrente passa do valor, o filete derrete e o circuito dela fica sem corrente.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1.0,
+              53.0,
+              6.17
+            ],
+            "pos": [
+              557.65,
+              700.0,
+              -664.315
+            ]
+          },
+          "espelhar": false,
+          "forma": "marca_fusivel_3",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "marca_fusivel_4",
+          "nome": "Fusível 4 (15 A): amperagem e filete",
+          "pn_gm": [
+            "07362488"
+          ],
+          "itens_gm": [
+            "366:4"
+          ],
+          "funcao": "Lâmina 4 da caixa, de 15 A, com a amperagem em relevo. Quando a corrente passa do valor, o filete derrete e o circuito dela fica sem corrente.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1.0,
+              53.0,
+              6.17
+            ],
+            "pos": [
+              557.65,
+              700.0,
+              -649.215
+            ]
+          },
+          "espelhar": false,
+          "forma": "marca_fusivel_4",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "marca_fusivel_5",
+          "nome": "Fusível 5 (10 A): amperagem e filete",
+          "pn_gm": [
+            "07345600"
+          ],
+          "itens_gm": [
+            "366:4"
+          ],
+          "funcao": "Lâmina 5 da caixa, de 10 A, com a amperagem em relevo. Quando a corrente passa do valor, o filete derrete e o circuito dela fica sem corrente.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1.0,
+              53.0,
+              6.17
+            ],
+            "pos": [
+              557.65,
+              700.0,
+              -634.115
+            ]
+          },
+          "espelhar": false,
+          "forma": "marca_fusivel_5",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "marca_fusivel_6",
+          "nome": "Fusível 6 (15 A): amperagem e filete",
+          "pn_gm": [
+            "07362488"
+          ],
+          "itens_gm": [
+            "366:4"
+          ],
+          "funcao": "Lâmina 6 da caixa, de 15 A, com a amperagem em relevo. Quando a corrente passa do valor, o filete derrete e o circuito dela fica sem corrente.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1.0,
+              53.0,
+              6.17
+            ],
+            "pos": [
+              557.65,
+              700.0,
+              -619.015
+            ]
+          },
+          "espelhar": false,
+          "forma": "marca_fusivel_6",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "marca_fusivel_7",
+          "nome": "Fusível 7 (15 A): amperagem e filete",
+          "pn_gm": [
+            "07362488"
+          ],
+          "itens_gm": [
+            "366:4"
+          ],
+          "funcao": "Lâmina 7 da caixa, de 15 A, com a amperagem em relevo. Quando a corrente passa do valor, o filete derrete e o circuito dela fica sem corrente.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1.0,
+              53.0,
+              6.17
+            ],
+            "pos": [
+              557.65,
+              700.0,
+              -603.915
+            ]
+          },
+          "espelhar": false,
+          "forma": "marca_fusivel_7",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "marca_fusivel_8",
+          "nome": "Fusível 8 (5 A): amperagem e filete",
+          "itens_gm": [
+            "366:4"
+          ],
+          "funcao": "Lâmina 8 da caixa, de 5 A, com a amperagem em relevo. Quando a corrente passa do valor, o filete derrete e o circuito dela fica sem corrente.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1.0,
+              53.0,
+              3.2
+            ],
+            "pos": [
+              557.65,
+              700.0,
+              -588.8
+            ]
+          },
+          "espelhar": false,
+          "forma": "marca_fusivel_8",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "marca_fusivel_9",
+          "nome": "Fusível 9 (5 A): amperagem e filete",
+          "itens_gm": [
+            "366:4"
+          ],
+          "funcao": "Lâmina 9 da caixa, de 5 A, com a amperagem em relevo. Quando a corrente passa do valor, o filete derrete e o circuito dela fica sem corrente.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              1.0,
+              53.0,
+              3.2
+            ],
+            "pos": [
+              557.65,
+              700.0,
+              -573.7
+            ]
+          },
+          "espelhar": false,
+          "forma": "marca_fusivel_9",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "tampa_caixa_fusiveis",
+          "nome": "Tampa da caixa de fusíveis",
+          "funcao": "Fecha as lâminas; articulada na borda de baixo, abre para o lado do motorista. No catálogo a caixa vem com tampa (o número da caixa já a inclui).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              7.6,
+              78.2,
+              141
+            ],
+            "pos": [
+              552.2,
+              694.9,
+              -634.5
+            ]
+          },
+          "espelhar": false,
+          "forma": "tampa_caixa_fusiveis",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "suporte_reles",
+          "nome": "Suporte dos relés (sob a caixa de fusíveis)",
+          "funcao": "Placa de chapa aparafusada sob a caixa de fusíveis, com os soquetes dos relés auxiliares.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              6.45,
+              32,
+              80
+            ],
+            "pos": [
+              559.725,
+              622.0,
+              -652.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "suporte_reles",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "rele_ar_condicionado",
+          "nome": "Relé do ar-condicionado",
+          "pn_gm": [
+            "94607594"
+          ],
+          "itens_gm": [
+            "366:12"
+          ],
+          "funcao": "Com o A/C ligado, a corrente pequena do termostato fecha este relé, que alimenta a bobina da embreagem do compressor (corrente maior que a de um interruptor aguentaria).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              22.4,
+              31.5,
+              26
+            ],
+            "pos": [
+              545.8,
+              623.25,
+              -668.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "rele_ar_condicionado",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "rele_farol_neblina",
+          "nome": "Relé do farol de neblina",
+          "pn_gm": [
+            "94642962"
+          ],
+          "itens_gm": [
+            "366:8"
+          ],
+          "funcao": "Liga os faróis de neblina com a corrente que um interruptor pequeno não suportaria. O carro deste projeto não tem os faróis de neblina modelados: só o relé aparece.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              22.4,
+              31.5,
+              26
+            ],
+            "pos": [
+              545.8,
+              623.25,
+              -636.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "rele_farol_neblina",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "chave_ignicao_chave",
+          "nome": "Chave de ignição (na posição)",
+          "funcao": "Gira o cilindro: desligada, acessórios, ignição e partida (esta volta sozinha à ignição quando se solta). O cilindro e o número estão na peça Chave de ignição.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              19.0,
+              25.5,
+              12.0
+            ],
+            "pos": [
+              480.0,
+              886.25,
+              -323.5
+            ]
+          },
+          "espelhar": false,
+          "forma": "chave_ignicao_chave",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "atuador_luz_freio",
+          "nome": "Pino do interruptor da luz de freio",
+          "funcao": "O braço do pedal solta o pino do interruptor quando o pedal volta; ao pisar, o pino sai e o contato fecha, acendendo as lanternas de freio. O número GM é do interruptor inteiro (peça Interruptor da luz de freio).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              10,
+              8.56,
+              9.0
+            ],
+            "pos": [
+              540.0,
+              768.0,
+              -425.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "atuador_luz_freio",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "atuador_re",
+          "nome": "Pino do interruptor da luz de ré",
+          "funcao": "Com a ré engatada o garfo empurra o pino para dentro do interruptor e o circuito dos faróis de ré fecha.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              7.0,
+              6.66,
+              7
+            ],
+            "pos": [
+              430.0,
+              420.0,
+              -89.5
+            ]
+          },
+          "espelhar": false,
+          "forma": "atuador_re",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "pino_interruptor_porta_e",
+          "nome": "Pino do interruptor de porta E",
+          "pn_gm_d": [],
+          "funcao": "A porta fechada empurra o pino e o contato abre; com a porta aberta o pino sai, o contato fecha à massa e a luz do teto acende.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              11.0,
+              11.0,
+              8
+            ],
+            "pos": [
+              -367.0,
+              640.0,
+              -834.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "pino_interruptor_porta_e",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "conector_A_1",
+          "nome": "Conector do chicote A em Bateria",
+          "funcao": "Plugue na ponta do tronco do circuito A, ligado a Bateria; os fios têm as cores do circuitos.json (SN).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              15.0,
+              15.4,
+              28.08
+            ],
+            "pos": [
+              1764.6,
+              739.03,
+              515.98
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_A_1",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_A_2",
+          "nome": "Conector do chicote A em Chave de ignição",
+          "pn_gm": [
+            "94647689"
+          ],
+          "itens_gm": [
+            "366:6"
+          ],
+          "funcao": "Plugue na ponta do tronco do circuito A, ligado a Chave de ignição; os fios têm as cores do circuitos.json (SN, UO).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              24.76,
+              21.66,
+              14.66
+            ],
+            "pos": [
+              490.73,
+              873.11,
+              -339.2
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_A_2",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_C_1",
+          "nome": "Conector do chicote C em Painel de instrumentos (circuito impresso)",
+          "funcao": "Plugue na ponta do tronco do circuito C, ligado a Painel de instrumentos (circuito impresso); os fios têm as cores do circuitos.json (UO, VH).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              16.18,
+              27.93,
+              16.3
+            ],
+            "pos": [
+              556.98,
+              911.975,
+              -302.2
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_C_1",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_C_2",
+          "nome": "Conector do chicote C em Medidor de gasolina (boia no tanque)",
+          "funcao": "Plugue na ponta do tronco do circuito C, ligado a Medidor de gasolina (boia no tanque); os fios têm as cores do circuitos.json (VH).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              14.02,
+              12.57,
+              27.54
+            ],
+            "pos": [
+              -2089.2,
+              498.345,
+              -123.24
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_C_2",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_D_1",
+          "nome": "Conector do chicote D em Painel de instrumentos (circuito impresso)",
+          "funcao": "Plugue na ponta do tronco do circuito D, ligado a Painel de instrumentos (circuito impresso); os fios têm as cores do circuitos.json (UO, VM).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              16.04,
+              27.64,
+              14.28
+            ],
+            "pos": [
+              556.89,
+              911.38,
+              -300.8
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_D_1",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_D_2",
+          "nome": "Conector do chicote D em Medidor (bulbo) de temperatura",
+          "funcao": "Plugue na ponta do tronco do circuito D, ligado a Medidor (bulbo) de temperatura; os fios têm as cores do circuitos.json (VM).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              17.48,
+              26.98,
+              13.02
+            ],
+            "pos": [
+              1485.71,
+              725.59,
+              -137.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_D_2",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_E_1",
+          "nome": "Conector do chicote E em Bateria",
+          "funcao": "Plugue na ponta do tronco do circuito E, ligado a Bateria; os fios têm as cores do circuitos.json (SN).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              28.23,
+              13.78,
+              16.74
+            ],
+            "pos": [
+              1752.105,
+              737.35,
+              505.1
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_E_1",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_E_2",
+          "nome": "Conector do chicote E em Caixa de fusíveis",
+          "funcao": "Plugue na ponta do tronco do circuito E, ligado a Caixa de fusíveis; os fios têm as cores do circuitos.json (SN, VJ, VM, VP).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              18.08,
+              18.0,
+              27.54
+            ],
+            "pos": [
+              601.3,
+              718.37,
+              -668.38
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_E_2",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_F_1",
+          "nome": "Conector do chicote F em Caixa de fusíveis",
+          "funcao": "Plugue na ponta do tronco do circuito F, ligado a Caixa de fusíveis; os fios têm as cores do circuitos.json (UH, UL, VM, VP).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              18.04,
+              17.53,
+              27.75
+            ],
+            "pos": [
+              601.3,
+              718.125,
+              -668.205
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_F_1",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_F_2",
+          "nome": "Conector do chicote F em farolete_d",
+          "funcao": "Plugue na ponta do tronco do circuito F, ligado a farolete_d; os fios têm as cores do circuitos.json (massa).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              21.55,
+              15.84,
+              18.58
+            ],
+            "pos": [
+              2095.075,
+              560.55,
+              602.2
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_F_2",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_G_1",
+          "nome": "Conector do chicote G em Caixa de fusíveis",
+          "funcao": "Plugue na ponta do tronco do circuito G, ligado a Caixa de fusíveis; os fios têm as cores do circuitos.json (VM, VG, VA).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              15.5,
+              28.01,
+              14.14
+            ],
+            "pos": [
+              602.12,
+              697.785,
+              -680.8
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_G_1",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_G_2",
+          "nome": "Conector do chicote G em lanterna_tras_d",
+          "funcao": "Plugue na ponta do tronco do circuito G, ligado a lanterna_tras_d; os fios têm as cores do circuitos.json (massa).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              20.3,
+              17.3,
+              21.69
+            ],
+            "pos": [
+              -2579.4,
+              708.21,
+              553.105
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_G_2",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_H_1",
+          "nome": "Conector do chicote H em Interruptor (indicador) da marcha à ré",
+          "funcao": "Plugue na ponta do tronco do circuito H, ligado a Interruptor (indicador) da marcha à ré; os fios têm as cores do circuitos.json (UO, VL).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              19.78,
+              22.68,
+              23.65
+            ],
+            "pos": [
+              434.0,
+              429.71,
+              -134.845
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_H_1",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_H_2",
+          "nome": "Conector do chicote H em farol_re_d",
+          "funcao": "Plugue na ponta do tronco do circuito H, ligado a farol_re_d; os fios têm as cores do circuitos.json (massa).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              16.56,
+              12.95,
+              19.09
+            ],
+            "pos": [
+              -2586.9,
+              669.615,
+              340.305
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_H_2",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_I_1",
+          "nome": "Conector do chicote I em Relé da buzina",
+          "funcao": "Plugue na ponta do tronco do circuito I, ligado a Relé da buzina; os fios têm as cores do circuitos.json (SN, UG, UM, HX).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              28.39,
+              13.21,
+              14.6
+            ],
+            "pos": [
+              1834.805,
+              775.935,
+              -569.3
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_I_1",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_I_2",
+          "nome": "Conector do chicote I em buzina_d",
+          "funcao": "Plugue na ponta do tronco do circuito I, ligado a buzina_d; os fios têm as cores do circuitos.json (massa).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              18.1,
+              16.57,
+              21.38
+            ],
+            "pos": [
+              1947.4,
+              567.535,
+              348.74
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_I_2",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_J_1",
+          "nome": "Conector do chicote J em Caixa de fusíveis",
+          "funcao": "Plugue na ponta do tronco do circuito J, ligado a Caixa de fusíveis; os fios têm as cores do circuitos.json (SN, VO, VM, VG).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              15.71,
+              27.84,
+              13.52
+            ],
+            "pos": [
+              602.315,
+              697.74,
+              -680.3
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_J_1",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_J_2",
+          "nome": "Conector do chicote J em Luz do porta-malas",
+          "funcao": "Plugue na ponta do tronco do circuito J, ligado a Luz do porta-malas; os fios têm as cores do circuitos.json (VJ).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              22.15,
+              18.71,
+              24.07
+            ],
+            "pos": [
+              -1758.185,
+              860.375,
+              -293.305
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_J_2",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_L_1",
+          "nome": "Conector do chicote L em Chave de ignição",
+          "pn_gm": [
+            "94647689"
+          ],
+          "itens_gm": [
+            "366:6"
+          ],
+          "funcao": "Plugue na ponta do tronco do circuito L, ligado a Chave de ignição; os fios têm as cores do circuitos.json (SN, TP, XA).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              24.89,
+              21.77,
+              15.42
+            ],
+            "pos": [
+              490.525,
+              872.975,
+              -338.7
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_L_1",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_L_2",
+          "nome": "Conector do chicote L em Motor de arranque (solenoide)",
+          "funcao": "Plugue na ponta do tronco do circuito L, ligado a Motor de arranque (solenoide); os fios têm as cores do circuitos.json (RI, SN, TP, XJ).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              22.74,
+              24.45,
+              18.48
+            ],
+            "pos": [
+              898.51,
+              466.135,
+              198.7
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_L_2",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_M_1",
+          "nome": "Conector do chicote M em Alternador",
+          "funcao": "Plugue na ponta do tronco do circuito M, ligado a Alternador; os fios têm as cores do circuitos.json (SN, VC/VD, TI).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              18.24,
+              24.67,
+              22.28
+            ],
+            "pos": [
+              1475.5,
+              583.385,
+              -275.2
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_M_1",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_M_2",
+          "nome": "Conector do chicote M em Bateria",
+          "funcao": "Plugue na ponta do tronco do circuito M, ligado a Bateria; os fios têm as cores do circuitos.json (SN, RI).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              23.23,
+              15.33,
+              25.78
+            ],
+            "pos": [
+              1758.135,
+              738.935,
+              511.92
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_M_2",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "passa_fio_corta_fogo_A",
+          "nome": "Passa-fio de borracha (corta-fogo), tronco «A»",
+          "funcao": "Anel de borracha no furo da chapa (painel corta fogo) por onde passa o tronco do circuito A: protege os fios do corte e veda a água.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              38.56,
+              38.46,
+              18.54
+            ],
+            "pos": [
+              641.5,
+              767.15,
+              27.25
+            ]
+          },
+          "espelhar": false,
+          "forma": "passa_fio_corta_fogo_A",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "passa_fio_corta_fogo_D",
+          "nome": "Passa-fio de borracha (corta-fogo), tronco «D»",
+          "funcao": "Anel de borracha no furo da chapa (painel corta fogo) por onde passa o tronco do circuito D: protege os fios do corte e veda a água.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              41.42,
+              40.78,
+              30.66
+            ],
+            "pos": [
+              641.5,
+              831.7,
+              -100.15
+            ]
+          },
+          "espelhar": false,
+          "forma": "passa_fio_corta_fogo_D",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "passa_fio_corta_fogo_E",
+          "nome": "Passa-fio de borracha (corta-fogo), tronco «E»",
+          "funcao": "Anel de borracha no furo da chapa (painel corta fogo) por onde passa o tronco do circuito E: protege os fios do corte e veda a água.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              40.18,
+              38.46,
+              21.74
+            ],
+            "pos": [
+              641.5,
+              803.05,
+              -232.7
+            ]
+          },
+          "espelhar": false,
+          "forma": "passa_fio_corta_fogo_E",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "passa_fio_corta_fogo_F",
+          "nome": "Passa-fio de borracha (corta-fogo), tronco «F»",
+          "funcao": "Anel de borracha no furo da chapa (painel corta fogo) por onde passa o tronco do circuito F: protege os fios do corte e veda a água.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              40.16,
+              38.2,
+              21.58
+            ],
+            "pos": [
+              641.49,
+              802.3,
+              -214.73
+            ]
+          },
+          "espelhar": false,
+          "forma": "passa_fio_corta_fogo_F",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "passa_fio_avental_F",
+          "nome": "Passa-fio de borracha (avental), tronco «F»",
+          "funcao": "Anel de borracha no furo da chapa (avental diant) por onde passa o tronco do circuito F: protege os fios do corte e veda a água.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              33.94,
+              41.1,
+              40.54
+            ],
+            "pos": [
+              2083.0,
+              564.25,
+              607.25
+            ]
+          },
+          "espelhar": false,
+          "forma": "passa_fio_avental_F",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "passa_fio_traseiro_G",
+          "nome": "Passa-fio de borracha (traseiro), tronco «G»",
+          "funcao": "Anel de borracha no furo da chapa (painel traseiro) por onde passa o tronco do circuito G: protege os fios do corte e veda a água.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              40.76,
+              39.76,
+              39.36
+            ],
+            "pos": [
+              -2555.0,
+              670.3,
+              516.2
+            ]
+          },
+          "espelhar": false,
+          "forma": "passa_fio_traseiro_G",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "passa_fio_corta_fogo_H",
+          "nome": "Passa-fio de borracha (corta-fogo), tronco «H»",
+          "funcao": "Anel de borracha no furo da chapa (painel corta fogo) por onde passa o tronco do circuito H: protege os fios do corte e veda a água.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              41.14,
+              39.77,
+              27.58
+            ],
+            "pos": [
+              641.55,
+              776.085,
+              -521.11
+            ]
+          },
+          "espelhar": false,
+          "forma": "passa_fio_corta_fogo_H",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "passa_fio_traseiro_H",
+          "nome": "Passa-fio de borracha (traseiro), tronco «H»",
+          "funcao": "Anel de borracha no furo da chapa (painel traseiro) por onde passa o tronco do circuito H: protege os fios do corte e veda a água.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              41.04,
+              38.28,
+              26.74
+            ],
+            "pos": [
+              -2555.0,
+              671.94,
+              234.25
+            ]
+          },
+          "espelhar": false,
+          "forma": "passa_fio_traseiro_H",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "passa_fio_corta_fogo_J",
+          "nome": "Passa-fio de borracha (corta-fogo), tronco «J»",
+          "funcao": "Anel de borracha no furo da chapa (painel corta fogo) por onde passa o tronco do circuito J: protege os fios do corte e veda a água.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              41.24,
+              26.66,
+              38.47
+            ],
+            "pos": [
+              641.5,
+              580.31,
+              -684.265
+            ]
+          },
+          "espelhar": false,
+          "forma": "passa_fio_corta_fogo_J",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "passa_fio_corta_fogo_L",
+          "nome": "Passa-fio de borracha (corta-fogo), tronco «L»",
+          "funcao": "Anel de borracha no furo da chapa (painel corta fogo) por onde passa o tronco do circuito L: protege os fios do corte e veda a água.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              38.75,
+              38.65,
+              18.61
+            ],
+            "pos": [
+              641.505,
+              783.655,
+              119.115
+            ]
+          },
+          "espelhar": false,
+          "forma": "passa_fio_corta_fogo_L",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "bandeja_bateria",
+          "nome": "Bandeja da bateria",
+          "pn_gm": [
+            "52280691"
+          ],
+          "itens_gm": [
+            "358:4"
+          ],
+          "funcao": "Chapa sob a bateria, com abas que a impedem de deslizar para os lados. Fica presa à carroceria (a bateria é peça do lote 15).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              250,
+              12,
+              184
+            ],
+            "pos": [
+              1850.0,
+              542.0,
+              550.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "bandeja_bateria",
+          "estimado": true,
+          "secao_gm": "Bateria e cabos"
+        },
+        {
+          "id": "retentor_bateria",
+          "pontos_fixacao": [
+            {"pos": [-18.0, 2.0, 3.5], "normal": [0, 1, 0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 80.0, "pns": ["52272577"], "estimado": true},
+            {"pos": [18.0, 2.0, 3.5], "normal": [0, 1, 0], "tipo": "porca", "rosca": "5/16", "pns": ["11036681"], "estimado": true}
+          ],
+          "nome": "Retentor do pé da bateria",
+          "pn_gm": [
+            "03887588"
+          ],
+          "itens_gm": [
+            "358:5"
+          ],
+          "funcao": "Presilha sobre a aba do pé da bateria: aperta a bateria contra a bandeja com parafuso e porca. O número do catálogo cobre o retentor.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              60,
+              10,
+              14.0
+            ],
+            "pos": [
+              1850.0,
+              546.0,
+              632.5
+            ]
+          },
+          "espelhar": false,
+          "forma": "retentor_bateria",
+          "estimado": true,
+          "secao_gm": "Bateria e cabos"
+        },
+        {
+          "id": "mancal_limpador_e",
+          "pontos_fixacao": [
+            {"pos": [13.2, 12.7, 31.6], "normal": [-0.624542708178549, -0.7809906565772755, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["07322500"], "estimado": true},
+            {"pos": [3.8, 20.2, 1.6], "normal": [-0.624542708178549, -0.7809906565772755, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["07322500"], "estimado": true}
+          ],
+          "nome": "Mancal do limpador do motorista",
+          "pn_gm": [
+            "09299523"
+          ],
+          "itens_gm": [
+            "351:17"
+          ],
+          "funcao": "Suporte do eixo do braço, preso ao painel por baixo da tampa do cofre: o eixo atravessa o painel (com o furo vedado) e leva o braço em cima e a alavanca embaixo. Lado do motorista.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              69.36,
+              95.66,
+              73.2
+            ],
+            "pos": [
+              735.84,
+              927.27,
+              -356.6
+            ]
+          },
+          "espelhar": false,
+          "forma": "mancal_limpador_e",
+          "estimado": true,
+          "secao_gm": "Motor do limpador do pára-brisa e componentes"
+        },
+        {
+          "id": "braco_limpador_e",
+          "nome": "Braço do limpador do motorista",
+          "itens_gm": [
+            "351:26"
+          ],
+          "funcao": "Barra com mola que aperta a palheta contra o vidro; o catálogo traz dois números (separados por série), então o número não é ligado.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              90.02,
+              73.48,
+              219.83
+            ],
+            "pos": [
+              729.23,
+              996.43,
+              -239.585
+            ]
+          },
+          "espelhar": false,
+          "forma": "braco_limpador_e",
+          "estimado": true,
+          "secao_gm": "Motor do limpador do pára-brisa e componentes"
+        },
+        {
+          "id": "palheta_limpador_e",
+          "nome": "Palheta do limpador do motorista",
+          "pn_gm": [
+            "52270126"
+          ],
+          "itens_gm": [
+            "351:27"
+          ],
+          "funcao": "Estrutura que acompanha o vidro com a borracha que o enxuga; o catálogo traz o mesmo número para as duas (quantidade 2).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              103.72,
+              84.64,
+              262.94
+            ],
+            "pos": [
+              681.9,
+              1029.38,
+              -120.2
+            ]
+          },
+          "espelhar": false,
+          "forma": "palheta_limpador_e",
+          "estimado": true,
+          "secao_gm": "Motor do limpador do pára-brisa e componentes"
+        },
+        {
+          "id": "mancal_limpador_d",
+          "pontos_fixacao": [
+            {"pos": [13.2, 12.7, 31.6], "normal": [-0.624542708178549, -0.7809906565772755, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["07322500"], "estimado": true},
+            {"pos": [3.8, 20.2, 1.6], "normal": [-0.624542708178549, -0.7809906565772755, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["07322500"], "estimado": true}
+          ],
+          "nome": "Mancal do limpador do passageiro",
+          "pn_gm": [
+            "09299524"
+          ],
+          "itens_gm": [
+            "351:17"
+          ],
+          "funcao": "Suporte do eixo do braço, preso ao painel por baixo da tampa do cofre: o eixo atravessa o painel (com o furo vedado) e leva o braço em cima e a alavanca embaixo. Lado do passageiro.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              69.36,
+              95.66,
+              73.2
+            ],
+            "pos": [
+              735.84,
+              927.27,
+              3.4
+            ]
+          },
+          "espelhar": false,
+          "forma": "mancal_limpador_d",
+          "estimado": true,
+          "secao_gm": "Motor do limpador do pára-brisa e componentes"
+        },
+        {
+          "id": "braco_limpador_d",
+          "nome": "Braço do limpador do passageiro",
+          "itens_gm": [
+            "351:26"
+          ],
+          "funcao": "Barra com mola que aperta a palheta contra o vidro; o catálogo traz dois números (separados por série), então o número não é ligado.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              90.02,
+              73.48,
+              219.83
+            ],
+            "pos": [
+              729.23,
+              996.43,
+              120.415
+            ]
+          },
+          "espelhar": false,
+          "forma": "braco_limpador_d",
+          "estimado": true,
+          "secao_gm": "Motor do limpador do pára-brisa e componentes"
+        },
+        {
+          "id": "palheta_limpador_d",
+          "nome": "Palheta do limpador do passageiro",
+          "pn_gm": [
+            "52270126"
+          ],
+          "itens_gm": [
+            "351:27"
+          ],
+          "funcao": "Estrutura que acompanha o vidro com a borracha que o enxuga; o catálogo traz o mesmo número para as duas (quantidade 2).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              103.72,
+              84.64,
+              262.94
+            ],
+            "pos": [
+              681.9,
+              1029.38,
+              239.8
+            ]
+          },
+          "espelhar": false,
+          "forma": "palheta_limpador_d",
+          "estimado": true,
+          "secao_gm": "Motor do limpador do pára-brisa e componentes"
+        },
+        {
+          "id": "manivela_limpador",
+          "nome": "Manivela do motor do limpador",
+          "itens_gm": [
+            "351:6"
+          ],
+          "funcao": "Gira inteira a cada ciclo do limpador, presa ao eixo de saída do motor: o pino percorre um círculo e empurra a haste, que faz as alavancas oscilarem.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              31.84,
+              33.73,
+              51
+            ],
+            "pos": [
+              697.01,
+              892.845,
+              283.5
+            ]
+          },
+          "espelhar": false,
+          "forma": "manivela_limpador",
+          "estimado": true,
+          "secao_gm": "Motor do limpador do pára-brisa e componentes"
+        },
+        {
+          "id": "liame_limpador_motor",
+          "nome": "Haste do motor ao mancal",
+          "itens_gm": [
+            "351:16"
+          ],
+          "funcao": "Liga o pino da manivela à alavanca do mancal do passageiro, transformando o giro contínuo em vai e vem. O catálogo traz dois números para as hastes, então o número não é ligado.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              31.12,
+              26.22,
+              301.2
+            ],
+            "pos": [
+              718.95,
+              895.5,
+              115.8
+            ]
+          },
+          "espelhar": false,
+          "forma": "liame_limpador_motor",
+          "estimado": true,
+          "secao_gm": "Motor do limpador do pára-brisa e componentes"
+        },
+        {
+          "id": "liame_limpador_mancais",
+          "nome": "Haste entre os mancais",
+          "itens_gm": [
+            "351:16"
+          ],
+          "funcao": "Leva o movimento do mancal do passageiro ao do motorista: as duas alavancas têm o mesmo comprimento, então a haste só se desloca e os dois braços andam juntos.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              10.92,
+              10.12,
+              370.0
+            ],
+            "pos": [
+              731.85,
+              890.95,
+              -209.8
+            ]
+          },
+          "espelhar": false,
+          "forma": "liame_limpador_mancais",
+          "estimado": true,
+          "secao_gm": "Motor do limpador do pára-brisa e componentes"
+        },
+        {
+          "id": "reservatorio_lavador",
+          "nome": "Reservatório do lavador",
+          "funcao": "Guarda a água com detergente; a bomba elétrica fica na base e a tampa tem o respiro. O catálogo não traz um número para o reservatório (só o suporte e o vedador da bomba).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              74,
+              165,
+              74
+            ],
+            "pos": [
+              800.0,
+              687.5,
+              480.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "reservatorio_lavador",
+          "estimado": true,
+          "secao_gm": "Lavador do pára-brisa elétrico e de pé"
+        },
+        {
+          "id": "suporte_reservatorio_lavador",
+          "pontos_fixacao": [
+            {"pos": [-44.0, 0.0, -14.0], "normal": [-1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["09411537"], "estimado": true},
+            {"pos": [-44.0, 0.0, 14.0], "normal": [-1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["09411537"], "estimado": true},
+            {"pos": [-44.0, 30.0, 0.0], "normal": [-1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["09411537"], "estimado": true}
+          ],
+          "nome": "Suporte do reservatório do lavador",
+          "pn_gm": [
+            "94615521"
+          ],
+          "itens_gm": [
+            "354:12"
+          ],
+          "funcao": "Cinta e chapa que prendem o reservatório à saia do paralama, por três parafusos.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              88,
+              70,
+              80
+            ],
+            "pos": [
+              796.0,
+              640.0,
+              480.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "suporte_reservatorio_lavador",
+          "estimado": true,
+          "secao_gm": "Lavador do pára-brisa elétrico e de pé"
+        },
+        {
+          "id": "bomba_lavador",
+          "pontos_fixacao": [
+            {"pos": [-30.0, -4.0, -14.0], "normal": [0, 1, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["09297640"], "estimado": true},
+            {"pos": [-30.0, -4.0, 14.0], "normal": [0, 1, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["09297640"], "estimado": true}
+          ],
+          "nome": "Bomba elétrica do lavador",
+          "itens_gm": [
+            "354:8"
+          ],
+          "funcao": "Motorzinho com uma pá que empurra a água do reservatório para os esguichos; só roda com o botão do lavador apertado e com o fusível do limpador. O catálogo só lista o vedador dela.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              68,
+              26,
+              28
+            ],
+            "pos": [
+              820.0,
+              598.0,
+              480.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "bomba_lavador",
+          "estimado": true,
+          "secao_gm": "Lavador do pára-brisa elétrico e de pé"
+        },
+        {
+          "id": "esguicho_lavador_e",
+          "pontos_fixacao": [
+            {"pos": [-6.8, -8.2, -3.5], "normal": [-0.624542708178549, -0.7809906565772755, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["11038793"], "estimado": true},
+            {"pos": [-6.8, -8.2, 3.5], "normal": [-0.624542708178549, -0.7809906565772755, 0], "tipo": "parafuso_sextavado", "rosca": "1/4", "comprimento": 16.0, "pns": ["11038793"], "estimado": true}
+          ],
+          "nome": "Esguicho do lavador (E)",
+          "pn_gm": [
+            "94643612"
+          ],
+          "pn_gm_d": [
+            "94643612"
+          ],
+          "itens_gm": [
+            "354:15"
+          ],
+          "funcao": "Bico fixo na saia do pára-brisa que projeta a água sobre o vidro; o jato sai pelo furo de 0,8 mm. O catálogo traz o mesmo número para os dois lados (quantidade 2).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              17.48,
+              19.03,
+              10
+            ],
+            "pos": [
+              769.83,
+              957.195,
+              -175.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "esguicho_lavador_e",
+          "estimado": true,
+          "secao_gm": "Lavador do pára-brisa elétrico e de pé"
+        },
+        {
+          "id": "mangueira_lavador",
+          "nome": "Mangueira do lavador",
+          "funcao": "Do reservatório aos dois esguichos, por baixo do painel do cofre. O catálogo traz mangueiras de vários comprimentos (sem número único): o número não é ligado.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              93.96,
+              360.99,
+              658.22
+            ],
+            "pos": [
+              813.98,
+              775.505,
+              151.51
+            ]
+          },
+          "espelhar": false,
+          "forma": "mangueira_lavador",
+          "estimado": true,
+          "secao_gm": "Lavador do pára-brisa elétrico e de pé"
         }
       ]
     },
@@ -13757,7 +15351,7 @@
           "itens_gm": [
             "348:12"
           ],
-          "funcao": "Radiador do gás: o ar da frente do carro tira o calor do refrigerante comprimido e o faz condensar. O gás quente entra pelo tubo de baixo e sai líquido por cima, rumo ao filtro secador.",
+          "funcao": "Radiador do gás: o ar da frente do carro tira o calor do refrigerante comprimido e o faz condensar. O gás quente entra pelo tubo de baixo e sai líquido por cima, rumo ao tubo de orifício e ao evaporador.",
           "geo": {
             "tipo": "box",
             "dim": [
@@ -13837,28 +15431,6 @@
           },
           "espelhar": true,
           "forma": "defletor_condensador_e",
-          "estimado": true,
-          "secao_gm": "Montagem do evaporador e condensador do ar condicionado"
-        },
-        {
-          "id": "filtro_secador",
-          "nome": "Filtro secador do ar-condicionado",
-          "funcao": "Retém a umidade e a sujeira do refrigerante líquido antes da válvula; a janela mostra se há bolhas. Aqui é a forma didática da linha do 16c: o catálogo deste carro traz acumulador e tubo de expansão, e não um filtro de linha.",
-          "geo": {
-            "tipo": "box",
-            "dim": [
-              70,
-              154,
-              68
-            ],
-            "pos": [
-              1759.0,
-              527.0,
-              360.0
-            ]
-          },
-          "espelhar": false,
-          "forma": "filtro_secador",
           "estimado": true,
           "secao_gm": "Montagem do evaporador e condensador do ar condicionado"
         },
@@ -14112,6 +15684,35 @@
           "glb_transform": "node",
           "estimado": true,
           "secao_gm": "Compressor e linha do ar condicionado"
+        },
+        {
+          "id": "acumulador_ac",
+          "nome": "Acumulador do evaporador (ar-condicionado)",
+          "pn_gm": [
+            "01132040"
+          ],
+          "itens_gm": [
+            "348:4",
+            "346:4"
+          ],
+          "funcao": "Fica na linha de SUCÇÃO, entre a saída do evaporador e o compressor: separa o líquido que sobrou do gás, guarda o excesso e só deixa vapor chegar ao compressor, que não comprime líquido. Tem o secador (sílica) dentro. A cinta tem dois números no catálogo, então não é ligada.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              112,
+              180,
+              79.0
+            ],
+            "pos": [
+              800.0,
+              455.0,
+              300.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "acumulador_ac",
+          "estimado": true,
+          "secao_gm": "Montagem do evaporador e condensador do ar condicionado"
         }
       ]
     },

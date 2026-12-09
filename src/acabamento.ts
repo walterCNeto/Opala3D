@@ -1,5 +1,5 @@
 /**
- * Acabamento externo (lote 18), interior (lote 19) e mecânica (lote 20): carrega, sob demanda, as formas (data/acabamento.json, data/interior.json e data/mecanica20.json) e as superfícies da lataria de que
+ * Acabamento externo (lote 18), interior (lote 19) mecânica (lote 20) e elétrica (lote 21): carrega, sob demanda, as formas (data/acabamento.json, data/interior.json e data/mecanica20.json) e as superfícies da lataria de que
  * elas dependem (data/acabamento_malhas.json), e constrói a geometria de cada peça (src/acabamento_geom.ts).
  */
 import { useEffect, useState } from 'react'
@@ -15,12 +15,14 @@ export function carregarAcabamento(): Promise<DadosAcabamento> {
     import('../data/acabamento_malhas.json'),
     import('../data/interior.json'),
     import('../data/mecanica20.json'),
+    import('../data/eletrica21.json'),
   ]).then(
-    ([a, m, i, k]) => ({
+    ([a, m, i, k, e]) => ({
       formas: {
         ...(a.default as unknown as { formas: Record<string, Forma> }).formas,
         ...(i.default as unknown as { formas: Record<string, Forma> }).formas,
         ...(k.default as unknown as { formas: Record<string, Forma> }).formas,
+        ...(e.default as unknown as { formas: Record<string, Forma> }).formas,
       },
       malhas: m.default as unknown as Malhas,
     }),
