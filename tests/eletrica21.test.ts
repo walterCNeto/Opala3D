@@ -374,10 +374,12 @@ describe('lote 21: acumulador do A/C (correção do lote 20)', () => {
     const pos = porId.get('acumulador_ac')!.geo.pos
     expect(dist(ac.pontos[ac.pontos.length - 1], pos)).toBeLessThan(120)
     expect(dist(comp.pontos[0], pos)).toBeLessThan(120)
-    // o acumulador fica antes do compressor no caminho do gás: mais perto do evaporador que do compressor
+    // o acumulador fica entre o evaporador e o compressor (x) e junto do compressor, como na foto do cofre
     const evap = porId.get('evaporador')!.geo.pos
     const compressor = porId.get('compressor_ar')!.geo.pos
-    expect(dist(pos, evap)).toBeLessThan(dist(pos, compressor))
+    expect(pos[0]).toBeGreaterThan(evap[0])
+    expect(pos[0]).toBeLessThan(compressor[0])
+    expect(dist(pos, compressor)).toBeLessThan(dist(pos, evap))
   })
 
   it('o painel do A/C fala do acumulador na sucção, e não de um filtro na linha de líquido', () => {

@@ -301,23 +301,26 @@ peca("manopla_alavanca_cambio", "Manopla da alavanca de câmbio (MY6)", "Alavanc
      pn=pn_unico("Alavanca de mudanças da transmissão mecânica de 4", r"MANOPLA da alavanca de mudan", item=2),
      itens=[item_ref("Alavanca de mudanças da transmissão mecânica de 4", r"MANOPLA da alavanca de mudan", 2)])
 
-# freio de estacionamento com alavanca no assoalho (catálogo do 1989): sobre o túnel, atrás do console; pivô na frente, manopla para trás, puxar = manopla sobe
+# freio de estacionamento com alavanca no assoalho (catálogo do 1989): sobre o túnel, atrás do console; pivô e catraca ATRÁS, entre os bancos,
+# e a manopla aponta para a FRENTE (câmbio e console); puxar = a manopla sobe, em torno do eixo transversal (z) do pivô; o cabo sai da base para trás
 FE = "Freio de estacionamento com alavanca no assoalho"
-PIVO_FE = [0.0, 586.0, 0.0]  # pivô na frente, junto à traseira do console (x = 40); a alavanca vai dali para trás
-ang0 = 25.0  # graus acima da horizontal, apontando para trás (-x), com a alavanca solta
+PIVO_FE = [-220.0, 586.0, 0.0]  # pivô atrás, sobre o túnel e à frente da travessa da caixa de câmbio: a manopla solta fica a ~75 mm da traseira do console (x = 40), puxada a ~140 mm
+ang0 = 25.0  # graus acima da horizontal, apontando para a frente (+x), com a alavanca solta
 CURSO_FE = 30.0  # puxada: gira em torno do eixo transversal (z) do pivô, a manopla sobe
-d_fe = (-math.cos(ang0 * RAD), math.sin(ang0 * RAD))
+d_fe = (math.cos(ang0 * RAD), math.sin(ang0 * RAD))
 pt_fe = lambda t: [PIVO_FE[0] + d_fe[0] * t, PIVO_FE[1] + d_fe[1] * t, 0.0]
-base_fe = [caixa([-30.0, 548.0, 0.0], [110.0, 12.0, 70.0], "metal"), caixa([0.0, 566.0, -26.0], [44.0, 30.0, 6.0], "metal"), caixa([0.0, 566.0, 26.0], [44.0, 30.0, 6.0], "metal"),
-           caixa([-20.0, 574.0, 0.0], [46.0, 4.0, 40.0], "metal")]  # setor dentado
-alav_fe = [g(cil(pt_fe(0), pt_fe(190.0), 6.0, "metal", seg=12), "alavanca"), g(caixa([0.0, 586.0, 0.0], [30.0, 14.0, 40.0], "metal"), "alavanca")]
-FE_ANIM = {"alavanca": {"transf": [rot("freio_mao", PIVO_FE, [0, 0, 1], 0.0, -CURSO_FE)]}}  # eixo +z, sentido negativo: a ponta que aponta para trás sobe
+PX = PIVO_FE[0]
+base_fe = [caixa([PX + 30.0, 548.0, 0.0], [110.0, 12.0, 70.0], "metal"), caixa([PX, 566.0, -26.0], [44.0, 30.0, 6.0], "metal"), caixa([PX, 566.0, 26.0], [44.0, 30.0, 6.0], "metal"),
+           caixa([PX + 20.0, 574.0, 0.0], [46.0, 4.0, 40.0], "metal"),  # setor dentado (catraca)
+           cil([PX - 20.0, 558.0, 0.0], [PX - 50.0, 555.0, 0.0], 3.5, "metal", seg=8)]  # o cabo sai da base para trás, rumo ao equilibrador
+alav_fe = [g(cil(pt_fe(0), pt_fe(165.0), 6.0, "metal", seg=12), "alavanca"), g(caixa([PX, 586.0, 0.0], [30.0, 14.0, 40.0], "metal"), "alavanca")]
+FE_ANIM = {"alavanca": {"transf": [rot("freio_mao", PIVO_FE, [0, 0, 1], 0.0, CURSO_FE)]}}  # eixo +z, sentido positivo: a ponta que aponta para a frente sobe
 peca("alavanca_freio_estacionamento", "Alavanca do freio de estacionamento (assoalho)", FE, base_fe + alav_fe, espelhar=False, anim=FE_ANIM,
      pn=pn_unico(FE, r"ALAVANCA do freio c/haste", item=1), itens=[item_ref(FE, r"ALAVANCA do freio c/haste", 1), item_ref(FE, r"SETOR da alavanca do freio", 11)],
-     pontos=[ponto("11073021", [-30.0 + dx, 553.0, 0.0], [0, -1, 0], "M8", 18.0) for dx in (-40.0, 40.0)],
-     funcao="Alavanca sobre o túnel, entre os bancos, com setor dentado: puxar a trava as sapatas pelo cabo equilibrador (cabo_freio_estac).")
+     pontos=[ponto("11073021", [PX + 30.0 + dx, 553.0, 0.0], [0, -1, 0], "M8", 18.0) for dx in (-40.0, 40.0)],
+     funcao="Alavanca sobre o túnel, entre os bancos, com o pivô e o setor dentado atrás e a manopla para a frente: puxar a trava as sapatas pelo cabo equilibrador (cabo_freio_estac), que sai da base para trás.")
 peca("manopla_freio_estacionamento", "Manopla da alavanca do freio de estacionamento", FE,
-     [g(cil(pt_fe(190.0), pt_fe(232.0), 15.0, "vinil", seg=16), "alavanca"), g(cil(pt_fe(232.0), pt_fe(238.0), 11.0, "plastico", seg=16), "alavanca")],
+     [g(cil(pt_fe(165.0), pt_fe(205.0), 15.0, "vinil", seg=16), "alavanca"), g(cil(pt_fe(205.0), pt_fe(211.0), 11.0, "plastico", seg=16), "alavanca")],
      espelhar=False, anim=FE_ANIM, pn=pn_unico(FE, r"MANOPLA da alavanca do freio", item=2), itens=[item_ref(FE, r"MANOPLA da alavanca do freio", 2)])
 
 # ======================================================================= 4. Bancos, cintos

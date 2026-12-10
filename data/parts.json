@@ -13807,8 +13807,8 @@
         {
           "id": "alavanca_freio_estacionamento",
           "pontos_fixacao": [
-            {"pos": [4.9, -53.9, 0.0], "normal": [0, -1, 0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 18.0, "pns": ["11073021"], "estimado": true},
-            {"pos": [84.9, -53.9, 0.0], "normal": [0, -1, 0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 18.0, "pns": ["11073021"], "estimado": true}
+            {"pos": [-60.8, -48.6, 0.0], "normal": [0, -1, 0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 18.0, "pns": ["11073021"], "estimado": true},
+            {"pos": [19.2, -48.6, 0.0], "normal": [0, -1, 0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 18.0, "pns": ["11073021"], "estimado": true}
           ],
           "nome": "Alavanca do freio de estacionamento (assoalho)",
           "pn_gm": [
@@ -13818,18 +13818,18 @@
             "266:1",
             "266:11"
           ],
-          "funcao": "Alavanca sobre o túnel, entre os bancos, com setor dentado: puxar a trava as sapatas pelo cabo equilibrador (cabo_freio_estac).",
+          "funcao": "Alavanca sobre o túnel, entre os bancos, com o pivô e o setor dentado atrás e a manopla para a frente: puxar a trava as sapatas pelo cabo equilibrador (cabo_freio_estac), que sai da base para trás.",
           "hospedeiro": "tunel_assoalho",
           "geo": {
             "tipo": "box",
             "dim": [
-              199.74,
-              129.74,
+              202.39,
+              119.14,
               70
             ],
             "pos": [
-              -74.87,
-              606.87,
+              -169.155,
+              601.57,
               0.0
             ]
           },
@@ -13851,13 +13851,13 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              54.59,
-              44.9,
+              52.8,
+              44.1,
               30
             ],
             "pos": [
-              -193.175,
-              675.15,
+              -50.43,
+              664.15,
               0.0
             ]
           },
@@ -15699,14 +15699,14 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              112,
-              180,
-              79.0
+              95.5,
+              120,
+              89.62
             ],
             "pos": [
-              860.0,
-              455.0,
-              465.0
+              1501.75,
+              360.0,
+              334.69
             ]
           },
           "espelhar": false,

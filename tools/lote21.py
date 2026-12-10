@@ -588,16 +588,17 @@ peca("mangueira_lavador", "Mangueira do lavador", SA_, LAV, mang, espelhar=False
 
 # ======================================================================= 6. Acumulador do A/C (correção do lote 20)
 SAC = "ar_condicionado"
-AX, AZ, AY0 = 860.0, 465.0, 365.0  # a lata, de pé, no lado do passageiro, junto ao corta-fogo, entre a caixa do evaporador e a bateria (foto do cofre); as bocas saem pelos lados
-SUCCAO_EVAP = [[682, 495, 425], [722, 502, 440], [765, 512, 455], [804, 520, 465]]  # evaporador -> boca de entrada (AX - 56)
-SUCCAO_COMP = [[916, 520, 465], [950, 510, 450], [990, 492, 410], [1040, 476, 358], [1100, 470, 342], [1300, 432, 342], [1480, 385, 312], [1546, 360, 262]]  # boca de saída (AX + 56) -> compressor
-perfil = [[0, 0], [20, 2], [34, 7], [37.5, 15], [37.5, 165], [34, 173], [20, 178], [14, 180], [0, 180]]
+AX, AZ, AY0 = 1510.0, 340.0, 300.0  # a lata, de pé, no lado do passageiro, junto do compressor (foto do cofre), à frente da caixa do evaporador e atrás do compressor, na altura dele (y 300 a 420), por baixo dos cabos da bateria; as bocas saem pelos lados
+HA = 120.0  # altura da lata
+SUCCAO_EVAP = [[682, 495, 425], [722, 502, 440], [800, 515, 440], [880, 522, 420], [960, 520, 380], [1050, 490, 350], [1150, 450, 345], [1250, 415, 342], [1340, 400, 340], [1454, 395, 340]]  # evaporador -> boca de entrada (AX - 56)
+SUCCAO_COMP = [[1532, 395, 293], [1540, 388, 277], [1546, 380, 263]]  # boca de saída (AX + 56) -> compressor
+perfil = [[0, 0], [20, 2], [34, 7], [37.5, 15], [37.5, HA - 15], [34, HA - 7], [20, HA - 2], [14, HA], [0, HA]]
 acum = [
     rev([AX, AY0, AZ], [0, 1, 0], perfil, "aluminio", seg=28),
-    cil([AX - 36, AY0 + 155, AZ], [AX - 56, AY0 + 155, AZ], 8.0, "aluminio", seg=12),  # entrada (do evaporador, para o lado do painel corta-fogo)
-    cil([AX + 36, AY0 + 155, AZ], [AX + 56, AY0 + 155, AZ], 8.0, "aluminio", seg=12),  # saída (para o compressor)
-    cil([AX, AY0 + 80, AZ], [AX, AY0 + 90, AZ], 39.5, "ferro", ri=37.5, seg=28),  # cinta
-    caixa([AX - 42, AY0 + 85, AZ], [8, 12, 30], "ferro"),  # orelha da cinta
+    cil([AX - 36, AY0 + 95, AZ], [AX - 56, AY0 + 95, AZ], 8.0, "aluminio", seg=12),  # entrada (do evaporador, para o lado do painel corta-fogo)
+    cil([AX + 15.85, AY0 + 95, AZ - 34.0], [AX + 21.8, AY0 + 95, AZ - 46.7], 8.0, "aluminio", seg=12),  # saída (a 25° da direção -z, apontando para a boca do compressor)
+    cil([AX, AY0 + 45, AZ], [AX, AY0 + 55, AZ], 39.5, "ferro", ri=37.5, seg=28),  # cinta
+    caixa([AX - 42, AY0 + 50, AZ], [8, 12, 30], "ferro"),  # orelha da cinta
 ]
 peca("acumulador_ac", "Acumulador do evaporador (ar-condicionado)", SAC, ACM, acum, espelhar=False,
      pn=pn_unico(ACM, r"ACUMULADOR do evaporador", item=4), itens=[item_ref(ACM, r"ACUMULADOR do evaporador", 4), item_ref(ACC, r"ACUMULADOR do evaporador", 4)],
