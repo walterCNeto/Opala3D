@@ -684,7 +684,12 @@ def ajustar_linhas():
     raw = LINHAS.read_bytes()
     d = json.loads(raw.decode("utf-8-sig"))
     por = {l["id"]: l for l in d["linhas"]}
-    if "ac_succao_evaporador" in por:
+    nota = "; lote 21 (tools/lote21.py): acumulador na sucção, tubo de orifício no líquido"
+    if "ac_succao_evaporador" in por:  # o lote 16c já gera as linhas sem filtro secador
+        if nota not in d["gerado_por"]:
+            d["gerado_por"] += nota
+            out = json.dumps(d, ensure_ascii=False, indent=1) + "\n"
+            LINHAS.write_bytes(out.replace("\n", "\r\n").encode("utf-8") if b"\r\n" in raw else out.encode("utf-8"))
         return
     liq_a, liq_b, succ = por["ac_liquido_secador"], por["ac_liquido_evaporador"], por["ac_succao"]
     # líquido: o condensador a o evaporador numa linha só (o filtro secador não existe neste carro)

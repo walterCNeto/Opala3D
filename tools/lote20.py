@@ -326,7 +326,7 @@ peca("condensador", "Condensador do ar-condicionado", SAC, EV,
       cil([CX, 432, 288], [CX, 432, 305], 8, "aluminio"), cil([CX, 700, 288], [CX, 700, 300], 7, "aluminio")] +
      [caixa([CX, 590 + dy, 0], [28, 3, 536], "cinza") for dy in range(-170, 180, 34)],
      espelhar=False, pn=pn_unico(EV, r"CONDENSADOR do ar condicionado", item=12), hospedeiro="radiador",
-     funcao="Radiador do gás: o ar da frente do carro tira o calor do refrigerante comprimido e o faz condensar. O gás quente entra pelo tubo de baixo e sai líquido por cima, rumo ao filtro secador.")
+     funcao="Radiador do gás: o ar da frente do carro tira o calor do refrigerante comprimido e o faz condensar. O gás quente entra pelo tubo de baixo e sai líquido por cima, rumo ao tubo de orifício e ao evaporador.")
 sup_cd = lados(EV, r"SUPORTE do condensador", item=14)
 peca("suporte_condensador_e", "Suporte do condensador E", SAC, EV,
      [caixa([CX, 394, -290], [36, 8, 40], "metal"), caixa([CX - 14, 372, -290], [8, 44, 40], "metal")], pn=sup_cd[0], pn_d=sup_cd[1], hospedeiro="condensador",
@@ -335,11 +335,6 @@ peca("suporte_condensador_e", "Suporte do condensador E", SAC, EV,
 peca("defletor_condensador_e", "Defletor de ar do condensador E (borracha)", SAC, EV,
      [caixa([CX, 590, -312], [40, 380, 4], "borracha")], pn=pn_unico(EV, r"DEFLETOR DE AR do condensador", item=13), hospedeiro="condensador",
      funcao="Tira de borracha na lateral do condensador: impede que o ar contorne a colmeia em vez de passar por ela.")
-# filtro secador na linha de líquido (didático: o catálogo traz acumulador e tubo de expansão, não filtro de linha)
-peca("filtro_secador", "Filtro secador do ar-condicionado", SAC, EV,
-     [cil([1760, 450, 360], [1760, 590, 360], 32, "aluminio"), cil([1724, 468, 362], [1760, 468, 362], 6, "aluminio"), cil([1762, 588, 362], [1762, 604, 362], 8, "aluminio"),
-      cil([1760, 480, 360], [1760, 490, 360], 34, "metal", ri=32), cil([1760, 550, 360], [1760, 560, 360], 34, "metal", ri=32), esfera([1775, 560, 384], 8, "translucido")],
-     espelhar=False, funcao="Retém a umidade e a sujeira do refrigerante líquido antes da válvula; a janela mostra se há bolhas. Aqui é a forma didática da linha do 16c: o catálogo deste carro traz acumulador e tubo de expansão, e não um filtro de linha.")
 # unidade do evaporador (no cofre, junto ao painel corta-fogo): serpentina, caixas e ventilador
 EVX = (585.0, 668.0)
 peca("evaporador", "Evaporador do ar-condicionado", SAC, EV,
@@ -473,7 +468,7 @@ def ajustar_linhas():
     """Troca os componentes estimados do 16c pelas peças reais e liga as linhas aos novos pontos de conexão."""
     raw = LINHAS.read_bytes()
     d = json.loads(raw.decode("utf-8-sig"))
-    for c in ("bomba_direcao", "reservatorio_direcao", "compressor_ar", "condensador", "filtro_secador", "evaporador", "reservatorio_expansao", "filtro_combustivel"):
+    for c in ("bomba_direcao", "reservatorio_direcao", "compressor_ar", "condensador", "evaporador", "reservatorio_expansao", "filtro_combustivel"):
         d["componentes"].pop(c, None)
     por = {l["id"]: l for l in d["linhas"]}
     for l in d["linhas"]:
@@ -491,9 +486,8 @@ def ajustar_linhas():
     # direção hidráulica: as bocas da bomba nova e do reservatório novo (sobre a bomba)
     por["dh_pressao"]["pontos"][0] = [1564, 522, -418]
     por["dh_succao"]["pontos"] = [[1508, 636, -338], [1496, 612, -343], [1486, 586, -345], [1480, 560, -345]]
-    # ar-condicionado: as bocas do compressor novo; o tubo de expansão fica na ponta do evaporador, no fim da linha de líquido
+    # ar-condicionado: as bocas do compressor novo; o tubo de orifício fica no fim da linha de líquido (a linha já nasce no 16c, sem filtro secador)
     por["ac_descarga"]["pontos"][0] = [1556, 440, 262]
-    por["ac_liquido_evaporador"]["pontos"][:3] = [[1722, 468, 364], [1692, 454, 396], [1620, 442, 405]]
     por["ac_liquido_evaporador"]["isenta"] = ["tubo_expansao"]
     # o fio do medidor termina na unidade do tanque
     por["chicote_C"]["isenta"] = ["tanque", "unidade_medidor_combustivel"]

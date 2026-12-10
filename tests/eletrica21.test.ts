@@ -107,6 +107,14 @@ describe('lote 21: caixa de fusíveis', () => {
     }
   })
 
+  it('o fusível PARE - P. MALAS é de 5 A, como no circuitos.json, mesmo sem número no catálogo (o de 5 A não tem PN próprio)', () => {
+    const f = fusiveis.find((x) => /PARE/.test(x.rotulo))!
+    expect(f.amperes).toBe('5 A')
+    expect(AMPERES_FUSIVEL[f.pos - 1]).toBe(5)
+    expect(dados.formas[`marca_fusivel_${f.pos}`].prims.find((p) => p.p === 'texto')?.texto).toBe('5')
+    expect(porId.get(`marca_fusivel_${f.pos}`)?.pn_gm ?? []).toEqual([])
+  })
+
   it('cada fusível protege os circuitos certos (a tabela do manual: 1 buzina; 2 freio e mala; 3 teto e limpador; 4 setas e ré; 5 acendedor; 6 baixa; 7 alta; 8 traseira e cofre; 9 painel)', () => {
     expect(CIRCUITOS_DO_FUSIVEL).toEqual({ 1: ['I'], 2: ['H', 'J'], 3: ['E', 'G'], 4: ['H'], 5: ['J'], 6: ['F'], 7: ['F'], 8: ['G', 'J'], 9: ['E', 'F'] })
     // o campo "fusiveis" de cada circuito é um subconjunto dessa tabela
@@ -404,6 +412,15 @@ describe('lote 21: catálogo e arquivos públicos', () => {
     for (const id of novas) {
       const p = porId.get(id)!
       expect(JSON.stringify(p)).not.toMatch(/logotipo|logo da|Chevrolet|General Motors/i)
+    }
+  })
+})
+
+describe('geradores sem filtro secador', () => {
+  it('nenhum dado gerado (parts, linhas, formas) cita filtro_secador, nem as fontes dos lotes 16c e 20', () => {
+    for (const arq of ['data/parts.json', 'data/linhas.json', 'data/eletrica21.json', 'data/eletrica21_cfg.json', 'data/mecanica20.json', 'tools/lote16c.py', 'tools/lote20.py']) {
+      const texto = existsSync(raiz + arq) ? readFileSync(raiz + arq, 'utf-8') : ''
+      expect(texto, arq).not.toMatch(/filtro_secador|ac_liquido_secador/)
     }
   })
 })
