@@ -1,7 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
-import { Vector3 } from 'three'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { NodeIO, type Node } from '@gltf-transform/core'
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
+import draco3d from 'draco3dgltf'
+import { Matrix4, Triangle, Vector3 } from 'three'
+import malhasAcabamento from '../data/acabamento_malhas.json'
+import { construir, type Forma, type Malhas } from '../src/acabamento_geom'
 import { pecas } from '../src/data'
 import { matrizDoGrupo } from '../src/interior_transf'
 import { linhaPorId } from '../src/linhas'
@@ -134,8 +139,8 @@ describe('acumulador do A/C junto do compressor', () => {
   })
 
   it('folgas por envelope: bateria, motor, correia, compressor, caixa do evaporador e as linhas vizinhas', () => {
-    for (const id of ['bateria', 'bandeja_bateria', 'bloco', 'carter', 'bomba_agua', 'compressor_ar', 'radiador', 'alternador'])
-      expect(folga(ac, caixaGeo(id)), id).toBeGreaterThan(10)
+    // (o bloco, o cárter, a bomba d'água, o compressor e o alternador têm caixas que não são o corpo: a folga deles é medida por malha, abaixo)
+    for (const id of ['bateria', 'bandeja_bateria', 'radiador']) expect(folga(ac, caixaGeo(id)), id).toBeGreaterThan(10)
     for (const id of ['correia_compressor_ar', 'suporte_compressor_ar', 'defletor_radiador', 'caixa_evaporador_saida', 'caixa_evaporador_entrada', 'evaporador', 'tubo_expansao'])
       expect(folga(ac, mec.limites[id]), id).toBeGreaterThan(10)
     // os cabos da bateria (peças de malha, com o traçado em data/chicote.json) passam acima da lata, sem tocá-la
@@ -149,6 +154,91 @@ describe('acumulador do A/C junto do compressor', () => {
       expect(distAoEixo(l.pontos, centro, ac.min[1], ac.max[1]) - 38 - l.diametro_mm / 2, id).toBeGreaterThan(15)
     }
   })
+})
+
+describe('acumulador do A/C: folga por malha (não só por caixa)', () => {
+  type Tri = [Vector3, Vector3, Vector3]
+  const triangulos = new Map<string, Tri[]>()
+  const ALVOS = ['longarina_d', 'braco_intermediario', 'cabo_bateria', 'cabo_terra', 'bloco', 'carter', 'bomba_agua', 'compressor_ar', 'alternador']
+  /** triângulos do node e de tudo abaixo dele, no referencial do carro (mm; o glb está em metros) */
+  const coletar = (n: Node, saida: Tri[]) => {
+    const m = n.getMesh()
+    if (m) {
+      const w = n.getWorldMatrix()
+      const mat = new Matrix4().fromArray(w as number[])
+      for (const p of m.listPrimitives()) {
+        const a = p.getAttribute('POSITION')!
+        const idx = p.getIndices()!
+        const v = Array.from({ length: a.getCount() }, (_, i) =>
+          new Vector3(...(a.getElement(i, [0, 0, 0]) as [number, number, number])).applyMatrix4(mat).multiplyScalar(1000))
+        for (let i = 0; i + 2 < idx.getCount(); i += 3) saida.push([v[idx.getScalar(i)], v[idx.getScalar(i + 1)], v[idx.getScalar(i + 2)]])
+      }
+    }
+    for (const f of n.listChildren()) coletar(f, saida)
+  }
+  let acumulador: Tri[] = []
+
+  beforeAll(async () => {
+    const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() })
+    for (const arquivo of ['opala.glb', 'opala_detalhe.glb']) {
+      const doc = await io.readBinary(new Uint8Array(readFileSync(raiz + 'public/models/' + arquivo)))
+      for (const n of doc.getRoot().listNodes()) {
+        if (!ALVOS.includes(n.getName())) continue
+        const lista: Tri[] = []
+        coletar(n, lista)
+        if (lista.length) triangulos.set(n.getName(), lista)
+      }
+    }
+    const forma = ler<{ formas: Record<string, Forma> }>('data/mecanica20.json').formas.acumulador_ac
+    for (const parte of construir(forma, malhasAcabamento as unknown as Malhas, false)) {
+      const pos = parte.geometria.getAttribute('position')
+      const idx = parte.geometria.getIndex()
+      const v = Array.from({ length: pos.count }, (_, i) => new Vector3().fromBufferAttribute(pos, i).multiplyScalar(1000))
+      const n = idx ? idx.count : pos.count
+      for (let i = 0; i + 2 < n; i += 3) {
+        const k = (j: number) => (idx ? idx.getX(i + j) : i + j)
+        acumulador.push([v[k(0)], v[k(1)], v[k(2)]])
+      }
+    }
+  }, 60_000)
+
+  /** menor distância (mm) entre as duas malhas: pontos (vértices, centros e pontas médias) de cada uma contra os triângulos da outra */
+  const distancia = (a: Tri[], b: Tri[], corte: number) => {
+    const pontos = (ts: Tri[]) => ts.flatMap(([p, q, r]) => [p, q, r, p.clone().add(q).add(r).divideScalar(3), p.clone().add(q).multiplyScalar(0.5), q.clone().add(r).multiplyScalar(0.5)])
+    const caixa = (ts: Tri[]) => {
+      const mn = new Vector3(Infinity, Infinity, Infinity)
+      const mx = new Vector3(-Infinity, -Infinity, -Infinity)
+      for (const t of ts) for (const v of t) { mn.min(v); mx.max(v) }
+      return { mn, mx }
+    }
+    const perto = (ts: Tri[], c: { mn: Vector3; mx: Vector3 }) =>
+      ts.filter((t) =>
+        (['x', 'y', 'z'] as const).every((e) => Math.max(t[0][e], t[1][e], t[2][e]) > c.mn[e] - corte && Math.min(t[0][e], t[1][e], t[2][e]) < c.mx[e] + corte))
+    const alvo = new Vector3()
+    let menor = Infinity
+    const contra = (de: Tri[], para: Tri[]) => {
+      const triPara = para.map((t) => new Triangle(...t))
+      for (const p of pontos(de)) for (const t of triPara) { t.closestPointToPoint(p, alvo); menor = Math.min(menor, alvo.distanceTo(p)) }
+    }
+    const vizinhos = perto(b, caixa(a))
+    contra(a, vizinhos)
+    contra(vizinhos, a)
+    return menor
+  }
+
+  it('lê as malhas reais das peças vizinhas', () => {
+    for (const id of ALVOS) expect(triangulos.get(id)?.length, id).toBeGreaterThan(0)
+    expect(acumulador.length).toBeGreaterThan(100)
+  })
+
+  it('folga >= 10 mm entre a malha do acumulador e as da longarina_d, do braço intermediário, dos cabos da bateria e do motor', () => {
+    for (const id of ALVOS) {
+      const d = distancia(acumulador, triangulos.get(id)!, 60)
+      if (id === 'longarina_d') expect(Number.isFinite(d), 'a medida acha a longarina (a menos de 60 mm); sem isso o teste não mede nada').toBe(true)
+      // as demais, se estão a mais de 60 mm do acumulador, dão Infinity (folga de sobra)
+      expect(d, id).toBeGreaterThanOrEqual(10)
+    }
+  }, 30_000)
 })
 
 describe('freio de mão: pivô atrás, manopla para a frente, puxar = manopla sobe', () => {

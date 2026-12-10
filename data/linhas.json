@@ -1902,28 +1902,28 @@
     ],
     [
      1050,
-     490,
+     505,
      350
     ],
     [
-     1150,
-     450,
-     345
+     1160,
+     500,
+     315
     ],
     [
      1250,
-     415,
-     342
+     490,
+     275
     ],
     [
-     1340,
-     400,
-     340
+     1310,
+     462,
+     228
     ],
     [
-     1454,
-     395,
-     340
+     1374,
+     435,
+     200
     ]
    ],
    "fluxo": {
@@ -1933,7 +1933,10 @@
    "presilhas": [],
    "pn_gm": [],
    "estimado": true,
-   "conectores": true
+   "conectores": true,
+   "isenta": [
+    "bloco"
+   ]
   },
   {
    "id": "ac_succao",
@@ -1944,19 +1947,39 @@
    "material": "borracha barreira",
    "cor": "#2b2e33",
    "modo": "curva",
-   "raio_min_mm": 50,
+   "raio_min_mm": 35,
    "origem": "acumulador_ac",
    "destino": "compressor_ar",
    "pontos": [
     [
-     1532,
-     395,
-     293
+     1452,
+     435,
+     247
     ],
     [
-     1540,
-     388,
-     277
+     1455,
+     433,
+     275
+    ],
+    [
+     1470,
+     425,
+     298
+    ],
+    [
+     1492,
+     412,
+     309
+    ],
+    [
+     1517,
+     397,
+     306
+    ],
+    [
+     1536,
+     386,
+     289
     ],
     [
      1546,
@@ -1974,7 +1997,10 @@
     "03035192"
    ],
    "estimado": true,
-   "conectores": true
+   "conectores": true,
+   "pontas_em": [
+    "bloco"
+   ]
   },
   {
    "id": "vacuo_servo",
