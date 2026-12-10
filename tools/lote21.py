@@ -588,7 +588,9 @@ peca("mangueira_lavador", "Mangueira do lavador", SA_, LAV, mang, espelhar=False
 
 # ======================================================================= 6. Acumulador do A/C (correção do lote 20)
 SAC = "ar_condicionado"
-AX, AZ, AY0 = 800.0, 300.0, 365.0  # a lata, de pé, junto ao painel corta-fogo (à direita do evaporador); as bocas saem pelos lados
+AX, AZ, AY0 = 860.0, 465.0, 365.0  # a lata, de pé, no lado do passageiro, junto ao corta-fogo, entre a caixa do evaporador e a bateria (foto do cofre); as bocas saem pelos lados
+SUCCAO_EVAP = [[682, 495, 425], [722, 502, 440], [765, 512, 455], [804, 520, 465]]  # evaporador -> boca de entrada (AX - 56)
+SUCCAO_COMP = [[916, 520, 465], [950, 510, 450], [990, 492, 410], [1040, 476, 358], [1100, 470, 342], [1300, 432, 342], [1480, 385, 312], [1546, 360, 262]]  # boca de saída (AX + 56) -> compressor
 perfil = [[0, 0], [20, 2], [34, 7], [37.5, 15], [37.5, 165], [34, 173], [20, 178], [14, 180], [0, 180]]
 acum = [
     rev([AX, AY0, AZ], [0, 1, 0], perfil, "aluminio", seg=28),
@@ -686,8 +688,14 @@ def ajustar_linhas():
     por = {l["id"]: l for l in d["linhas"]}
     nota = "; lote 21 (tools/lote21.py): acumulador na sucção, tubo de orifício no líquido"
     if "ac_succao_evaporador" in por:  # o lote 16c já gera as linhas sem filtro secador
-        if nota not in d["gerado_por"]:
-            d["gerado_por"] += nota
+        mudou = nota not in d["gerado_por"]
+        for lid, pts in (("ac_succao_evaporador", SUCCAO_EVAP), ("ac_succao", SUCCAO_COMP)):  # a posição do acumulador sai sempre igual
+            if por[lid]["pontos"] != pts:
+                por[lid]["pontos"] = pts
+                mudou = True
+        if mudou:
+            if nota not in d["gerado_por"]:
+                d["gerado_por"] += nota
             out = json.dumps(d, ensure_ascii=False, indent=1) + "\n"
             LINHAS.write_bytes(out.replace("\n", "\r\n").encode("utf-8") if b"\r\n" in raw else out.encode("utf-8"))
         return
@@ -702,10 +710,10 @@ def ajustar_linhas():
     # sucção: evaporador -> acumulador -> compressor
     p = succ["pontos"]
     ac = dict(succ, id="ac_succao_evaporador", nome="Ar-condicionado: sucção (evaporador ao acumulador)", destino="acumulador_ac",
-              pontos=[[682, 500, 335], [713, 510, 317.5], [744, 520, 300]], presilhas=[], pn_gm=[])
+              pontos=SUCCAO_EVAP, presilhas=[], pn_gm=[])
     succ["nome"] = "Ar-condicionado: sucção (acumulador ao compressor)"
     succ["origem"] = "acumulador_ac"
-    succ["pontos"] = [[856, 520, 300], [885, 505, 315], [940, 485, 335], [1000, 474, 342], [1300, 432, 342], p[3], p[4]]
+    succ["pontos"] = SUCCAO_COMP
     d["linhas"] = [x for x in d["linhas"] if x["id"] != "ac_liquido_secador"]
     i = next(k for k, x in enumerate(d["linhas"]) if x["id"] == "ac_succao")
     d["linhas"].insert(i, ac)

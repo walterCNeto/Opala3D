@@ -13807,8 +13807,8 @@
         {
           "id": "alavanca_freio_estacionamento",
           "pontos_fixacao": [
-            {"pos": [19.9, -53.9, 0.0], "normal": [0, -1, 0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 18.0, "pns": ["11073021"], "estimado": true},
-            {"pos": [99.9, -53.9, 0.0], "normal": [0, -1, 0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 18.0, "pns": ["11073021"], "estimado": true}
+            {"pos": [4.9, -53.9, 0.0], "normal": [0, -1, 0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 18.0, "pns": ["11073021"], "estimado": true},
+            {"pos": [84.9, -53.9, 0.0], "normal": [0, -1, 0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 18.0, "pns": ["11073021"], "estimado": true}
           ],
           "nome": "Alavanca do freio de estacionamento (assoalho)",
           "pn_gm": [
@@ -13823,12 +13823,12 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              229.74,
+              199.74,
               129.74,
               70
             ],
             "pos": [
-              -159.87,
+              -74.87,
               606.87,
               0.0
             ]
@@ -13856,7 +13856,7 @@
               30
             ],
             "pos": [
-              -293.175,
+              -193.175,
               675.15,
               0.0
             ]
@@ -15704,9 +15704,9 @@
               79.0
             ],
             "pos": [
-              800.0,
+              860.0,
               455.0,
-              300.0
+              465.0
             ]
           },
           "espelhar": false,

@@ -301,19 +301,20 @@ peca("manopla_alavanca_cambio", "Manopla da alavanca de câmbio (MY6)", "Alavanc
      pn=pn_unico("Alavanca de mudanças da transmissão mecânica de 4", r"MANOPLA da alavanca de mudan", item=2),
      itens=[item_ref("Alavanca de mudanças da transmissão mecânica de 4", r"MANOPLA da alavanca de mudan", 2)])
 
-# freio de estacionamento com alavanca no assoalho (catálogo do 1989): sobre o túnel, atrás do console
+# freio de estacionamento com alavanca no assoalho (catálogo do 1989): sobre o túnel, atrás do console; pivô na frente, manopla para trás, puxar = manopla sobe
 FE = "Freio de estacionamento com alavanca no assoalho"
-PIVO_FE = [-100.0, 586.0, 0.0]
-ang0 = 25.0  # graus acima da horizontal, para trás, com a alavanca solta
+PIVO_FE = [0.0, 586.0, 0.0]  # pivô na frente, junto à traseira do console (x = 40); a alavanca vai dali para trás
+ang0 = 25.0  # graus acima da horizontal, apontando para trás (-x), com a alavanca solta
+CURSO_FE = 30.0  # puxada: gira em torno do eixo transversal (z) do pivô, a manopla sobe
 d_fe = (-math.cos(ang0 * RAD), math.sin(ang0 * RAD))
 pt_fe = lambda t: [PIVO_FE[0] + d_fe[0] * t, PIVO_FE[1] + d_fe[1] * t, 0.0]
-base_fe = [caixa([-100.0, 548.0, 0.0], [110.0, 12.0, 70.0], "metal"), caixa([-100.0, 566.0, -26.0], [44.0, 30.0, 6.0], "metal"), caixa([-100.0, 566.0, 26.0], [44.0, 30.0, 6.0], "metal"),
-           caixa([-100.0, 574.0, 0.0], [46.0, 4.0, 40.0], "metal")]  # setor dentado
-alav_fe = [g(cil(pt_fe(0), pt_fe(190.0), 6.0, "metal", seg=12), "alavanca"), g(caixa([-100.0, 586.0, 0.0], [30.0, 14.0, 40.0], "metal"), "alavanca")]
-FE_ANIM = {"alavanca": {"transf": [rot("freio_mao", PIVO_FE, [0, 0, 1], 0.0, -32.0)]}}
+base_fe = [caixa([-30.0, 548.0, 0.0], [110.0, 12.0, 70.0], "metal"), caixa([0.0, 566.0, -26.0], [44.0, 30.0, 6.0], "metal"), caixa([0.0, 566.0, 26.0], [44.0, 30.0, 6.0], "metal"),
+           caixa([-20.0, 574.0, 0.0], [46.0, 4.0, 40.0], "metal")]  # setor dentado
+alav_fe = [g(cil(pt_fe(0), pt_fe(190.0), 6.0, "metal", seg=12), "alavanca"), g(caixa([0.0, 586.0, 0.0], [30.0, 14.0, 40.0], "metal"), "alavanca")]
+FE_ANIM = {"alavanca": {"transf": [rot("freio_mao", PIVO_FE, [0, 0, 1], 0.0, -CURSO_FE)]}}  # eixo +z, sentido negativo: a ponta que aponta para trás sobe
 peca("alavanca_freio_estacionamento", "Alavanca do freio de estacionamento (assoalho)", FE, base_fe + alav_fe, espelhar=False, anim=FE_ANIM,
      pn=pn_unico(FE, r"ALAVANCA do freio c/haste", item=1), itens=[item_ref(FE, r"ALAVANCA do freio c/haste", 1), item_ref(FE, r"SETOR da alavanca do freio", 11)],
-     pontos=[ponto("11073021", [-100.0 + dx, 553.0, 0.0], [0, -1, 0], "M8", 18.0) for dx in (-40.0, 40.0)],
+     pontos=[ponto("11073021", [-30.0 + dx, 553.0, 0.0], [0, -1, 0], "M8", 18.0) for dx in (-40.0, 40.0)],
      funcao="Alavanca sobre o túnel, entre os bancos, com setor dentado: puxar a trava as sapatas pelo cabo equilibrador (cabo_freio_estac).")
 peca("manopla_freio_estacionamento", "Manopla da alavanca do freio de estacionamento", FE,
      [g(cil(pt_fe(190.0), pt_fe(232.0), 15.0, "vinil", seg=16), "alavanca"), g(cil(pt_fe(232.0), pt_fe(238.0), 11.0, "plastico", seg=16), "alavanca")],
