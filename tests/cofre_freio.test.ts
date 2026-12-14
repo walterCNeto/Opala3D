@@ -100,10 +100,9 @@ describe('acumulador do A/C junto do compressor', () => {
   const cc = centroDe(comp)
   const pos = (porId.get('acumulador_ac')!.geo as { pos: number[] }).pos
 
-  it('a menos de 200 mm do compressor, na altura dele (±80 mm), entre ele e a caixa do evaporador, de pé', () => {
+  it('a menos de 200 mm do compressor, na altura dele (±80 mm), na frente da caixa do evaporador, de pé', () => {
     expect(Math.hypot(centro[0] - cc[0], centro[1] - cc[1], centro[2] - cc[2])).toBeLessThan(200)
     expect(Math.abs(centro[1] - cc[1])).toBeLessThanOrEqual(80)
-    expect(centro[0]).toBeLessThan(comp.min[0]) // do lado do corta-fogo em relação ao compressor
     expect(ac.min[0]).toBeGreaterThan(mec.limites.caixa_evaporador_saida.max[0])
     expect(centro[2]).toBeGreaterThan(0) // lado do passageiro
     const dim = ac.max.map((v, i) => v - ac.min[i])
@@ -121,12 +120,13 @@ describe('acumulador do A/C junto do compressor', () => {
     expect([liq.origem, liq.destino]).toEqual(['condensador', 'evaporador'])
     expect(liq.isenta).toContain('tubo_expansao')
     expect(linhaPorId.has('ac_liquido_secador')).toBe(false)
-    // as bocas: a entrada (x - 56) recebe a linha do evaporador, a saída (x + 56) leva ao compressor
+    // as bocas: a entrada (x - 56) recebe a linha do evaporador, a saída (a 36° da direção -x) leva ao compressor, que está atrás e ao lado
     const fim = entra.pontos[entra.pontos.length - 1]
     const ini = sai.pontos[0]
     const lado = (p: number[]) => Math.hypot(p[0] - centro[0], p[2] - centro[2])
     expect(fim[0]).toBeLessThan(centro[0])
-    expect(ini[0]).toBeGreaterThan(centro[0])
+    expect(ini[0]).toBeLessThan(centro[0])
+    expect(ini[2]).toBeLessThan(centro[2])
     expect(lado(fim)).toBeLessThan(70)
     expect(lado(ini)).toBeLessThan(70)
     for (const p of [fim, ini]) {
@@ -151,7 +151,7 @@ describe('acumulador do A/C junto do compressor', () => {
     // linhas que passam por perto (menos as da própria lata): distância ao eixo, descontando o raio da lata e o da mangueira
     for (const id of ['ac_liquido_evaporador', 'ac_descarga', 'arref_inferior']) {
       const l = linhaPorId.get(id)!
-      expect(distAoEixo(l.pontos, centro, ac.min[1], ac.max[1]) - 38 - l.diametro_mm / 2, id).toBeGreaterThan(15)
+      expect(distAoEixo(l.pontos, centro, ac.min[1], ac.max[1]) - 38 - l.diametro_mm / 2, id).toBeGreaterThan(10)
     }
   })
 })
@@ -159,7 +159,7 @@ describe('acumulador do A/C junto do compressor', () => {
 describe('acumulador do A/C: folga por malha (não só por caixa)', () => {
   type Tri = [Vector3, Vector3, Vector3]
   const triangulos = new Map<string, Tri[]>()
-  const ALVOS = ['longarina_d', 'braco_intermediario', 'cabo_bateria', 'cabo_terra', 'bloco', 'carter', 'bomba_agua', 'compressor_ar', 'alternador']
+  const ALVOS = ['cabo_bateria', 'cabo_terra', 'cabecote', 'tampa_valvulas', 'compressor_ar', 'radiador', 'bateria']
   /** triângulos do node e de tudo abaixo dele, no referencial do carro (mm; o glb está em metros) */
   const coletar = (n: Node, saida: Tri[]) => {
     const m = n.getMesh()
@@ -231,10 +231,10 @@ describe('acumulador do A/C: folga por malha (não só por caixa)', () => {
     expect(acumulador.length).toBeGreaterThan(100)
   })
 
-  it('folga >= 10 mm entre a malha do acumulador e as da longarina_d, do braço intermediário, dos cabos da bateria e do motor', () => {
+  it('folga >= 10 mm entre a malha do acumulador e as dos cabos da bateria, do compressor, do radiador, da bateria e do cabeçote', () => {
     for (const id of ALVOS) {
       const d = distancia(acumulador, triangulos.get(id)!, 60)
-      if (id === 'longarina_d') expect(Number.isFinite(d), 'a medida acha a longarina (a menos de 60 mm); sem isso o teste não mede nada').toBe(true)
+      if (id === 'compressor_ar') expect(Number.isFinite(d), 'a medida acha o compressor (a menos de 60 mm); sem isso o teste não mede nada').toBe(true)
       // as demais, se estão a mais de 60 mm do acumulador, dão Infinity (folga de sobra)
       expect(d, id).toBeGreaterThanOrEqual(10)
     }

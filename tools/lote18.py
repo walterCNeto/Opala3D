@@ -149,8 +149,8 @@ def vidro(fonte, esp, m="vidro"):
     return {"p": "vidro", "fonte": fonte, "esp": esp, "m": m}
 
 
-def texto(t, c, alt, relevo, m, sentido=1):
-    return {"p": "texto", "texto": t, "c": [round(x, 1) for x in c], "alt": alt, "plano": "yz", "relevo": relevo, "sentido": sentido, "m": m}
+def texto(t, c, alt, relevo, m, sentido=1, plano="yz"):
+    return {"p": "texto", "texto": t, "c": [round(x, 1) for x in c], "alt": alt, "plano": plano, "relevo": relevo, "sentido": sentido, "m": m}
 
 
 def sobre(ancora, dx=0.0, dy=0.0, saliencia=0.0):
@@ -431,6 +431,35 @@ peca("moldura_painel_traseiro_inf", "Moldura inferior do painel traseiro", MO,
      [varrer({"pontos": [[-2592.0, 600.0, z] for z in range(-640, 641, 80)], "fechado": False}, "friso", "cromo", normal=[-1, 0, 0])],
      pn=pn_unico(MO, r"MOLDURA do painel traseiro inferior", item=23), itens=[item_ref(MO, r"MOLDURA do painel traseiro inferior", 23)], espelhar=False)
 
+# Molduras laterais largas, cinza com dois filetes cromados (fotos do carro): na parte baixa (y 335 a 535) do paralama, da porta dianteira, da porta traseira e do quarto.
+# A chapa da lateral E foi medida na lataria própria (public/models/lataria_paineis.glb, raio em +z): z = -864 (y 330), -873 (y 400), -878 (y 470), -882 (y 540) nas portas,
+# então a moldura inclina 4,9° e fica ~3 mm para fora; no quarto a chapa fecha para dentro (z -866 a x = -1900, y 435). Só o lado E: o D é o espelho.
+ML = "Moldura lateral"
+INCL_PORTA, INCL_QUARTO = -4.9, -6.0
+
+
+def moldura_lateral(pid, nome, x0, x1, zc, incl, abertura=None):
+    xm, comp = (x0 + x1) / 2.0, abs(x0 - x1)
+    prims = [caixa([xm, 435.0, zc - 2.0], [comp, 200.0, 6.0], "cinza", r=[incl, 0.0, 0.0])]
+    for y in (505.0, 455.0):  # filetes cromados
+        dz = (y - 435.0) * math.tan(math.radians(incl))
+        prims.append(caixa([xm, y, zc - 5.2 + dz], [comp - 20.0, 4.0, 1.6], "cromo", r=[incl, 0.0, 0.0]))
+    kw = {"abertura": abertura} if abertura else {}
+    peca(pid, nome, ML, prims, funcao="Moldura de plástico cinza com dois filetes cromados na parte baixa da lateral (foto do carro); o catálogo consultado não a traz como peça, então a forma e a posição são estimadas.", **kw)
+
+
+moldura_lateral("moldura_lateral_paralama_e", "Moldura lateral do paralama dianteiro E", 905.0, 650.0, -877.5, INCL_PORTA)
+moldura_lateral("moldura_lateral_diant_e", "Moldura lateral da porta dianteira E", 640.0, -325.0, -877.5, INCL_PORTA, "porta_diant_e")
+moldura_lateral("moldura_lateral_tras_e", "Moldura lateral da porta traseira E", -385.0, -920.0, -877.5, INCL_PORTA, "porta_tras_e")
+moldura_lateral("moldura_lateral_quarto_e", "Moldura lateral do quarto traseiro E", -1750.0, -2150.0, -868.0, INCL_QUARTO)
+# friso cromado na face dos para-choques (fotos): uma tira reta no trecho central
+peca("moldura_para_choque_diant", "Friso cromado do pára-choque dianteiro", ML,
+     [varrer({"pontos": [[2182.0, 480.0, z] for z in range(-500, 501, 100)], "fechado": False}, "friso", "cromo", normal=[1, 0, 0])], espelhar=False,
+     funcao="Tira cromada na face do pára-choque cinza (foto do carro); o catálogo consultado não a traz, então a posição é estimada.")
+peca("moldura_para_choque_tras", "Friso cromado do pára-choque traseiro", ML,
+     [varrer({"pontos": [[-2652.0, 548.0, z] for z in range(-500, 501, 100)], "fechado": False}, "friso", "cromo", normal=[-1, 0, 0])], espelhar=False,
+     funcao="Tira cromada na face do pára-choque cinza (foto do carro), acima da placa; o catálogo consultado não a traz, então a posição é estimada.")
+
 # ======================================================================= 4. Faróis, lanternas e luz da placa
 FL = "Farol e lanterna dianteira"
 LT = "Lanterna traseira e lanterna da licença"
@@ -499,6 +528,11 @@ peca("farol_re_e", "Farol de marcha à ré E", LT, prims, existente=True, funcao
 prims = [caixa([-2594.0, 783.0, 0.0], [20.0, 14.0, 72.0], "plastico"), caixa([-2595.0 - 9.0, 779.0, 0.0], [3.0, 8.0, 64.0], "lente_clara"),
          caixa([-2583.5, 783.0, 0.0], [1.0, 12.0, 68.0], "refletor"), *lampada([-2594.0, 783.0, 0.0], [-2601.0, 779.0, 0.0], 3.0)]
 peca("luz_placa", "Luz da placa (licença)", LT, prims, existente=True, espelhar=False, funcao="Lanterna da licença, no painel traseiro; o catálogo não traz a peça para esta série.")
+# lanternas traseiras em faixa (fotos): entre as duas lanternas laterais, três lentes vermelhas e a faixa escura de baixo, de uma lanterna à outra
+peca("lanterna_tras_faixa", "Faixa central das lanternas traseiras", LT,
+     [caixa([-2597.0, 712.0, zc], [12.0, 110.0, 150.0], "lente_vermelha") for zc in (-190.0, 0.0, 190.0)] +
+     [caixa([-2597.0, 652.0, 0.0], [12.0, 20.0, 560.0], "plastico")], espelhar=False,
+     funcao="Parte central da faixa de lanternas, entre as lanternas laterais (foto do carro); o catálogo consultado não a traz separada, então a forma é estimada.")
 
 # ======================================================================= 5. Maçanetas, fechaduras, retrovisores, emblemas, antena
 MC = "Maçaneta externa"
@@ -542,9 +576,16 @@ peca("retrovisor_externo_e", "Espelho retrovisor externo E", "Espelho retrovisor
      funcao="Forma genérica: o catálogo lista só os parafusos e a moldura do espelho (sem número do conjunto).")
 # emblemas: só texto em relevo
 rel = -2.0
-peca("emblema_diplomata", "Emblema \"Diplomata\" (texto em relevo)", "Emblemas", [texto("DIPLOMATA", [-2590.0, 630.0, 170.0], 30.0, rel, "cromo")], espelhar=False,
-     itens=[item_ref("Emblemas", r"EMBLEMA do painel traseiro", 9)], funcao="Letras em relevo simples; não reproduz logotipos de marca.")
-peca("emblema_se", "Emblema \"SE\" (texto em relevo)", "Emblemas", [texto("SE", [-2590.0, 630.0, -470.0], 30.0, rel, "cromo")], espelhar=False)
+# Fotos do carro: "4.1/S" à esquerda e "CHEVROLET" à direita da tampa (de quem olha por trás; o carro tem o lado D à esquerda da foto), na altura da fechadura;
+# "Diplomata SE" na parte baixa da porta dianteira. Só texto genérico em relevo, sem logotipo de marca (o catálogo traz o emblema do painel traseiro como peça única).
+# Por trás, ler da esquerda para a direita é correr para -z (sentido -1); na lateral E, com a frente à esquerda, é correr para -x.
+peca("emblema_41s_tampa", "Emblema \"4.1/S\" da tampa do porta-malas (texto em relevo)", "Emblemas", [texto("4.1/S", [-2590.0, 844.0, 623.0], 42.0, rel, "cromo", sentido=-1)], espelhar=False,
+     itens=[item_ref("Emblemas", r"EMBLEMA do painel traseiro", 9)], funcao="Letras em relevo simples, à esquerda da fechadura (vista por trás); não reproduz logotipos de marca.")
+peca("emblema_chevrolet_tampa", "Emblema \"CHEVROLET\" da tampa do porta-malas (texto em relevo)", "Emblemas", [texto("CHEVROLET", [-2590.0, 850.0, -415.0], 30.0, rel, "cromo", sentido=-1)], espelhar=False,
+     funcao="Letras em relevo simples, à direita da fechadura (vista por trás); só o nome em texto genérico, sem o logotipo da marca.")
+peca("emblema_diplomata_se", "Emblema \"Diplomata SE\" da porta dianteira E (texto em relevo)", "Emblemas",
+     [texto("DIPLOMATA SE", [610.0, 425.0, -873.0], 14.0, -1.5, "cromo", sentido=-1, plano="xy")], abertura="porta_diant_e", espelhar=False,
+     funcao="Texto pequeno em relevo na parte baixa da porta dianteira esquerda (foto do carro); sem logotipo de marca.")
 # fechadura externa da tampa do porta-malas
 peca("fechadura_externa_tampa", "Fechadura externa da tampa do porta-malas", "Tampa do porta-malas",
      [cil([-2589.0, 851.0, 0.0], [-2600.0, 851.0, 0.0], 14.0, "cromo", seg=20), cil([-2600.0, 851.0, 0.0], [-2601.5, 851.0, 0.0], 8.0, "metal", seg=16)],
@@ -575,14 +616,15 @@ HOSPEDEIRO = {
     "raspador_vidro_porta_tras_e": "porta_tras_externo_e", "macaneta_externa_tras_e": "porta_tras_externo_e",
     "calha_teto_diant_e": "teto", "calha_teto_tras_e": "teto",
     "moldura_painel_traseiro_sup": "painel_traseiro", "moldura_painel_traseiro_inf": "painel_traseiro",
-    "emblema_diplomata": "painel_traseiro", "emblema_se": "painel_traseiro",
+    "emblema_41s_tampa": "tampa_externo", "emblema_chevrolet_tampa": "tampa_externo", "emblema_diplomata_se": "porta_diant_externo_e",
     "grade_radiador": "avental_diant", "farol_e": "avental_diant", "farolete_e": "avental_diant",
-    "lanterna_tras_e": "painel_traseiro", "farol_re_e": "painel_traseiro", "luz_placa": "painel_traseiro",
-    "para_choque_diant": "avental_diant", "tira_protetora_diant_e": "avental_diant", "terminal_diant_e": "avental_diant",
+    "lanterna_tras_e": "painel_traseiro", "lanterna_tras_faixa": "painel_traseiro", "farol_re_e": "painel_traseiro", "luz_placa": "painel_traseiro",
+    "para_choque_diant": "avental_diant", "moldura_para_choque_diant": "avental_diant", "tira_protetora_diant_e": "avental_diant", "terminal_diant_e": "avental_diant",
     "batente_diant": "avental_diant", "suporte_lateral_pc_diant_e": "avental_diant", "suporte_central_pc_diant_e": "avental_diant",
-    "para_choque_tras": "painel_traseiro", "tira_protetora_tras_e": "painel_traseiro", "terminal_tras_e": "painel_traseiro",
+    "para_choque_tras": "painel_traseiro", "moldura_para_choque_tras": "painel_traseiro", "tira_protetora_tras_e": "painel_traseiro", "terminal_tras_e": "painel_traseiro",
     "batente_tras": "painel_traseiro", "suporte_superior_pc_tras_e": "painel_traseiro",
     "antena": "paralama_diant_d", "vedadores_dreno_assoalho": "tunel_assoalho",
+    "moldura_lateral_paralama_e": "paralama_diant_e", "moldura_lateral_diant_e": "porta_diant_externo_e", "moldura_lateral_tras_e": "porta_tras_externo_e", "moldura_lateral_quarto_e": "painel_lateral_tras_e",
     "coifa_coluna_direcao": "painel_corta_fogo", "coifa_pedal_freio": "painel_corta_fogo", "coifa_cabo_embreagem": "painel_corta_fogo",
 }
 

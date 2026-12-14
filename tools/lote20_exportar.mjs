@@ -18,6 +18,7 @@ const POSES = {
   boia_vazia: { boia_nivel: 0 },
   boia_cheia: { boia_nivel: 1 },
   ventilador_ligado: { fase_evaporador: 0.25 },
+  placa_aberta: { placa_traseira: 1 },
 }
 const lim = {}
 const doc = new Document()

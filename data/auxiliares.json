@@ -26,7 +26,7 @@
     }
   },
   "alternador": {
-    "pos": [1495, 500, -240],
+    "pos": [1495, 450, -240],
     "relacao_correia": 2.5625
   },
   "partida": {

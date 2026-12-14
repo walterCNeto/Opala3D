@@ -3305,7 +3305,7 @@
             "h": 140,
             "pos": [
               1495,
-              500,
+              450,
               -240
             ],
             "rot": [
@@ -5930,7 +5930,7 @@
             ],
             "pos": [
               1495,
-              500,
+              450,
               -240
             ],
             "envelope": {
@@ -5968,7 +5968,7 @@
             ],
             "pos": [
               1495,
-              500,
+              450,
               -240
             ],
             "envelope": {
@@ -6006,7 +6006,7 @@
             ],
             "pos": [
               1495,
-              500,
+              450,
               -240
             ],
             "envelope": {
@@ -6044,7 +6044,7 @@
             ],
             "pos": [
               1495,
-              500,
+              450,
               -240
             ],
             "envelope": {
@@ -6083,7 +6083,7 @@
             ],
             "pos": [
               1495,
-              500,
+              450,
               -240
             ],
             "envelope": {
@@ -6117,7 +6117,7 @@
             ],
             "pos": [
               1495,
-              500,
+              450,
               -240
             ],
             "envelope": {
@@ -6156,7 +6156,7 @@
             ],
             "pos": [
               1495,
-              500,
+              450,
               -240
             ],
             "envelope": {
@@ -6194,7 +6194,7 @@
             ],
             "pos": [
               1495,
-              500,
+              450,
               -240
             ],
             "envelope": {
@@ -13118,6 +13118,173 @@
           "secao_gm": "Molduras"
         },
         {
+          "id": "moldura_lateral_paralama_e",
+          "nome": "Moldura lateral do paralama dianteiro E",
+          "pn_gm_d": [],
+          "funcao": "Moldura de plástico cinza com dois filetes cromados na parte baixa da lateral (foto do carro); o catálogo consultado não a traz como peça, então a forma e a posição são estimadas.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              255,
+              199.78,
+              23.06
+            ],
+            "pos": [
+              777.5,
+              435.0,
+              -879.5
+            ]
+          },
+          "espelhar": true,
+          "forma": "moldura_lateral_paralama_e",
+          "hospedeiro": "paralama_diant_e",
+          "estimado": true,
+          "secao_gm": "Moldura lateral"
+        },
+        {
+          "id": "moldura_lateral_diant_e",
+          "nome": "Moldura lateral da porta dianteira E",
+          "pn_gm_d": [],
+          "funcao": "Moldura de plástico cinza com dois filetes cromados na parte baixa da lateral (foto do carro); o catálogo consultado não a traz como peça, então a forma e a posição são estimadas.",
+          "abertura": "porta_diant_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              965,
+              199.78,
+              23.06
+            ],
+            "pos": [
+              157.5,
+              435.0,
+              -879.5
+            ]
+          },
+          "espelhar": true,
+          "forma": "moldura_lateral_diant_e",
+          "hospedeiro": "porta_diant_externo_e",
+          "estimado": true,
+          "secao_gm": "Moldura lateral"
+        },
+        {
+          "id": "moldura_lateral_tras_e",
+          "nome": "Moldura lateral da porta traseira E",
+          "pn_gm_d": [],
+          "funcao": "Moldura de plástico cinza com dois filetes cromados na parte baixa da lateral (foto do carro); o catálogo consultado não a traz como peça, então a forma e a posição são estimadas.",
+          "abertura": "porta_tras_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              535,
+              199.78,
+              23.06
+            ],
+            "pos": [
+              -652.5,
+              435.0,
+              -879.5
+            ]
+          },
+          "espelhar": true,
+          "forma": "moldura_lateral_tras_e",
+          "hospedeiro": "porta_tras_externo_e",
+          "estimado": true,
+          "secao_gm": "Moldura lateral"
+        },
+        {
+          "id": "moldura_lateral_quarto_e",
+          "nome": "Moldura lateral do quarto traseiro E",
+          "pn_gm_d": [],
+          "funcao": "Moldura de plástico cinza com dois filetes cromados na parte baixa da lateral (foto do carro); o catálogo consultado não a traz como peça, então a forma e a posição são estimadas.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              400,
+              199.54,
+              26.88
+            ],
+            "pos": [
+              -1950.0,
+              435.0,
+              -870.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "moldura_lateral_quarto_e",
+          "hospedeiro": "painel_lateral_tras_e",
+          "estimado": true,
+          "secao_gm": "Moldura lateral"
+        },
+        {
+          "id": "moldura_para_choque_diant",
+          "nome": "Friso cromado do pára-choque dianteiro",
+          "funcao": "Tira cromada na face do pára-choque cinza (foto do carro); o catálogo consultado não a traz, então a posição é estimada.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              3,
+              8,
+              1000
+            ],
+            "pos": [
+              2182.5,
+              480.0,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "moldura_para_choque_diant",
+          "hospedeiro": "avental_diant",
+          "estimado": true,
+          "secao_gm": "Moldura lateral"
+        },
+        {
+          "id": "moldura_para_choque_tras",
+          "nome": "Friso cromado do pára-choque traseiro",
+          "funcao": "Tira cromada na face do pára-choque cinza (foto do carro), acima da placa; o catálogo consultado não a traz, então a posição é estimada.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              3,
+              8,
+              1000
+            ],
+            "pos": [
+              -2652.5,
+              548.0,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "moldura_para_choque_tras",
+          "hospedeiro": "painel_traseiro",
+          "estimado": true,
+          "secao_gm": "Moldura lateral"
+        },
+        {
+          "id": "lanterna_tras_faixa",
+          "nome": "Faixa central das lanternas traseiras",
+          "funcao": "Parte central da faixa de lanternas, entre as lanternas laterais (foto do carro); o catálogo consultado não a traz separada, então a forma é estimada.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              12,
+              125,
+              560
+            ],
+            "pos": [
+              -2597.0,
+              704.5,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "lanterna_tras_faixa",
+          "hospedeiro": "painel_traseiro",
+          "estimado": true,
+          "secao_gm": "Lanterna traseira e lanterna da licença"
+        },
+        {
           "id": "macaneta_externa_diant_e",
           "nome": "Maçaneta externa da porta dianteira E",
           "pn_gm": [
@@ -13211,12 +13378,35 @@
           "secao_gm": "Espelho retrovisor externo"
         },
         {
-          "id": "emblema_diplomata",
-          "nome": "Emblema \"Diplomata\" (texto em relevo)",
+          "id": "emblema_41s_tampa",
+          "nome": "Emblema \"4.1/S\" da tampa do porta-malas (texto em relevo)",
           "itens_gm": [
             "430:9"
           ],
-          "funcao": "Letras em relevo simples; não reproduz logotipos de marca.",
+          "funcao": "Letras em relevo simples, à esquerda da fechadura (vista por trás); não reproduz logotipos de marca.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              2,
+              42,
+              120
+            ],
+            "pos": [
+              -2591.0,
+              865.0,
+              563.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "emblema_41s_tampa",
+          "hospedeiro": "tampa_externo",
+          "estimado": true,
+          "secao_gm": "Emblemas"
+        },
+        {
+          "id": "emblema_chevrolet_tampa",
+          "nome": "Emblema \"CHEVROLET\" da tampa do porta-malas (texto em relevo)",
+          "funcao": "Letras em relevo simples, à direita da fechadura (vista por trás); só o nome em texto genérico, sem o logotipo da marca.",
           "geo": {
             "tipo": "box",
             "dim": [
@@ -13226,35 +13416,37 @@
             ],
             "pos": [
               -2591.0,
-              645.0,
-              266.43
+              865.0,
+              -511.43
             ]
           },
           "espelhar": false,
-          "forma": "emblema_diplomata",
-          "hospedeiro": "painel_traseiro",
+          "forma": "emblema_chevrolet_tampa",
+          "hospedeiro": "tampa_externo",
           "estimado": true,
           "secao_gm": "Emblemas"
         },
         {
-          "id": "emblema_se",
-          "nome": "Emblema \"SE\" (texto em relevo)",
+          "id": "emblema_diplomata_se",
+          "nome": "Emblema \"Diplomata SE\" da porta dianteira E (texto em relevo)",
+          "funcao": "Texto pequeno em relevo na parte baixa da porta dianteira esquerda (foto do carro); sem logotipo de marca.",
+          "abertura": "porta_diant_e",
           "geo": {
             "tipo": "box",
             "dim": [
-              2,
-              30,
-              38.57
+              116,
+              14,
+              1.5
             ],
             "pos": [
-              -2591.0,
-              645.0,
-              -450.715
+              552.0,
+              432.0,
+              -873.75
             ]
           },
           "espelhar": false,
-          "forma": "emblema_se",
-          "hospedeiro": "painel_traseiro",
+          "forma": "emblema_diplomata_se",
+          "hospedeiro": "porta_diant_externo_e",
           "estimado": true,
           "secao_gm": "Emblemas"
         },
@@ -13370,7 +13562,7 @@
         },
         {
           "id": "velocimetro",
-          "nome": "Velocímetro (0 a 220 km/h)",
+          "nome": "Velocímetro (0 a 220 km/h, com hodômetro)",
           "pn_gm": [
             "52288745"
           ],
@@ -13383,13 +13575,13 @@
             "tipo": "box",
             "dim": [
               8.5,
-              80,
-              80
+              72,
+              72
             ],
             "pos": [
               492.75,
-              935.0,
-              -466.0
+              944.0,
+              -384.0
             ]
           },
           "espelhar": false,
@@ -13412,13 +13604,13 @@
             "tipo": "box",
             "dim": [
               8.5,
-              80,
-              80
+              72,
+              72
             ],
             "pos": [
               492.75,
-              935.0,
-              -298.0
+              944.0,
+              -294.0
             ]
           },
           "espelhar": false,
@@ -13442,12 +13634,12 @@
             "dim": [
               8.5,
               30,
-              30.0
+              30
             ],
             "pos": [
               492.75,
-              950.0,
-              -401.5
+              959.0,
+              -450.0
             ]
           },
           "espelhar": false,
@@ -13471,12 +13663,12 @@
             "dim": [
               8.5,
               30,
-              30.0
+              30
             ],
             "pos": [
               492.75,
-              950.0,
-              -362.5
+              959.0,
+              -490.0
             ]
           },
           "espelhar": false,
@@ -13487,10 +13679,10 @@
         {
           "id": "aro_instrumentos",
           "pontos_fixacao": [
-            {"pos": [3.5, 0.0, -125.7], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "M4", "comprimento": 12.0, "pns": ["94615186"], "estimado": true},
-            {"pos": [3.5, 41.7, -84.0], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "M4", "comprimento": 12.0, "pns": ["94615186"], "estimado": true},
-            {"pos": [3.5, 0.0, 125.7], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "M4", "comprimento": 12.0, "pns": ["94615186"], "estimado": true},
-            {"pos": [3.5, 41.7, 84.0], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "M4", "comprimento": 12.0, "pns": ["94615186"], "estimado": true}
+            {"pos": [3.5, 0.0, -40.2], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "M4", "comprimento": 12.0, "pns": ["94615186"], "estimado": true},
+            {"pos": [3.5, 37.7, -2.5], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "M4", "comprimento": 12.0, "pns": ["94615186"], "estimado": true},
+            {"pos": [3.5, 0.0, 125.2], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "M4", "comprimento": 12.0, "pns": ["94615186"], "estimado": true},
+            {"pos": [3.5, 37.7, 87.5], "normal": [1, 0, 0], "tipo": "parafuso_sextavado", "rosca": "M4", "comprimento": 12.0, "pns": ["94615186"], "estimado": true}
           ],
           "nome": "Aro intermediário dos instrumentos",
           "pn_gm": [
@@ -13505,13 +13697,13 @@
             "tipo": "box",
             "dim": [
               7,
-              86,
-              254
+              78,
+              253
             ],
             "pos": [
               493.5,
-              935.0,
-              -382.0
+              944.0,
+              -381.5
             ]
           },
           "espelhar": false,
@@ -13570,6 +13762,29 @@
           },
           "espelhar": false,
           "forma": "botao_reostato",
+          "estimado": true,
+          "secao_gm": "Painel de instrumentos e indicadores"
+        },
+        {
+          "id": "comando_luzes_giratorio",
+          "nome": "Comando giratório das luzes (lanternas e faróis)",
+          "funcao": "Botão giratório de plástico no painel, à esquerda do quadro: lanternas e faróis (circuito F). O catálogo consultado não traz um número só para ele, então não há número ligado.",
+          "hospedeiro": "painel_corta_fogo",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              15,
+              30,
+              30
+            ],
+            "pos": [
+              478.5,
+              890.0,
+              -662.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "comando_luzes_giratorio",
           "estimado": true,
           "secao_gm": "Painel de instrumentos e indicadores"
         },
@@ -15045,9 +15260,9 @@
               112.0
             ],
             "pos": [
-              1460.0,
-              785.0,
-              330.0
+              1660.0,
+              745.0,
+              -440.0
             ],
             "envelope": {
               "dim": [
@@ -15229,18 +15444,18 @@
             "59:14",
             "59:16"
           ],
-          "funcao": "Tubo que leva o combustível da bomba da bomba do posto ao tanque: mangueira de borracha no tanque e bocal de chapa no paralama. Leva o álcool do bocal na lateral até o tanque e tem um respiro que deixa o ar sair enquanto abastece. Entupido, o bico da bomba desarma a todo momento.",
+          "funcao": "Tubo que leva o combustível do bico do posto ao tanque: mangueira de borracha na saída do tanque e bocal de chapa no centro da traseira, atrás da placa de licença basculante (a placa abre para dar acesso à tampa). Leva o álcool do bocal na lateral até o tanque e tem um respiro que deixa o ar sair enquanto abastece. Entupido, o bico da bomba desarma a todo momento.",
           "geo": {
             "tipo": "box",
             "dim": [
-              63.97,
-              81.69,
-              315.86
+              132.25,
+              216.89,
+              68
             ],
             "pos": [
-              -2428.005,
-              706.945,
-              -610.59
+              -2573.875,
+              544.445,
+              0.0
             ]
           },
           "espelhar": false,
@@ -15255,18 +15470,40 @@
           "geo": {
             "tipo": "box",
             "dim": [
+              8,
               76,
-              76,
-              60
+              76
             ],
             "pos": [
-              -2432.0,
-              720.0,
-              -779.0
+              -2644.0,
+              470.0,
+              0.0
             ]
           },
           "espelhar": false,
           "forma": "tampa_combustivel",
+          "estimado": true,
+          "secao_gm": "Reservatório de combustível"
+        },
+        {
+          "id": "placa_traseira_basculante",
+          "nome": "Placa de licença traseira basculante",
+          "funcao": "A placa de licença não é fixa: gira para baixo em duas dobradiças na borda de baixo e deixa à mostra a tampa do bocal de combustível, que fica logo atrás dela. A forma é estimada (a placa lisa, sem caracteres).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              13,
+              137,
+              400
+            ],
+            "pos": [
+              -2653.5,
+              466.5,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "placa_traseira_basculante",
           "estimado": true,
           "secao_gm": "Reservatório de combustível"
         },
@@ -15301,18 +15538,18 @@
         {
           "id": "suporte_compressor_ar",
           "nome": "Suporte do compressor do ar-condicionado",
-          "funcao": "Chapa que prende as orelhas do compressor à frente do bloco; os parafusos de fixação não constam no catálogo consultado. É uma chapa presa no bloco que mantém o compressor alinhado com a polia da manivela. Um furo oblongo permite esticar a correia.",
+          "funcao": "Chapa presa à frente do cabeçote, na altura da tampa de válvulas, que segura as orelhas do compressor alinhado com a polia da manivela; os parafusos de fixação não constam no catálogo consultado. É uma chapa presa no bloco que mantém o compressor alinhado com a polia da manivela. Um furo oblongo permite esticar a correia.",
           "geo": {
             "tipo": "box",
             "dim": [
-              10,
+              11,
               118,
-              60
+              76
             ],
             "pos": [
-              1514.0,
-              380.0,
-              138.0
+              1513.5,
+              690.0,
+              132.0
             ]
           },
           "espelhar": false,
@@ -15327,13 +15564,13 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              10,
-              164.12,
+              10.0,
+              419.68,
               323.08
             ],
             "pos": [
-              1574.0,
-              403.4,
+              1577.5,
+              531.18,
               79.48
             ]
           },
@@ -15593,7 +15830,7 @@
             ],
             "pos": [
               1560.0,
-              380.0,
+              690.0,
               190.0
             ],
             "envelope": {
@@ -15628,7 +15865,7 @@
             ],
             "pos": [
               1560.0,
-              380.0,
+              690.0,
               190.0
             ],
             "envelope": {
@@ -15663,7 +15900,7 @@
             ],
             "pos": [
               1560.0,
-              380.0,
+              690.0,
               190.0
             ],
             "envelope": {
@@ -15701,12 +15938,12 @@
             "dim": [
               95.5,
               120,
-              89.62
+              79.0
             ],
             "pos": [
-              1421.75,
-              400.0,
-              205.31
+              1609.75,
+              700.0,
+              315.0
             ]
           },
           "espelhar": false,
@@ -15771,12 +16008,12 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              10,
+              10.0,
               288.68,
               487.08
             ],
             "pos": [
-              1574.0,
+              1577.5,
               465.68,
               -161.48
             ]

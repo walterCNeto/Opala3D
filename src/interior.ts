@@ -38,6 +38,8 @@ export type Contexto = {
   bancoReclinacao: number
   portaLuvas: number
   freioMao: number
+  /** placa de licença traseira basculante, 0 (fechada) a 1 (deitada, com a tampa do bocal à mostra) */
+  placaTraseira: number
   /** alavanca de câmbio: coluna 0..2 e linha -1..1 (src/transmissao.ts) */
   alavanca: { col: number; lin: number }
   /** alguma porta aberta (acende a luz de cortesia, circuito G) */
@@ -58,7 +60,7 @@ export type Contexto = {
 
 export const CONTEXTO_PARADO: Contexto = {
   rpm: 0, girando: false, marcha: 'N', embreagem: 0, temperatura: 25, combustivel: 0.6, chave: 'desligada', luzes: 'desligado',
-  alta: false, seta: 'desligada', freio: false, re: false, bancoPosicao: 0.5, bancoReclinacao: 0, portaLuvas: 0, freioMao: 0,
+  alta: false, seta: 'desligada', freio: false, re: false, bancoPosicao: 0.5, bancoReclinacao: 0, portaLuvas: 0, freioMao: 0, placaTraseira: 0,
   alavanca: { col: 1, lin: 0 }, porta: false, vidros: {}, tempo: 0, compressor: false, fases: FASES_ZERO,
   queimados: [], caixaFusiveis: 0, limpFase: 0, lavFase: 0,
 }
@@ -151,6 +153,8 @@ export function valorFonte(nome: string, c: Contexto): number {
       return lim(c.portaLuvas)
     case 'freio_mao':
       return lim(c.freioMao)
+    case 'placa_traseira':
+      return lim(c.placaTraseira)
     case 'cambio_lateral':
       return lim(c.alavanca.col / 2)
     case 'cambio_frente':
@@ -172,7 +176,7 @@ export function valorFonte(nome: string, c: Contexto): number {
 
 /** Todas as fontes que existem (os testes conferem que cada `fonte` das formas está aqui). */
 export const FONTES_FIXAS = [
-  'rpm', 'velocidade', 'temperatura', 'combustivel', 'banco_posicao', 'banco_reclinacao', 'portaluvas', 'freio_mao',
+  'rpm', 'velocidade', 'temperatura', 'combustivel', 'banco_posicao', 'banco_reclinacao', 'portaluvas', 'freio_mao', 'placa_traseira',
   'cambio_lateral', 'cambio_frente',
 ]
 export const fonteValida = (nome: string) =>

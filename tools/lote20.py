@@ -214,16 +214,27 @@ peca("unidade_medidor_combustivel", "Unidade do medidor de combustível (no tanq
       caixa([PIV[0], 494, PIV[2]], [26, 26, 18], "plastico"), caixa([PIV[0] + 30, 733, PIV[2]], [24, 8, 14], "plastico")],
      espelhar=False, itens=[item_ref(MC, r"MEDIDOR de combust", 1), item_ref(MC, r"GUARNI", 2)], hospedeiro="tanque",
      funcao="Flange presa ao tanque que leva a haste da boia e o reostato; o medidor do painel mede a corrente que passa por ele. O catálogo traz um número para o tanque de 65 L e outro para o de 84 L, então o número não é ligado.")
-# bocal de abastecimento no paralama traseiro esquerdo (o catálogo só mostra o gargalo e o vedador)
+# bocal de abastecimento atrás da placa traseira basculante (confirmado no carro): o gargalo sai da parte de cima da traseira do tanque (x -2528),
+# desce pelo furo do painel traseiro e do para-choque e termina com a tampa 9 mm à frente da placa (x -2655), que gira para baixo e dá acesso a ela
+PLACA = [-2657.0, 470.0, 0.0]  # centro da placa de licença (400 x 130 mm), na face de trás do para-choque
+PIVO_PLACA = [-2657.0, PLACA[1] - 65.0, 0.0]  # dobradiça na borda de baixo, eixo transversal (z)
 peca("gargalo_combustivel", "Gargalo e mangueira de abastecimento", SC, RC,
-     [cil([-2420, 690, -455], [-2430, 712, -700], 24, "borracha", ri=18), cil([-2430, 712, -700], [-2432, 720, -765], 28, "metal", ri=20)],
+     [cil([-2528, 640, 0], [-2556, 596, 0], 24, "borracha", ri=18), cil([-2556, 596, 0], [-2590, 536, 0], 24, "borracha", ri=18),
+      cil([-2590, 536, 0], [-2612, 472, 0], 24, "borracha", ri=18), cil([-2612, 470, 0], [-2636, 470, 0], 28, "metal", ri=20), cil([-2636, 470, 0], [-2640, 470, 0], 34, "metal", ri=20)],
      espelhar=False, pn=pn_unico(RC, r"GARGALO do reservat", item=15), hospedeiro="tanque",
      itens=[item_ref(RC, r"BRA.ADEIRA da mangueira do gargalo", 14), item_ref(RC, r"VEDADOR do gargalo", 16)],
-     funcao="Tubo que leva o combustível da bomba da bomba do posto ao tanque: mangueira de borracha no tanque e bocal de chapa no paralama.")
+     funcao="Tubo que leva o combustível do bico do posto ao tanque: mangueira de borracha na saída do tanque e bocal de chapa no centro da traseira, atrás da placa de licença basculante (a placa abre para dar acesso à tampa).")
 peca("tampa_combustivel", "Tampa do bocal de combustível", SC, RC,
-     [cil([-2432, 720, -765], [-2432, 720, -775], 38, "metal"), caixa([-2432, 720, -779], [10, 16, 60], "metal")],
+     [cil([-2640, 470, 0], [-2646, 470, 0], 38, "metal"), caixa([-2646, 470, 0], [4, 12, 56], "metal")],
      espelhar=False, hospedeiro="gargalo_combustivel",
      funcao="Fecha o bocal com vedação; não está nas figuras do catálogo consultadas, por isso a forma e o número são estimados.")
+PLACA_ANIM = {"placa": {"transf": [rot("placa_traseira", PIVO_PLACA, [0, 0, 1], 0.0, 85.0)]}}  # +z: a borda de cima vai para trás e a placa deita (a face de fora olha para baixo)
+peca("placa_traseira_basculante", "Placa de licença traseira basculante", SC, RC,
+     [g(caixa(PLACA, [4, 130, 400], "metal"), "placa"), g(caixa([PLACA[0] + 1.0, PLACA[1], 0.0], [2, 118, 388], "marca"), "placa"),
+      g(caixa([PLACA[0] + 1.0, PLACA[1] - 62.0, -150.0], [8, 6, 30], "ferro"), "placa"), g(caixa([PLACA[0] + 1.0, PLACA[1] - 62.0, 150.0], [8, 6, 30], "ferro"), "placa"),
+      caixa([PLACA[0] + 6.0, PIVO_PLACA[1] - 3.0, -150.0], [8, 8, 40], "ferro"), caixa([PLACA[0] + 6.0, PIVO_PLACA[1] - 3.0, 150.0], [8, 8, 40], "ferro")],
+     espelhar=False, hospedeiro="tampa_combustivel", anim=PLACA_ANIM,
+     funcao="A placa de licença não é fixa: gira para baixo em duas dobradiças na borda de baixo e deixa à mostra a tampa do bocal de combustível, que fica logo atrás dela. A forma é estimada (a placa lisa, sem caracteres).")
 peca("filtro_combustivel", "Filtro de combustível", SC, "Linha do combustível",
      [cil([880, 560, 262], [880, 560, 318], 16, "translucido"), cil([880, 560, 258], [880, 560, 264], 17, "latao"), cil([880, 560, 316], [880, 560, 322], 17, "latao"),
       cil([862, 560, 290], [880, 560, 290], 5, "latao"), cil([880, 560, 290], [902, 560, 290], 5, "latao")],
@@ -260,14 +271,14 @@ malha("valvula_termostatica", "Válvula termostática", SA, AR, TERMO, pn=pn_uni
 malha("corpo_camara_termostato", "Corpo (tampa) da câmara da válvula", SA, AR, TERMO, pn=pn_unico(AR, r"CORPO da c.mara da v.lvula", item=5), hospedeiro="camara_termostato",
       pontos=[ponto("00179838", [36, 0, -20], [1, 0, 0], "5/16", 20.0), ponto("00179838", [36, 0, 20], [1, 0, 0], "5/16", 20.0)],
       funcao="Fecha a câmara e leva o bocal da mangueira superior do radiador.")
-malha("reservatorio_expansao", "Reservatório de expansão", SA, RR, [1460.0, 785.0, 330.0], hospedeiro="radiador",
+malha("reservatorio_expansao", "Reservatório de expansão", SA, RR, [1660.0, 745.0, -440.0], hospedeiro="radiador",  # do lado do motorista, ao lado do radiador (foto do cofre)
       funcao="Guarda o líquido que dilata com o calor e devolve o que falta ao esfriar. Não consta nas figuras do catálogo consultadas, por isso a posição e a forma são estimadas.")
 
 # ======================================================================= 5. Ar-condicionado C64 (figs. 346, 348)
 AC = "Compressor e linha do ar condicionado"
 EV = "Montagem do evaporador e condensador do ar condicionado"
 SAC = "ar_condicionado"
-COMP = [1560.0, 380.0, 190.0]
+COMP = [1560.0, 690.0, 190.0]  # na cota da parte de cima do motor (cabeçote y 639 a 765), do lado do passageiro, na frente do cabeçote (foto do cofre)
 malha("compressor_ar", "Compressor do ar-condicionado", SAC, AC, COMP, pn=pn_unico(AC, r"COMPRESSOR do ar condicionado", item=1), hospedeiro="bloco",
       funcao="Comprime o gás refrigerante e o empurra ao condensador. Só gira junto com a polia quando a embreagem magnética é acionada: sem ela, a polia roda solta no eixo.")
 malha("polia_compressor_ar", "Polia do compressor do ar-condicionado", SAC, AC, COMP, hospedeiro="compressor_ar",
@@ -276,15 +287,16 @@ malha("embreagem_compressor_ar", "Embreagem magnética do compressor (prato)", S
       funcao="Com o A/C ligado, a bobina atrai o prato contra a polia e o eixo do compressor passa a girar com ela; ao desligar, a mola devolve o prato e deixa a folga de cerca de 3 mm.")
 # suporte fixo ao bloco e correia própria (plano x = 1574, ao lado da correia do alternador)
 peca("suporte_compressor_ar", "Suporte do compressor do ar-condicionado", SAC, AC,
-     [caixa([1515, 380, 138], [8, 118, 60], "metal"), cil([1509, 340, 140], [1514, 340, 140], 9, "metal"), cil([1509, 372, 140], [1514, 372, 140], 9, "metal")],
-     espelhar=False, hospedeiro="bloco",
-     funcao="Chapa que prende as orelhas do compressor à frente do bloco; os parafusos de fixação não constam no catálogo consultado.")
+     [caixa([1515, 690, 134], [8, 118, 72], "metal"), cil([1509, 650, 140], [1514, 650, 140], 9, "metal"), cil([1509, 682, 140], [1514, 682, 140], 9, "metal"),
+      caixa([1511, 690, 100], [6, 118, 12], "metal")],  # a aba da chapa dobra sobre a quina do cabeçote (z 98)
+     espelhar=False, hospedeiro="cabecote",
+     funcao="Chapa presa à frente do cabeçote, na altura da tampa de válvulas, que segura as orelhas do compressor alinhado com a polia da manivela; os parafusos de fixação não constam no catálogo consultado.")
 
 
-def contorno_correia(c1, r1, c2, r2, x):
+def contorno_correia(c1, r1, c2, r2, x, desvio=None):
     """Casca convexa de dois círculos no plano yz (centros (y, z)): pontos da correia esticada em volta das duas polias."""
     pts = []
-    for (cy, cz), r in ((c1, r1), (c2, r2)):
+    for (cy, cz), r in ((c1, r1), (c2, r2)) + ((desvio,) if desvio else ()):
         for k in range(48):
             a = 2 * math.pi * k / 48
             pts.append((cy + r * math.cos(a), cz + r * math.sin(a)))
@@ -305,8 +317,8 @@ def contorno_correia(c1, r1, c2, r2, x):
     return baixo[:-1] + cima[:-1]
 
 
-def correia(centro_x, c1, r1, c2, r2, largura=10.0, esp=4.0):
-    h = contorno_correia(c1, r1, c2, r2, centro_x)
+def correia(centro_x, c1, r1, c2, r2, largura=5.5, esp=4.0, desvio=None):
+    h = contorno_correia(c1, r1, c2, r2, centro_x, desvio)
     prims = []
     for (y0, z0), (y1, z1) in zip(h, h[1:] + h[:1]):
         comp = math.hypot(y1 - y0, z1 - z0)
@@ -316,7 +328,8 @@ def correia(centro_x, c1, r1, c2, r2, largura=10.0, esp=4.0):
 
 
 CRANK = (403.4, 0.0)
-peca("correia_compressor_ar", "Correia do compressor do ar-condicionado", SAC, AC, correia(1574, CRANK, 80.0, (COMP[1], COMP[2]), 49.0), espelhar=False,
+X_CORREIA, L_CORREIA = 1575.75, 5.5  # plano e largura das correias do compressor e da direção: à frente da borda da polia da bomba d'água (x 1572) e dentro da vista explodida sem tocar o defletor
+peca("correia_compressor_ar", "Correia do compressor do ar-condicionado", SAC, AC, correia(X_CORREIA, CRANK, 80.0, (COMP[1], COMP[2]), 49.0), espelhar=False,
      hospedeiro="compressor_ar", funcao="Liga a polia do virabrequim à do compressor, num plano à frente da correia do alternador.")
 
 # condensador na frente do radiador (x 1753 a 1789)
@@ -381,7 +394,7 @@ peca("reservatorio_direcao", "Reservatório do óleo da direção hidráulica", 
       cil([BOMBA[0], 700, BOMBA[2]], [BOMBA[0], 718, BOMBA[2]], 3, "metal")],
      espelhar=False, hospedeiro="bomba_direcao_hidraulica",
      funcao="Guarda o óleo da direção sobre a bomba; a vareta da tampa mostra o nível. Não consta nas figuras do catálogo consultadas, então a forma é estimada.")
-peca("correia_bomba_direcao", "Correia da bomba da direção hidráulica", SD, BD, correia(1574, CRANK, 80.0, (BOMBA[1], BOMBA[2]), 48.0), espelhar=False,
+peca("correia_bomba_direcao", "Correia da bomba da direção hidráulica", SD, BD, correia(X_CORREIA, CRANK, 80.0, (BOMBA[1], BOMBA[2]), 48.0, desvio=((450.0, -240.0), 43.0)), espelhar=False,
      pn=pn_unico(BD, r"CORREIA", item=None), hospedeiro="bomba_direcao_hidraulica",
      funcao="Liga a polia do virabrequim à da bomba da direção, no mesmo plano da correia do compressor.")
 
@@ -482,12 +495,12 @@ def ajustar_linhas():
     por["arref_bypass"]["origem"] = "camara_termostato"
     por["arref_bypass"]["pontos"] = [[1530, 690, 58], [1538, 672, 62], [1545, 656, 60]]
     por["arref_bypass"]["isenta"] = ["corpo_camara_termostato", "valvula_termostatica"]
-    por["arref_reservatorio"]["pontos"] = [[1700, 797, 240], [1640, 822, 282], [1580, 805, 316], [1522, 803, 332]]
+    por["arref_reservatorio"]["pontos"] = [[1705, 790, -300], [1700, 778, -322], [1694, 772, -352], [1688, 764, -384]]
     # direção hidráulica: as bocas da bomba nova e do reservatório novo (sobre a bomba)
     por["dh_pressao"]["pontos"][0] = [1564, 522, -418]
     por["dh_succao"]["pontos"] = [[1508, 636, -338], [1496, 612, -343], [1486, 586, -345], [1480, 560, -345]]
     # ar-condicionado: as bocas do compressor novo; o tubo de orifício fica no fim da linha de líquido (a linha já nasce no 16c, sem filtro secador)
-    por["ac_descarga"]["pontos"][0] = [1556, 440, 262]
+    por["ac_descarga"]["pontos"][0] = [1562, 648, 262]
     por["ac_liquido_evaporador"]["isenta"] = ["tubo_expansao"]
     # o fio do medidor termina na unidade do tanque
     por["chicote_C"]["isenta"] = ["tanque", "unidade_medidor_combustivel"]

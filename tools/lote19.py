@@ -174,45 +174,50 @@ def ponteiro(cy, cz, r, a0, comprimento=None, largura=2.2):
 
 
 def anim_ponteiro(fonte, cy, cz, varredura):
-    return {"ponteiro": {"transf": [rot(fonte, [X_FACE, cy, cz], [1, 0, 0], 0, varredura)]}, "marcas": luz("luz_iluminacao", "#ffe9b0", 0.9)}
+    return {"ponteiro": {"transf": [rot(fonte, [X_FACE, cy, cz], [1, 0, 0], 0, varredura)]}, "marcas": luz("luz_iluminacao", "#7dffa0", 0.9)}  # iluminação verde, como no quadro do carro (vídeo)
 
 
-def instrumento(pid, nome, cy, cz, r, rotulos, varredura, a0, fonte, pnpad, item, fina=0, alt=5.0, raio_texto=None, funcao=None, legenda=None):
+def instrumento(pid, nome, cy, cz, r, rotulos, varredura, a0, fonte, pnpad, item, fina=0, alt=5.0, raio_texto=None, funcao=None, legenda=None, hodometro=False):
     prims = mostrador(cy, cz, r, rotulos, varredura, a0, fina, alt, raio_texto) + ponteiro(cy, cz, r, a0)
     prims.append(cil([X_FACE + 2.0, cy, cz], [X_FACE + 3.0, cy, cz], r, "plastico", seg=40))  # fundo, dentro do aro
     if legenda:
         prims.append(g(centrado(legenda[0], cy + legenda[1], cz, 3.2), "marcas"))
+    if hodometro:  # janela do hodômetro abaixo do cubo do ponteiro: fundo escuro e seis dígitos em relevo
+        prims.append(caixa([X_FACE - 0.2, cy - 21.0, cz], [0.5, 7.0, 22.0], "plastico"))
+        prims.append(g(centrado("000000", cy - 23.4, cz, 4.2), "marcas"))
     peca(pid, nome, PI, prims, pn=pn_unico(PI, pnpad, item=item), itens=[item_ref(PI, pnpad, item)], espelhar=False, hospedeiro=PAI,
          anim=anim_ponteiro(fonte, cy, cz, varredura), funcao=funcao)
 
 
-CY = 935.0
-Z_VEL, Z_TAC = Z_QUADRO - 84.0, Z_QUADRO + 84.0
-instrumento("velocimetro", "Velocímetro (0 a 220 km/h)", CY, Z_VEL, 40.0,
-            [(str(v), v / 220.0) for v in (0, 40, 80, 120, 160, 200)], 270.0, -135.0, "velocidade", r"VELOC.METRO completo", 8, fina=22,
-            legenda=("KM/H", -24.0), funcao="A agulha anda com a velocidade estimada: rotação do motor ÷ (relação da marcha × diferencial) × perímetro da roda.")
-instrumento("conta_giros", "Conta-giros (0 a 6000 rpm)", CY, Z_TAC, 40.0,
+CY = 944.0  # o quadro cabe entre o topo da coluna de direção (~903) e a tampa do painel (985)
+R_INST = 36.0
+# da esquerda para a direita, como no quadro do carro (vídeo): temperatura, combustível, velocímetro (hodômetro) e conta-giros
+Z_TEMP, Z_COMB, Z_VEL, Z_TAC = Z_QUADRO - 108.0, Z_QUADRO - 68.0, Z_QUADRO - 2.0, Z_QUADRO + 88.0
+instrumento("velocimetro", "Velocímetro (0 a 220 km/h, com hodômetro)", CY, Z_VEL, R_INST,
+            [(str(v), v / 220.0) for v in range(20, 221, 20)], 270.0, -135.0, "velocidade", r"VELOC.METRO completo", 8, fina=22,
+            alt=4.0, legenda=("KM/H", -26.0), hodometro=True, funcao="A agulha anda com a velocidade estimada: rotação do motor ÷ (relação da marcha × diferencial) × perímetro da roda.")
+instrumento("conta_giros", "Conta-giros (0 a 6000 rpm)", CY, Z_TAC, R_INST,
             [(str(v), v / 6.0) for v in range(0, 7)], 270.0, -135.0, "rpm", r"TAC.METRO \(r\.p\.m\. do motor\)$", 6, fina=24,
             legenda=("X1000", -24.0), funcao="A agulha anda com a rotação do motor do simulador (src/motor.ts), com o fundo de escala de 6000 rpm.")
-instrumento("indicador_combustivel", "Indicador de combustível", CY + 15.0, Z_QUADRO - 19.5, 15.0, [("E", 0.0), ("F", 1.0)], 120.0, -60.0, "combustivel",
+instrumento("indicador_combustivel", "Indicador de combustível", CY + 15.0, Z_COMB, 15.0, [("E", 0.0), ("F", 1.0)], 120.0, -60.0, "combustivel",
             r"INDICADOR do combust.vel", 9, alt=3.4, raio_texto=9.0, funcao="Lê o nível do tanque (boia, circuito C) só com a chave ligada.")
-instrumento("indicador_temperatura", "Indicador de temperatura da água", CY + 15.0, Z_QUADRO + 19.5, 15.0, [("C", 0.0), ("H", 1.0)], 120.0, -60.0,
+instrumento("indicador_temperatura", "Indicador de temperatura da água", CY + 15.0, Z_TEMP, 15.0, [("C", 0.0), ("H", 1.0)], 120.0, -60.0,
             "temperatura", r"INDICADOR de temperatura", 10, alt=3.4, raio_texto=9.0,
             funcao="Lê a temperatura estimada do arrefecimento (16c) só com a chave ligada (circuito D).")
 
 # aro intermediário: um anel ao redor de cada mostrador, entre o disco e a placa de circuito (x 510)
 aros = []
-for cy, cz, r in ((CY, Z_VEL, 40.0), (CY, Z_TAC, 40.0), (CY + 15.0, Z_QUADRO - 19.5, 15.0), (CY + 15.0, Z_QUADRO + 19.5, 15.0)):
+for cy, cz, r in ((CY, Z_VEL, R_INST), (CY, Z_TAC, R_INST), (CY + 15.0, Z_COMB, 15.0), (CY + 15.0, Z_TEMP, 15.0)):
     aros.append(cil([X_FACE + 3.0, cy, cz], [X_FACE - 4.0, cy, cz], r + 3.0, "plastico", ri=r + 0.5, seg=40))
 pn_aro = pn_unico(PI, r"ARO INTERMEDI.RIO dos instrumentos", item=2)
 peca("aro_instrumentos", "Aro intermediário dos instrumentos", PI, aros, pn=pn_aro, itens=[item_ref(PI, r"ARO INTERMEDI.RIO dos instrumentos", 2)], espelhar=False,
      hospedeiro=PAI,
-     pontos=[ponto("94615186", [X_FACE + 3.0, CY + dy, z + dz], [1, 0, 0], "M4", 12.0) for z, dz, dy in ((Z_VEL, -41.7, 0.0), (Z_VEL, 0.0, 41.7), (Z_TAC, 41.7, 0.0), (Z_TAC, 0.0, 41.7))],
+     pontos=[ponto("94615186", [X_FACE + 3.0, CY + dy, z + dz], [1, 0, 0], "M4", 12.0) for z, dz, dy in ((Z_VEL, -R_INST - 1.7, 0.0), (Z_VEL, 0.0, R_INST + 1.7), (Z_TAC, R_INST + 1.7, 0.0), (Z_TAC, 0.0, R_INST + 1.7))],
      funcao="Anel que separa e emoldura cada mostrador; os quatro parafusos prendem o aro na carcaça.")
 
 # luzes-espia: cada lente liga-se a um passo de circuitos.json (src/interior.ts: LUZES_ESPIA)
 POS_LUZES = {  # id -> (y, z, material)
-    "oleo": (886.0, Z_VEL - 30.0, "lente_vermelha"), "carga": (886.0, Z_VEL + 8.0, "lente_vermelha"),
+    "oleo": (886.0, Z_TEMP - 5.0, "lente_vermelha"), "carga": (886.0, Z_COMB - 8.0, "lente_vermelha"),
     "farol_alto": (886.0, Z_TAC - 8.0, "lente_azul"), "seta_e": (962.0, Z_QUADRO - 137.0, "lente_verde"), "seta_d": (962.0, Z_QUADRO + 137.0, "lente_verde"),
 }
 COR_LUZ = {"oleo": "#ff2a1a", "carga": "#ff2a1a", "farol_alto": "#3d7bff", "seta_e": "#34e05a", "seta_d": "#34e05a"}
@@ -228,6 +233,12 @@ peca("botao_reostato", "Botão do reostato da luz do painel", PI, [cil([484.0, 8
                                                                   cil([474.0, 890.0, -612.0], [472.0, 890.0, -612.0], 9.0, "metal", seg=16)],
      pn=pn_unico(PI, r"REOSTATO da luz do painel", item=12), itens=[item_ref(PI, r"REOSTATO da luz do painel", 12)], espelhar=False, hospedeiro=PAI,
      pontos=[ponto("11049041", [484.0, 890.0, -612.0], [-1, 0, 0], "M4", 10.0, "parafuso_flangeado")])
+# comando giratório das luzes (lanternas e faróis), ao lado do reostato e à esquerda do quadro (vídeo); forma genérica, sem símbolos de marca
+peca("comando_luzes_giratorio", "Comando giratório das luzes (lanternas e faróis)", PI,
+     [cil([486.0, 890.0, -662.0], [474.0, 890.0, -662.0], 15.0, "vinil", seg=24), cil([474.0, 890.0, -662.0], [471.0, 890.0, -662.0], 11.0, "metal", seg=20),
+      caixa([472.5, 898.0, -662.0], [2.0, 9.0, 3.0], "marca")],  # o ressalto aponta a posição
+     espelhar=False, hospedeiro=PAI,
+     funcao="Botão giratório de plástico no painel, à esquerda do quadro: lanternas e faróis (circuito F). O catálogo consultado não traz um número só para ele, então não há número ligado.")
 
 # ======================================================================= 2. Comandos: ar-condicionado, aquecedor, rádio, cinzeiro
 DESEMB = "Sistema de desembaçador e aquecedor"

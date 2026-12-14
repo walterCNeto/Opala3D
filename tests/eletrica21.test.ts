@@ -374,11 +374,10 @@ describe('lote 21: acumulador do A/C (correção do lote 20)', () => {
     const pos = porId.get('acumulador_ac')!.geo.pos
     expect(dist(ac.pontos[ac.pontos.length - 1], pos)).toBeLessThan(120)
     expect(dist(comp.pontos[0], pos)).toBeLessThan(120)
-    // o acumulador fica entre o evaporador e o compressor (x) e junto do compressor, como na foto do cofre
+    // o acumulador fica na frente do evaporador e junto do compressor, entre ele e a bateria (foto do cofre; tests/carro_real.test.ts mede a posição)
     const evap = porId.get('evaporador')!.geo.pos
     const compressor = porId.get('compressor_ar')!.geo.pos
     expect(pos[0]).toBeGreaterThan(evap[0])
-    expect(pos[0]).toBeLessThan(compressor[0])
     expect(dist(pos, compressor)).toBeLessThan(dist(pos, evap))
   })
 

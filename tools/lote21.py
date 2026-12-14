@@ -588,15 +588,15 @@ peca("mangueira_lavador", "Mangueira do lavador", SA_, LAV, mang, espelhar=False
 
 # ======================================================================= 6. Acumulador do A/C (correção do lote 20)
 SAC = "ar_condicionado"
-AX, AZ, AY0 = 1430.0, 200.0, 340.0  # a lata, de pé, atrás do compressor (x menor) e na altura dele (y 340 a 460), dentro do vão entre o bloco e a longarina_d, acima do braço intermediário e longe dos cabos da bateria (medido nas malhas: folga >= 20 mm de todas); as bocas saem pelos lados
+AX, AZ, AY0 = 1618.0, 315.0, 640.0  # a lata, de pé, entre o compressor (x 1522 a 1565, z 114 a 263) e a bateria (z 465 a 635), na altura do compressor (y 640 a 760); folga de ~15 mm do compressor e do radiador e de ~25 mm dos cabos da bateria (foto do cofre); as bocas saem pelos lados
 HA = 120.0  # altura da lata
-SUCCAO_EVAP = [[682, 495, 425], [722, 502, 440], [800, 515, 440], [880, 522, 420], [960, 520, 380], [1050, 505, 350], [1160, 500, 315], [1250, 490, 275], [1310, 462, 228], [1374, 435, 200]]  # evaporador -> boca de entrada (AX - 56); passa por cima dos cabos da bateria e por baixo do cabo terra
-SUCCAO_COMP = [[1452, 435, 247], [1455, 433, 275], [1470, 425, 298], [1492, 412, 309], [1517, 397, 306], [1536, 386, 289], [1546, 380, 263]]  # boca de saída (AX + 22, AZ + 47) -> boca do compressor, contornando a face dele
+SUCCAO_EVAP = [[682, 495, 425], [722, 510, 420], [800, 540, 400], [880, 600, 380], [960, 660, 365], [1050, 700, 350], [1160, 730, 345], [1300, 740, 335], [1440, 740, 325], [1562, 735, 315]]  # evaporador -> boca de entrada (AX - 56), por cima dos cabos da bateria
+SUCCAO_COMP = [[1572.6, 735, 282.2], [1559.3, 735, 272.6], [1546, 735, 263]]  # boca de saída (AX - 45, AZ - 33) -> boca de sucção do compressor (face z = 263)
 perfil = [[0, 0], [20, 2], [34, 7], [37.5, 15], [37.5, HA - 15], [34, HA - 7], [20, HA - 2], [14, HA], [0, HA]]
 acum = [
     rev([AX, AY0, AZ], [0, 1, 0], perfil, "aluminio", seg=28),
     cil([AX - 36, AY0 + 95, AZ], [AX - 56, AY0 + 95, AZ], 8.0, "aluminio", seg=12),  # entrada (do evaporador, para o lado do painel corta-fogo)
-    cil([AX + 15.85, AY0 + 95, AZ + 34.0], [AX + 21.8, AY0 + 95, AZ + 46.7], 8.0, "aluminio", seg=12),  # saída (a 25° da direção +z, apontando para a boca do compressor)
+    cil([AX - 29.2, AY0 + 95, AZ - 21.1], [AX - 45.4, AY0 + 95, AZ - 32.8], 8.0, "aluminio", seg=12),  # saída (a 36° da direção -x, apontando para a boca do compressor)
     cil([AX, AY0 + 45, AZ], [AX, AY0 + 55, AZ], 39.5, "ferro", ri=37.5, seg=28),  # cinta
     caixa([AX - 42, AY0 + 50, AZ], [8, 12, 30], "ferro"),  # orelha da cinta
 ]

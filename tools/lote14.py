@@ -90,7 +90,7 @@ CALHAS = [
 # componente: (nó da calha, [caminho do borne até perto do nó])
 RAMAIS = {
     "bateria": ("AD3", [(1766, 735, 502), (1760, 782, 590)]),
-    "alternador": ("AE2", [(1478, 572, -268), (1478, 700, -420), (1490, 775, -590)]),
+    "alternador": ("AE2", [(1478, 522, -268), (1478, 700, -420), (1490, 775, -590)]),
     "regulador": ("FDD", [(690, 754, 560)]),
     "motor_partida": ("M3", [(906, 455, 196)]),
     "cabo_fusivel": ("M3", [(866, 540, 232)]),
@@ -136,7 +136,7 @@ MASSA = {
     "acendedor": [(486, 840, -82), (540, 800, -50), (600, 790, -40)],
     "interruptor_porta_e": [(-367, 628, -815), (-367, 590, -825), (-367, 560, -830)],
     "botao_buzina": [(334, 945, -396), (350, 936, -392), (372, 925, -390)],
-    "alternador": [(1470, 530, -230), (1440, 520, -170), (1420, 520, -128)],
+    "alternador": [(1470, 480, -230), (1440, 470, -170), (1420, 470, -128)],
 }
 
 # fios que são peças já modeladas: a corrente anima sobre elas e não se gera tubo

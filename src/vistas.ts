@@ -4,7 +4,7 @@
  */
 import { MM } from './scene'
 
-export type VistaNome = 'captura' | 'motorista' | 'banco_traseiro' | 'painel' | 'susp_tras' | 'cofre_ac' | 'escapamento' | 'fusiveis' | 'limpador'
+export type VistaNome = 'captura' | 'motorista' | 'banco_traseiro' | 'painel' | 'susp_tras' | 'cofre_ac' | 'escapamento' | 'fusiveis' | 'limpador' | 'tanque'
 
 export type Vista = {
   nome: string
@@ -103,5 +103,14 @@ export const VISTA_LIMPADOR: Vista = {
   noChao: true,
 }
 
-const VISTAS_FIXAS = { fusiveis: VISTA_FUSIVEIS, limpador: VISTA_LIMPADOR, motorista: VISTA_MOTORISTA, painel: VISTA_PAINEL, banco_traseiro: VISTA_BANCO_TRASEIRO, susp_tras: VISTA_SUSP_TRAS, cofre_ac: VISTA_COFRE_AC, escapamento: VISTA_ESCAPAMENTO }
+/** Lote 22b: a traseira com o tanque, o gargalo e a placa basculante (com o corte longitudinal ligado mostra o tanque por dentro). */
+export const VISTA_TANQUE: Vista = {
+  nome: 'Tanque e bocal',
+  descricao: 'O tanque sob o porta-malas, atrás do eixo, o gargalo e a placa traseira basculante, vistos de trás e do lado esquerdo.',
+  pos: mm(-3700, 1100, -2300),
+  alvo: mm(-2300, 450, 0),
+  noChao: true,
+}
+
+const VISTAS_FIXAS = { tanque: VISTA_TANQUE, fusiveis: VISTA_FUSIVEIS, limpador: VISTA_LIMPADOR, motorista: VISTA_MOTORISTA, painel: VISTA_PAINEL, banco_traseiro: VISTA_BANCO_TRASEIRO, susp_tras: VISTA_SUSP_TRAS, cofre_ac: VISTA_COFRE_AC, escapamento: VISTA_ESCAPAMENTO }
 export const vistaDe = (nome: VistaNome, aspecto = 16 / 9): Vista => (nome === 'captura' ? vistaCaptura(aspecto) : VISTAS_FIXAS[nome])

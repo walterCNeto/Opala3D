@@ -82,6 +82,9 @@ export function PainelInterior() {
         <button aria-pressed={i.freioMaoPuxado} onClick={() => i.set({ freioMaoPuxado: !i.freioMaoPuxado })}>
           {i.freioMaoPuxado ? 'Soltar freio de mão' : 'Puxar freio de mão'}
         </button>
+        <button aria-pressed={i.placaTraseiraAberta} onClick={() => i.set({ placaTraseiraAberta: !i.placaTraseiraAberta })}>
+          {i.placaTraseiraAberta ? 'Fechar placa traseira' : 'Abrir placa traseira (bocal)'}
+        </button>
       </div>
       <p className="dica">Manivela do vidro (gira e o vidro desce):</p>
       <div className="par">

@@ -38,7 +38,7 @@ COMPONENTES = {
     "reservatorio_direcao": dict(nome="Reservatório da direção hidráulica", sistema="direcao_hidraulica", cor="#8a8f94",
                                  geo=dict(tipo="cyl", r=35, h=80, pos=[1495, 650, -355])),
     "compressor_ar": dict(nome="Compressor do ar-condicionado", sistema="ar_condicionado", cor="#5b6066",
-                          geo=dict(tipo="box", dim=[68, 120, 140], pos=[1546, 380, 190])),
+                          geo=dict(tipo="box", dim=[68, 120, 140], pos=[1546, 690, 190])),
     "condensador": dict(nome="Condensador do ar-condicionado", sistema="ar_condicionado", cor="#4a4f55",
                         geo=dict(tipo="box", dim=[36, 380, 600], pos=[1771, 590, 0])),
     "evaporador": dict(nome="Evaporador do ar-condicionado", sistema="ar_condicionado", cor="#4a4f55",
@@ -46,7 +46,7 @@ COMPONENTES = {
     "aquecedor": dict(nome="Aquecedor (radiador de calefação)", sistema="aquecimento", cor="#4a4f55",
                       geo=dict(tipo="box", dim=[100, 150, 160], pos=[640, 650, 150])),
     "reservatorio_expansao": dict(nome="Reservatório de expansão", sistema="arrefecimento", cor="#d8d2b8",
-                                  geo=dict(tipo="box", dim=[100, 140, 80], pos=[1460, 830, 330])),
+                                  geo=dict(tipo="box", dim=[100, 140, 80], pos=[1660, 830, -440])),
     "filtro_combustivel": dict(nome="Filtro de combustível", sistema="combustivel", cor="#c9a227",
                                geo=dict(tipo="cyl", r=15, h=70, pos=[880, 560, 290], rot=[90, 0, 0])),
     "pedal_acelerador": dict(nome="Pedal do acelerador", sistema="cabos", cor="#3a3d41",
@@ -169,7 +169,7 @@ L += [
           [[1500, 690, -35], [1522, 722, -60], [1556, 742, -48], [1574, 712, -5], [1566, 672, 35], [1545, 655, 60]], 15,
           dict(tipo="arref", ramo="bypass"), material=HOSE, pn=["94632377"], cor="#1b1d20"),
     linha("arref_reservatorio", "Arrefecimento: radiador ao reservatório de expansão", "arrefecimento", "mangueira", 10, "radiador", "reservatorio_expansao",
-          [[1700, 797, 240], [1640, 850, 285], [1580, 868, 315], [1520, 858, 335], [1500, 848, 332]], 25, dict(tipo="arref", ramo="reservatorio"), material=HOSE, cor="#202326"),
+          [[1705, 790, -300], [1700, 778, -322], [1694, 772, -352], [1688, 764, -384]], 25, dict(tipo="arref", ramo="reservatorio"), material=HOSE, cor="#202326"),
 ]
 
 # ---------------------------------------------------------------- aquecimento
@@ -178,7 +178,7 @@ L += [
           [[802, 690, 40], [765, 695, 100], [725, 690, 160], [690, 668, 200]], 40, dict(tipo="aquec", ramo="entrada"), material=HOSE,
           pn=["94647369", "94630943", "94630408"]),
     linha("aq_saida", "Aquecimento: retorno do aquecedor à bomba de água", "aquecimento", "mangueira", 16, "aquecedor", "bomba_agua",
-          [[690, 600, 215], [760, 612, 290], [900, 622, 305], [1300, 622, 300], [1450, 620, 300], [1535, 612, 285], [1562, 600, 190], [1560, 592, 125]], 35,
+          [[690, 600, 215], [760, 612, 290], [900, 622, 305], [1300, 622, 300], [1450, 620, 300], [1535, 598, 285], [1562, 585, 190], [1560, 577, 125]], 35,
           dict(tipo="aquec", ramo="saida"), material=HOSE, pn=["07330302"], presilhas=[clip(0.45, "bloco", (0, 0, -1))]),
 ]
 
@@ -197,19 +197,19 @@ L += [
 # ---------------------------------------------------------------- ar-condicionado
 L += [
     linha("ac_descarga", "Ar-condicionado: descarga (compressor ao condensador)", "ar_condicionado", "mangueira", 16, "compressor_ar", "condensador",
-          [[1560, 440, 250], [1596, 420, 352], [1650, 415, 400], [1730, 410, 402], [1768, 420, 350], [1771, 432, 298]], 30,
+          [[1562, 648, 262], [1566, 618, 264], [1573, 582, 280], [1588, 540, 308], [1608, 492, 342], [1632, 448, 380], [1660, 418, 398], [1730, 410, 402], [1768, 420, 350], [1771, 432, 298]], 30,
           dict(tipo="ac", ramo="alta"), material="borracha barreira (SAE J2064 tipo C)"),
-    # acumulador do lado do passageiro, de pé, atrás do compressor e na altura dele (x 1430, z 200, y 340 a 460), acima da longarina_d e do braço intermediário, longe dos cabos da bateria (foto do cofre); a entrada em x 1454 e a saída rumo à boca do compressor (tools/lote21.py)
+    # acumulador do lado do passageiro, de pé, entre o compressor e a bateria e na altura do compressor (x 1618, z 315, y 640 a 760), por cima dos cabos da bateria (foto do cofre); a entrada em x 1562 e a saída rumo à boca do compressor (tools/lote21.py)
     # o carro não tem filtro secador: o líquido vai do condensador ao evaporador pelo tubo de orifício, e o acumulador fica na sucção
     linha("ac_liquido_evaporador", "Ar-condicionado: líquido (condensador ao evaporador, pelo tubo de orifício)", "ar_condicionado", "mangueira", 10, "condensador", "evaporador",
           [[1771, 700, 285], [1766, 640, 352], [1745, 560, 364], [1715, 495, 376], [1620, 442, 405], [900, 450, 395], [700, 480, 390], [682, 520, 385]], 30,
           dict(tipo="ac", ramo="liquido"), material="borracha barreira", pn=["94607099", "03033879"],
           presilhas=[clip(0.04, "condensador", (-1, 0, 0), pns=["94651485"], estimado=False), clip(0.55, "monobloco", EMBAIXO)], isenta=["tubo_expansao"]),
     linha("ac_succao_evaporador", "Ar-condicionado: sucção (evaporador ao acumulador)", "ar_condicionado", "mangueira", 22, "evaporador", "acumulador_ac",
-          [[682, 495, 425], [722, 502, 440], [800, 515, 440], [880, 522, 420], [960, 520, 380], [1050, 505, 350], [1160, 500, 315], [1250, 490, 275], [1310, 462, 228], [1374, 435, 200]], 50, dict(tipo="ac", ramo="baixa"), material="borracha barreira", isenta=["bloco"]),  # a caixa do bloco engole o fim da rota (a lata está no vão ao lado do bloco): a folga foi medida na malha, >= 20 mm
+          [[682, 495, 425], [722, 510, 420], [800, 540, 400], [880, 600, 380], [960, 660, 365], [1050, 700, 350], [1160, 730, 345], [1300, 740, 335], [1440, 740, 325], [1562, 735, 315]], 50, dict(tipo="ac", ramo="baixa"), material="borracha barreira", isenta=["bloco"]),  # a caixa do bloco engole o fim da rota (a lata está no vão ao lado do bloco): a folga foi medida na malha, >= 20 mm
     linha("ac_succao", "Ar-condicionado: sucção (acumulador ao compressor)", "ar_condicionado", "mangueira", 22, "acumulador_ac", "compressor_ar",
-          [[1452, 435, 247], [1455, 433, 275], [1470, 425, 298], [1492, 412, 309], [1517, 397, 306], [1536, 386, 289], [1546, 380, 263]], 35,
-          dict(tipo="ac", ramo="baixa"), material="borracha barreira", pn=["94654208", "03035192"], pontas_em=["bloco"]),  # trecho curto com a ponta pré-moldada: o gancho em volta da face do compressor fecha em ~35 mm (a caixa do bloco engole a lata, por isso pontas_em)
+          [[1572.6, 735, 282.2], [1559.3, 735, 272.6], [1546, 735, 263]], 35,
+          dict(tipo="ac", ramo="baixa"), material="borracha barreira", pn=["94654208", "03035192"], pontas_em=["cabecote"]),  # trecho curto com a ponta pré-moldada: o gancho em volta da face do compressor fecha em ~35 mm (a caixa do bloco engole a lata, por isso pontas_em)
 ]
 
 # ---------------------------------------------------------------- vácuo e respiro

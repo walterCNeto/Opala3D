@@ -25,6 +25,8 @@ type Estado = {
   /** alvo do porta-luvas e do freio de mão (o nível anima em `niveis`) */
   portaLuvasAberto: boolean
   freioMaoPuxado: boolean
+  /** placa de licença traseira aberta (dá acesso à tampa do bocal de combustível) */
+  placaTraseiraAberta: boolean
   /** tampa da caixa de fusíveis aberta (lote 21) */
   caixaFusiveisAberta: boolean
   /** último pedido de vista de câmera; n distingue pedidos repetidos */
@@ -43,6 +45,7 @@ export const useInterior = create<Estado>((set) => ({
   bancoReclinacao: 0,
   portaLuvasAberto: false,
   freioMaoPuxado: false,
+  placaTraseiraAberta: false,
   caixaFusiveisAberta: false,
   vista: null,
   set: (p) => set(p),
@@ -53,7 +56,7 @@ export const useInterior = create<Estado>((set) => ({
 export const quadro: { ctx: Contexto } = { ctx: CONTEXTO_PARADO }
 
 /** Níveis animados (0 a 1) que mudam a cada quadro, fora do React. */
-export const niveis = { portaLuvas: 0, freioMao: 0, caixaFusiveis: 0, limpFase: 0, lavFase: 0 }
+export const niveis = { portaLuvas: 0, freioMao: 0, placaTraseira: 0, caixaFusiveis: 0, limpFase: 0, lavFase: 0 }
 
 const DURACAO_PORTA_LUVAS = 0.6
 const DURACAO_FREIO_MAO = 0.5
@@ -90,6 +93,7 @@ export function contextoAtual(tempo = performance.now() / 1000): Contexto {
     bancoReclinacao: i.bancoReclinacao,
     portaLuvas: niveis.portaLuvas,
     freioMao: niveis.freioMao,
+    placaTraseira: niveis.placaTraseira,
     alavanca: { col: t.alavanca.col, lin: t.alavanca.lin },
     vidros: niveisVidro,
     tempo,
@@ -114,6 +118,7 @@ export function AnimadorDoInterior() {
     const i = useInterior.getState()
     niveis.portaLuvas = anda(niveis.portaLuvas, i.portaLuvasAberto ? 1 : 0, dt, DURACAO_PORTA_LUVAS)
     niveis.freioMao = anda(niveis.freioMao, i.freioMaoPuxado ? 1 : 0, dt, DURACAO_FREIO_MAO)
+    niveis.placaTraseira = anda(niveis.placaTraseira, i.placaTraseiraAberta ? 1 : 0, dt, DURACAO_FREIO_MAO)
     niveis.caixaFusiveis = anda(niveis.caixaFusiveis, i.caixaFusiveisAberta ? 1 : 0, dt, DURACAO_CAIXA)
     const circ = useCircuitos.getState()
     // o limpador: com o modo Circuitos fechado a chave "não existe": o motor só leva o braço de volta ao pé do vidro

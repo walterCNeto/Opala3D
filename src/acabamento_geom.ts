@@ -44,7 +44,7 @@ export type Prim = (
   | { p: 'ext'; plano: 'xy' | 'yz' | 'xz'; poly: number[][]; c: V3; h: number; m: NomeMaterial }
   | { p: 'varrer'; caminho: Caminho; secao: string; esc?: number; u0?: number; v0?: number; lado?: 1 | -1; normal?: V3; trecho?: [number, number]; m: NomeMaterial }
   | { p: 'vidro'; fonte: string; esp: number; m: NomeMaterial }
-  | { p: 'texto'; texto: string; c: V3; alt: number; plano: 'yz'; sentido?: 1 | -1; relevo: number; m: NomeMaterial }
+  | { p: 'texto'; texto: string; c: V3; alt: number; plano: 'yz' | 'xy'; sentido?: 1 | -1; relevo: number; m: NomeMaterial }
   /** Cinta (cinto de segurança): fita de `larg` x `esp` mm ao longo dos pontos; a largura corre na direção `lat` (padrão z). */
   | { p: 'faixa'; pontos: number[][]; larg: number; esp: number; lat?: V3; m: NomeMaterial }
   /** Superfície com espessura sobre uma grade (x, z) de alturas y (forro do teto); `y[i][k]` é o topo em (x[i], z[k]). */
@@ -455,10 +455,12 @@ const LETRAS: Record<string, string[]> = {
   '.': ['0', '0', '0', '0', '0', '0', '1'],
 }
 
-/** Letras de bloco (pontos de 1/7 da altura), no plano yz, lendo da esquerda para a direita de quem olha de fora. */
+/** Letras de bloco (pontos de 1/7 da altura), lendo da esquerda para a direita de quem olha de fora. Plano yz: a chapa olha para ±x (traseira) e o texto corre em z;
+ * plano xy: a chapa olha para ±z (lateral) e o texto corre em x; `relevo` é a espessura, com o sinal do lado de fora (a face da chapa é c). */
 function texto(acc: Acumulador, p: Extract<Prim, { p: 'texto' }>) {
   const ponto = p.alt / 7
-  const sentido = p.sentido ?? 1 // +1: o texto corre para +z
+  const sentido = p.sentido ?? 1 // +1: o texto corre para +z (plano yz) ou +x (plano xy)
+  const lateral = p.plano === 'xy'
   let z = 0
   for (const ch of p.texto.toUpperCase()) {
     const g = LETRAS[ch]
@@ -471,8 +473,10 @@ function texto(acc: Acumulador, p: Extract<Prim, { p: 'texto' }>) {
         if (g[l][k] === '1')
           caixa(acc, {
             p: 'caixa',
-            c: [p.c[0] + p.relevo / 2, p.c[1] + p.alt - (l + 0.5) * ponto, p.c[2] + sentido * (z + (k + 0.5) * ponto)],
-            d: [Math.abs(p.relevo), ponto, ponto],
+            c: lateral
+              ? [p.c[0] + sentido * (z + (k + 0.5) * ponto), p.c[1] + p.alt - (l + 0.5) * ponto, p.c[2] + p.relevo / 2]
+              : [p.c[0] + p.relevo / 2, p.c[1] + p.alt - (l + 0.5) * ponto, p.c[2] + sentido * (z + (k + 0.5) * ponto)],
+            d: lateral ? [ponto, ponto, Math.abs(p.relevo)] : [Math.abs(p.relevo), ponto, ponto],
             m: p.m,
           })
     z += (g[0].length + 1) * ponto
