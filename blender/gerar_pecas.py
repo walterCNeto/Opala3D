@@ -91,7 +91,7 @@ MATERIAL_SISTEMA = {
     "motor": "ferro_fundido",
     "transmissao": "aluminio",
     "escapamento": "aco_zincado",
-    "rodas": "aco_zincado",
+    "rodas": "aluminio",
     "eletrica": "el_plastico",
     "chicote": "el_plastico",
     # lote 20
@@ -524,7 +524,12 @@ def amortecedor(m, geo, mat, ctx):
 
 
 def roda(m, geo, mat, ctx):
-    """Aro de aço 6Jx14 + pneu 195/70 R14. y local negativo = face externa (lado esquerdo)."""
+    """Roda de liga 6x14 (opcional PD8), pneu 195/70 R14. y local negativo = face externa (lado esquerdo).
+
+    O desenho segue as fotos do carro: disco quase plano, 8 janelas triangulares (4 grandes e 4 pequenas, alternadas,
+    com o vértice para o centro), 5 furos no PCD 114,3 e a calota central lisa (sem logotipo). A face do disco fica em
+    y = -34, onde as porcas do lote 16b assentam; o cubo encosta no disco de freio em y = +5.
+    """
     r, w = geo["r"], geo["h"]
     k = r / 314.0
     aro, meia = 177.8 * k, 76.2 * k  # 14" de diâmetro, 6" de tala
@@ -553,15 +558,29 @@ def roda(m, geo, mat, ctx):
            (aro + 11 * k, meia), (aro + 13 * k, meia + 4)]
     interno = [(a - 5, y) for a, y in reversed(ext)]
     m.revolver(ext + interno, mat, seg=48)
-    # disco central com 5 furos de fixação e 8 janelas de ventilação
-    m.placa(circulo(aro - 23 * k, 48),
-            [circulo(34, 24), *furos_em_circulo(5, 60.3, 7.5), *furos_em_circulo(8, 108 * k, 17 * k, math.pi / 8, 16)],
-            2, 11, mat)
-    m.anel(aro * 0.74, aro - 22 * k, -5, 4, mat, seg=48)
-    for i in range(5):  # porcas
-        t = 2 * math.pi * i / 5
-        m.cilindro(10, -11, 3, "cromado", "y", (60.3 * math.cos(t), 0, 60.3 * math.sin(t)), 6)
-    m.revolver([(0, -34), (20, -32), (34, -24), (40, -8), (40, 3), (0, 3)], "cromado", seg=32, fechado=False)
+    def janela(t, meia_ang, ri, ro):  # triângulo de cantos arredondados, base para fora
+        def pt(r, a):
+            return (r * k * math.cos(a), r * k * math.sin(a))
+        cantos = [pt(ri, t), pt(ro, t + meia_ang), pt(ro + 4, t), pt(ro, t - meia_ang)]
+        out = []
+        for i, c in enumerate(cantos):
+            if i == 2:  # o ponto do meio da base só a curva
+                out.append(c)
+                continue
+            a_, b_ = cantos[i - 1], cantos[(i + 1) % 4]
+            p0 = (c[0] + (a_[0] - c[0]) * 0.18, c[1] + (a_[1] - c[1]) * 0.18)
+            p1 = (c[0] + (b_[0] - c[0]) * 0.18, c[1] + (b_[1] - c[1]) * 0.18)
+            out += [p0, ((c[0] * 2 + p0[0] + p1[0]) / 4, (c[1] * 2 + p0[1] + p1[1]) / 4), p1]
+        return out
+
+    # furação na fase dos prisioneiros do 16b: o primeiro no alto (local z negativo = y do carro para cima)
+    furos = furos_em_circulo(5, 57.15 * k, 9.0 * k, -math.pi / 2)
+    janelas = [janela(math.pi / 8 + i * math.pi / 4, math.radians(13.0 if i % 2 else 10.0),
+                      80 if i % 2 else 92, 142 if i % 2 else 140) for i in range(8)]
+    m.placa(circulo(aro - 16 * k, 64), [circulo(24 * k, 24), *furos, *janelas], -34, -22, mat)
+    m.placa(circulo(76 * k, 48), [circulo(34 * k, 24), *furos_em_circulo(5, 57.15 * k, 9.0 * k, -math.pi / 2)], -22, 5, mat)  # cubo
+    m.anel(aro - 22 * k, aro - 13 * k, -34, -14, mat, seg=64)  # aba que liga o disco ao aro
+    m.revolver([(0, -57), (20 * k, -56), (27 * k, -51), (29 * k, -33), (0, -33)], mat, seg=32, fechado=False)  # calota central: cobre a porca da ponta de eixo (até y = -52)
 
 
 def cardan(m, geo, mat, ctx):

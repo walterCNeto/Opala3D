@@ -106,7 +106,7 @@ ACOPLADAS = [
 
 
 # parte elétrica: o que se prende ou atravessa a chapa de propósito
-NA_CHAPA = (r"^(chicote_[A-M]|(farol|farolete|lanterna_tras|farol_re|buzina|interruptor_porta)_[ed]|luz_(placa|teto|porta_malas)"
+NA_CHAPA = (r"^(chicote_[A-N]|(farol|farolete|lanterna_tras|farol_re|buzina|interruptor_porta)_[ed]|luz_(placa|teto|porta_malas)"
             r"|painel_instrumentos|interruptor_(luzes|limpador)|acendedor)$")
 ACOPLADAS += [
     (r"^interruptor_pressao_oleo$", r"^bloco$", "roscado no bloco"),
@@ -115,7 +115,15 @@ ACOPLADAS += [
     (r"^interruptor_re$", r"^cambio$", "roscado na caixa de câmbio"),
     (r"^cabo_fusivel$", r"^motor_partida$", "no borne do solenoide"),
     (r"^(chave_ignicao|chave_seta|botao_buzina)$", r"^(coluna_direcao|volante)$", "montado na coluna e no volante"),
-    (r"^chicote_[A-M]$", r"^(longarina_[ed]|assoalho|assoalho_tras|travessa_diant)$", "presilhas e passa-fios na estrutura"),
+    (r"^chicote_[A-N]$", r"^(longarina_[ed]|assoalho|assoalho_tras|travessa_diant)$", "presilhas e passa-fios na estrutura"),
+]
+
+
+# vidro elétrico (T18): o chicote N corre por dentro do console e os plugues encaixam nos componentes
+ACOPLADAS += [
+    (r"^chicote_N$", r"^console_assoalho$", "o chicote corre por dentro do console"),
+    (r"^(chicote_N|conector_N_[12])$", r"^(disjuntor_vidro|rele_vidro_eletrico|interruptor_vidro_(diant|tras)_[ed]|moldura_interruptores_vidro)$",
+     "plugue no terminal do componente"),
 ]
 
 
@@ -130,7 +138,7 @@ ACOPLADAS += [
     (r"^junta_flange_escape$", r"^(coletor_escape|tubo_escape_diant)$", "junta comprimida entre o coletor e o flange"),
     (r"^(suspensor_silenciador|cinta_silenciador|bracadeira_u_escape)$", r"^(silenciador|tubo_escape_diant|tubo_escape_tras|suportes_escape|assoalho|assoalho_tras|longarina_[ed]|tunel_assoalho|monobloco|cinta_silenciador|suspensor_silenciador)$",
      "suspensor, cinta e braçadeira prendem o silencioso e o tubo ao assoalho"),
-    (r"^(unidade_medidor_combustivel|boia_combustivel|gargalo_combustivel|tampa_combustivel|placa_traseira_basculante)$", r"^(tanque|assoalho_tras|gargalo_combustivel|tampa_combustivel|placa_traseira_basculante|unidade_medidor_combustivel|boia_combustivel|monobloco|painel_traseiro|para_choque_tras|[a-z_]*(paralama|lateral)[a-z_]*_tras[a-z_]*|[a-z_]*quarto[a-z_]*|chicote_[A-M])$",
+    (r"^(unidade_medidor_combustivel|boia_combustivel|gargalo_combustivel|tampa_combustivel|placa_traseira_basculante)$", r"^(tanque|assoalho_tras|gargalo_combustivel|tampa_combustivel|placa_traseira_basculante|unidade_medidor_combustivel|boia_combustivel|monobloco|painel_traseiro|para_choque_tras|[a-z_]*(paralama|lateral)[a-z_]*_tras[a-z_]*|[a-z_]*quarto[a-z_]*|chicote_[A-N])$",
      "medidor e gargalo atravessam o tanque (o medidor sai por um furo de acesso do assoalho); o gargalo e a tampa passam pelo furo do painel traseiro e do para-choque, atrás da placa basculante, cujas dobradiças se prendem ao para-choque"),
     (r"^(camara_termostato|valvula_termostatica|corpo_camara_termostato)$", r"^(cabecote|camara_termostato|valvula_termostatica|corpo_camara_termostato|mangueiras|bloco)$",
      "câmara aparafusada no cabeçote; válvula entre a câmara e o corpo"),
@@ -144,7 +152,7 @@ ACOPLADAS += [
     (r"^(evaporador|caixa_evaporador_(entrada|saida)|motor_ventilador_evaporador|tubo_expansao)$", r"^(evaporador|caixa_evaporador_(entrada|saida)|motor_ventilador_evaporador|tubo_expansao|painel_corta_fogo|aquecedor)$",
      "caixa do evaporador montada no painel corta-fogo, com o ventilador e o tubo de expansão"),
     (r"^(isolador_|bucha_|batente_|condensador|suporte_condensador_|defletor_condensador_|evaporador|caixa_evaporador_|motor_ventilador_evaporador|tubo_expansao|"
-     r"unidade_medidor_combustivel|boia_combustivel|gargalo_combustivel|tampa_combustivel|filtro_secador|filtro_combustivel)", r"^chicote_[A-M]$",
+     r"unidade_medidor_combustivel|boia_combustivel|gargalo_combustivel|tampa_combustivel|filtro_secador|filtro_combustivel)", r"^chicote_[A-N]$",
      "o chicote corre junto: a caixa dele é a do carro inteiro e cruza o que se afasta na vista explodida"),
     (r"^(bomba_direcao_hidraulica|polia_bomba_direcao|suporte_bomba_direcao|reservatorio_direcao|correia_bomba_direcao)$",
      r"^(bomba_direcao_hidraulica|polia_bomba_direcao|suporte_bomba_direcao|reservatorio_direcao|correia_bomba_direcao|correia_compressor_ar|polia_virabrequim|correia|bloco)$",
@@ -153,7 +161,7 @@ ACOPLADAS += [
 
 
 # elétrica do lote 21: o que se encaixa, se prende ou atravessa a chapa de propósito
-_FIOS = r"^(chicote_[A-M]|conector_[A-M]_[12]|passa_fio_[a-z_]+_[A-M])$"
+_FIOS = r"^(chicote_[A-N]|conector_[A-N]_[12]|passa_fio_[a-z_]+_[A-N])$"
 ACOPLADAS += [
     (r"^marca_fusivel_[1-9]$", r"^(caixa_fusiveis|tampa_caixa_fusiveis)$", "amperagem e filete em relevo sobre a lâmina do fusível, na caixa"),
     (r"^suporte_reles$", r"^(rele_ar_condicionado|rele_farol_neblina|caixa_fusiveis)$", "relés encaixados nos soquetes da placa, parafusada sob a caixa"),
@@ -162,7 +170,7 @@ ACOPLADAS += [
     (r"^atuador_re$", r"^(interruptor_re|cambio)$", "o pino corre dentro do interruptor, roscado na caixa de câmbio"),
     (r"^pino_interruptor_porta_[ed]$", r"^(interruptor_porta_[ed]|estrutura_abertura_portas_[ed]|porta_(diant|tras)_estrutura_[ed])$",
      "o pino corre dentro do interruptor, na coluna da porta"),
-    (_FIOS, r"^(chicote_[A-M]|conector_[A-M]_[12]|passa_fio_[a-z_]+_[A-M]|bateria|cabo_bateria|cabo_fusivel|caixa_fusiveis|painel_instrumentos|chave_ignicao|bulbo_temperatura|"
+    (_FIOS, r"^(chicote_[A-N]|conector_[A-N]_[12]|passa_fio_[a-z_]+_[A-N]|bateria|cabo_bateria|cabo_fusivel|caixa_fusiveis|painel_instrumentos|chave_ignicao|bulbo_temperatura|"
             r"boia_combustivel|partida_solenoide|rele_buzina|(buzina|farolete|lanterna_tras|farol_re)_[ed]|painel_corta_fogo|painel_traseiro|assoalho_tras|tampa_valvulas|valvulas_esc)$",
      "plugue na ponta do tronco, passa-fio no furo da chapa: o chicote corre junto e termina nas peças que alimenta"),
     (r"^mancal_limpador_[ed]$", r"^(painel_superior_curvao|grade_ventilacao_curvao|braco_limpador_[ed]|liame_limpador_(motor|mancais)|palheta_limpador_[ed])$",
@@ -180,7 +188,7 @@ ACOPLADAS += [
 ]
 
 
-ATRAVESSA_CORTA_FOGO = r"^(coluna_direcao|cabo_embreagem|pedal_freio|pedal_embreagem|haste_servo|cabo_acelerador|chicote_[A-M])$"
+ATRAVESSA_CORTA_FOGO = r"^(coluna_direcao|cabo_embreagem|pedal_freio|pedal_embreagem|haste_servo|cabo_acelerador|chicote_[A-N])$"
 
 
 def acoplar_chicote():

@@ -233,6 +233,17 @@ rele("rele_ar_condicionado", "Relé do ar-condicionado", -668, "rele:ac", pn_uni
 rele("rele_farol_neblina", "Relé do farol de neblina", -636, "rele:neblina", pn_unico(FUS, r"REL. do farol de neblina", item=8),
      "Liga os faróis de neblina com a corrente que um interruptor pequeno não suportaria. O carro deste projeto não tem os faróis de neblina modelados: só o relé aparece.")
 
+# vidro elétrico (T18): relé temporizador e disjuntor térmico, sob a placa dos relés
+CHI_PN = pn_unico("Chicotes e fixações", r"DISJUNTOR t.rmico", item=28)
+peca("rele_vidro_eletrico", "Relé temporizador dos vidros elétricos", SF, FUS,
+     [caixa([548.0, 576.0, -652.0], [26, 30, 30], "rele"), caixa([560.5, 590.0, -652.0], [2.0, 24, 14], "metal")],
+     pn=pn_unico(FUS, r"REL. tempor. lev. vidro", item=19), itens=[item_ref(FUS, r"REL. tempor. lev. vidro", 19)], espelhar=False,
+     funcao="Alimenta os interruptores dos vidros com a chave em ignição.")
+peca("disjuntor_vidro", "Disjuntor térmico dos vidros elétricos (par)", SF, "Chicotes e fixações",
+     [*[caixa([556.0, 576.0, z], [20, 26, 16], "metal") for z in (-678.0, -696.0)], caixa([567.0, 590.0, -687.0], [2.0, 24, 36], "metal")],
+     pn=CHI_PN, itens=[item_ref("Chicotes e fixações", r"DISJUNTOR t.rmico", 28)], espelhar=False,
+     funcao="Abre o circuito dos motores quando a corrente passa do limite (vidro preso) e fecha de novo ao esfriar. São dois no catálogo, para o vidro e a trava.")
+
 # ======================================================================= 2. Interruptores e comandos (fig. 366)
 # chave de ignição: a chave (cabeça e lâmina) gira no cilindro do glb (eixo z, face para +z em z = -329,5, centro x 480, y 882)
 LX, LY, LZ = 480.0, 882.0, -329.5
@@ -731,6 +742,9 @@ def ajustar_mecanica20(forma_ac):
     MECANICA20.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
+IDS_OUTROS = {p["id"] for s in json.loads((R / "data" / "parts.json").read_text(encoding="utf-8"))["sistemas"] for p in s["pecas"]}
+
+
 def por_circuito():
     """Peças do lote 21 que acendem junto de cada circuito do modo Circuitos (o que é do circuito, e não só de um componente)."""
     ids = {p["id"] for p in PECAS}
@@ -751,11 +765,12 @@ def por_circuito():
             "H": ["atuador_luz_freio", "atuador_re"],
             "G": ["pino_interruptor_porta_e", "pino_interruptor_porta_d"],
             "M": ["bandeja_bateria", "retentor_bateria"],
+            "N": [f"{p}_{l}_{d}" for p in ("vidro_porta", "regulador_vidro", "chicote_porta") for l in ("diant", "tras") for d in "ed"] + ["moldura_interruptores_vidro"],
             "L": ["bandeja_bateria", "retentor_bateria"],
         }.get(cid, [])
         lista += extra
         # a peça "_d" de uma "_e" espelhada nasce no app (data.ts)
-        existe = lambda i: i in ids or (i.endswith("_d") and i[:-2] + "_e" in ids)  # noqa: E731
+        existe = lambda i: i in ids or (i.endswith("_d") and i[:-2] + "_e" in ids) or i in IDS_OUTROS or i[:-2] + "_e" in IDS_OUTROS  # noqa: E731
         assert all(existe(i) for i in lista), [i for i in lista if not existe(i)]
         out[cid] = lista
     return out

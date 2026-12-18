@@ -35,7 +35,7 @@ describe('alvos', () => {
   it('o par _e/_d é um alvo só, com o nome sem o lado', () => {
     expect(alvo('longarina').ids).toEqual(['longarina_e', 'longarina_d'])
     expect(alvo('longarina').nome).toBe('Longarina')
-    expect(alvo('roda_diant').nome).toBe('Roda dianteira (6Jx14, 195/70 SR 14)')
+    expect(alvo('roda_diant').nome).toBe('Roda dianteira (liga 6Jx14, 195/70 SR 14)')
     expect(nomeSemLado('Biela 1')).toBe('Biela 1')
     expect(todos.flatMap((a) => a.ids).length).toBe(pecas.length)
     expect(new Set(todos.map((a) => a.nome)).size).toBe(todos.length)

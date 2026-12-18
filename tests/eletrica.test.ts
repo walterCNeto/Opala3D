@@ -49,7 +49,7 @@ describe('peças e chicote', () => {
   })
 
   it('há um chicote selecionável por circuito', () => {
-    expect(circuitos).toHaveLength(11)
+    expect(circuitos).toHaveLength(12)
     for (const c of circuitos) expect(ids.has(`chicote_${c.id}`), c.id).toBe(true)
   })
 

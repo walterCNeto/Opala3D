@@ -6,6 +6,7 @@ import {
   circuitoPorId,
   circuitos,
   comAcessorios,
+  disjuntores,
   energizado,
   fusiveis,
   fusiveisAtivos,
@@ -13,6 +14,7 @@ import {
   passosDe,
   type Controle,
   type Estado,
+  vidrosComCorrente,
 } from './circuitos'
 import { fios, legenda } from './CircuitosCamada'
 import { rpmEquivalente } from './auxiliares'
@@ -20,6 +22,7 @@ import { AMPERES_FUSIVEL, CIRCUITOS_DO_FUSIVEL, ROTULO_CHAVE, SEQUENCIA_PARTIDA,
 import { useInterior } from './useInterior'
 import { useMotor } from './useMotor'
 import { useCircuitos } from './useCircuitos'
+import { alvoDoVidro, useVidros } from './useVidros'
 
 export function CircuitosPanel() {
   const id = useCircuitos((s) => s.circuito)
@@ -62,7 +65,7 @@ function Detalhe({ id }: { id: string }) {
     queimar(n)
     useInterior.setState({ caixaFusiveisAberta: true }) // a tampa abre para mostrar o filete derretido
   }
-  const posicoes = [...new Set([...(c.fusiveis ?? []), ...ativos])].sort((a, b) => a - b)
+  const posicoes = [...new Set([...(c.fusiveis ?? []), ...(c.disjuntor ? [c.disjuntor] : []), ...ativos])].sort((a, b) => a - b)
   const vivo = (i: number) => doCircuito.some((f) => passosDe(c)[i] === c.trechos[f.cadeia][f.passo] && energizado(f, estado))
   return (
     <>
@@ -79,22 +82,24 @@ function Detalhe({ id }: { id: string }) {
       {CONTROLES[id].includes('ignicao') && <Partida />}
       <Eletricidade circuito={id} />
 
-      <h3>Funcionamento (p. {c.pag})</h3>
+      {id === 'N' && <Vidros />}
+      <h3>Funcionamento{c.pag ? ` (p. ${c.pag})` : ''}</h3>
       <p>{c.funcionamento}</p>
       {c.observacao && <p className="dica">{c.observacao}</p>}
 
-      <h3>Fusíveis</h3>
+      <h3>{c.disjuntor ? 'Disjuntor térmico' : 'Fusíveis'}</h3>
       {posicoes.length ? (
         <ul className="fusiveis">
           {posicoes.map((n) => {
-            const f = fusiveis.find((x) => x.pos === n)!
+            const f = [...fusiveis, ...disjuntores].find((x) => x.pos === n)!
+            const termico = n === c.disjuntor
             const queimado = !!estado.queimados?.includes(n)
             return (
               <li key={n} className={ativos.includes(n) ? 'vivo' : undefined}>
-                <b>{n}</b> {f.rotulo} — {f.amperes}
-                {queimado && ' — QUEIMADO'}{' '}
+                {!termico && <b>{n}</b>} {f.rotulo} — {f.amperes}
+                {queimado && (termico ? ' — ABERTO' : ' — QUEIMADO')}{' '}
                 <button aria-pressed={queimado} onClick={() => alternarFusivel(n)}>
-                  {queimado ? 'Trocar' : 'Queimar'}
+                  {termico ? (queimado ? 'Rearmar' : 'Desarmar') : queimado ? 'Trocar' : 'Queimar'}
                 </button>
               </li>
             )
@@ -144,6 +149,21 @@ function Detalhe({ id }: { id: string }) {
         </ul>
       </details>
     </>
+  )
+}
+
+/** Os quatro interruptores, para mover os vidros dentro do modo Circuitos. */
+function Vidros() {
+  const alvo = useVidros((s) => s.alvo)
+  const corrente = vidrosComCorrente(useCircuitos((s) => s.estado))
+  return (
+    <div className="par">
+      {['diant_e', 'diant_d', 'tras_e', 'tras_d'].map((p) => (
+        <button key={p} disabled={!corrente} aria-pressed={alvoDoVidro(alvo, `porta_${p}`) === 1} onClick={() => useVidros.getState().alternar(`porta_${p}`, corrente)}>
+          Vidro {p.startsWith('diant') ? 'dianteiro' : 'traseiro'} {p.endsWith('_e') ? 'E' : 'D'}
+        </button>
+      ))}
+    </div>
   )
 }
 

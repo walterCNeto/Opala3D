@@ -187,11 +187,11 @@ describe('ponteiros: a geometria gira para onde o valor manda', () => {
 })
 
 describe('funcionamento: manivela, banco, porta-luvas, freio de mão', () => {
-  it('a manivela gira com o vidro da própria porta (5 voltas); o banco corre ±70 mm e o encosto reclina até 30°', () => {
-    const m = dados.formas.manivela_vidro_diant_e.anim!.manivela.transf![0] as { fonte: string; rot: { de: number; ate: number } }
-    expect(m.fonte).toBe('vidro:porta_diant_e')
-    expect(m.rot.ate - m.rot.de).toBe(360 * 5)
-    expect(valorFonte(m.fonte, { ...CONTEXTO_PARADO, vidros: { porta_diant_e: 0.5 } })).toBe(0.5)
+  it('a tecla do vidro segue o comando da própria porta; o banco corre ±70 mm e o encosto reclina até 30°', () => {
+    const m = dados.formas.interruptor_vidro_diant_e.anim!.tecla.transf![0] as { fonte: string }
+    expect(m.fonte).toBe('comando_vidro:porta_diant_e')
+    expect(valorFonte(m.fonte, CONTEXTO_PARADO)).toBe(0.5)
+    expect(valorFonte(m.fonte, { ...CONTEXTO_PARADO, teclasVidro: { porta_diant_e: 1 } })).toBe(1)
     const b = dados.formas.banco_dianteiro_e.anim!.assento.transf![0] as unknown as { fonte: string; desl: { de: number[]; ate: number[] } }
     expect(b.fonte).toBe('banco_posicao')
     expect(b.desl.ate[0] - b.desl.de[0]).toBe(140)
@@ -255,7 +255,7 @@ describe('explodido e desmontar do acabamento e do interior: as peças acompanha
       const h = porId.get(p.hospedeiro!)
       expect(h, `${p.id} -> ${p.hospedeiro}`).toBeDefined()
       expect(p.etapa, p.id).toBe(h!.etapa)
-      if (['painel_porta', 'manivela_vidro'].some((q) => p.id.startsWith(q))) expect(p.explode, p.id).toBeDefined() // explode próprio
+      if (['painel_porta'].some((q) => p.id.startsWith(q))) expect(p.explode, p.id).toBeDefined() // explode próprio
       else expect(p.explode!.map(Math.abs), p.id).toEqual(h!.explode!.map(Math.abs))
       const dp = deslocamentoExplodir(h!.geo.pos, h!.sistema, 0.7)
       expect(Number.isFinite(dp.length()), p.id).toBe(true)

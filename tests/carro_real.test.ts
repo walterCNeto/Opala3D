@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { Vector3 } from 'three'
-import { configuracao, situacao, type CatalogoGm } from '../src/catalogoGm'
+import { type CatalogoGm } from '../src/catalogoGm'
 import { pecas } from '../src/data'
 import { FUNDO } from '../src/interior'
 import { matrizDoGrupo } from '../src/interior_transf'
@@ -219,30 +219,6 @@ describe('painel de instrumentos como no vídeo', () => {
   })
 })
 
-describe('vidros conforme o catálogo do Diplomata SE 1989', () => {
-  const catalogoArquivo = raiz + 'data/catalogo_gm.json'
-  const temT18 = configuracao.opcionais.includes('T18')
-
-  it('o carro configurado não leva a opção T18 (vidros elétricos): o vidro é de manivela, sem motor nem interruptores nas portas', () => {
-    const ids = pecas.map((p) => p.id)
-    if (!temT18) {
-      for (const lado of ['diant', 'tras']) expect(ids).toContain(`manivela_vidro_${lado}_e`)
-      expect(ids.filter((i) => /(motor|interruptor|maquina_eletrica).*vidro|vidro.*(motor|eletric)/.test(i))).toEqual([])
-    } else {
-      expect(ids.filter((i) => /motor.*vidro/.test(i)).length).toBeGreaterThan(0)
-    }
-  })
-
-  it.skipIf(!existsSync(catalogoArquivo))('o catálogo dá reguladores "c/ cabo s/ motor" -T18 para este carro (a manivela é a regra); sem T18 na configuração', () => {
-    const catalogo = JSON.parse(readFileSync(catalogoArquivo, 'utf-8')) as CatalogoGm
-    const reguladores = catalogo.itens.filter((i) => /REGULADOR do vidro da janela (dianteira|traseira) \(c\/ cabo s\/ motor\)/.test(i.descricao))
-    const aplicam = reguladores.filter((i) => situacao(i) === 'aplica')
-    expect(aplicam.length).toBeGreaterThan(0)
-    expect(aplicam.every((i) => /-T18/.test(i.aplicacao ?? ''))).toBe(true) // aplicam justamente por NÃO ter a opção T18
-    expect(temT18).toBe(false)
-  })
-})
-
 describe('A/C sem filtro secador', () => {
   it('nenhuma peça nem linha filtro_secador (o carro tem acumulador na sucção)', () => {
     expect(pecas.some((p) => /filtro_secador/.test(p.id))).toBe(false)
@@ -277,10 +253,5 @@ describe('exterior (fotos): emblemas, molduras laterais, para-choques e lanterna
     // molduras das portas abrem com elas
     expect((porId.get('moldura_lateral_diant_e') as { abertura?: string }).abertura).toBe('porta_diant_e')
     expect((porId.get('moldura_lateral_tras_e') as { abertura?: string }).abertura).toBe('porta_tras_e')
-  })
-
-  it('rodas: a do catálogo fica, porque a roda de liga (PD8) é opcional que a configuração do carro não traz', () => {
-    expect(configuracao.opcionais).not.toContain('PD8')
-    expect(configuracao.opcionais).not.toContain('NX8')
   })
 })

@@ -46,6 +46,8 @@ export type Contexto = {
   porta: boolean
   /** nível do vidro de cada porta, 0 (em cima) a 1 (dentro da porta) */
   vidros: Record<string, number>
+  /** posição das teclas dos vidros no console (0 descendo, 0,5 solta, 1 subindo) */
+  teclasVidro?: Record<string, number>
   /** segundos desde a partida do app; só para o pisca */
   tempo: number
   /** ar-condicionado ligado no painel (a embreagem do compressor só acopla com o motor girando) e as voltas dos eixos (lote 20) */
@@ -161,6 +163,8 @@ export function valorFonte(nome: string, c: Contexto): number {
       return lim((c.alavanca.lin + 1) / 2)
     default: {
       if ((FONTES_MECANICA as readonly string[]).includes(nome)) return valorMecanica(nome as FonteMecanica, c)
+      const k = /^comando_vidro:(.+)$/.exec(nome)
+      if (k) return c.teclasVidro?.[k[1]] ?? 0.5
       const v = /^vidro:(.+)$/.exec(nome)
       if (v) return lim(c.vidros[v[1]] ?? 0)
       const l = /^luz_(.+)$/.exec(nome)
@@ -180,7 +184,7 @@ export const FONTES_FIXAS = [
   'cambio_lateral', 'cambio_frente',
 ]
 export const fonteValida = (nome: string) =>
-  FONTES_FIXAS.includes(nome) || (FONTES_MECANICA as readonly string[]).includes(nome) || fonteEletricaValida(nome) || /^vidro:porta_(diant|tras)_[ed]$/.test(nome) || LUZES_ESPIA.some((l) => nome === `luz_${l.id}`)
+  FONTES_FIXAS.includes(nome) || (FONTES_MECANICA as readonly string[]).includes(nome) || fonteEletricaValida(nome) || /^(comando_)?vidro:porta_(diant|tras)_[ed]$/.test(nome) || LUZES_ESPIA.some((l) => nome === `luz_${l.id}`)
 
 /** O ponteiro do mostrador (graus de giro, no sentido horário visto de quem dirige) para `valor` de 0 a 1 do fundo de escala. */
 export const anguloDoPonteiro = (valor: number, varredura: number) => lim(valor) * varredura

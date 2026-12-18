@@ -12,6 +12,8 @@ export type Circuito = {
   nome: string
   pag: number
   fusiveis?: number[]
+  /** posição (em `disjuntores`) do disjuntor térmico que protege o circuito, fora da caixa de fusíveis */
+  disjuntor?: number
   trechos: Passo[][]
   funcionamento: string
   observacao?: string
@@ -27,6 +29,7 @@ export type Fio = Passo & { id: string; circuito: string; cadeia: number; passo:
 export const circuitos = dados.circuitos as Circuito[]
 export const circuitoPorId = new Map(circuitos.map((c) => [c.id, c]))
 export const fusiveis = dados.fusiveis as Fusivel[]
+export const disjuntores = dados.disjuntores as (Fusivel & { estimado: boolean })[]
 export const componentes = dados.componentes as Record<string, { nome: string }>
 export const AVISO_MANUAL = dados.aviso
 
@@ -117,6 +120,7 @@ export const CONTROLES: Record<string, Controle[]> = {
   J: ['acendedor', 'luzes', 'capo', 'portaMalas'],
   L: ['ignicao', 'motor'],
   M: ['ignicao', 'motor'],
+  N: ['ignicao'],
 }
 
 const INICIAL: Record<string, Partial<Estado>> = {
@@ -131,6 +135,7 @@ const INICIAL: Record<string, Partial<Estado>> = {
   J: { ignicao: 'acessorios', acendedor: true, luzes: 'faroletes', capo: true, portaMalas: true },
   L: { ignicao: 'ignicao' },
   M: { ignicao: 'ignicao', motor: true },
+  N: { ignicao: 'ignicao' },
 }
 
 /** Ao escolher um circuito ele já aparece funcionando. */
@@ -161,6 +166,9 @@ export function fusivelDoRamo(f: Pick<Fio, 'circuito' | 'cadeia'> & { passo?: nu
     case 'J':
       if (f.cadeia === 0) return p >= 1 ? 5 : undefined
       return f.cadeia === 1 ? (p >= 1 ? 8 : undefined) : 2
+    case 'N': // o disjuntor térmico protege o que vem depois dele; a bobina do relé vem direto da chave
+      if (f.cadeia === 0) return
+      return f.cadeia === 1 && p < 1 ? undefined : 10
   }
 }
 
@@ -187,6 +195,7 @@ function energizadoSemFusivel(f: Pick<Fio, 'circuito' | 'cadeia' | 'fio' | 'de' 
       return chave && !girando(e)
     case 'C':
     case 'D':
+    case 'N':
       return chave
     case 'E':
       return f.cadeia === 0 ? e.limpador && comAcessorios(e) : luzes
@@ -240,6 +249,10 @@ const FUSIVEL_DO_FIO: Record<string, Record<string, number>> = {
 
 export const fusivelDoFio = (f: Pick<Fio, 'circuito' | 'fio' | 'de' | 'para'>) =>
   f.de === 'caixa_fusiveis' || f.para === 'caixa_fusiveis' ? FUSIVEL_DO_FIO[f.circuito]?.[f.fio] : undefined
+
+/** Há corrente nos motores dos vidros: chave em ignição e disjuntor térmico fechado. */
+export const vidrosComCorrente = (e: Estado) =>
+  energizado({ circuito: 'N', cadeia: 2, passo: 1, de: 'interruptor_vidro_diant_e', fio: 'UL', para: 'motor_vidro_diant_e' }, e)
 
 /** Fusíveis com corrente. */
 export const fusiveisAtivos = (fios: Fio[], e: Estado) =>

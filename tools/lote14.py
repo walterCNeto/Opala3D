@@ -78,6 +78,8 @@ NOS = {
     "S4": (-916, 335, -540), "S5": (-916, 585, -540), "T1": (-1150, 702, -540), "T2": (-1560, 702, -540),
     "T3": (-1810, 505, -522), "T4": (-2420, 505, -522),
     "RE": (-2530, 600, -522), "RC": (-2540, 806, 0), "RD": (-2530, 600, 522),
+    # vidro elétrico: console e batentes das portas (o trecho dentro da porta é a peça chicote_porta_*, que gira com ela)
+    "CT": (200, 560, -70), "CF": (505, 565, -92), "PD": (632, 764, 716), "Q1": (600, 330, 706), "Q2": (-367, 330, 706), "BE": (-350, 560, -760), "BD": (-350, 560, 760), "DE": (680, 600, -760), "DD": (680, 600, 760),
     # coluna A e teto
     "A1": (600, 925, -760), "A2": (170, 1295, -592), "A3": (-100, 1344, -380),
 }
@@ -85,10 +87,17 @@ CALHAS = [
     "FE FC FM FD FDD", "FE PE", "FC PC", "FM PM", "PE PC PM",
     "FE AE0 AE1 AE2 AE3 AE4 NE", "FDD AD1 AD2 AD3 AD4 ND", "FD M1 M2 M3",
     "PE S0 S1 S2 S3 S4 S5 T1 T2 T3 T4 RE RC RD", "PE A1 A2 A3",
+    "PM CF CT", "PE DE", "PM PD DD", "PD Q1 Q2 BD", "S2 BE",
 ]
 
 # componente: (nó da calha, [caminho do borne até perto do nó])
 RAMAIS = {
+    "disjuntor_vidro": ("PE", [(556, 576, -692), (600, 620, -700)]),
+    "rele_vidro_eletrico": ("PE", [(548, 576, -652), (600, 640, -700)]),
+    "interruptor_vidro_diant_e": ("CT", [(222, 622, -34), (222, 570, -66)]),
+    "interruptor_vidro_tras_e": ("CT", [(178, 622, -34), (178, 570, -66)]),
+    "motor_vidro_diant_e": ("DE", [(668, 600, -800)]),
+    "motor_vidro_tras_e": ("BE", [(-362, 570, -790)]),
     "bateria": ("AD3", [(1766, 735, 502), (1760, 782, 590)]),
     "alternador": ("AE2", [(1478, 522, -268), (1478, 700, -420), (1490, 775, -590)]),
     "regulador": ("FDD", [(690, 754, 560)]),
@@ -127,6 +136,7 @@ RAMAIS = {
 
 # massa de cada componente que aterra: (borne, ponto de massa na chapa ou no motor ao lado)
 MASSA = {
+    "rele_vidro_eletrico": [(548, 562, -640), (575, 540, -650), (600, 520, -660)],
     "bateria": None,
     "interruptor_pressao_oleo": [(1000, 528, 150), (985, 515, 150), (975, 505, 134)],
     "boia_combustivel": [(-2072, 498, -90), (-2040, 500, -140), (-2030, 488, -180)],
@@ -186,6 +196,10 @@ def ramal(comp, lado_d):
     no, pts = RAMAIS[comp]
     if not lado_d:
         return no, list(pts)
+    if comp.startswith("motor_vidro_"):  # o batente direito não passa pelas calhas da dianteira e da traseira
+        return {"DE": "DD", "BE": "BD"}[no], [espelhar(p) for p in pts]
+    if comp.startswith("interruptor_vidro_"):
+        return no, [espelhar(p) for p in pts]
     if comp == "interruptor_porta_e":  # a direita sobe pelo teto e desce a coluna B
         return "A3", [espelhar((-367, 640, -815)), (-367, 900, 800), (-367, 1200, 690), (-340, 1330, 420)]
     return no_direito(no), [espelhar(p) for p in pts]
@@ -289,9 +303,9 @@ def fios_de(circuitos):
     # onde as calhas coincidem, os fios correm lado a lado: cada um pega a menor vaga livre nos
     # trechos por onde passa, e o feixe só engrossa o quanto precisa
     roteados = [f for f in fios if "_calha" in f]
-    posicoes = vagas(len(roteados), 2 * FIO_R + 0.4)
+    posicoes = vagas(len(roteados), 2 * FIO_R + 0.4)  # as primeiras vagas não mudam quando a lista cresce
     ocupadas = {}
-    for f in sorted(roteados, key=lambda f: f["_calha"][0] - f["_calha"][1]):
+    for f in sorted(roteados, key=lambda f: (f["circuito"] == "N", f["_calha"][0] - f["_calha"][1])):  # o N entra por último: não move os fios dos outros
         nos = f.pop("_nos")
         trechos = {frozenset(par) for par in zip(nos, nos[1:])} or {frozenset(nos)}
         usadas = set().union(*(ocupadas.get(t, set()) for t in trechos))
@@ -312,6 +326,20 @@ def caixa_de(fios):
     mn = [min(p[k] for p in pts) - FIO_R for k in range(3)]
     mx = [max(p[k] for p in pts) + FIO_R for k in range(3)]
     return [round(b - a, 1) for a, b in zip(mn, mx)], [round((a + b) / 2, 1) for a, b in zip(mn, mx)]
+
+
+def trocar_sistema(sid, pecas):
+    """Troca só o texto da lista "pecas" do sistema `sid` (mesma indentação do resto do parts.json)."""
+    bruto = PARTS.read_bytes()
+    texto = bruto.decode("utf-8-sig").replace("\r\n", "\n")
+    ini = texto.index('      "pecas": [\n', texto.index(f'      "id": "{sid}",\n      "nome"'))
+    fim = texto.index("\n      ]\n    }", ini)
+    corpo = ",\n".join("        " + json.dumps(p, ensure_ascii=False, indent=2).replace("\n", "\n        ") for p in pecas)
+    texto = texto[:ini] + '      "pecas": [\n' + corpo + texto[fim:]
+    json.loads(texto)
+    if b"\r\n" in bruto:
+        texto = texto.replace("\n", "\r\n")
+    PARTS.write_bytes(texto.encode("utf-8"))
 
 
 def main():
@@ -357,11 +385,18 @@ def main():
         chicotes.append({
             "id": pid, "nome": f"Chicote do circuito {c['id']} — {c['nome']}",
             "geo": {"tipo": "box", "dim": dim, "pos": pos}, "espelhar": False, "estimado": True,
-            "funcao": f"Fios do circuito {c['id']} (manual, p. {c['pag']}). O trajeto é estimado.",
+            "funcao": (f"Fios do circuito {c['id']} (manual, p. {c['pag']}). O trajeto é estimado." if c["pag"] else f"Fios do circuito {c['id']} (opcional fora do manual). O trajeto é estimado."),
             "glb": antigos.get(pid, {}).get("glb", f"opala_detalhe.glb#{pid}"), "glb_transform": "node",
         })
 
     distribuidor = antigos["distribuidor"]
+    print(f"[ok] {len(pecas)} peças elétricas, {len(chicotes)} chicotes, {len(fios)} fios, {len(codigos)} códigos")
+    if "chicote" in {s["id"] for s in dados["sistemas"]} and distribuidor.get("ref_fig") == "363":
+        # os lotes seguintes já escreveram no arquivo: só o sistema "chicote" é refeito, sem reformatar o resto
+        atuais = next(s for s in dados["sistemas"] if s["id"] == "chicote")["pecas"]
+        trocar_sistema("chicote", [{**antigos.get(c["id"], {}), **c} for c in chicotes]
+                       + [p for p in atuais if p["id"] not in {c["id"] for c in chicotes}])
+        return
     distribuidor["ref_fig"] = "363"
     if "363:1" not in distribuidor["itens_ref"]:
         distribuidor["itens_ref"].insert(0, "363:1")
@@ -376,7 +411,6 @@ def main():
     if b"\r\n" in bruto:
         texto = texto.replace("\n", "\r\n")
     PARTS.write_bytes(texto.encode("utf-8"))
-    print(f"[ok] {len(pecas)} peças elétricas, {len(chicotes)} chicotes, {len(fios)} fios, {len(codigos)} códigos")
 
 
 if __name__ == "__main__":

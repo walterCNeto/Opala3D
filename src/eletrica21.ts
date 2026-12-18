@@ -28,8 +28,8 @@ export const GRAU_CHAVE: Record<PosicaoChave, number> = { desligada: 0, acessori
 export const CIRCUITOS_DA_CHAVE: Record<PosicaoChave, string[]> = {
   desligada: [],
   acessorios: ['E', 'J'], // limpador e acendedor passam a ter corrente (se ligados), o resto não
-  ignicao: ['A', 'C', 'D', 'E', 'H', 'J', 'M'], // painel, luz de óleo/carga, setas, ré; a carga M só com o motor girando
-  partida: ['A', 'C', 'D', 'E', 'H', 'J', 'L', 'M'], // e o motor de partida (L)
+  ignicao: ['A', 'C', 'D', 'E', 'H', 'J', 'M', 'N'], // painel, luz de óleo/carga, setas, ré; a carga M só com o motor girando
+  partida: ['A', 'C', 'D', 'E', 'H', 'J', 'L', 'M', 'N'], // e o motor de partida (L)
 }
 
 /** Passos da sequência de girar a chave até o motor pegar: o que acende em cada um e quanto tempo dura (s). */
@@ -53,7 +53,7 @@ export const CIRCUITOS_DO_FUSIVEL: Record<number, string[]> = (() => {
     c.trechos.forEach((cadeia, k) =>
       cadeia.forEach((_, passo) => {
         const n = fusivelDoRamo({ circuito: c.id, cadeia: k, passo })
-        if (n !== undefined && !(m[n] ??= []).includes(c.id)) m[n].push(c.id)
+        if (n !== undefined && !c.disjuntor && !(m[n] ??= []).includes(c.id)) m[n].push(c.id) // o disjuntor não é fusível da caixa
       }),
     )
   return m

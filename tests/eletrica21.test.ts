@@ -51,7 +51,7 @@ describe('lote 21: peças', () => {
       'manivela_limpador', 'mancal_limpador_e', 'braco_limpador_d', 'palheta_limpador_e', 'reservatorio_lavador', 'bomba_lavador', 'esguicho_lavador_e',
       'bandeja_bateria', 'retentor_bateria', 'acumulador_ac'])
       expect(porId.has(id), id).toBe(true)
-    expect(novas.filter((i) => /^conector_[A-M]_[12]$/.test(i))).toHaveLength(22)
+    expect(novas.filter((i) => /^conector_[A-N]_[12]$/.test(i))).toHaveLength(24)
     expect(novas.filter((i) => /^passa_fio_/.test(i)).length).toBeGreaterThanOrEqual(8)
     expect(novas.filter((i) => /^marca_fusivel_[1-9]$/.test(i))).toHaveLength(9)
   })

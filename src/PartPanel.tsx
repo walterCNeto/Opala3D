@@ -14,6 +14,7 @@ import { useTransmissao } from './useTransmissao'
 import { PainelFixador } from './PainelFixador'
 import { useFixadores } from './useFixadores'
 import { alvoDoVidro, portaDoVidro, useVidros } from './useVidros'
+import { useInterior, vidroLigado } from './useInterior'
 
 export function PartPanel() {
   const id = useStore((s) => s.selecionada)
@@ -134,16 +135,18 @@ function PorDentro({ id }: { id: string }) {
 /** Vidros das portas e a máquina de vidro: baixa e sobe o vidro (a porta aberta também o baixa, no modo Abrir). */
 function BotaoVidro({ id }: { id: string }) {
   const porta = portaDoVidro(id)
-  const aberta = useStore((s) => !!(porta && s.abertas[porta]))
-  const manual = useVidros((s) => s.manual)
+  const alvo = useVidros((s) => s.alvo)
+  // inscrito na chave para o botão se atualizar quando ela muda
+  const chave = useInterior((s) => s.chave)
   if (!porta || id.startsWith('quebra') || id.includes('fixo')) return null
-  const baixo = alvoDoVidro(manual, porta, aberta) === 1
+  const baixo = alvoDoVidro(alvo, porta) === 1
+  const corrente = chave === 'ignicao' || vidroLigado()
   return (
     <>
-      <button className="foco" onClick={() => useVidros.getState().alternar(porta, aberta)} aria-pressed={baixo}>
+      <button className="foco" disabled={!corrente} onClick={() => useVidros.getState().alternar(porta, vidroLigado())} aria-pressed={baixo}>
         {baixo ? 'Subir o vidro' : 'Baixar o vidro'}
       </button>
-      <p className="dica">O vidro desce para dentro da porta, empurrado pela máquina de vidro; com a porta aberta ele também desce.</p>
+      <p className="dica">O motor da porta move a máquina e o vidro desce para dentro dela; só funciona com a chave em ignição.</p>
     </>
   )
 }

@@ -126,6 +126,7 @@
             {"pos": [-100, -90, 450], "normal": [0.0, -1.0, 0.0], "tipo": "porca_trava", "rosca": "M10", "pns": ["11067227", "93267898"], "acabamento": "fosfatizado"}
           ],
           "pn_gm": ["94607770"],
+          "pn_gm": ["94607770"],
           "nome": "Travessa dianteira",
           "geo": {
             "tipo": "box",
@@ -281,6 +282,8 @@
           ],
           "pn_gm": ["94613239"],
           "pn_gm_d": ["94613240"],
+          "pn_gm": ["94613239"],
+          "pn_gm_d": ["94613240"],
           "nome": "Braço inferior da suspensão E",
           "geo": {
             "tipo": "box",
@@ -323,6 +326,8 @@
             {"pos": [20, 20, -100], "normal": [0.0, 1.0, 0.0], "tipo": "arruela_lisa", "rosca": "7/16", "pns": ["06696943", "93218734"], "estimado": true},
             {"pos": [0, 20, 0], "normal": [0.0, 1.0, 0.0], "tipo": "arruela_lisa", "rosca": "7/16", "pns": ["06696859", "93249893"], "estimado": true}
           ],
+          "pn_gm": ["07322149"],
+          "pn_gm_d": ["07322150"],
           "pn_gm": ["07322149"],
           "pn_gm_d": ["07322150"],
           "nome": "Braço superior da suspensão E",
@@ -455,6 +460,7 @@
             {"pos": [-20, -150, 0], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "1/2", "comprimento": 44.5, "pns": ["07322505"], "estimado": true, "acabamento": "fosfatizado"}
           ],
           "pn_gm": ["52285218", "52285219"],
+          "pn_gm": ["52285218", "52285219"],
           "nome": "Amortecedor diant. E",
           "geo": {
             "tipo": "cyl",
@@ -499,6 +505,7 @@
             {"pos": [-80.0, 98.0, -500], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 31.8, "pns": ["11061401"], "estimado": true, "acabamento": "fosfatizado"},
             {"pos": [-80.0, 98.0, 500], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 31.8, "pns": ["11061401"], "estimado": true, "acabamento": "fosfatizado"}
           ],
+          "pn_gm": ["52285229"],
           "pn_gm": ["52285229"],
           "nome": "Barra estabilizadora diant.",
           "geo": {
@@ -777,6 +784,8 @@
           ],
           "pn_gm": ["08937985", "93266663"],
           "pn_gm_d": ["08937986", "93266664"],
+          "pn_gm": ["08937985", "93266663"],
+          "pn_gm_d": ["08937986", "93266664"],
           "nome": "Braço de controle inferior E",
           "geo": {
             "tipo": "box",
@@ -858,6 +867,7 @@
           "pontos_fixacao": [
             {"pos": [0, 30, 570], "normal": [0.0, 1.0, 0.0], "tipo": "porca_trava", "rosca": "M12", "pns": ["11062221"], "estimado": true, "acabamento": "fosfatizado"}
           ],
+          "pn_gm": ["02892985"],
           "pn_gm": ["02892985"],
           "nome": "Barra estabilizadora lateral",
           "geo": {
@@ -1473,6 +1483,8 @@
           ],
           "pn_gm": ["94613671"],
           "pn_gm_d": ["94613672"],
+          "pn_gm": ["94613671"],
+          "pn_gm_d": ["94613672"],
           "nome": "Cilindro da roda tras. E",
           "geo": {
             "tipo": "box",
@@ -1850,6 +1862,8 @@
             {"pos": [-43.8, -43.8, 37.0], "normal": [0.0, 0.0, 1.0], "tipo": "porca", "rosca": "7/16", "pns": ["00214441"], "estimado": true},
             {"pos": [43.8, -43.8, 37.0], "normal": [0.0, 0.0, 1.0], "tipo": "porca", "rosca": "7/16", "pns": ["00214441"], "estimado": true}
           ],
+          "pn_gm": ["94613251"],
+          "pn_gm_d": ["94613252"],
           "pn_gm": ["94613251"],
           "pn_gm_d": ["94613252"],
           "nome": "Espelho (prato) do freio traseiro E",
@@ -2641,6 +2655,7 @@
             {"pos": [250.0, 5.0, 124.0], "normal": [0.0, 0.0, 1.0], "tipo": "parafuso_sextavado", "rosca": "3/8", "comprimento": 22.2, "pns": ["07360636"], "acabamento": "fosfatizado"}
           ],
           "pn_gm": ["52258328"],
+          "pn_gm": ["52258328"],
           "nome": "Bloco do motor",
           "geo": {
             "tipo": "box",
@@ -2695,6 +2710,7 @@
             {"pos": [300, 80.6, 31.5], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "comprimento": 90.0, "pns": ["94618647"], "estimado": true, "acabamento": "fosfatizado"}
           ],
           "pn_gm": ["94622425"],
+          "pn_gm": ["94622425"],
           "nome": "Cabeçote",
           "geo": {
             "tipo": "box",
@@ -2744,6 +2760,7 @@
             {"pos": [145, 30, 86], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 12.7, "pns": ["09424037", "93269689"], "acabamento": "fosfatizado"},
             {"pos": [290, 30, 86], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_flangeado", "rosca": "1/4", "passo": 20, "comprimento": 12.7, "pns": ["09424037", "93269689"], "acabamento": "fosfatizado"}
           ],
+          "pn_gm": ["93211475"],
           "pn_gm": ["93211475"],
           "nome": "Tampa de válvulas",
           "geo": {
@@ -2820,6 +2837,7 @@
             {"pos": [0, -10, 132.0], "normal": [0.0, 0.0, 1.0], "tipo": "presilha", "rosca": "M6", "pns": ["52281248"], "estimado": true},
             {"pos": [120, -10, 132.0], "normal": [0.0, 0.0, 1.0], "tipo": "presilha", "rosca": "M6", "pns": ["52285349"], "estimado": true}
           ],
+          "pn_gm": ["94659023"],
           "pn_gm": ["94659023"],
           "nome": "Cárter",
           "geo": {
@@ -2972,6 +2990,7 @@
             {"pos": [-12.0, -39.0, 22.5], "normal": [-1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "7/16", "passo": 20, "comprimento": 25.4, "pns": ["00839756", "93259135"], "acabamento": "fosfatizado"}
           ],
           "pn_gm": ["52256074"],
+          "pn_gm": ["52256074"],
           "nome": "Volante do motor",
           "geo": {
             "tipo": "cyl",
@@ -3009,6 +3028,7 @@
             {"pos": [54.0, -28.3, 28.3], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 19.1, "estimado": true},
             {"pos": [54.0, -28.3, -28.3], "normal": [1.0, 0.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "comprimento": 19.1, "estimado": true}
           ],
+          "pn_gm": ["52258901"],
           "pn_gm": ["52258901"],
           "nome": "Bomba d'água",
           "geo": {
@@ -3147,6 +3167,7 @@
             {"pos": [50, -27.0, -20], "normal": [0.0, 1.0, 0.0], "tipo": "porca_trava", "rosca": "5/16", "passo": 24, "pns": ["00120368", "93266734"]},
             {"pos": [50, -27.0, 30], "normal": [0.0, 1.0, 0.0], "tipo": "porca_trava", "rosca": "5/16", "passo": 24, "pns": ["00120368", "93266734"]}
           ],
+          "pn_gm": ["52251322"],
           "pn_gm": ["52251322"],
           "nome": "Carburador de corpo duplo Brosol",
           "geo": {
@@ -6708,6 +6729,7 @@
             {"pos": [40.0, -120.0, 0.0], "normal": [0.0, -1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M12", "comprimento": 67.0, "pns": ["94633005"], "acabamento": "fosfatizado"}
           ],
           "pn_gm": ["52281254"],
+          "pn_gm": ["52281254"],
           "nome": "Caixa de câmbio (4 marchas)",
           "geo": {
             "tipo": "box",
@@ -6776,6 +6798,7 @@
             {"pos": [-670.1, -60.4, 21.2], "normal": [-0.998, -0.058, 0.0], "tipo": "parafuso_sextavado", "rosca": "5/16", "passo": 24, "comprimento": 25.4, "pns": ["00186607", "93257235"], "acabamento": "fosfatizado"},
             {"pos": [671.4, 39.2, -0.0], "normal": [0.998, 0.058, -0.0], "tipo": "porca_trava", "rosca": "M12", "pns": ["00272686", "93257432"], "estimado": true}
           ],
+          "pn_gm": ["52267587", "52286905"],
           "pn_gm": ["52267587", "52286905"],
           "nome": "Árvore de transmissão",
           "geo": {
@@ -7596,6 +7619,7 @@
             {"pos": [50, 25.5, -10], "normal": [0.0, 1.0, 0.0], "tipo": "prisioneiro", "rosca": "5/16", "comprimento": 38.0, "estimado": true}
           ],
           "pn_gm": ["94646286"],
+          "pn_gm": ["94646286"],
           "nome": "Coletor de admissão",
           "geo": {
             "tipo": "box",
@@ -7724,6 +7748,7 @@
             {"pos": [-200, 70, 0], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 25.0, "pns": ["11041091"], "estimado": true},
             {"pos": [200, 70, 0], "normal": [0.0, 1.0, 0.0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 25.0, "pns": ["11041091"], "estimado": true}
           ],
+          "pn_gm": ["07324867"],
           "pn_gm": ["07324867"],
           "nome": "Silenciador",
           "geo": {
@@ -7876,7 +7901,8 @@
             {"pos": [-33.6, -46.2, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]},
             {"pos": [-54.4, 17.7, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]}
           ],
-          "nome": "Roda dianteira (6Jx14, 195/70 SR 14) E",
+          "pn_gm": ["94657626", "94657625"],
+          "nome": "Roda dianteira (liga 6Jx14, 195/70 SR 14) E",
           "geo": {
             "tipo": "cyl",
             "r": 314,
@@ -7909,7 +7935,8 @@
             {"pos": [-33.6, -46.2, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]},
             {"pos": [-54.4, 17.7, -34.0], "normal": [0.0, 0.0, -1.0], "tipo": "porca", "rosca": "M12", "passo": 1.5, "pns": ["02539276", "52270328", "52284408", "93251948"]}
           ],
-          "nome": "Roda traseira (6Jx14, 195/70 SR 14) E",
+          "pn_gm": ["94657626", "94657625"],
+          "nome": "Roda traseira (liga 6Jx14, 195/70 SR 14) E",
           "geo": {
             "tipo": "cyl",
             "r": 314,
@@ -8472,6 +8499,10 @@
           "hospedeiro": "avental_diant",
           "pn_gm": ["52250315"],
           "pn_gm_d": ["52250316"],
+          "forma": "farol_e",
+          "hospedeiro": "avental_diant",
+          "pn_gm": ["52250315"],
+          "pn_gm_d": ["52250316"],
           "nome": "Farol E",
           "geo": {
             "tipo": "box",
@@ -8497,6 +8528,9 @@
           "forma": "farolete_e",
           "pn_gm": ["52288729"],
           "pn_gm_d": ["52288730"],
+          "forma": "farolete_e",
+          "pn_gm": ["52288729"],
+          "pn_gm_d": ["52288730"],
           "nome": "Farolete e seta dianteira E",
           "geo": {
             "tipo": "box",
@@ -8519,6 +8553,10 @@
         },
         {
           "id": "lanterna_tras_e",
+          "forma": "lanterna_tras_e",
+          "hospedeiro": "painel_traseiro",
+          "pn_gm": ["52257025"],
+          "pn_gm_d": ["52257026"],
           "forma": "lanterna_tras_e",
           "hospedeiro": "painel_traseiro",
           "pn_gm": ["52257025"],
@@ -8931,6 +8969,62 @@
           "forma": "rele_farol_neblina",
           "estimado": true,
           "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "rele_vidro_eletrico",
+          "nome": "Relé temporizador dos vidros elétricos",
+          "pn_gm": [
+            "52270096"
+          ],
+          "itens_gm": [
+            "366:19"
+          ],
+          "funcao": "Alimenta os interruptores dos vidros com a chave em ignição.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              26.5,
+              41,
+              30
+            ],
+            "pos": [
+              548.25,
+              581.5,
+              -652.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "rele_vidro_eletrico",
+          "estimado": true,
+          "secao_gm": "Fusíveis, relés e interruptores"
+        },
+        {
+          "id": "disjuntor_vidro",
+          "nome": "Disjuntor térmico dos vidros elétricos (par)",
+          "pn_gm": [
+            "94656901"
+          ],
+          "itens_gm": [
+            "371:28"
+          ],
+          "funcao": "Abre o circuito dos motores quando a corrente passa do limite (vidro preso) e fecha de novo ao esfriar. São dois no catálogo, para o vidro e a trava.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              22,
+              39,
+              36
+            ],
+            "pos": [
+              557.0,
+              582.5,
+              -687.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "disjuntor_vidro",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
         },
         {
           "id": "chave_ignicao_chave",
@@ -9518,6 +9612,50 @@
           "secao_gm": "Chicotes e fixações"
         },
         {
+          "id": "conector_N_1",
+          "nome": "Conector do chicote N em Bateria",
+          "funcao": "Plugue na ponta do tronco do circuito N, ligado a Bateria; os fios têm as cores do circuitos.json (SN).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              14.62,
+              15.38,
+              28.02
+            ],
+            "pos": [
+              1764.9,
+              739.03,
+              516.09
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_N_1",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "conector_N_2",
+          "nome": "Conector do chicote N em Disjuntor térmico do vidro elétrico",
+          "funcao": "Plugue na ponta do tronco do circuito N, ligado a Disjuntor térmico do vidro elétrico; os fios têm as cores do circuitos.json (SN).",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              20.38,
+              26.16,
+              20.16
+            ],
+            "pos": [
+              560.2,
+              588.66,
+              -695.7
+            ]
+          },
+          "espelhar": false,
+          "forma": "conector_N_2",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
           "id": "passa_fio_corta_fogo_A",
           "nome": "Passa-fio de borracha (corta-fogo), tronco «A»",
           "funcao": "Anel de borracha no furo da chapa (painel corta fogo) por onde passa o tronco do circuito A: protege os fios do corte e veda a água.",
@@ -9734,6 +9872,28 @@
           },
           "espelhar": false,
           "forma": "passa_fio_corta_fogo_L",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "passa_fio_corta_fogo_N",
+          "nome": "Passa-fio de borracha (corta-fogo), tronco «N»",
+          "funcao": "Anel de borracha no furo da chapa (painel corta fogo) por onde passa o tronco do circuito N: protege os fios do corte e veda a água.",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              39.56,
+              39.88,
+              23.17
+            ],
+            "pos": [
+              641.51,
+              827.17,
+              -282.915
+            ]
+          },
+          "espelhar": false,
+          "forma": "passa_fio_corta_fogo_N",
           "estimado": true,
           "secao_gm": "Chicotes e fixações"
         },
@@ -10416,12 +10576,12 @@
             "tipo": "box",
             "dim": [
               1294.0,
-              413.0,
+              463.0,
               1388.0
             ],
             "pos": [
               1123.0,
-              722.5,
+              697.5,
               -30.4
             ]
           },
@@ -10429,6 +10589,28 @@
           "estimado": true,
           "funcao": "Fios do circuito M (manual, p. 520). O trajeto é estimado.",
           "glb": "opala_detalhe.glb#chicote_M",
+          "glb_transform": "node"
+        },
+        {
+          "id": "chicote_N",
+          "nome": "Chicote do circuito N — Vidros elétricos (T18)",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              2143.5,
+              574.2,
+              1608.0
+            ],
+            "pos": [
+              698.2,
+              598.9,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "estimado": true,
+          "funcao": "Fios do circuito N (opcional fora do manual). O trajeto é estimado.",
+          "glb": "opala_detalhe.glb#chicote_N",
           "glb_transform": "node"
         }
       ]
@@ -12125,7 +12307,7 @@
           "itens_gm": [
             "327:11"
           ],
-          "funcao": "Desce para dentro da porta pela máquina de vidro (botão do painel, ou com a porta aberta).",
+          "funcao": "Desce para dentro da porta pela máquina de vidro elétrica (interruptores do console, com a chave em ignição).",
           "abertura": "porta_diant_e",
           "geo": {
             "tipo": "box",
@@ -12231,24 +12413,21 @@
         },
         {
           "id": "regulador_vidro_diant_e",
-          "nome": "Máquina de vidro da porta dianteira E",
+          "nome": "Máquina de vidro elétrica da porta dianteira E",
           "pn_gm_d": [],
-          "itens_gm": [
-            "320:16"
-          ],
-          "funcao": "Regulador manual de vidro com braços em tesoura; o carro (a calha do vidro) sobe e desce com a manivela.",
+          "funcao": "Regulador com braços em tesoura movido pelo motor da porta (opcional T18). Os reguladores com número no catálogo são os de manivela, que não valem para este carro.",
           "abertura": "porta_diant_e",
           "geo": {
             "tipo": "box",
             "dim": [
               382,
               340,
-              76
+              28
             ],
             "pos": [
               -25.0,
               720.0,
-              -854.0
+              -826.0
             ]
           },
           "espelhar": true,
@@ -12259,23 +12438,21 @@
         },
         {
           "id": "regulador_vidro_tras_e",
-          "nome": "Máquina de vidro da porta traseira E",
+          "nome": "Máquina de vidro elétrica da porta traseira E",
           "pn_gm_d": [],
-          "itens_gm": [
-            "320:16"
-          ],
+          "funcao": "Regulador com braços em tesoura movido pelo motor da porta (opcional T18).",
           "abertura": "porta_tras_e",
           "geo": {
             "tipo": "box",
             "dim": [
               382,
               340,
-              76
+              28
             ],
             "pos": [
               -725.0,
               720.0,
-              -854.0
+              -826.0
             ]
           },
           "espelhar": true,
@@ -12283,6 +12460,120 @@
           "hospedeiro": "porta_tras_estrutura_e",
           "estimado": true,
           "secao_gm": "Maçaneta externa e regulador manual do vidro"
+        },
+        {
+          "id": "motor_vidro_diant_e",
+          "nome": "Motor do vidro elétrico da porta dianteira E",
+          "pn_gm": [
+            "94649283"
+          ],
+          "pn_gm_d": [
+            "94649283"
+          ],
+          "itens_gm": [
+            "315:2"
+          ],
+          "funcao": "Motor com redutor sem-fim no eixo do setor dentado: gira num sentido ou no outro conforme o interruptor do console e não deixa o vidro descer sozinho.",
+          "abertura": "porta_diant_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              146,
+              54,
+              38
+            ],
+            "pos": [
+              -39.0,
+              600.0,
+              -805.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "motor_vidro_diant_e",
+          "hospedeiro": "porta_diant_estrutura_e",
+          "estimado": true,
+          "secao_gm": "Mecanismo e trava da porta dianteira"
+        },
+        {
+          "id": "chicote_porta_diant_e",
+          "nome": "Chicote do vidro elétrico da porta dianteira E",
+          "pn_gm_d": [],
+          "funcao": "Trecho do chicote que corre dentro da porta, do motor do vidro até o batente; dobra junto das dobradiças quando a porta abre.",
+          "abertura": "porta_diant_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              627.1,
+              66.26,
+              19.74
+            ],
+            "pos": [
+              350.04,
+              568.37,
+              -809.87
+            ]
+          },
+          "espelhar": true,
+          "forma": "chicote_porta_diant_e",
+          "hospedeiro": "porta_diant_estrutura_e",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
+        },
+        {
+          "id": "motor_vidro_tras_e",
+          "nome": "Motor do vidro elétrico da porta traseira E",
+          "pn_gm": [
+            "94649283"
+          ],
+          "pn_gm_d": [],
+          "itens_gm": [
+            "315:2"
+          ],
+          "funcao": "Motor com redutor sem-fim no eixo do setor dentado: gira num sentido ou no outro conforme o interruptor do console e não deixa o vidro descer sozinho. O catálogo lista três motores (dianteiros e traseiro esquerdo): o da porta traseira direita fica sem número.",
+          "abertura": "porta_tras_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              146,
+              54,
+              38
+            ],
+            "pos": [
+              -739.0,
+              600.0,
+              -805.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "motor_vidro_tras_e",
+          "hospedeiro": "porta_tras_estrutura_e",
+          "estimado": true,
+          "secao_gm": "Mecanismo e trava da porta dianteira"
+        },
+        {
+          "id": "chicote_porta_tras_e",
+          "nome": "Chicote do vidro elétrico da porta traseira E",
+          "pn_gm_d": [],
+          "funcao": "Trecho do chicote que corre dentro da porta, do motor do vidro até o batente; dobra junto das dobradiças quando a porta abre.",
+          "abertura": "porta_tras_e",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              257.1,
+              66.26,
+              19.74
+            ],
+            "pos": [
+              -534.96,
+              568.37,
+              -809.87
+            ]
+          },
+          "espelhar": true,
+          "forma": "chicote_porta_tras_e",
+          "hospedeiro": "porta_tras_estrutura_e",
+          "estimado": true,
+          "secao_gm": "Chicotes e fixações"
         },
         {
           "id": "guarnicao_parabrisa",
@@ -14020,6 +14311,77 @@
           "secao_gm": "Alavanca de mudanças da transmissão mecânica de 4 velocidades M20/MY6"
         },
         {
+          "id": "moldura_interruptores_vidro",
+          "nome": "Moldura dos interruptores dos vidros (console)",
+          "funcao": "Moldura com os quatro interruptores dos vidros, atrás da alavanca de câmbio. O catálogo não dá número para os interruptores de console.",
+          "hospedeiro": "tunel_assoalho",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              104,
+              4.2,
+              124
+            ],
+            "pos": [
+              200.0,
+              632.4,
+              0.0
+            ]
+          },
+          "espelhar": false,
+          "forma": "moldura_interruptores_vidro",
+          "estimado": true,
+          "secao_gm": "Console do assoalho"
+        },
+        {
+          "id": "interruptor_vidro_diant_e",
+          "nome": "Interruptor do vidro dianteiro E (console)",
+          "pn_gm_d": [],
+          "funcao": "Tecla de balancim: uma ponta sobe o vidro, a outra desce; só tem corrente com a chave em ignição.",
+          "hospedeiro": "tunel_assoalho",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              31.0,
+              8.5,
+              22
+            ],
+            "pos": [
+              224.0,
+              640.25,
+              -34.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "interruptor_vidro_diant_e",
+          "estimado": true,
+          "secao_gm": "Console do assoalho"
+        },
+        {
+          "id": "interruptor_vidro_tras_e",
+          "nome": "Interruptor do vidro traseiro E (console)",
+          "pn_gm_d": [],
+          "funcao": "Tecla de balancim: uma ponta sobe o vidro, a outra desce; só tem corrente com a chave em ignição.",
+          "hospedeiro": "tunel_assoalho",
+          "geo": {
+            "tipo": "box",
+            "dim": [
+              31.0,
+              8.5,
+              22
+            ],
+            "pos": [
+              176.0,
+              640.25,
+              -34.0
+            ]
+          },
+          "espelhar": true,
+          "forma": "interruptor_vidro_tras_e",
+          "estimado": true,
+          "secao_gm": "Console do assoalho"
+        },
+        {
           "id": "alavanca_freio_estacionamento",
           "pontos_fixacao": [
             {"pos": [-60.8, -48.6, 0.0], "normal": [0, -1, 0], "tipo": "parafuso_sextavado", "rosca": "M8", "comprimento": 18.0, "pns": ["11073021"], "estimado": true},
@@ -14323,39 +14685,6 @@
           "secao_gm": "Painel de acabamento das portas dianteiras e traseiras"
         },
         {
-          "id": "manivela_vidro_diant_e",
-          "nome": "Manivela do regulador do vidro da porta dianteira E",
-          "pn_gm_d": [],
-          "itens_gm": [
-            "320:26"
-          ],
-          "funcao": "Gira cinco voltas enquanto o vidro desce (o nível do vidro vem de useVidros); as manivelas de cor preta têm dois números, então o número não é ligado.",
-          "abertura": "porta_diant_e",
-          "hospedeiro": "porta_diant_estrutura_e",
-          "explode": [
-            380.0,
-            0.0,
-            -400.0
-          ],
-          "geo": {
-            "tipo": "box",
-            "dim": [
-              82,
-              36,
-              50
-            ],
-            "pos": [
-              -62.0,
-              600.0,
-              -675.0
-            ]
-          },
-          "espelhar": true,
-          "forma": "manivela_vidro_diant_e",
-          "estimado": true,
-          "secao_gm": "Maçaneta externa e regulador manual do vidro"
-        },
-        {
           "id": "painel_porta_tras_e",
           "nome": "Painel de acabamento da porta traseira E (com descansa-braço, puxador e trava)",
           "pn_gm_d": [],
@@ -14387,39 +14716,6 @@
           "forma": "painel_porta_tras_e",
           "estimado": true,
           "secao_gm": "Painel de acabamento das portas dianteiras e traseiras"
-        },
-        {
-          "id": "manivela_vidro_tras_e",
-          "nome": "Manivela do regulador do vidro da porta traseira E",
-          "pn_gm_d": [],
-          "itens_gm": [
-            "320:26"
-          ],
-          "funcao": "Gira cinco voltas enquanto o vidro desce (o nível do vidro vem de useVidros); as manivelas de cor preta têm dois números, então o número não é ligado.",
-          "abertura": "porta_tras_e",
-          "hospedeiro": "porta_tras_estrutura_e",
-          "explode": [
-            -380.0,
-            0.0,
-            -400.0
-          ],
-          "geo": {
-            "tipo": "box",
-            "dim": [
-              82,
-              36,
-              50
-            ],
-            "pos": [
-              -582.0,
-              600.0,
-              -675.0
-            ]
-          },
-          "espelhar": true,
-          "forma": "manivela_vidro_tras_e",
-          "estimado": true,
-          "secao_gm": "Maçaneta externa e regulador manual do vidro"
         },
         {
           "id": "acabamento_coluna_a_e",
@@ -15564,12 +15860,12 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              10.0,
+              5.5,
               419.68,
               323.08
             ],
             "pos": [
-              1577.5,
+              1575.75,
               531.18,
               79.48
             ]
@@ -16008,12 +16304,12 @@
           "geo": {
             "tipo": "box",
             "dim": [
-              10.0,
+              5.5,
               288.68,
               487.08
             ],
             "pos": [
-              1577.5,
+              1575.75,
               465.68,
               -161.48
             ]

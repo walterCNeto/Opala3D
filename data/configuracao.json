@@ -8,7 +8,7 @@
  "motor_posterior_a": "9JC016",
  "motor": "L30",
  "cambio": "MY6",
- "opcionais": ["C64", "N40"],
+ "opcionais": ["C64", "N40", "T18", "PD8"],
  "excluidos": ["GH0", "GH1", "GH7", "NV7"],
  "secoes_ausentes": [
   "Carburador de corpo simples - Brosol",

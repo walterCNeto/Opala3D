@@ -2,13 +2,14 @@
 import { useFrame } from '@react-three/fiber'
 import { create } from 'zustand'
 import { rpmEquivalente } from './auxiliares'
-import { CONTEXTO_PARADO, type Contexto } from './interior'
+import { CONTEXTO_PARADO, type Contexto, estadoDoPainel } from './interior'
 import { useStore } from './store'
 import { marchaAtual, useTransmissao } from './useTransmissao'
 import { useMotor } from './useMotor'
 import { aberturaTermostato, compressorAcoplado, estadoMecanica, fasesDeGiro, passoFases } from './mecanica20'
 import { simulacao, useLinhas } from './useLinhas'
-import { alvoDoVidro, niveisVidro, passoVidro, useVidros } from './useVidros'
+import { alvoDoVidro, niveisVidro, passoVidro, teclaDoVidro, useVidros } from './useVidros'
+import { vidrosComCorrente } from './circuitos'
 import { aberturas } from './aberturas'
 import { HZ_LAVADOR, entradaDoLimpador, passoLimpador } from './eletrica21'
 import { useCircuitos } from './useCircuitos'
@@ -96,11 +97,18 @@ export function contextoAtual(tempo = performance.now() / 1000): Contexto {
     placaTraseira: niveis.placaTraseira,
     alavanca: { col: t.alavanca.col, lin: t.alavanca.lin },
     vidros: niveisVidro,
+    teclasVidro: teclas,
     tempo,
     compressor: useLinhas.getState().compressor,
     fases: fasesDeGiro.atual,
   }
 }
+
+/** Há corrente nos vidros agora (chave em ignição e disjuntor fechado)? */
+export const vidroLigado = () => vidrosComCorrente(estadoDoPainel(contextoAtual()))
+
+/** Teclas dos interruptores dos vidros: quem escreve é o animador. */
+const teclas: Record<string, number> = {}
 
 const anda = (n: number, alvo: number, dt: number, duracao: number) =>
   n < alvo ? Math.min(alvo, n + dt / duracao) : Math.max(alvo, n - dt / duracao)
@@ -109,11 +117,15 @@ const anda = (n: number, alvo: number, dt: number, duracao: number) =>
 export function AnimadorDoInterior() {
   useFrame(({ clock }, dt) => {
     dt = Math.min(dt, 0.1)
-    const { abertas } = useStore.getState()
-    const { manual } = useVidros.getState()
+    const { alvo } = useVidros.getState()
+    const corrente = vidroLigado()
     for (const a of aberturas) {
       if (!/^porta_/.test(a.id)) continue
-      niveisVidro[a.id] = passoVidro(niveisVidro[a.id] ?? 0, alvoDoVidro(manual, a.id, !!abertas[a.id]), dt)
+      const nivel = passoVidro(niveisVidro[a.id] ?? 0, alvoDoVidro(alvo, a.id), dt, corrente)
+      niveisVidro[a.id] = nivel
+      teclas[a.id] = teclaDoVidro(nivel, alvoDoVidro(alvo, a.id), corrente)
+      // o interruptor é momentâneo: sem corrente o comando se perde e o vidro não volta a andar sozinho
+      if (!corrente && nivel !== alvoDoVidro(alvo, a.id)) useVidros.setState((s) => ({ alvo: { ...s.alvo, [a.id]: nivel } }))
     }
     const i = useInterior.getState()
     niveis.portaLuvas = anda(niveis.portaLuvas, i.portaLuvasAberto ? 1 : 0, dt, DURACAO_PORTA_LUVAS)

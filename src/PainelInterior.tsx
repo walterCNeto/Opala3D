@@ -1,6 +1,5 @@
 /** Comandos do interior (lote 19): vistas de câmera, chave, luzes, banco, porta-luvas, freio de mão e manivelas. */
-import { useStore } from './store'
-import { useInterior } from './useInterior'
+import { useInterior, vidroLigado } from './useInterior'
 import { useLinhas } from './useLinhas'
 import { alvoDoVidro, useVidros } from './useVidros'
 import { VISTA_BANCO_TRASEIRO, VISTA_MOTORISTA, VISTA_PAINEL } from './vistas'
@@ -12,8 +11,8 @@ const PORTAS: [string, string][] = [
 export function PainelInterior() {
   const i = useInterior()
   const ac = useLinhas((s) => s.compressor)
-  const abertas = useStore((s) => s.abertas)
-  const manual = useVidros((s) => s.manual)
+  const alvo = useVidros((s) => s.alvo)
+  const corrente = i.chave === 'ignicao' || vidroLigado()
   const alternarVidro = useVidros((s) => s.alternar)
   return (
     <section className="interior">
@@ -86,10 +85,10 @@ export function PainelInterior() {
           {i.placaTraseiraAberta ? 'Fechar placa traseira' : 'Abrir placa traseira (bocal)'}
         </button>
       </div>
-      <p className="dica">Manivela do vidro (gira e o vidro desce):</p>
+      <p className="dica">Vidros elétricos (interruptores do console){corrente ? ':' : ' — ligue a chave em ignição:'}</p>
       <div className="par">
         {PORTAS.map(([id, nome]) => (
-          <button key={id} aria-pressed={alvoDoVidro(manual, id, !!abertas[id]) === 1} onClick={() => alternarVidro(id, !!abertas[id])}>
+          <button key={id} disabled={!corrente} aria-pressed={alvoDoVidro(alvo, id) === 1} onClick={() => alternarVidro(id, vidroLigado())}>
             {nome}
           </button>
         ))}

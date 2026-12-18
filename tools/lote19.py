@@ -312,6 +312,24 @@ peca("manopla_alavanca_cambio", "Manopla da alavanca de câmbio (MY6)", "Alavanc
      pn=pn_unico("Alavanca de mudanças da transmissão mecânica de 4", r"MANOPLA da alavanca de mudan", item=2),
      itens=[item_ref("Alavanca de mudanças da transmissão mecânica de 4", r"MANOPLA da alavanca de mudan", 2)])
 
+# vidro elétrico (T18): 4 interruptores no console, em 2 x 2 (fotos video_console_*): a coluna da frente é das portas dianteiras,
+# cada linha é de um lado. A foto não diz qual tecla é de qual porta: a atribuição é estimada. Sem marca; o símbolo é genérico.
+Y_TECLAS = 630.0
+peca("moldura_interruptores_vidro", "Moldura dos interruptores dos vidros (console)", CO, [
+    caixa([200.0, Y_TECLAS + 1.8, 0.0], [104.0, 3.0, 124.0], "plastico"),
+    caixa([200.0, Y_TECLAS + 4.0, 0.0], [18.0, 1.0, 18.0], "mostrador"),  # tampa cega do meio
+], espelhar=False, hospedeiro="tunel_assoalho", funcao="Moldura com os quatro interruptores dos vidros, atrás da alavanca de câmbio. O catálogo não dá número para os interruptores de console.")
+for pos, x, nome in (("diant", 224.0, "dianteiro"), ("tras", 176.0, "traseiro")):
+    fonte = f"comando_vidro:porta_{pos}_e"
+    zc = -34.0
+    tecla = [g(caixa([x + dx, Y_TECLAS + 10.0, zc], [15.0, 8.0, 22.0], "vinil"), "tecla") for dx in (-8.0, 8.0)]
+    # símbolo de janela (contorno) na tecla da frente
+    tecla += [g(caixa([x + 8.0 + dx, Y_TECLAS + 14.3, zc + dz], d, "etiqueta"), "tecla")
+              for dx, dz, d in ((0, -5, [9.0, 0.4, 1.0]), (0, 5, [9.0, 0.4, 1.0]), (-4.5, 0, [1.0, 0.4, 11.0]), (4.5, 0, [1.0, 0.4, 11.0]))]
+    peca(f"interruptor_vidro_{pos}_e", f"Interruptor do vidro {nome} E (console)", CO, tecla, hospedeiro="tunel_assoalho",
+         anim={"tecla": {"transf": [rot(fonte, [x, Y_TECLAS + 10.0, zc], [0, 0, 1], -8.0, 8.0)]}},
+         funcao="Tecla de balancim: uma ponta sobe o vidro, a outra desce; só tem corrente com a chave em ignição.")
+
 # freio de estacionamento com alavanca no assoalho (catálogo do 1989): sobre o túnel, atrás do console; pivô e catraca ATRÁS, entre os bancos,
 # e a manopla aponta para a FRENTE (câmbio e console); puxar = a manopla sobe, em torno do eixo transversal (z) do pivô; o cabo sai da base para trás
 FE = "Freio de estacionamento com alavanca no assoalho"
@@ -459,20 +477,6 @@ for pos, (x0, x1) in X_PORTA.items():
          abertura=f"porta_{pos}_e", hospedeiro=f"porta_{pos}_estrutura_e", explode=[380.0 if pos == "diant" else -380.0, 0.0, -400.0],
          itens=[item_ref(PD, r"DESCANSA-BRA.O da porta " + ("dianteira" if pos == "diant" else "traseira"), 2 if pos == "diant" else 16)],
          funcao="Forro da porta com descansa-braço, puxador, porta-mapas, pino de trava e a alça interna; as peças de cada cor têm números diferentes, então o número não é ligado.")
-    # manivela do regulador: o eixo fica no setor da máquina de vidro (regulador_vidro_*), do lado de dentro do forro
-    xc = -85.0 if pos == "diant" else -605.0  # o setor dentado da máquina de vidro (lote 18) fica em xm - 60
-    yc = 600.0
-    zc = Z_TRIM + 6.0
-    maniv = [
-        g(cil([xc, yc, zc], [xc, yc, zc + 14.0], 18.0, "cromo", seg=20), "manivela"),  # roseta
-        g(cil([xc, yc, zc + 14.0], [xc, yc, zc + 26.0], 6.0, "cromo", seg=10), "manivela"),
-        g(caixa([xc + 28.0, yc, zc + 26.0], [64.0, 10.0, 8.0], "cromo"), "manivela"),  # braço (para a frente)
-        g(cil([xc + 56.0, yc, zc + 22.0], [xc + 56.0, yc, zc + 50.0], 8.0, "vinil", seg=12), "manivela"),  # botão
-    ]
-    peca(f"manivela_vidro_{pos}_e", f"Manivela do regulador do vidro da porta {'dianteira' if pos == 'diant' else 'traseira'} E", "Maçaneta externa e regulador manual do vidro", maniv,
-         abertura=f"porta_{pos}_e", hospedeiro=f"porta_{pos}_estrutura_e", explode=[380.0 if pos == "diant" else -380.0, 0.0, -400.0], itens=[item_ref("Maçaneta externa", r"MA.ANETA do regulador do vidro", 26)],
-         anim={"manivela": {"transf": [rot(f"vidro:porta_{pos}_e", [xc, yc, zc], [0, 0, 1], 0.0, 360.0 * 5)]}},
-         funcao="Gira cinco voltas enquanto o vidro desce (o nível do vidro vem de useVidros); as manivelas de cor preta têm dois números, então o número não é ligado.")
 
 # colunas A, B e C: forro das colunas
 peca("acabamento_coluna_a_e", "Acabamento da coluna A E", "Painel de acabamento lateral traseiro",

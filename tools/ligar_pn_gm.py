@@ -13,6 +13,7 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 # id: [(inicio da secao, regex da descricao)]; "LE" vira "LD" para o lado direito
 LADO = "{L}"
 LIGACOES = {
+    **{f"roda_{p}_e": [("Rodas e calotas", r"RODA de liga de alumínio"), ("Rodas e calotas", r"CALOTA da roda")] for p in ("diant", "tras")},
     "bloco": [("Bloco do motor", r"BLOCO do motor 4\.1 l$")],
     "arvore_comando": [("Bloco do motor", r"ÁRVORE de comando de válvulas$")],
     "engrenagem_comando": [("Bloco do motor", r"ENGRENAGEM de distribuição da árvore de comando")],
@@ -144,7 +145,12 @@ def main():
     texto = caminho.read_bytes().decode("utf-8")
     fim = "\r\n" if "\r\n" in texto else "\n"
     # edita linha a linha para nao reformatar o arquivo
-    texto = re.sub(r'[ \t]*"pn_gm(_d)?": \[[^\]]*\],\r?\n', "", texto)
+    # só limpa os números das peças que este script liga: os das outras são dos geradores de cada lote
+    for pid in LIGACOES:
+        marca = re.search(rf'\n[ \t]*"id": "{pid}",\r?\n', texto)
+        if marca:
+            cauda = re.sub(r'\A(?:[ \t]*"pn_gm(?:_d)?": \[[^\]]*\],\r?\n)+', "", texto[marca.end():])
+            texto = texto[: marca.end()] + cauda
     vazias, total = [], 0
     for pid, regras in LIGACOES.items():
         e = numeros(itens, regras, "LE")

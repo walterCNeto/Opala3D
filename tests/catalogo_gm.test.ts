@@ -86,8 +86,8 @@ describe('importação do catálogo GM', () => {
 describe('configuração do carro', () => {
   const carburadores = (s: string) => itens.filter((i) => i.descricao.startsWith('CARBURADOR de corpo') && situacao(i) === s)
 
-  it('é o 1989 L30 MY6 com C64 e N40, sem freio traseiro a disco nem NV7', () => {
-    expect(configuracao).toMatchObject({ ano: 1989, motor: 'L30', cambio: 'MY6', opcionais: ['C64', 'N40'] })
+  it('é o 1989 L30 MY6 com C64, N40, T18 e PD8, sem freio traseiro a disco nem NV7', () => {
+    expect(configuracao).toMatchObject({ ano: 1989, motor: 'L30', cambio: 'MY6', opcionais: ['C64', 'N40', 'T18', 'PD8'] })
     const base = { secao: '', ano_ini: 1969, ano_fim: 1992, rpo_exclui: [], corte: [] }
     for (const c of ['GH0', 'GH1', 'GH7', 'NV7']) expect(situacao({ ...base, rpo_inclui: [[c]] } as unknown as ItemGm)).toBe('nao')
     for (const i of itens.filter((x) => x.rpo_inclui.some((g) => g.every((c) => /^(GH[017]|NV7)$/.test(c)))))

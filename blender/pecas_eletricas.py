@@ -307,4 +307,4 @@ GERADORES = [
     (r"^luz_placa$", luz_placa),
 ]
 
-PECAS_DETALHE = "|".join(p.strip("^$") for p, _ in GERADORES if p != r"^chicote_") + r"|chicote_[A-M]"
+PECAS_DETALHE = "|".join(p.strip("^$") for p, _ in GERADORES if p != r"^chicote_") + r"|chicote_[A-N]"

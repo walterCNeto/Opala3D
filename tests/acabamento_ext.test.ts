@@ -152,10 +152,9 @@ describe('vidros', () => {
     expect(portaDoVidro('vidro_porta_diant_d')).toBe('porta_diant_d')
     expect(portaDoVidro('regulador_vidro_tras_e')).toBe('porta_tras_e')
     expect(portaDoVidro('vidro_parabrisa')).toBeUndefined()
-    // sem botão, o vidro acompanha a porta; com o botão, manda o botão
-    expect(alvoDoVidro({}, 'porta_diant_e', true)).toBe(1)
-    expect(alvoDoVidro({}, 'porta_diant_e', false)).toBe(0)
-    expect(alvoDoVidro({ porta_diant_e: 0 }, 'porta_diant_e', true)).toBe(0)
+    // vidro elétrico: sem interruptor apertado fica em cima
+    expect(alvoDoVidro({}, 'porta_diant_e')).toBe(0)
+    expect(alvoDoVidro({ porta_diant_e: 1 }, 'porta_diant_e')).toBe(1)
     let n = 0
     for (let i = 0; i < 100; i++) n = passoVidro(n, 1, 0.05)
     expect(n).toBe(1)

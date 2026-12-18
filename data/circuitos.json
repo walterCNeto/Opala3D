@@ -54,7 +54,34 @@
    "protege": "luzes do painel e faroletes"
   }
  ],
+ "disjuntores": [
+  {
+   "pos": 10,
+   "rotulo": "VIDRO ELÉTRICO",
+   "amperes": "20 A (valor estimado)",
+   "protege": "motores dos vidros (disjuntor térmico do catálogo; rearma sozinho ao esfriar)",
+   "estimado": true
+  }
+ ],
  "componentes": {
+  "disjuntor_vidro": {
+   "nome": "Disjuntor térmico do vidro elétrico"
+  },
+  "rele_vidro_eletrico": {
+   "nome": "Relé temporizador dos vidros"
+  },
+  "interruptor_vidro_diant_e": {
+   "nome": "Interruptor do vidro dianteiro E (console)"
+  },
+  "interruptor_vidro_tras_e": {
+   "nome": "Interruptor do vidro traseiro E (console)"
+  },
+  "motor_vidro_diant_e": {
+   "nome": "Motor do vidro da porta dianteira E"
+  },
+  "motor_vidro_tras_e": {
+   "nome": "Motor do vidro da porta traseira E"
+  },
   "bateria": {
    "nome": "Bateria"
   },
@@ -683,6 +710,65 @@
     ]
    ],
    "funcionamento": "O alternador carrega a bateria pelo fio SN; o regulador controla a corrente de campo (VC/VD) para manter ~14 V; a luz BAT do painel acende quando o alternador não está carregando."
+  },
+  {
+   "id": "N",
+   "nome": "Vidros elétricos (T18)",
+   "pag": 0,
+   "disjuntor": 10,
+   "trechos": [
+    [
+     {
+      "de": "chave_ignicao",
+      "fio": "VI",
+      "para": "rele_vidro_eletrico"
+     },
+     {
+      "de": "rele_vidro_eletrico",
+      "fio": "carcaça",
+      "para": "terra"
+     }
+    ],
+    [
+     {
+      "de": "bateria",
+      "fio": "SN",
+      "para": "disjuntor_vidro"
+     },
+     {
+      "de": "disjuntor_vidro",
+      "fio": "SN",
+      "para": "rele_vidro_eletrico"
+     }
+    ],
+    [
+     {
+      "de": "rele_vidro_eletrico",
+      "fio": "VA",
+      "para": "interruptor_vidro_diant_e"
+     },
+     {
+      "de": "interruptor_vidro_diant_e",
+      "fio": "UL",
+      "para": "motor_vidro_diant_e"
+     }
+    ],
+    [
+     {
+      "de": "rele_vidro_eletrico",
+      "fio": "VA",
+      "para": "interruptor_vidro_tras_e"
+     },
+     {
+      "de": "interruptor_vidro_tras_e",
+      "fio": "UL",
+      "para": "motor_vidro_tras_e"
+     }
+    ]
+   ],
+   "funcionamento": "Com a chave em ignição o relé temporizador leva a corrente da bateria, através do disjuntor térmico, aos quatro interruptores do console. Cada interruptor inverte a polaridade no motor da porta para subir ou descer o vidro.",
+   "simplificado": true,
+   "observacao": "O circuito não está no manual (edição anterior ao opcional T18): o trajeto, os códigos dos fios e a amperagem são estimados. O catálogo dá o relé temporizador e o disjuntor térmico, sem fusível próprio na caixa."
   }
  ]
 }

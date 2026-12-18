@@ -295,7 +295,8 @@ por_circuito = {}
 for f in CHICOTE["fios"]:
     por_circuito.setdefault(f["circuito"], []).append(f)
 for c, fios in sorted(por_circuito.items()):
-    f = max(fios, key=lambda f: comprimento(f["pontos"]))
+    # nos vidros o fio do motor vai até o batente (o resto é o chicote da porta): o tronco é o da alimentação
+    f = max((f for f in fios if not f["para"].startswith("motor_vidro_")), key=lambda f: comprimento(f["pontos"]))
     pts = [[round(v, 1) for v in p] for p in simplificar([list(p) for p in f["pontos"]], 110)]
     if f"chicote_{c}" not in IDS:
         continue
