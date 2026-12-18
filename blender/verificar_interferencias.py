@@ -119,10 +119,9 @@ ACOPLADAS += [
 ]
 
 
-# vidro elétrico (T18): o chicote N corre por dentro do console e os plugues encaixam nos componentes
+# vidro elétrico (T18): os plugues do chicote N encaixam nos componentes
 ACOPLADAS += [
-    (r"^chicote_N$", r"^console_assoalho$", "o chicote corre por dentro do console"),
-    (r"^(chicote_N|conector_N_[12])$", r"^(disjuntor_vidro|rele_vidro_eletrico|interruptor_vidro_(diant|tras)_[ed]|moldura_interruptores_vidro)$",
+    (r"^(chicote_N|conector_N_[12])$", r"^(disjuntor_vidro|rele_vidro_eletrico|interruptor_vidro_(diant|tras)_[ed])$",
      "plugue no terminal do componente"),
 ]
 
@@ -604,7 +603,12 @@ ACABAMENTO_GLB = SAIDA / "acabamento_ext.glb"
 # o que se encosta de propósito (junta de borracha, vidro na guarnição, emblema colado, coifa no furo...)
 ACABAMENTO_ACOPLADO = [
     (r"^(guarnicao|vedador|raspador|calha|moldura)_", r".*", "borracha ou moldura assentada na borda da chapa"),
-    (r"^(vidro|quebra_vento|regulador)_", r".*", "vidro e máquina na porta e na guarnição"),
+    (r"^(vidro|quebra_vento)_", r"^(porta_(diant|tras)_armacao_janela_[ed]|painel_superior_(curvao|traseiro)|teto|coluna_[abc]_[ed])$",
+     "vidro encaixado na moldura do vão"),
+    (r"^motor_vidro_", r"^regulador_vidro_", "motor parafusado na máquina, com o pinhão no setor"),
+    (r"^passa_fio_porta_", r"^porta_(diant|tras)_estrutura_[ed]$", "passa-fio no furo da chapa de dentro da porta"),
+    (r"^presilhas_porta_", r"^(porta_(diant|tras)_estrutura_[ed]|chicote_porta_[a-z_]+|regulador_vidro_[a-z_]+)$", "fixação da máquina e do chicote na porta"),
+    (r"^chicote_porta_", r"^(chicote_N|conector_N_[12])$", "emenda do chicote da porta com o da carroceria, depois do passa-fio"),
     (r"^coifa_", r"^(painel_corta_fogo|coluna_direcao|pedal_freio|cabo_embreagem)$", "coifa entre o furo e a peça que passa"),
     (r"^(macaneta|emblema|fechadura|retrovisor|antena|grade|farol|farolete|lanterna|luz_placa|para_choque|tira_|terminal_|batente_|suporte_|moldura_)",
      r"^(painel_|porta_|capo|tampa|para_lama|coluna|teto|para_choque|grade|lateral|soleira)", "peça colada ou aparafusada na chapa"),
@@ -661,8 +665,13 @@ def verificar_acabamento(solidos_painel, paineis, solidos, linha):
             if not peca.arvore.overlap(s.arvore):
                 continue
             motivo = acabamento_acoplado(nome, q) if (caso == "parada" or q.startswith("dobradica")) else None
-            if motivo is None and caso != "parada" and nome in meta and meta[nome].get("abertura") and q in paineis                     and paineis[q].get("abertura") == meta[nome]["abertura"]:
+            mesma = nome in meta and meta[nome].get("abertura") and q in paineis and paineis[q].get("abertura") == meta[nome]["abertura"]
+            if motivo is None and caso.startswith("porta a") and mesma:
                 motivo = "gira junto com a própria porta"
+            # simplificação conhecida, só do vidro: a lataria não tem a fenda da cintura nem vidro curvo, e o vidro plano
+            # baixado em linha reta atravessa a chapa de dentro e o reforço
+            if motivo is None and caso == "vidro baixado" and mesma and nome.startswith("vidro_porta_") and re.search(r"_(estrutura|reforco)_", q):
+                motivo = "simplificação: vidro plano baixado em linha reta"
             linha(nome, "acabamento", q, 0.0, "acoplada" if motivo else "penetra", motivo or f"{caso}: a malha cruza {q}")
 
     for nome, s in ac.items():
@@ -734,6 +743,7 @@ def verificar_tunel(solidos, solidos_painel, linha):
 # interior (lote 19): o que se encosta de propósito
 INTERIOR_GLB = SAIDA / "interior_ext.glb"
 INTERIOR_ACOPLADO = [
+    (r"^interruptor_vidro_(diant|tras)_[ed]$", r"^(chicote_N|conector_N_[12])$", "plugue no terminal do interruptor"),
     (r"^apoio_cabeca_diant_", r"^banco_dianteiro_", "hastes do apoio encaixadas no encosto"),
     (r"^alavanca_freio_estacionamento$", r"^manopla_freio_estacionamento$", "manopla encaixada na haste da alavanca"),
     (r"^(coifa|manopla)_alavanca_cambio$", r"^alavanca_cambio$", "a coifa e a manopla envolvem a alavanca e giram com ela"),

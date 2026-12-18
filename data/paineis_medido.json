@@ -931,9 +931,9 @@
     1057.98,
     -721.39
    ],
-   "triangulos": 3132,
+   "triangulos": 3868,
    "area_pele_mm2": 1252070.4,
-   "volume_mm3": 1105565.2,
+   "volume_mm3": 1104318.3,
    "tipo": "derivado"
   },
   "porta_diant_estrutura_d": {
@@ -957,9 +957,9 @@
     1057.98,
     986.5
    ],
-   "triangulos": 3132,
+   "triangulos": 3868,
    "area_pele_mm2": 1252070.4,
-   "volume_mm3": 1105565.2,
+   "volume_mm3": 1104318.3,
    "tipo": "derivado"
   },
   "porta_diant_reforco_e": {
@@ -1295,9 +1295,9 @@
     945.47,
     -744.19
    ],
-   "triangulos": 2040,
+   "triangulos": 2772,
    "area_pele_mm2": 834589.5,
-   "volume_mm3": 749450.1,
+   "volume_mm3": 749318.2,
    "tipo": "derivado"
   },
   "porta_tras_estrutura_d": {
@@ -1321,9 +1321,9 @@
     945.47,
     883.5
    ],
-   "triangulos": 2040,
+   "triangulos": 2772,
    "area_pele_mm2": 834589.5,
-   "volume_mm3": 749450.1,
+   "volume_mm3": 749318.2,
    "tipo": "derivado"
   },
   "porta_tras_reforco_e": {
@@ -2010,7 +2010,7 @@
   ]
  },
  "resumo": {
-  "triangulos": 123212,
+  "triangulos": 126148,
   "paineis": 76,
   "area_original_mm2": {
    "lataria": 9145917.0,

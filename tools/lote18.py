@@ -221,69 +221,90 @@ peca("vidro_porta_tras_e", "Vidro da porta traseira E", V, [vidro("porta_tras_e"
 peca("vidro_fixo_porta_tras_e", "Vidro fixo da porta traseira E", V, [vidro("fixo_tras_e", ESP_TEMPERADO)], abertura="porta_tras_e",
      itens=[item_ref(V, r"VIDRO fixo da porta traseira", 13)])
 
-# máquina de vidro (regulador manual, fig. 320): placa, braços em tesoura e o carro que sobe com o vidro
+# máquina de vidro (braços em tesoura, fig. 320), motor, chicote e fixações: tudo no vão entre a chapa de dentro e a de fora,
+# abaixo do reforço da porta (y 600) e do ponto mais baixo do vidro (y 614), com 5 mm ou mais de cada chapa. Esquemático: os
+# braços não chegam à borda do vidro. A chapa de dentro fica em z -807 a -813 nessa altura.
 CONT = MAL["contornos"]
+PAINEIS = {p["id"]: p for p in json.loads((R / "data" / "paineis.json").read_text(encoding="utf-8"))["paineis"]}
+FURO = {pos: PAINEIS[f"porta_{pos}_estrutura_e"]["furos"][0]["centro"] for pos in ("diant", "tras")}
+Y_MEC, Z_MOTOR, Z_FIO = 540.0, -856.0, -846.0
 
 
-def regulador(prefixo, porta, x0, x1):
+def regulador(x0, x1):
     xm = (x0 + x1) / 2
-    z_in = -812.0 if prefixo == "diant" else -812.0  # no vão da porta, entre a chapa de fora e a de dentro
-    ya, yb = 560.0, 880.0
     base = [
-        caixa([xm, (ya + yb) / 2, z_in - 6], [150.0, 340.0, 3.0], "metal"),  # placa de fixação na chapa de dentro
-        cil([x0 + 40, ya, z_in - 10], [x0 + 40, yb, z_in - 10], 6.0, "metal"),  # trilho do carro
-        cil([x1 - 40, ya, z_in - 10], [x1 - 40, yb, z_in - 10], 6.0, "metal"),
-        # braços em tesoura (posição média)
-        cil([x0 + 50, ya + 20, z_in - 14], [x1 - 50, yb - 40, z_in - 14], 5.0, "metal"),
-        cil([x1 - 50, ya + 20, z_in - 14], [x0 + 50, yb - 40, z_in - 14], 5.0, "metal"),
-        cil([xm, (ya + yb) / 2 - 10, z_in - 18], [xm, (ya + yb) / 2 - 10, z_in - 28], 9.0, "metal"),  # pivô central
+        caixa([xm, 515.0, -821.0], [150.0, 130.0, 3.0], "metal"),  # placa de fixação, sobre os espaçadores
+        cil([x0 + 60, 432.0, -828.0], [x1 - 60, 432.0, -828.0], 5.0, "metal"),  # trilho de baixo
+        # braços em tesoura
+        cil([x0 + 50, 470.0, -832.0], [x1 - 50, 590.0, -832.0], 5.0, "metal"),
+        cil([x1 - 50, 470.0, -832.0], [x0 + 50, 590.0, -832.0], 5.0, "metal"),
+        cil([xm, 530.0, -834.0], [xm, 530.0, -844.0], 9.0, "metal"),  # pivô central
         # setor dentado e o eixo do pinhão do motor
-        cil([xm - 60, ya + 40, z_in - 18], [xm - 60, ya + 40, z_in - 24], 22.0, "metal", seg=24),
-        cil([xm - 60, ya + 40, z_in - 18], [xm - 60, ya + 40, z_in], 6.0, "metal"),
+        cil([xm - 60, Y_MEC, -824.0], [xm - 60, Y_MEC, -830.0], 22.0, "metal", seg=24),
+        cil([xm - 60, Y_MEC, -822.0], [xm - 60, Y_MEC, -840.0], 6.0, "metal"),
     ]
-    # a placa, os trilhos, o setor e o eixo ficam; os braços e o pivô sobem com o vidro (metade do curso)
+    # a placa, o trilho, o setor e o eixo ficam; os braços e o pivô andam com o vidro (um quarto do curso)
     for i, p in enumerate(base):
-        p["g"] = "fixo" if i in (0, 1, 2, 6, 7) else "carro"
+        p["g"] = "fixo" if i in (0, 1, 5, 6) else "carro"
     return base
 
 
-peca("regulador_vidro_diant_e", "Máquina de vidro elétrica da porta dianteira E", "Maçaneta externa e regulador manual do vidro",
-     regulador("diant", "porta_diant_e", -250.0, 200.0), abertura="porta_diant_e", curso=[c / 2 for c in CURSO_DIANT],
-     funcao="Regulador com braços em tesoura movido pelo motor da porta (opcional T18). Os reguladores com número no catálogo são os de manivela, que não valem para este carro.")
-peca("regulador_vidro_tras_e", "Máquina de vidro elétrica da porta traseira E", "Maçaneta externa e regulador manual do vidro",
-     regulador("tras", "porta_tras_e", -950.0, -500.0), abertura="porta_tras_e", curso=[c / 2 for c in CURSO_TRAS],
-     funcao="Regulador com braços em tesoura movido pelo motor da porta (opcional T18).")
+for pos, x0, x1, nome, curso in (("diant", -250.0, 200.0, "dianteira", CURSO_DIANT), ("tras", -950.0, -500.0, "traseira", CURSO_TRAS)):
+    peca(f"regulador_vidro_{pos}_e", f"Máquina de vidro elétrica da porta {nome} E", "Maçaneta externa e regulador manual do vidro",
+         regulador(x0, x1), abertura=f"porta_{pos}_e", curso=[c / 4 for c in curso],
+         funcao="Regulador com braços em tesoura movido pelo motor da porta (opcional T18). Os reguladores com número no catálogo são os de manivela, que não valem para este carro.")
 
-# motor do vidro (opcional T18): do lado de dentro do vidro abaixado (z -854 a -830 nessa altura), com o redutor no eixo do setor
+# motor do vidro (opcional T18): com o redutor no eixo do setor
 MT = "Mecanismo e trava da porta dianteira"
-X_DOBRADICA = {"diant": 668.0, "tras": -365.0}  # aberturas.json: pivô das portas
 
 
 def motor_vidro(xm):
-    xc, yc = xm - 60, 600.0
+    xc = xm - 60
     return [
-        cil([xc, yc, -812.0], [xc, yc, -796.0], 27.0, "metal", seg=24),  # redutor, no eixo do setor
-        cil([xc + 18, yc, -805.0], [xc + 98, yc, -805.0], 19.0, "plastico", seg=20),  # motor
-        cil([xc + 98, yc, -805.0], [xc + 106, yc, -805.0], 12.0, "metal", seg=14),
-        caixa([xc + 112, yc, -805.0], [14.0, 16.0, 20.0], "plastico"),  # conector
+        cil([xc, Y_MEC, -839.0], [xc, Y_MEC, -855.0], 27.0, "metal", seg=24),  # redutor, no eixo do setor
+        cil([xc + 18, Y_MEC, Z_MOTOR], [xc + 98, Y_MEC, Z_MOTOR], 19.0, "plastico", seg=20),  # motor
+        cil([xc + 98, Y_MEC, Z_MOTOR], [xc + 106, Y_MEC, Z_MOTOR], 12.0, "metal", seg=14),
+        caixa([xc + 112, Y_MEC, Z_MOTOR], [14.0, 16.0, 20.0], "plastico"),  # conector
     ]
 
 
 def chicote_porta(pos, xm):
-    """Do conector do motor até o batente, por dentro da porta (gira com ela)."""
-    x0, x1 = xm - 60 + 126, X_DOBRADICA[pos] - (8.0 if pos == "diant" else 45.0)  # atrás, para antes da coluna B
-    pts = [[x0, 600.0, -805.0], [x0 + 20.0, 540.0, -805.0], [x1 - 30.0, 540.0, -805.0], [x1, 570.0, -815.0]]
+    """Do conector do motor, pelo vão, até o passa-fio da chapa de dentro, junto da dobradiça (gira com a porta)."""
+    xf = FURO[pos][0]
+    pts = [[xm + 66.0, Y_MEC, Z_MOTOR], [xm + 90.0, Y_MEC, Z_FIO], [xf - 30.0, Y_MEC, Z_FIO], [xf, Y_MEC, -838.0], [xf, Y_MEC, -795.0]]
     return [cil(a_, b_, 5.0, "borracha", seg=10) for a_, b_ in zip(pts, pts[1:])]
 
 
+def passa_fio_porta(pos):
+    x, y, z = FURO[pos]
+    return [cil([x, y, z - 7.0], [x, y, z + 7.0], 12.0, "borracha", ri=6.0, seg=24),
+            cil([x, y, z - 8.0], [x, y, z - 6.0], 16.0, "borracha", ri=6.0, seg=24),
+            cil([x, y, z + 6.0], [x, y, z + 8.0], 16.0, "borracha", ri=6.0, seg=24)]
+
+
+def presilhas_porta(pos, xm):
+    """Espaçadores da placa da máquina e presilhas do chicote, encostados na chapa de dentro."""
+    prims = [cil([xm + dx, y, -812.5], [xm + dx, y, -820.0], 8.0, "metal", seg=12) for dx, y in ((-60, 565.0), (60, 565.0), (0, 465.0))]
+    xf = FURO[pos][0]
+    for x in (xm + 130.0, (xm + 130.0 + xf - 60.0) / 2, xf - 60.0):
+        prims += [cil([x - 4, Y_MEC, Z_FIO], [x + 4, Y_MEC, Z_FIO], 8.0, "plastico", ri=5.5, seg=16),
+                  cil([x, Y_MEC, -839.0], [x, Y_MEC, -812.5], 3.0, "plastico", seg=8)]
+    return prims
+
+
+CF = "Chicotes e fixações"
 for pos, xm, nome in (("diant", -25.0, "dianteira"), ("tras", -725.0, "traseira")):
     peca(f"motor_vidro_{pos}_e", f"Motor do vidro elétrico da porta {nome} E", MT, motor_vidro(xm), abertura=f"porta_{pos}_e",
          pn=pn_unico(MT, r"MOTOR de acionamento do vidro", item=2), pn_d=pn_unico(MT, r"MOTOR de acionamento do vidro", item=2) if pos == "diant" else None,
          itens=[item_ref(MT, r"MOTOR de acionamento do vidro", 2)],
          funcao="Motor com redutor sem-fim no eixo do setor dentado: gira num sentido ou no outro conforme o interruptor do console e não deixa o vidro descer sozinho."
                 + ("" if pos == "diant" else " O catálogo lista três motores (dianteiros e traseiro esquerdo): o da porta traseira direita fica sem número."))
-    peca(f"chicote_porta_{pos}_e", f"Chicote do vidro elétrico da porta {nome} E", "Chicotes e fixações", chicote_porta(pos, xm), abertura=f"porta_{pos}_e",
-         funcao="Trecho do chicote que corre dentro da porta, do motor do vidro até o batente; dobra junto das dobradiças quando a porta abre.")
+    peca(f"chicote_porta_{pos}_e", f"Chicote do vidro elétrico da porta {nome} E", CF, chicote_porta(pos, xm), abertura=f"porta_{pos}_e",
+         funcao="Trecho do chicote que corre dentro da porta, do motor do vidro até o passa-fio junto da dobradiça, preso por presilhas.")
+    peca(f"passa_fio_porta_{pos}_e", f"Passa-fio do chicote da porta {nome} E", CF, passa_fio_porta(pos), abertura=f"porta_{pos}_e",
+         funcao="Anel de borracha no furo da chapa de dentro da porta, por onde o chicote sai para a coluna.")
+    peca(f"presilhas_porta_{pos}_e", f"Presilhas e espaçadores da porta {nome} E", CF, presilhas_porta(pos, xm), abertura=f"porta_{pos}_e",
+         funcao="Espaçadores que prendem a máquina do vidro à chapa de dentro e presilhas que seguram o chicote da porta.")
 
 # ======================================================================= 2. Vedações e borrachas
 VG = "Vidros"
@@ -646,6 +667,8 @@ HOSPEDEIRO = {
     "retrovisor_externo_e": "porta_diant_externo_e",
     "vidro_porta_tras_e": "porta_tras_armacao_janela_e", "vidro_fixo_porta_tras_e": "porta_tras_armacao_janela_e",
     "regulador_vidro_tras_e": "porta_tras_estrutura_e", "guarnicao_porta_tras_e": "porta_tras_externo_e",
+    "passa_fio_porta_diant_e": "porta_diant_estrutura_e", "presilhas_porta_diant_e": "porta_diant_estrutura_e",
+    "passa_fio_porta_tras_e": "porta_tras_estrutura_e", "presilhas_porta_tras_e": "porta_tras_estrutura_e",
     "raspador_vidro_porta_tras_e": "porta_tras_externo_e", "macaneta_externa_tras_e": "porta_tras_externo_e",
     "calha_teto_diant_e": "teto", "calha_teto_tras_e": "teto",
     "moldura_painel_traseiro_sup": "painel_traseiro", "moldura_painel_traseiro_inf": "painel_traseiro",

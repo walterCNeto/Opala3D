@@ -71,7 +71,9 @@ beforeAll(async () => {
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() })
   const pedidos = {
     'opala.glb': ['roda_diant_e', 'roda_diant_d', 'roda_tras_e', 'roda_tras_d', 'pinca_e', 'pinca_d', 'tambor_tras_e', 'tambor_tras_d'],
-    'lataria_paineis.glb': ['caixa_roda_diant_e', 'caixa_roda_diant_d', 'caixa_roda_tras_e', 'caixa_roda_tras_d'],
+    'lataria_paineis.glb': ['caixa_roda_diant_e', 'caixa_roda_diant_d', 'caixa_roda_tras_e', 'caixa_roda_tras_d',
+      ...PORTAS.map((p) => `porta_${p.replace('_', '_estrutura_')}`)],
+    'opala_detalhe.glb': ['chicote_N'],
   }
   const local = (n: Node) =>
     new Matrix4().compose(new Vector3(...n.getTranslation()), new Quaternion(...n.getRotation()), new Vector3(...n.getScale()))
@@ -190,6 +192,68 @@ describe('folgas do vidro elétrico (malhas)', () => {
         }
     expect(cruzamentos(daForma(eletrica.disjuntor_vidro), daForma(interior.painel_porta_diant_e))).toBe(0)
   })
+})
+
+// ---------------------------------------------------------------- folga mínima entre malhas
+
+/** Pontos nas arestas dos triângulos, a cada 5 mm no máximo, dentro da `caixa`. */
+function amostras(tris: Tri[], caixa: Box3): Vector3[] {
+  const out: Vector3[] = []
+  for (const { t, caixa: c } of tris) {
+    if (!c.intersectsBox(caixa)) continue
+    for (const [p, q] of lados(t)) {
+      const n = Math.max(1, Math.ceil(p.distanceTo(q) / 5))
+      for (let i = 0; i < n; i++) {
+        const s = p.clone().lerp(q, i / n)
+        if (caixa.containsPoint(s)) out.push(s)
+      }
+    }
+  }
+  return out
+}
+/** true se as malhas se cruzam ou chegam a menos de `min` mm uma da outra. */
+function maisPertoQue(a: Tri[], b: Tri[], min: number): boolean {
+  const caixa = (x: Tri[]) => x.reduce((s, y) => s.union(y.caixa), new Box3()).expandByScalar(min)
+  const perto = (pontos: Vector3[], tris: Tri[]) => {
+    const alvo = new Vector3()
+    return pontos.some((p) => tris.some((x) => x.caixa.distanceToPoint(p) < min && x.t.closestPointToPoint(p, alvo).distanceTo(p) < min))
+  }
+  return cruzamentos(a, b) > 0 || perto(amostras(a, caixa(b)), b) || perto(amostras(b, caixa(a)), a)
+}
+
+describe('folga de 5 mm nas portas e no console (malhas)', () => {
+  it('a medida enxerga o que está perto demais', () => {
+    const quadrado = (z: number) => [tri(new Vector3(0, 0, z), new Vector3(50, 0, z), new Vector3(0, 50, z))]
+    expect(maisPertoQue(quadrado(0), quadrado(4), 5)).toBe(true)
+    expect(maisPertoQue(quadrado(0), quadrado(6), 5)).toBe(false)
+  })
+
+  it.each(PORTAS)('porta %s: motor, máquina e chicote longe da estrutura interna e do vidro em todo o curso', (porta) => {
+    const lado = porta.endsWith('_d')
+    const base = porta.replace(/_d$/, '_e')
+    const estrutura = glb.get(`porta_${porta.replace('_', '_estrutura_')}`)!
+    const motor = daForma(acab[`motor_vidro_${base}`], lado)
+    const fios = daForma(acab[`chicote_porta_${base}`], lado)
+    const maquina = acab[`regulador_vidro_${base}`]
+    const passo = (curso: number[], k: number) => new Matrix4().makeTranslation(curso[0] * k, curso[1] * k, (lado ? -1 : 1) * curso[2] * k)
+    expect(maisPertoQue(motor, estrutura, 5), 'motor x estrutura').toBe(false)
+    expect(maisPertoQue(fios, estrutura, 5), 'chicote x estrutura').toBe(false)
+    for (const nivel of [0, 0.25, 0.5, 0.75, 1]) {
+      const vidro = daForma(acab[`vidro_porta_${base}`], lado, passo(acab[`vidro_porta_${base}`].curso!, nivel))
+      // o grupo "fixo" da máquina fica; o resto anda com o curso dela
+      const m = ['fixo', 'carro'].flatMap((g) =>
+        daForma({ ...maquina, prims: maquina.prims.filter((p) => p.g === g) }, lado, g === 'carro' ? passo(maquina.curso!, nivel) : undefined),
+      )
+      expect(maisPertoQue(m, estrutura, 5), `máquina x estrutura ${nivel}`).toBe(false)
+      for (const [nome, peca] of [['motor', motor], ['máquina', m], ['chicote', fios]] as const)
+        expect(maisPertoQue(peca, vidro, 5), `${nome} x vidro ${nivel}`).toBe(false)
+    }
+  }, 60_000)
+
+  it('o chicote do circuito N passa por baixo do console com folga', () => {
+    const console_ = daForma(interior.console_assoalho)
+    expect(maisPertoQue(glb.get('chicote_N')!, console_, 5)).toBe(false)
+  }, 60_000)
 })
 
 describe('roda de liga', () => {

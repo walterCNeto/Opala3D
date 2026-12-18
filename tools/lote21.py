@@ -765,7 +765,7 @@ def por_circuito():
             "H": ["atuador_luz_freio", "atuador_re"],
             "G": ["pino_interruptor_porta_e", "pino_interruptor_porta_d"],
             "M": ["bandeja_bateria", "retentor_bateria"],
-            "N": [f"{p}_{l}_{d}" for p in ("vidro_porta", "regulador_vidro", "chicote_porta") for l in ("diant", "tras") for d in "ed"] + ["moldura_interruptores_vidro"],
+            "N": [f"{p}_{l}_{d}" for p in ("vidro_porta", "regulador_vidro", "chicote_porta", "passa_fio_porta", "presilhas_porta") for l in ("diant", "tras") for d in "ed"] + ["moldura_interruptores_vidro"],
             "L": ["bandeja_bateria", "retentor_bateria"],
         }.get(cid, [])
         lista += extra

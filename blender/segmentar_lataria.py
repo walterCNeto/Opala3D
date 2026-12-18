@@ -309,6 +309,48 @@ def cortar(v, t, planos):
     return soldar(out_v, out_t)
 
 
+def furar(v, t, f, meio=8.0):
+    """Furo redondo (raio `raio`, mm) na chapa a até `meio` mm de `centro` no eixo do furo. Só os triângulos em volta são
+    cortados (n planos tangentes ao círculo) e os de dentro saem; o resto da chapa não muda."""
+    k = "xyz".index(f["eixo"])
+    u, w = [i for i in range(3) if i != k]
+    c, r, n = np.array(f["centro"], float), f["raio"], 24
+    bm = bmesh.new()
+    vs = [bm.verts.new(p) for p in v]
+    for a, b, d in t:
+        try:
+            bm.faces.new((vs[a], vs[b], vs[d]))
+        except ValueError:
+            pass
+
+    def perto(face):
+        p = np.array([tuple(x.co) for x in face.verts])
+        return (p[:, k].min() <= c[k] + meio and p[:, k].max() >= c[k] - meio
+                and all(p[:, i].min() <= c[i] + r and p[:, i].max() >= c[i] - r for i in (u, w)))
+
+    normais = []
+    for i in range(n):
+        no = np.zeros(3)
+        no[u], no[w] = math.cos(2 * math.pi * (i + 0.5) / n), math.sin(2 * math.pi * (i + 0.5) / n)
+        normais.append(no)
+    for no in normais:
+        faces = [x for x in bm.faces if perto(x)]
+        geo = faces + list({e for x in faces for e in x.edges}) + list({y for x in faces for y in x.verts})
+        bmesh.ops.bisect_plane(bm, geom=geo, dist=0.001, plane_co=Vector(c + no * r), plane_no=Vector(no))
+
+    def dentro(face):
+        p = np.array(tuple(face.calc_center_median())) - c
+        return abs(p[k]) <= meio and all(p @ no < r for no in normais)
+
+    bmesh.ops.delete(bm, geom=[x for x in bm.faces if dentro(x)], context="FACES")
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bm.verts.index_update()
+    out_v = np.array([tuple(x.co) for x in bm.verts])
+    out_t = np.array([[x.index for x in face.verts] for face in bm.faces], int)
+    bm.free()
+    return out_v, out_t
+
+
 # ---------------------------------------------------------------- principal
 
 
@@ -383,6 +425,11 @@ def main():
         usa_flange = (not derivado) and p["junta"] in ("soldado", "aparafusado") and not pid.startswith("caixa_roda")
         item[0], item[1], item[2] = solidificar(v, t, p["espessura_mm"], flange if usa_flange else 0, interno=not (derivado or pid.startswith("caixa_roda")))
         item.append(usa_flange)
+
+    # furos de passagem (passa-fio do chicote da porta): data/paineis.json "furos"
+    for pid, item in saida.items():
+        for f in por_id[pid].get("furos", []):
+            item[0], item[1] = furar(item[0], item[1], f)
 
     # ---- 4. estrutura em build123d
     for p in paineis:

@@ -74,6 +74,27 @@ npm run build
 Os scripts `tools/lote4.py`, `lote5.py`, `lote6.py` e `lote7.py` só são necessários quando uma peça paramétrica
 muda de tamanho: rode o do lote antes e depois do `gerar_todas.py`.
 
+### Ordem dos geradores de dados (antes do `gerar_pecas.py`)
+
+O `lote16b` roda **antes** do `lote18`. O `lote18` apaga do `parts.json` os sistemas que vêm depois do acabamento, e há
+formas que só são medidas na volta seguinte; por isso a cadeia passa duas vezes pelo `lote19`, `lote20` e `lote21`:
+
+```powershell
+python tools/lote14.py ; python tools/lote16b.py ; python tools/lote17.py
+python tools/lote18.py ; node tools/lote18_exportar.mjs ; python tools/lote18.py
+python tools/lote19.py ; node tools/lote19_exportar.mjs ; python tools/lote19.py
+python tools/lote20.py ; node tools/lote20_exportar.mjs ; python tools/lote20.py
+python tools/lote21.py ; node tools/lote21_exportar.mjs ; python tools/lote21.py
+python tools/lote16c.py                                    # precisa do acumulador_ac, criado pelo lote21
+python tools/lote19.py ; node tools/lote19_exportar.mjs ; python tools/lote19.py
+python tools/lote20.py --linhas ; node tools/lote20_exportar.mjs
+python tools/lote21.py ; node tools/lote21_exportar.mjs ; python tools/lote21.py
+python tools/lote22b.py ; node tools/lote20_exportar.mjs
+python tools/lote21.py ; python tools/lote22b.py ; node tools/lote20_exportar.mjs   # caixa do acumulador_ac
+```
+
+Depois: `gerar_pecas.py`, `npm run otimizar-glb` e o verificador.
+
 ## Gerar peças no Blender
 
 ```powershell
@@ -290,7 +311,10 @@ python tools/lote17.py                                                 # liga os
 - `-- --corpo=paineis` em `blender/verificar_interferencias.py` confere os painéis como carroceria: sem penetração das peças,
   portas, capô e tampa abertos em oito passos, vista explodida sem cruzamentos novos e o movimento do chassi. O pedal,
   a coluna de direção e o cabo da embreagem atravessam o painel corta-fogo pelos furos com coifa dele (desde o lote 18
-  não saem mais como `na_chapa`); o chicote e o interruptor da porta passam pelo furo da estrutura interna (`acoplada`).
+  não saem mais como `na_chapa`); o chicote e o interruptor da porta passam pelo furo da estrutura interna (`acoplada`). O chicote do vidro elétrico sai
+  da porta por um furo cortado na chapa de dentro (`furos` em `data/paineis.json`), com passa-fio; motor, máquina e chicote
+  ficam a 5 mm ou mais da chapa e do vidro. A máquina é esquemática (os braços não chegam à borda do vidro), e o vidro
+  plano baixado em linha reta atravessa a chapa de dentro e o reforço: é a única sobreposição dele aceita como simplificação.
 - `tests/paineis.test.ts` confere ids, espelhamento (no parts.json e no glb), espessura, envoltória, cobertura da lataria,
   pivôs, vista explodida e, havendo o catálogo, que todo `pn_gm` existe e aplica ao carro.
 

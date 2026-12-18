@@ -295,8 +295,25 @@ peca("tampa_porta_luvas", "Tampa do porta-luvas", RP, [g(p, "tampa") for p in ta
 # ======================================================================= 3. Console, câmbio e freio de estacionamento
 perfil_console_frente = [[484, 542], [484, 770], [452, 770], [412, 640], [412, 542]]
 perfil_console_tras = [[288, 542], [288, 630], [80, 630], [40, 602], [40, 542]]
-console = [ext("xy", perfil_console_frente, [0, 0, -105.0], 210.0, "vinil"), ext("xy", perfil_console_tras, [0, 0, -105.0], 210.0, "vinil"),
-           caixa([350.0, 628.0, -82.0], [124.0, 4.0, 46.0], "plastico"), caixa([350.0, 628.0, 82.0], [124.0, 4.0, 46.0], "plastico")]  # pratos da coifa (a abertura central deixa a coifa balançar com a alavanca)
+# console oco (cascas de 4 mm, aberto embaixo): o chicote dos vidros entra por baixo e sai pela abertura sob a moldura dos interruptores
+def chapa(poly, z, h=4.0):
+    return ext("xy", poly, [0, 0, z], h, "vinil")
+
+
+console = [chapa(p, z) for p in (perfil_console_frente, perfil_console_tras) for z in (-105.0, 101.0)]
+console += [
+    chapa([[480, 620], [484, 620], [484, 770], [480, 770]], -101.0, 202.0),  # face da frente (aberta embaixo de y 620)
+    chapa([[452, 766], [480, 766], [480, 770], [452, 770]], -101.0, 202.0),  # topo da frente
+    chapa([[412, 640], [452, 770], [456, 770], [416, 640]], -101.0, 202.0),  # face inclinada
+    chapa([[412, 620], [416, 620], [416, 640], [412, 640]], -101.0, 202.0),
+    chapa([[284, 616], [288, 616], [288, 626], [284, 626]], -101.0, 202.0),  # borda da frente da caixa de trás
+    chapa([[250, 626], [288, 626], [288, 630], [250, 630]], -101.0, 202.0),  # topo, à frente da abertura
+    chapa([[80, 626], [150, 626], [150, 630], [80, 630]], -101.0, 202.0),  # topo, atrás da abertura
+    chapa([[150, 626], [250, 626], [250, 630], [150, 630]], -101.0, 43.0),  # topo, dos lados da abertura
+    chapa([[150, 626], [250, 626], [250, 630], [150, 630]], 58.0, 43.0),
+    chapa([[40, 598], [80, 626], [80, 630], [40, 602]], -101.0, 202.0),  # rampa de trás
+    chapa([[40, 542], [44, 542], [44, 598], [40, 598]], -101.0, 202.0),  # face de trás
+    caixa([350.0, 628.0, -82.0], [124.0, 4.0, 46.0], "plastico"), caixa([350.0, 628.0, 82.0], [124.0, 4.0, 46.0], "plastico")]  # pratos da coifa (a abertura central deixa a coifa balançar com a alavanca)
 peca("console_assoalho", "Console do assoalho", CO, console, pn=pn_unico(CO, r"CONSOLE no assoalho", item=1), itens=[item_ref(CO, r"CONSOLE no assoalho", 1)],
      espelhar=False, pontos=[ponto("11068913", [440.0, 560.0, dz], [0, 0, 1 if dz > 0 else -1], "M6", 16.0) for dz in (-95.0, 95.0)],
      funcao="Console sobre o túnel, do painel até o pé do banco; deixa a abertura da alavanca de câmbio, coberta pela coifa.")
@@ -316,7 +333,9 @@ peca("manopla_alavanca_cambio", "Manopla da alavanca de câmbio (MY6)", "Alavanc
 # cada linha é de um lado. A foto não diz qual tecla é de qual porta: a atribuição é estimada. Sem marca; o símbolo é genérico.
 Y_TECLAS = 630.0
 peca("moldura_interruptores_vidro", "Moldura dos interruptores dos vidros (console)", CO, [
-    caixa([200.0, Y_TECLAS + 1.8, 0.0], [104.0, 3.0, 124.0], "plastico"),
+    # placa com um furo sob cada coluna de teclas (x 160 a 240, |z| 20 a 48), por onde sobem os fios
+    *[caixa([200.0, Y_TECLAS + 1.8, z], [104.0, 3.0, d], "plastico") for z, d in ((0.0, 40.0), (-55.0, 14.0), (55.0, 14.0))],
+    *[caixa([x, Y_TECLAS + 1.8, z], [12.0, 3.0, 28.0], "plastico") for x in (154.0, 246.0) for z in (-34.0, 34.0)],
     caixa([200.0, Y_TECLAS + 4.0, 0.0], [18.0, 1.0, 18.0], "mostrador"),  # tampa cega do meio
 ], espelhar=False, hospedeiro="tunel_assoalho", funcao="Moldura com os quatro interruptores dos vidros, atrás da alavanca de câmbio. O catálogo não dá número para os interruptores de console.")
 for pos, x, nome in (("diant", 224.0, "dianteiro"), ("tras", 176.0, "traseiro")):
