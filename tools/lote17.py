@@ -17,6 +17,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from catalogo_regras import carregar_config, situacao  # noqa: E402
+import _dados as D  # noqa: E402
 
 R = pathlib.Path(__file__).resolve().parents[1]
 PARTS = R / "data" / "parts.json"
@@ -27,6 +28,8 @@ EXTRACAO = json.loads((R / "data" / "fixadores_gm.json").read_text(encoding="utf
 CFG = carregar_config(R / "data")
 POL = 25.4
 ARQUIVO = "lataria_paineis.glb"
+# ids que este gerador pode tirar do parts.json sem erro; nenhum
+REMOCOES_ESPERADAS = set()
 SISTEMA = {"id": "carroceria", "nome": "Carroceria em painéis"}
 
 MEDIDA_DO_PN = {}
@@ -130,39 +133,12 @@ def peca_json(p):
     return d
 
 
-NL = chr(10)
-
-
-def bloco(sistema, pecas):
-    """O sistema como texto, no estilo do arquivo (recuo de 2; pontos de fixação um por linha, logo depois do id)."""
-    def uma(p):
-        pontos = p.pop("pontos_fixacao", None)
-        campos = []
-        for k, v in p.items():
-            campos.append(f'  "{k}": ' + json.dumps(v, ensure_ascii=False, indent=2).replace(NL, NL + "  "))
-            if k == "id" and pontos:
-                linhas = ("," + NL).join("    " + json.dumps(q, ensure_ascii=False, separators=(", ", ": ")) for q in pontos)
-                campos.append('  "pontos_fixacao": [' + NL + linhas + NL + "  ]")
-        corpo = "{" + NL + ("," + NL).join(campos) + NL + "}"
-        return NL.join("        " + ln for ln in corpo.split(NL))
-
-    itens = ("," + NL).join(uma(dict(p)) for p in pecas)
-    cab = f'    {{{NL}      "id": {json.dumps(sistema["id"])},{NL}      "nome": {json.dumps(sistema["nome"], ensure_ascii=False)},{NL}'
-    return cab + f'      "pecas": [{NL}{itens}{NL}      ]{NL}    }}'
-
-
 def escrever_parts(pecas):
-    texto = PARTS.read_bytes().decode("utf-8")
-    fim = "\r\n" if "\r\n" in texto else "\n"
-    texto = texto.replace("\r\n", "\n")
-    # idempotente: tira o sistema de uma rodada anterior (é sempre o último de "sistemas")
-    texto = re.sub(r',\n    \{\n      "id": "carroceria",\n.*?\n      \]\n    \}(?=\n  \])', "", texto, flags=re.S)
-    novo = bloco(SISTEMA, pecas)
-    marca = "\n  ],\n  \"schema_peca\""
-    i = texto.index(marca)
-    texto = texto[:i] + ",\n" + novo + texto[i:]
-    json.loads(texto)  # confere
-    PARTS.write_bytes(texto.replace("\n", fim).encode("utf-8"))
+    """O sistema "carroceria" é só deste gerador: troca as peças dele no lugar (ou no fim) e não toca nos outros sistemas."""
+    parts = D.ler_parts()
+    D.trocar_pecas(parts, SISTEMA["id"], SISTEMA["nome"], pecas, exclusivo=True)
+    D.gravar_parts(parts)
+    D.relatar_removidos(REMOCOES_ESPERADAS)
 
 
 def escrever_aberturas():
@@ -173,7 +149,7 @@ def escrever_aberturas():
         a["pivo"] = MEDIDO["pivos"][a["id"]]
     # um objeto por linha, como o arquivo já era
     linhas = ",\n".join(" " + json.dumps(a, ensure_ascii=False) for a in abs_)
-    caminho.write_text(f"[\n{linhas}\n]\n", encoding="utf-8")
+    D.gravar_texto(caminho, f"[\n{linhas}\n]\n")
 
 
 def main():

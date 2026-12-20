@@ -2,7 +2,7 @@
 
 Uso:  python tools/lote14.py        (só a biblioteca padrão; idempotente)
 
-Grava os sistemas "eletrica" e "chicote" no data/parts.json, aponta o distribuidor para a fig. 363 e
+Grava os sistemas "eletrica" (só as peças que faltam) e "chicote" (os 12 chicotes) no data/parts.json, aponta o distribuidor para a fig. 363 e
 gera data/chicote.json: um fio por trecho do data/circuitos.json (mais o ramal do lado direito das
 peças "_e"), roteado pelas calhas abaixo. O gerar_pecas.py faz os tubos e o app anima a corrente
 pelas mesmas polilinhas. Rodar antes do gerar_pecas.py.
@@ -13,11 +13,18 @@ import heapq
 import json
 import math
 import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _dados as D  # noqa: E402
 
 R = pathlib.Path(__file__).resolve().parents[1]
 PARTS = R / "data" / "parts.json"
 CIRCUITOS = R / "data" / "circuitos.json"
 CHICOTE = R / "data" / "chicote.json"
+
+# ids que este gerador pode tirar do parts.json sem erro; nenhum
+REMOCOES_ESPERADAS = set()
 
 FIO_R = 4.0
 
@@ -328,33 +335,17 @@ def caixa_de(fios):
     return [round(b - a, 1) for a, b in zip(mn, mx)], [round((a + b) / 2, 1) for a, b in zip(mn, mx)]
 
 
-def trocar_sistema(sid, pecas):
-    """Troca só o texto da lista "pecas" do sistema `sid` (mesma indentação do resto do parts.json)."""
-    bruto = PARTS.read_bytes()
-    texto = bruto.decode("utf-8-sig").replace("\r\n", "\n")
-    ini = texto.index('      "pecas": [\n', texto.index(f'      "id": "{sid}",\n      "nome"'))
-    fim = texto.index("\n      ]\n    }", ini)
-    corpo = ",\n".join("        " + json.dumps(p, ensure_ascii=False, indent=2).replace("\n", "\n        ") for p in pecas)
-    texto = texto[:ini] + '      "pecas": [\n' + corpo + texto[fim:]
-    json.loads(texto)
-    if b"\r\n" in bruto:
-        texto = texto.replace("\n", "\r\n")
-    PARTS.write_bytes(texto.encode("utf-8"))
-
-
 def main():
     circuitos = json.loads(CIRCUITOS.read_text(encoding="utf-8-sig"))
     fios = fios_de(circuitos)
     codigos = sorted({f["fio"] for f in fios})
     legenda = {c: {"cor": CORES[c], **({"massa": True} if c in PELA_ESTRUTURA else {})} for c in codigos}
     linhas = ",\n".join("  " + json.dumps(f, ensure_ascii=False) for f in fios)
-    CHICOTE.write_text(
-        '{\n "gerado_por": "tools/lote14.py",\n "raio_mm": %s,\n "legenda": %s,\n "fios": [\n%s\n ]\n}\n'
-        % (FIO_R, json.dumps(legenda, ensure_ascii=False), linhas), encoding="utf-8")
+    D.gravar_texto(CHICOTE, '{\n "gerado_por": "tools/lote14.py",\n "raio_mm": %s,\n "legenda": %s,\n "fios": [\n%s\n ]\n}\n'
+                   % (FIO_R, json.dumps(legenda, ensure_ascii=False), linhas))
 
-    bruto = PARTS.read_bytes()
-    dados = json.loads(bruto.decode("utf-8-sig"))
-    antigos = {p["id"]: p for s in dados["sistemas"] for p in s["pecas"]}
+    dados = D.ler_parts()
+    antigos = D.todas(dados)
     volante = antigos["volante"]["geo"]
 
     pecas = []
@@ -389,28 +380,21 @@ def main():
             "glb": antigos.get(pid, {}).get("glb", f"opala_detalhe.glb#{pid}"), "glb_transform": "node",
         })
 
-    distribuidor = antigos["distribuidor"]
     print(f"[ok] {len(pecas)} peças elétricas, {len(chicotes)} chicotes, {len(fios)} fios, {len(codigos)} códigos")
-    if "chicote" in {s["id"] for s in dados["sistemas"]} and distribuidor.get("ref_fig") == "363":
-        # os lotes seguintes já escreveram no arquivo: só o sistema "chicote" é refeito, sem reformatar o resto
-        atuais = next(s for s in dados["sistemas"] if s["id"] == "chicote")["pecas"]
-        trocar_sistema("chicote", [{**antigos.get(c["id"], {}), **c} for c in chicotes]
-                       + [p for p in atuais if p["id"] not in {c["id"] for c in chicotes}])
-        return
-    distribuidor["ref_fig"] = "363"
-    if "363:1" not in distribuidor["itens_ref"]:
-        distribuidor["itens_ref"].insert(0, "363:1")
-
-    dados["sistemas"] = [s for s in dados["sistemas"] if s["id"] not in ("eletrica", "chicote")] + [
-        {"id": "eletrica", "nome": "Parte elétrica", "pecas": pecas},
-        {"id": "chicote", "nome": "Chicote elétrico", "pecas": chicotes},
-    ]
-    texto = json.dumps(dados, ensure_ascii=False, indent=1)
-    if bruto.endswith(b"\n"):
-        texto += "\n"
-    if b"\r\n" in bruto:
-        texto = texto.replace("\n", "\r\n")
-    PARTS.write_bytes(texto.encode("utf-8"))
+    distribuidor = antigos["distribuidor"]
+    if distribuidor.get("ref_fig") != "363":  # primeira vez; depois o item é do lote do catálogo (ligar_pn_gm)
+        distribuidor["ref_fig"] = "363"
+        if "363:1" not in distribuidor["itens_ref"]:
+            distribuidor["itens_ref"].insert(0, "363:1")
+    # "eletrica": as peças que o lote 14 criou entram só se faltarem (os lotes 16b e 21 completam as que já existem);
+    # "chicote": os 12 chicotes são deste lote e voltam a ser gerados (sem perder os campos que os outros lotes puseram)
+    ja = D.todas(dados)
+    D.trocar_pecas(dados, "eletrica", "Parte elétrica", [p for p in pecas if p["id"] not in ja], preservar=D.PRESERVAR + ("pontos_fixacao",))
+    atuais = {p["id"]: p for p in (D.sistema(dados, "chicote") or {"pecas": []})["pecas"]}
+    D.trocar_pecas(dados, "chicote", "Chicote elétrico", [{**atuais.get(c["id"], {}), **c} for c in chicotes], preservar=D.PRESERVAR + ("pontos_fixacao",),
+                   ordem=dict)
+    D.gravar_parts(dados)
+    D.relatar_removidos(REMOCOES_ESPERADAS)
 
 
 if __name__ == "__main__":

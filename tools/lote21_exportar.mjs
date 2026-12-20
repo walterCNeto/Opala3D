@@ -88,7 +88,8 @@ for (const [id, forma] of Object.entries(formas)) {
     for (const pose of poses) no(`${nome}@${pose}`, e, anim, pose, { base: nome })
   }
 }
-dados.limites = lim
+// o acumulador do A/C (forma da mecânica) leva o limite que o lote 20 mediu: o que não é forma deste arquivo fica como estava
+dados.limites = { ...lim, ...Object.fromEntries(Object.entries(dados.limites ?? {}).filter(([id]) => !(id in dados.formas))) }
 writeFileSync('data/eletrica21.json', JSON.stringify(dados) + '\n')
 mkdirSync('blender/_check', { recursive: true })
 await new NodeIO().write('blender/_check/eletrica21_ext.glb', doc)

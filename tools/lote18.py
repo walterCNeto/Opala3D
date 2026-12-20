@@ -21,6 +21,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from catalogo_regras import carregar_config, situacao  # noqa: E402
+import _dados as D  # noqa: E402
 
 R = pathlib.Path(__file__).resolve().parents[1]
 PARTS = R / "data" / "parts.json"
@@ -31,6 +32,8 @@ CATFIG = {f["fig"] for f in json.loads((R / "data" / "catalogo_pecas.json").read
 CAT = json.loads((R / "data" / "catalogo_gm.json").read_text(encoding="utf-8"))
 EXTRACAO = json.loads((R / "data" / "fixadores_gm.json").read_text(encoding="utf-8"))["fixadores"]
 CFG = carregar_config(R / "data")
+# ids que este gerador pode tirar do parts.json sem erro; nenhum
+REMOCOES_ESPERADAS = set()
 SISTEMA = {"id": "acabamento", "nome": "Acabamento externo"}
 ANT = json.loads(SAIDA.read_text(encoding="utf-8")) if SAIDA.exists() else {"limites": {}}
 LIMITES = ANT.get("limites", {})
@@ -40,11 +43,18 @@ POL = 25.4
 
 
 def normaliza(s):
-    return re.sub(r"[^a-z0-9]", "", s.lower().encode("ascii", "ignore").decode()) if False else re.sub(r"\W", "", s.lower())
+    return re.sub(r"\W", "", s.lower())
+
+
+_APLICAM_POR_SECAO = {}
 
 
 def itens_da_secao(secao):
-    return [i for i in CAT["itens"] if normaliza(i["secao"]).startswith(normaliza(secao)) and situacao(i, CFG) == "aplica"]
+    # (guardado por seção: o catálogo tem milhares de itens e os lotes 18-21 perguntam a mesma seção centenas de vezes)
+    if secao not in _APLICAM_POR_SECAO:
+        alvo = normaliza(secao)
+        _APLICAM_POR_SECAO[secao] = [i for i in CAT["itens"] if normaliza(i["secao"]).startswith(alvo) and situacao(i, CFG) == "aplica"]
+    return _APLICAM_POR_SECAO[secao]
 
 
 def pn_unico(secao, descricao, lado=None, item=None):
@@ -712,47 +722,21 @@ def peca_json(p):
     return d
 
 
-NL = chr(10)
-
-
-def bloco(sistema, pecas):
-    def uma(p):
-        pontos = p.pop("pontos_fixacao", None)
-        campos = []
-        for k, v in p.items():
-            campos.append(f'  "{k}": ' + json.dumps(v, ensure_ascii=False, indent=2).replace(NL, NL + "  "))
-            if k == "id" and pontos:
-                linhas = ("," + NL).join("    " + json.dumps(q, ensure_ascii=False, separators=(", ", ": ")) for q in pontos)
-                campos.append('  "pontos_fixacao": [' + NL + linhas + NL + "  ]")
-        corpo = "{" + NL + ("," + NL).join(campos) + NL + "}"
-        return NL.join("        " + ln for ln in corpo.split(NL))
-
-    itens = ("," + NL).join(uma(dict(p)) for p in pecas)
-    cab = f'    {{{NL}      "id": {json.dumps(sistema["id"])},{NL}      "nome": {json.dumps(sistema["nome"], ensure_ascii=False)},{NL}'
-    return cab + f'      "pecas": [{NL}{itens}{NL}      ]{NL}    }}'
-
-
 def escrever_parts(novas, existentes):
-    texto = PARTS.read_bytes().decode("utf-8")
-    fim = "\r\n" if "\r\n" in texto else "\n"
-    texto = texto.replace("\r\n", "\n")
-    texto = re.sub(r',\n    \{\n      "id": "acabamento",\n.*?\n      \]\n    \}(?=\n  \])', "", texto, flags=re.S)
-    # luminárias que já existem: só o campo "forma" (e o limite da peça fica como estava)
+    """O sistema "acabamento" é só deste gerador: troca as peças dele no lugar (ou no fim) e não toca nos outros sistemas."""
+    parts = D.ler_parts()
+    # luminárias que já existem (outros sistemas): só os campos "forma" e "hospedeiro"; o limite da peça fica como estava
+    # (a peça que já tem "forma" fica como está: o "hospedeiro" dela pode ter sido tirado de propósito)
     for pid in existentes:
-        forma = f'          "forma": "{pid}",\n'
-        host = f'          "hospedeiro": "{HOSPEDEIRO[pid]}",\n' if pid in HOSPEDEIRO else ""
-        marca = f'          "id": "{pid}",\n'
-        if f'"id": "{pid}",\n          "forma"' in texto:
-            if host and host not in texto:
-                texto = texto.replace(marca + forma, marca + forma + host)
+        if "forma" in D.todas(parts)[pid]:
             continue
-        assert texto.count(marca) == 1, pid
-        texto = texto.replace(marca, marca + forma + host)
-    marca = "\n  ],\n  \"schema_peca\""
-    i = texto.index(marca)
-    texto = texto[:i] + ",\n" + bloco(SISTEMA, novas) + texto[i:]
-    json.loads(texto)
-    PARTS.write_bytes(texto.replace("\n", fim).encode("utf-8"))
+        campos = {"forma": pid}
+        if pid in HOSPEDEIRO:
+            campos["hospedeiro"] = HOSPEDEIRO[pid]
+        D.corrigir(parts, pid, campos)
+    D.trocar_pecas(parts, SISTEMA["id"], SISTEMA["nome"], novas, exclusivo=True)
+    D.gravar_parts(parts)
+    D.relatar_removidos(REMOCOES_ESPERADAS)
 
 
 def main():
@@ -773,7 +757,7 @@ def main():
         "formas": formas,
         "limites": LIMITES,
     }
-    SAIDA.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + NL, encoding="utf-8")
+    D.gravar(SAIDA, out, "compacto", final=True)
     com_pn = sum(1 for p in PECAS if p.get("pn_gm"))
     com_pn_d = sum(1 for p in PECAS if p.get("pn_gm_d"))
     print(f"{len(novas)} peças novas + {len(existentes)} luminárias com forma; {com_pn} com PN (E/central), {com_pn_d} com PN do lado D; limites: {len(LIMITES)}/{len(PECAS)}")

@@ -20,6 +20,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from catalogo_regras import carregar_config, situacao  # noqa: E402
+import _dados as D  # noqa: E402
 
 R = pathlib.Path(__file__).resolve().parents[1]
 PARTS = R / "data" / "parts.json"
@@ -525,20 +526,31 @@ def sobe_fixador_sobre_arruela(saida):
                 p["pos"] = [round(p["pos"][i] + p["normal"][i] * ESPESSURA_ARRUELA, 1) for i in range(3)]
 
 
+# ids (ou "id/pontos_fixacao") que este gerador pode tirar do parts.json sem erro; nenhum por enquanto
+REMOCOES_ESPERADAS = set()
+
+# os sistemas dos conjuntos já detalhados antes do lote 17: só neles o 16b é dono dos pontos de fixação
+SISTEMAS_16B = ("estrutura", "susp_diant", "direcao", "susp_tras", "eixo_traseiro", "freios", "motor", "transmissao", "escapamento", "rodas")
+
+
 def escrever(saida):
-    texto = PARTS.read_bytes().decode("utf-8")
-    fim = "\r\n" if "\r\n" in texto else "\n"
-    # idempotente: tira o que um uso anterior gravou
-    texto = re.sub(r'[ \t]*"pontos_fixacao": \[\r?\n(?:[ \t]*\{.*\},?\r?\n)*[ \t]*\],\r?\n', "", texto)
-    for pid, pts in saida.items():
-        marca = re.search(rf'\n([ \t]*)"id": "{pid}",\r?\n', texto)
-        if not marca:
+    """Aditivo: só as peças deste lote ganham, trocam ou perdem pontos_fixacao. As peças dos lotes 14 e 17-21 (que levam os
+    próprios pontos, gerados com a peça) ficam como estão."""
+    parts = D.ler_parts()
+    pecas = D.todas(parts)
+    for pid in saida:
+        if pid not in pecas:
             raise SystemExit(f"peça {pid} não está em parts.json")
-        r = marca.group(1)
-        corpo = f",{fim}".join(f"{r}  " + json.dumps(p, ensure_ascii=False, separators=(", ", ": ")) for p in pts)
-        bloco = f'{r}"pontos_fixacao": [{fim}{corpo}{fim}{r}],{fim}'
-        texto = texto[: marca.end()] + bloco + texto[marca.end():]
-    PARTS.write_bytes(texto.encode("utf-8"))
+    for sid in SISTEMAS_16B:
+        s = D.sistema(parts, sid)
+        for i, p in enumerate(s["pecas"] if s else []):
+            if p["id"] in saida:
+                s["pecas"][i] = D.mesclar(p, {**p, "pontos_fixacao": saida[p["id"]]})
+            elif "pontos_fixacao" in p:  # o lote não gera mais pontos para esta peça
+                del p["pontos_fixacao"]
+                D.REMOVIDOS.append((sid, f"{p['id']}/pontos_fixacao", False))
+    D.gravar_parts(parts)
+    D.relatar_removidos(REMOCOES_ESPERADAS)
 
 
 def main():

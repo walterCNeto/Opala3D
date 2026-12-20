@@ -56,10 +56,7 @@ npm run build:publico   # o build do GitHub Pages
 
 ```powershell
 python pecas_cad/gerar_todas.py                  # STL das peças paramétricas que ainda não existem
-python tools/lote14.py                            # peças elétricas no parts.json e data/chicote.json
-python tools/lote15.py                            # peças internas da transmissão no parts.json (depois do gerar_todas)
-python tools/lote15b.py                           # peças dos freios no parts.json (depois do gerar_todas)
-python tools/lote15c.py                           # auxiliares do motor no parts.json (depois do gerar_todas)
+python tools/gerar_tudo.py                          # os dados de data/ (ver "Como regenerar os dados")
 blender -b -t 2 -P blender/preparar_carroceria.py     # carroceria.glb (opcional: precisa do modelo-fonte, fora do git)
 blender -b -t 2 -P blender/gerar_lataria.py           # lataria.glb
 blender -b -t 2 -P blender/gerar_pecas.py             # glb brutos das peças, em blender/_check/brutos/
@@ -74,24 +71,17 @@ npm run build
 Os scripts `tools/lote4.py`, `lote5.py`, `lote6.py` e `lote7.py` só são necessários quando uma peça paramétrica
 muda de tamanho: rode o do lote antes e depois do `gerar_todas.py`.
 
-### Ordem dos geradores de dados (antes do `gerar_pecas.py`)
-
-O `lote16b` roda **antes** do `lote18`. O `lote18` apaga do `parts.json` os sistemas que vêm depois do acabamento, e há
-formas que só são medidas na volta seguinte; por isso a cadeia passa duas vezes pelo `lote19`, `lote20` e `lote21`:
+### Como regenerar os dados
 
 ```powershell
-python tools/lote14.py ; python tools/lote16b.py ; python tools/lote17.py
-python tools/lote18.py ; node tools/lote18_exportar.mjs ; python tools/lote18.py
-python tools/lote19.py ; node tools/lote19_exportar.mjs ; python tools/lote19.py
-python tools/lote20.py ; node tools/lote20_exportar.mjs ; python tools/lote20.py
-python tools/lote21.py ; node tools/lote21_exportar.mjs ; python tools/lote21.py
-python tools/lote16c.py                                    # precisa do acumulador_ac, criado pelo lote21
-python tools/lote19.py ; node tools/lote19_exportar.mjs ; python tools/lote19.py
-python tools/lote20.py --linhas ; node tools/lote20_exportar.mjs
-python tools/lote21.py ; node tools/lote21_exportar.mjs ; python tools/lote21.py
-python tools/lote22b.py ; node tools/lote20_exportar.mjs
-python tools/lote21.py ; python tools/lote22b.py ; node tools/lote20_exportar.mjs   # caixa do acumulador_ac
+python tools/gerar_tudo.py
 ```
+
+Um comando só: roda os geradores de `data/` (python e node) na ordem certa e repete a volta até `data/` não mudar mais (no
+máximo 3 voltas). Cada gerador troca só o que é dele em `data/parts.json`, então a ordem e as voltas extras de antes não são
+mais assunto seu. No fim o script falha se algum id, número GM, ponto de fixação ou linha sumiu. `--verificar` só confere
+(sem gravar), `--ate LOTE` e `--so LOTE` rodam parte da cadeia. O que cada gerador lê e escreve está em
+[`tools/gerar_tudo.md`](tools/gerar_tudo.md).
 
 Depois: `gerar_pecas.py`, `npm run otimizar-glb` e o verificador.
 
@@ -324,8 +314,7 @@ python tools/lote17.py                                                 # liga os
 node tools/lote18_furos.mjs      # seção (e curso) das peças que atravessam o corta-fogo -> data/corta_fogo_furos.json
 .venv-cad/Scripts/python pecas_cad/carroceria/gerar_estrutura.py painel_corta_fogo tunel_assoalho   # túnel, travessas e furos
 blender -b -t 2 -P blender/segmentar_lataria.py -- --dump ; python tools/lote17.py
-node tools/lote18_malhas.mjs     # contornos e âncoras da lataria -> data/acabamento_malhas.json
-python tools/lote18.py ; node tools/lote18_exportar.mjs ; python tools/lote18.py   # formas, medidas, parts.json (duas voltas)
+python tools/gerar_tudo.py --so 18   # contornos da lataria, formas, medidas e parts.json (o passo a passo está em tools/gerar_tudo.md)
 blender -b -t 2 -P blender/verificar_interferencias.py -- --corpo=paineis
 ```
 
@@ -355,9 +344,7 @@ blender -b -t 2 -P blender/verificar_interferencias.py -- --corpo=paineis
 ### Interior, cardã no túnel e câmera de captura (lote 19)
 
 ```powershell
-node tools/lote19_malhas.mjs     # altura de baixo do teto numa grade -> data/interior_malhas.json (forro do teto)
-python tools/lote18.py           # aplica os hospedeiros em parts.json (apaga o bloco interior: rode o lote19 depois)
-python tools/lote19.py ; node tools/lote19_exportar.mjs ; python tools/lote19.py   # formas, limites, parts.json (duas voltas)
+python tools/gerar_tudo.py --so 19   # altura do teto, formas, limites e parts.json (o lote 19 só troca o sistema interior)
 blender -b -t 2 -P blender/verificar_interferencias.py -- --corpo=paineis
 node tools/capturar.mjs capturas/lote19                          # 3 capturas 1280x720 (Chrome headless pelo CDP)
 ```
@@ -400,7 +387,7 @@ node tools/capturar.mjs capturas/lote19                          # 3 capturas 12
 
 ```powershell
 python pecas_cad/gerar_todas.py --pecas compressor_ar,polia_compressor_ar,embreagem_compressor_ar,bomba_direcao_hidraulica,polia_bomba_direcao,camara_termostato,valvula_termostatica,corpo_camara_termostato,reservatorio_expansao,mangueiras
-python tools/lote20.py ; node tools/lote20_exportar.mjs ; python tools/lote20.py --linhas   # formas, limites, parts.json e linhas.json
+python tools/gerar_tudo.py --so 20   # formas, limites, parts.json e linhas.json
 $env:NAO_GRAVAR_PARTS=1 ; blender -b -t 2 -P blender/gerar_pecas.py ; npm run otimizar-glb
 node tools/poses_chassi.mjs blender/_check/poses_chassi.json ; blender -b -t 2 -P blender/verificar_interferencias.py -- --corpo=paineis
 node tools/capturar.mjs capturas/lote20                          # 3 capturas 1280x720 (suspensão por baixo, escapamento, cofre)
@@ -776,9 +763,9 @@ o item do catálogo tem ao menos um ponto.
 
 ## Lote 21 — elétrica completa e acumulador do A/C
 
-- `python tools/lote21.py ; node tools/lote21_exportar.mjs ; python tools/lote21.py` gera `data/eletrica21.json` (formas procedurais, 66 peças, sem STL nem glb novos),
+- `python tools/gerar_tudo.py --so 21` gera `data/eletrica21.json` (formas procedurais, 66 peças, sem STL nem glb novos),
   `data/eletrica21_cfg.json` (cinemática do limpador, amperagens, cores dos fios) e as peças em `data/parts.json` (sistema `eletrica`). O acumulador (PN 01132040)
-  entra em `ar_condicionado` (forma em `data/mecanica20.json`: rode antes `node tools/lote20_exportar.mjs`); `data/linhas.json` ganha a sucção em dois trechos.
+  entra em `ar_condicionado` (forma em `data/mecanica20.json`); `data/linhas.json` ganha a sucção em dois trechos.
 - Lógica em `src/eletrica21.ts`: chave (desligada, acessórios, ignição, partida), fusível queimado por ramo (`Estado.queimados`), limpador (quatro barras, estaciona sozinho),
   corrente por circuito e tensão estimada (três decimais, estimativa didática). Modo Circuitos: "Girar a chave até o motor pegar", queimar/trocar fusíveis, tampa da caixa.
 - `blender -b -t 2 -P blender/verificar_interferencias.py -- --corpo=paineis` confere também `blender/_check/eletrica21_ext.glb` (limpador nos extremos, tampa aberta, explodida).

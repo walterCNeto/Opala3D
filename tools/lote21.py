@@ -18,6 +18,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _dados as D  # noqa: E402
 import lote18 as L  # noqa: E402
 
 R = L.R
@@ -44,6 +45,8 @@ BAT = "Bateria e cabos"
 ACC = "Compressor e linha do ar condicionado"
 ACM = "Montagem do evaporador e condensador do ar condicionado"
 
+# ids que este gerador pode tirar do parts.json sem erro: versões antigas dele (os dois retentores viraram um) e o filtro secador do lote 20
+REMOCOES_ESPERADAS = {"retentor_bateria_1", "retentor_bateria_2", "filtro_secador"}
 SISTEMA = "eletrica"  # o sistema que já existe em data/parts.json (as peças do lote 21 vão para o fim dele)
 PECAS = []
 RAD = math.pi / 180
@@ -653,50 +656,28 @@ def peca_json(p):
     return d
 
 
-def _span(texto, sid):
-    """(início, fim) do texto da lista "pecas" do sistema `sid` em parts.json."""
-    ini = texto.index(f'      "id": "{sid}",')
-    a_ = texto.index('      "pecas": [\n', ini) + len('      "pecas": [\n')
-    return a_, texto.index("\n      ]\n    }", a_)
-
-
-def _blocos(corpo):
-    return re.findall(r"^        \{\n.*?^        \}(?=,\n|$)", corpo, flags=re.S | re.M)
-
-
-def _id(bloco):
-    return re.search(r'"id": "([^"]+)"', bloco).group(1)
-
-
-def _trocar(texto, sid, tira, novas):
-    """Tira do sistema as peças de `tira` (ids) e põe `novas` (dicts) no fim: idempotente, sem mexer no resto do arquivo."""
-    a_, b_ = _span(texto, sid)
-    mantidos = [x for x in _blocos(texto[a_:b_]) if _id(x) not in tira]
-    inicio = L.bloco({"id": "x", "nome": "x"}, novas).split(f'      "pecas": [{chr(10)}', 1)[1].rsplit(f"{chr(10)}      ]{chr(10)}    }}", 1)[0] if novas else ""
-    return texto[:a_] + ",\n".join(mantidos + ([inicio] if inicio else [])) + texto[b_:]
-
-
 def escrever_parts(novas, ac):
-    texto_ = PARTS.read_bytes().decode("utf-8")
-    fim = "\r\n" if "\r\n" in texto_ else "\n"
-    texto_ = texto_.replace("\r\n", "\n")
+    """Aditivo: as peças deste lote entram nos sistemas "eletrica" e "ar_condicionado" (que são de outros lotes) no lugar das
+    que já existem, e nada mais deles muda."""
+    parts = D.ler_parts()
     # os sistemas "eletrica_*" de uma versão anterior deste script já não existem
     for sid in ("eletrica_fusiveis", "eletrica_chicote_fixacao", "eletrica_atuadores"):
-        texto_ = re.sub(rf',\n    \{{\n      "id": "{sid}",\n.*?\n      \]\n    \}}(?=\n  \])', "", texto_, flags=re.S)
-    ids = {p["id"] for p in novas} | {"retentor_bateria_1", "retentor_bateria_2"}  # os dois retentores de uma versão anterior viraram um
-    texto_ = _trocar(texto_, SISTEMA, ids, novas)
+        D.tirar_sistema(parts, sid)
+    # os dois retentores de uma versão anterior viraram um
+    D.trocar_pecas(parts, SISTEMA, "Parte elétrica", novas, remover={"retentor_bateria_1", "retentor_bateria_2"})
     # o acumulador substitui o filtro secador do lote 20 (que o catálogo deste carro não traz)
-    texto_ = _trocar(texto_, "ar_condicionado", {"filtro_secador", "acumulador_ac"}, [ac])
+    D.trocar_pecas(parts, "ar_condicionado", "Ar-condicionado", [ac], remover={"filtro_secador"})
     # o condensador (lote 20) mandava o líquido ao filtro secador: no carro ele vai direto ao tubo de orifício, antes do evaporador
-    texto_ = texto_.replace("sai líquido por cima, rumo ao filtro secador.", "sai líquido por cima, rumo ao tubo de orifício e ao evaporador.")
-    json.loads(texto_)
-    PARTS.write_bytes(texto_.replace("\n", fim).encode("utf-8"))
+    for p in D.todas(parts).values():
+        if "funcao" in p:
+            p["funcao"] = p["funcao"].replace("sai líquido por cima, rumo ao filtro secador.", "sai líquido por cima, rumo ao tubo de orifício e ao evaporador.")
+    D.gravar_parts(parts)
+    D.relatar_removidos(REMOCOES_ESPERADAS)
 
 
 def ajustar_linhas():
     """A/C: o acumulador sai da linha de sucção; o tubo de orifício (tubo_expansao) fica no fim da linha de líquido, antes do evaporador."""
-    raw = LINHAS.read_bytes()
-    d = json.loads(raw.decode("utf-8-sig"))
+    d = D.ler(LINHAS)
     por = {l["id"]: l for l in d["linhas"]}
     nota = "; lote 21 (tools/lote21.py): acumulador na sucção, tubo de orifício no líquido"
     if "ac_succao_evaporador" in por:  # o lote 16c já gera as linhas sem filtro secador
@@ -708,8 +689,7 @@ def ajustar_linhas():
         if mudou:
             if nota not in d["gerado_por"]:
                 d["gerado_por"] += nota
-            out = json.dumps(d, ensure_ascii=False, indent=1) + "\n"
-            LINHAS.write_bytes(out.replace("\n", "\r\n").encode("utf-8") if b"\r\n" in raw else out.encode("utf-8"))
+            D.gravar(LINHAS, d, "i1")
         return
     liq_a, liq_b, succ = por["ac_liquido_secador"], por["ac_liquido_evaporador"], por["ac_succao"]
     # líquido: o condensador a o evaporador numa linha só (o filtro secador não existe neste carro)
@@ -730,16 +710,15 @@ def ajustar_linhas():
     i = next(k for k, x in enumerate(d["linhas"]) if x["id"] == "ac_succao")
     d["linhas"].insert(i, ac)
     d["gerado_por"] = d["gerado_por"] + "; lote 21 (tools/lote21.py): acumulador na sucção, tubo de orifício no líquido"
-    out = json.dumps(d, ensure_ascii=False, indent=1) + "\n"
-    LINHAS.write_bytes(out.replace("\n", "\r\n").encode("utf-8") if b"\r\n" in raw else out.encode("utf-8"))
+    D.gravar(LINHAS, d, "i1")
 
 
 def ajustar_mecanica20(forma_ac):
-    d = json.loads(MECANICA20.read_text(encoding="utf-8"))
+    d = D.ler(MECANICA20)
     d["formas"].pop("filtro_secador", None)
     d["limites"].pop("filtro_secador", None)
     d["formas"]["acumulador_ac"] = forma_ac
-    MECANICA20.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    D.gravar(MECANICA20, d, "compacto", final=True)
 
 
 IDS_OUTROS = {p["id"] for s in json.loads((R / "data" / "parts.json").read_text(encoding="utf-8"))["sistemas"] for p in s["pecas"]}
@@ -810,8 +789,8 @@ def main():
         "espelhadas": [p["id"] for p in PECAS if p["id"].endswith("_e") and p["espelhar"]],
         "limites": LIMITES,
     }
-    SAIDA.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    CFG_SAIDA.write_text(json.dumps(cfg(), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    D.gravar(SAIDA, out, "compacto", final=True)
+    D.gravar(CFG_SAIDA, cfg(), "compacto", final=True)
     ajustar_mecanica20(formas["acumulador_ac"])
     ajustar_linhas()
     com_pn = sum(1 for p in PECAS if p.get("pn_gm"))

@@ -19,6 +19,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _dados as D  # noqa: E402
 import lote18 as L  # noqa: E402  (carrega o catálogo e as ferramentas de número GM; não escreve nada)
 
 R = L.R
@@ -27,6 +28,8 @@ SAIDA = R / "data" / "interior.json"
 MALHAS = json.loads((R / "data" / "interior_malhas.json").read_text(encoding="utf-8"))
 ANT = json.loads(SAIDA.read_text(encoding="utf-8")) if SAIDA.exists() else {"limites": {}}
 LIMITES = ANT.get("limites", {})
+# ids que este gerador pode tirar do parts.json sem erro; nenhum
+REMOCOES_ESPERADAS = set()
 SISTEMA = {"id": "interior", "nome": "Interior"}
 caixa, cil, esfera, rev, ext, texto = L.caixa, L.cil, L.esfera, L.rev, L.ext, L.texto
 pn_unico, item_ref, ponto, lados = L.pn_unico, L.item_ref, L.ponto, L.lados
@@ -591,15 +594,11 @@ def peca_json(p):
 
 
 def escrever_parts(novas):
-    texto_ = PARTS.read_bytes().decode("utf-8")
-    fim = "\r\n" if "\r\n" in texto_ else "\n"
-    texto_ = texto_.replace("\r\n", "\n")
-    texto_ = re.sub(r',\n    \{\n      "id": "interior",\n.*?\n      \]\n    \}(?=\n  \])', "", texto_, flags=re.S)
-    marca = '\n  ],\n  "schema_peca"'
-    i = texto_.index(marca)
-    texto_ = texto_[:i] + ",\n" + L.bloco(SISTEMA, novas) + texto_[i:]
-    json.loads(texto_)
-    PARTS.write_bytes(texto_.replace("\n", fim).encode("utf-8"))
+    """O sistema "interior" é só deste gerador: troca as peças dele no lugar (ou no fim) e não toca nos outros sistemas."""
+    parts = D.ler_parts()
+    D.trocar_pecas(parts, SISTEMA["id"], SISTEMA["nome"], novas, exclusivo=True)
+    D.gravar_parts(parts)
+    D.relatar_removidos(REMOCOES_ESPERADAS)
 
 
 # peças que se apoiam em outra e vão com ela no explodido e no Desmontar (campo "hospedeiro")
@@ -640,7 +639,7 @@ def main():
         "formas": formas,
         "limites": LIMITES,
     }
-    SAIDA.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    D.gravar(SAIDA, out, "compacto", final=True)
     com_pn = sum(1 for p in PECAS if p.get("pn_gm"))
     com_pn_d = sum(1 for p in PECAS if p.get("pn_gm_d"))
     fix = sum(len(p.get("pontos_fixacao", [])) for p in PECAS)

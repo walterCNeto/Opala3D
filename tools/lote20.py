@@ -23,6 +23,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _dados as D  # noqa: E402
 import lote18 as L  # noqa: E402
 
 R = L.R
@@ -43,6 +44,11 @@ SISTEMAS = {
     "ar_condicionado": "Ar-condicionado",
     "direcao_hidraulica": "Direção hidráulica",
 }
+# o lote 21 põe o acumulador do A/C no sistema do ar-condicionado e a forma dele neste mecanica20.json (o app lê as formas da mecânica
+# de um arquivo só): o lote 20 deixa as duas coisas como estão
+IDS_DE_OUTROS_LOTES = ("acumulador_ac",)
+# ids que este gerador pode tirar do parts.json sem erro; nenhum
+REMOCOES_ESPERADAS = set()
 PECAS = []  # procedurais
 MALHAS = []  # build123d
 RAD = math.pi / 180
@@ -435,52 +441,35 @@ def peca_json(p):
     return d
 
 
-def ajustar_mangueiras(texto_):
+def ajustar_mangueiras(parts):
     """As mangueiras do radiador foram refeitas (pecas_cad/mangueiras.py): a caixa do STL entra no geo e no envelope."""
     m = MANIFESTO["mangueiras"]
     dim = [round(v, 3) for v in m["dim"]]
     centro = [round((lo + hi) / 2, 3) for lo, hi in zip(m["min"], m["max"])]
-    ini = texto_.index('          "id": "mangueiras",')
-    fim = texto_.index('          "espelhar"', ini)
-    bloco = texto_[ini:fim]
-
-    def trocar(rotulo, v, vezes):
-        corpo = ",\n".join(" " * 14 + str(x) for x in v)
-        padrao = '("' + rotulo + r'": \[\n)(?:\s*-?[0-9.]+,?\n){3}(\s*\])'
-        return re.sub(padrao, lambda mm: mm.group(1) + corpo + "\n" + mm.group(2), bloco, count=vezes)
-
-    bloco = trocar("dim", dim, 0)
-    bloco = trocar("centro", centro, 1)
-    return texto_[:ini] + bloco + texto_[fim:]
+    geo = D.todas(parts)["mangueiras"]["geo"]
+    geo["dim"] = dim
+    geo["envelope"]["dim"] = dim
+    geo["envelope"]["centro"] = centro
 
 
 def escrever_parts(novas_por_sistema, patches):
-    texto_ = PARTS.read_bytes().decode("utf-8")
-    fim = "\r\n" if "\r\n" in texto_ else "\n"
-    texto_ = texto_.replace("\r\n", "\n")
-    for sid in SISTEMAS:
-        texto_ = re.sub(rf',\n    \{{\n      "id": "{sid}",\n.*?\n      \]\n    \}}(?=\n  \])', "", texto_, flags=re.S)
+    """Os 6 sistemas de SISTEMAS são deste gerador (menos as peças de IDS_DE_OUTROS_LOTES): troca as peças deles no lugar
+    (ou no fim) e não toca nos outros sistemas."""
+    parts = D.ler_parts()
+    for sid, nome in SISTEMAS.items():
+        if novas_por_sistema.get(sid) or D.sistema(parts, sid):
+            D.trocar_pecas(parts, sid, nome, novas_por_sistema.get(sid, []), exclusivo=True, manter=IDS_DE_OUTROS_LOTES)
     # peças que já existiam: ganham a forma procedural (boia), o número GM (bomba de combustível) ou o item da figura
     for pid, campos in patches.items():
-        marca = f'          "id": "{pid}",\n'
-        assert texto_.count(marca) == 1, pid
-        for k, v in campos.items():
-            linha = f'          "{k}": {json.dumps(v, ensure_ascii=False)},\n'
-            if linha not in texto_:
-                texto_ = texto_.replace(marca, marca + linha)
-    texto_ = ajustar_mangueiras(texto_)
-    marca = '\n  ],\n  "schema_peca"'
-    i = texto_.index(marca)
-    blocos =[L.bloco({"id": sid, "nome": SISTEMAS[sid]}, novas) for sid, novas in novas_por_sistema.items() if novas]
-    texto_ = texto_[:i] + "".join(",\n" + b for b in blocos) + texto_[i:]
-    json.loads(texto_)
-    PARTS.write_bytes(texto_.replace("\n", fim).encode("utf-8"))
+        D.corrigir(parts, pid, campos)
+    ajustar_mangueiras(parts)
+    D.gravar_parts(parts)
+    D.relatar_removidos(REMOCOES_ESPERADAS)
 
 
 def ajustar_linhas():
     """Troca os componentes estimados do 16c pelas peças reais e liga as linhas aos novos pontos de conexão."""
-    raw = LINHAS.read_bytes()
-    d = json.loads(raw.decode("utf-8-sig"))
+    d = D.ler(LINHAS)
     for c in ("bomba_direcao", "reservatorio_direcao", "compressor_ar", "condensador", "evaporador", "reservatorio_expansao", "filtro_combustivel"):
         d["componentes"].pop(c, None)
     por = {l["id"]: l for l in d["linhas"]}
@@ -510,9 +499,9 @@ def ajustar_linhas():
         por[k]["segue_expoente"] = 0.3  # o cabo passa por baixo do eixo: depois do primeiro ponto, acompanha o eixo quase por inteiro
     por["respiro_diferencial"]["segue"] = "carcaca_eixo"
     por["respiro_diferencial"]["segue_invertido"] = True
-    d["gerado_por"] = "tools/lote16c.py; lote 20 (tools/lote20.py) trocou os componentes estimados pelas peças reais"
-    out = json.dumps(d, ensure_ascii=False, indent=1) + "\n"
-    LINHAS.write_bytes(out.replace("\n", "\r\n").encode("utf-8") if b"\r\n" in raw else out.encode("utf-8"))
+    nota21 = "; lote 21 (tools/lote21.py): acumulador na sucção, tubo de orifício no líquido"  # é do lote 21: fica se já estava
+    d["gerado_por"] = "tools/lote16c.py; lote 20 (tools/lote20.py) trocou os componentes estimados pelas peças reais" + (nota21 if nota21 in d["gerado_por"] else "")
+    D.gravar(LINHAS, d, "i1")
 
 
 def validar():
@@ -541,9 +530,6 @@ def main():
         if p["id"] in existentes:
             continue
         novas.setdefault(p["sistema"], []).append(peca_json(p))
-    for sid in novas:
-        for d in novas[sid]:
-            pass
     ordem = {sid: novas.get(sid, []) for sid in SISTEMAS}
     pn_bomba = pn_unico("Linha do combustível", r"BOMBA de combust.vel completa", item=12)
     patches = {"boia_combustivel": {"forma": "boia_combustivel"}}
@@ -557,9 +543,11 @@ def main():
         "formas": formas,
         "limites": LIMITES,
     }
-    SAIDA.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    if "--linhas" in sys.argv:
-        ajustar_linhas()
+    for k in IDS_DE_OUTROS_LOTES:
+        if k in ANT.get("formas", {}):
+            out["formas"][k] = ANT["formas"][k]
+    D.gravar(SAIDA, out, "compacto", final=True)
+    ajustar_linhas()
     com_pn = sum(1 for p in PECAS + MALHAS if p.get("pn_gm"))
     fix = sum(len(p.get("pontos_fixacao", [])) for p in PECAS + MALHAS)
     print(f"{len(PECAS)} peças procedurais, {len(MALHAS)} de malha; {com_pn} com PN; {fix} pontos de fixação; bomba de combustível: {pn_bomba and pn_bomba[0]}; limites: {len(LIMITES)}/{len(PECAS)}")

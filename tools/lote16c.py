@@ -17,6 +17,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from catalogo_regras import carregar_config, situacao  # noqa: E402
+import _dados as D  # noqa: E402
 
 R = pathlib.Path(__file__).resolve().parents[1]
 SAIDA = R / "data" / "linhas.json"
@@ -336,7 +337,7 @@ if erros:
     print("\n".join(erros))
     sys.exit(1)
 
-SAIDA.write_text(json.dumps(dict(
+D.gravar(SAIDA, dict(
     gerado_por="tools/lote16c.py",
     _comentario="Linhas (tubos, mangueiras, cabos e chicote). mm, referencial do carro (x frente, y cima, +z direita). Posições e "
                 "traçados estimados a partir das caixas das peças; os componentes ausentes do parts.json estão em 'componentes'.",
@@ -344,7 +345,7 @@ SAIDA.write_text(json.dumps(dict(
     nao_se_aplicam=["canister", "separador de vapor"],
     componentes=COMPONENTES,
     linhas=L,
-), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+), "i1")
 total = sum(comprimento(l["pontos"]) for l in L)
 pns = sorted({pn for l in L for pn in l["pn_gm"]} | {pn for l in L for p in l["presilhas"] for pn in p.get("pns", [])})
 print(f"{len(L)} linhas, {len(COMPONENTES)} componentes, {total/1000:.1f} m de pontos, {len(pns)} números GM")
