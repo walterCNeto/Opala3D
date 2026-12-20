@@ -10,9 +10,8 @@ import { Fixadores } from './CamadaFixadores'
 import { Linhas } from './CamadaLinhas'
 import { useFixadores } from './useFixadores'
 import { useLinhas } from './useLinhas'
-import { PartPanel } from './PartPanel'
 import { useQuiz } from './useQuiz'
-import { Controls } from './Controls'
+import { Menu } from './menu/Menu'
 import { Faiscas, Relogio } from './Faiscas'
 import { Secoes } from './Secoes'
 import { useEnquadrar } from './useEnquadrar'
@@ -35,14 +34,8 @@ import { AnimadorDoInterior, useInterior } from './useInterior'
 import { vistaDe } from './vistas'
 import { alturaDoCarro, curso } from './elevador'
 
-/** O painel do quiz só é baixado quando o quiz é aberto. */
-const QuizPanel = lazy(() => import('./QuizPanel').then((m) => ({ default: m.QuizPanel })))
-const MontagemPanel = lazy(() => import('./MontagemPanel').then((m) => ({ default: m.MontagemPanel })))
-/** O modo Circuitos (painel, fios e corrente) também só chega quando é aberto. */
-const CircuitosPanel = lazy(() => import('./CircuitosPanel').then((m) => ({ default: m.CircuitosPanel })))
+/** Fios e corrente do modo Circuitos só chegam quando ele é aberto; os painéis dos modos moram em menu/. */
 const CircuitosCamada = lazy(() => import('./CircuitosCamada').then((m) => ({ default: m.CircuitosCamada })))
-/** O painel Funcionamento da transmissão só é baixado quando é aberto. */
-const PainelFuncionamento = lazy(() => import('./PainelFuncionamento'))
 
 function Rig() {
   const controls = useRef<OrbitControlsImpl>(null)
@@ -123,7 +116,6 @@ export default function App() {
   const quiz = useQuiz((s) => s.fase !== 'fechado')
   const montagem = useMontagem((s) => s.fase !== 'fechado')
   const circuitos = useCircuitos((s) => s.aberto)
-  const funcionamento = useTransmissao((s) => s.funcionamento !== null)
   useEscMostraTudo()
   return (
     <>
@@ -169,20 +161,8 @@ export default function App() {
         <LimiteCamera />
         <Sombra />
       </Canvas>
-      <Controls />
+      <Menu />
       <AvisoDetalhes />
-      {funcionamento && !quiz && !montagem && (
-        <Suspense fallback={null}>
-          <PainelFuncionamento />
-        </Suspense>
-      )}
-      {quiz || montagem || circuitos ? (
-        <Suspense fallback={null}>
-          {quiz ? <QuizPanel /> : montagem ? <MontagemPanel /> : <CircuitosPanel />}
-        </Suspense>
-      ) : (
-        <PartPanel />
-      )}
     </>
   )
 }

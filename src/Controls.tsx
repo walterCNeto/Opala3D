@@ -6,62 +6,35 @@ import { CENARIOS, type Cenario } from './cenario'
 import { useOficina } from './useOficina'
 import { PainelMotor } from './PainelMotor'
 import { PainelChassi } from './PainelChassi'
-import { PainelInterior } from './PainelInterior'
 import { useMontagem } from './useMontagem'
 import { useStore } from './store'
-import { useQuiz } from './useQuiz'
-import { useCircuitos } from './useCircuitos'
 import { useCarroceria } from './useCarroceria'
 import { DICA_SEM_ABERTURAS, aberturas } from './aberturas'
-import { CoberturaCatalogo } from './PainelCatalogoGm'
-import { PainelLinhas } from './PainelLinhas'
 import { useFixadores } from './useFixadores'
 import { totalFixadores } from './fixadores'
 
+/** Conteúdo do painel Ajustes: sistemas, cenário, carroceria, explodir, corte, elevador, chassi e motor. */
 export function Controls() {
   const s = useStore()
   const escondeFixadores = useFixadores((f) => f.esconder)
-  const quiz = useQuiz((q) => q.fase !== 'fechado')
   const carroceria = useCarroceria()
   const oficina = useOficina()
   const propria = carroceria.atual === 'propria'
   const dica = propria ? undefined : DICA_SEM_ABERTURAS
   const tudoAberto = aberturas.every((a) => s.abertas[a.id])
   const montagem = useMontagem((m) => m.fase !== 'fechado')
-  const circuitos = useCircuitos((c) => c.aberto)
-  /** o quiz e a montagem começam fora do modo Circuitos */
-  const semCircuitos = (abrir: () => void) => () => {
-    useCircuitos.getState().fechar()
-    abrir()
-  }
   // na montagem os controles saem da frente: mexer no carro desfaria a bancada
   if (montagem)
     return (
-      <aside className="painel controles">
-        <h1>Opala Diplomata 1989</h1>
+      <div className="controles">
         <button className="foco" onClick={useMontagem.getState().fechar}>
           Sair da montagem
         </button>
         <p className="dica">Arraste as peças soltas até o lugar. Arraste o fundo para girar a câmera.</p>
-      </aside>
+      </div>
     )
   return (
-    <aside className="painel controles">
-      <h1>Opala Diplomata 1989</h1>
-      <button className="foco" onClick={quiz ? useQuiz.getState().fechar : semCircuitos(useQuiz.getState().abrir)}>
-        {quiz ? 'Sair do quiz' : 'Quiz'}
-      </button>
-      <button className="foco" onClick={semCircuitos(useMontagem.getState().abrir)}>
-        Monte o sistema
-      </button>
-      <button
-        className="foco"
-        disabled={quiz}
-        onClick={() => (circuitos ? useCircuitos.getState().fechar() : useCircuitos.getState().abrir())}
-      >
-        {circuitos ? 'Sair dos circuitos' : 'Circuitos'}
-      </button>
-
+    <div className="controles">
       <h3>Sistemas</h3>
       {sistemas.map((sis) => (
         <label key={sis.id} className="linha">
@@ -75,10 +48,6 @@ export function Controls() {
         <input type="checkbox" checked={escondeFixadores} onChange={(e) => useFixadores.getState().setEsconder(e.target.checked)} />
         Esconder fixadores ({totalFixadores})
       </label>
-
-      <PainelLinhas />
-
-      <CoberturaCatalogo />
 
       <h3>Cenário</h3>
       <select value={s.cenario} aria-label="Cenário" onChange={(e) => s.setCenario(e.target.value as Cenario)}>
@@ -174,9 +143,7 @@ export function Controls() {
 
       <PainelChassi />
 
-      <PainelInterior />
-
       <PainelMotor />
-    </aside>
+    </div>
   )
 }

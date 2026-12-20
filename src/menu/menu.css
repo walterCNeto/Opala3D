@@ -1,0 +1,73 @@
+/* Menu em barra de ícones e painéis flutuantes (UX1). O contêiner não bloqueia a câmera: só barra e janelas pegam o ponteiro. */
+.menu { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.menu > * { pointer-events: auto; }
+
+/* barra fina de 48 px */
+.menu .barra { position: fixed; left: 0; top: 0; bottom: 0; width: 48px; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; box-sizing: border-box; background: rgba(14, 17, 20, 0.94); border-right: 1px solid #2b333b; }
+.menu .barra button { position: relative; width: 40px; height: 40px; margin: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: #aebbc6; cursor: pointer; }
+.menu .barra button:hover, .menu .barra button:focus-visible { background: #2b333b; color: #fff; outline: none; }
+.menu .barra button[aria-pressed=true] { color: #56ccf2; }
+.menu .barra button.frente { background: #1d3340; box-shadow: inset 3px 0 0 #56ccf2; }
+.menu .barra .separador { width: 24px; height: 1px; margin: 4px 0; background: #2b333b; }
+.menu .barra button::after { content: attr(data-dica); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); padding: 5px 9px; border-radius: 6px; background: #0b0d10; color: #e8ecef; font: 13px/1.2 system-ui, sans-serif; white-space: pre; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.menu .barra button:hover::after, .menu .barra button:focus-visible::after { opacity: 1; }
+
+/* busca ao lado da barra */
+.menu .busca-flutuante { position: fixed; left: 56px; top: 6px; width: 320px; max-width: calc(100vw - 64px); z-index: 70; box-sizing: border-box; padding: 8px; border-radius: 8px; background: rgba(20, 24, 28, 0.97); color: #e8ecef; font-size: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
+.menu .busca-flutuante input { width: 100%; box-sizing: border-box; padding: 9px 10px; font-size: 15px; }
+.menu .busca-flutuante ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 50vh; overflow: auto; }
+.menu .busca-flutuante li button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; margin: 0; padding: 7px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.menu .busca-flutuante li button.sel { background: #25404f; }
+.menu .busca-flutuante small { color: #9fb0bd; font-size: 12px; }
+.menu .busca-flutuante .dica { margin: 6px 2px 0; color: #9fb0bd; font-size: 13px; }
+
+/* janela flutuante */
+.menu .janela { position: fixed; display: flex; flex-direction: column; box-sizing: border-box; max-height: 90vh; min-width: 320px; background: rgba(20, 24, 28, 0.94); color: #e8ecef; border: 1px solid #2f3942; border-radius: 10px; font-size: 14px; line-height: 1.45; box-shadow: 0 8px 28px rgba(0, 0, 0, .45); }
+.menu .janela.frente { border-color: #3f5361; }
+.menu .janela.fixada { border-radius: 0; max-height: none; }
+.menu .titulo { display: flex; align-items: center; gap: 8px; flex: none; padding: 6px 6px 6px 10px; cursor: grab; touch-action: none; user-select: none; border-bottom: 1px solid #2b333b; }
+.menu .janela.fixada .titulo { cursor: default; }
+.menu .janela.recolhida .titulo { border-bottom: 0; }
+.menu .titulo:active { cursor: grabbing; }
+.menu .titulo-icone { display: grid; color: #56ccf2; }
+.menu .titulo b { flex: 1; font-size: 15px; font-weight: 600; }
+.menu .botoes { display: flex; gap: 2px; }
+.menu .titulo button { width: 32px; height: 32px; margin: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: #aebbc6; cursor: pointer; }
+.menu .titulo button:hover, .menu .titulo button:focus-visible { background: #2b333b; color: #fff; }
+.menu .titulo button[aria-pressed=true] { color: #56ccf2; }
+.menu .titulo button svg { width: 18px; height: 18px; }
+.menu .janela.recolhida button[aria-label^="Expandir"] svg { transform: rotate(180deg); }
+.menu .corpo { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 14px 16px; overscroll-behavior: contain; }
+.menu .corpo[hidden] { display: none; }
+.menu .canto { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 55%, #6b7782 55%, #6b7782 63%, transparent 63%, transparent 75%, #6b7782 75%, #6b7782 83%, transparent 83%); }
+
+/* o conteúdo dos painéis é o de antes: só deixa de ser "fixed" e ganha corpo de leitura */
+.menu .corpo .painel { position: static; width: auto; max-height: none; overflow: visible; background: none; border-radius: 0; padding: 0; color: inherit; }
+.menu .corpo .fechar { display: none; }
+.menu .corpo h1, .menu .corpo h2 { margin: 6px 0; font-size: 16px; }
+.menu .corpo h3 { margin: 16px 0 6px; font-size: 13px; }
+.menu .corpo .peca h3 { font-size: 14px; }
+.menu .corpo button { margin-top: 10px; padding: 9px 8px; font-size: 14px; }
+.menu .corpo .linha { padding: 5px 0; gap: 8px; }
+.menu .corpo select, .menu .corpo input:not([type=checkbox]):not([type=range]) { padding: 6px; font-size: 14px; }
+.menu .corpo label { display: block; margin: 6px 0; }
+.menu .corpo label.linha { display: flex; }
+.menu .corpo .dica, .menu .corpo .aviso, .menu .corpo .meta { font-size: 13px; }
+.menu .corpo .fios, .menu .corpo .legenda, .menu .corpo .cilindros li { font-size: 13px; }
+.menu .corpo .par { gap: 8px; }
+.menu .corpo p { margin: 6px 0; }
+.menu .corpo .vazio { margin: 4px 0 8px; color: #9fb0bd; }
+.menu .corpo .sistemas-linhas button { margin-top: 6px; }
+
+/* celular e tela estreita: barra embaixo, painel vira gaveta */
+.menu.estreito .barra { top: auto; width: auto; right: 0; height: 56px; flex-direction: row; justify-content: space-around; padding: 0 4px; border-right: 0; border-top: 1px solid #2b333b; }
+.menu.estreito .barra button { flex: 1 1 0; min-width: 0; max-width: 44px; height: 44px; }
+.menu.estreito .barra .separador { width: 1px; height: 24px; margin: 0 2px; }
+.menu.estreito .barra button::after { display: none; }
+.menu.estreito .busca-flutuante { left: 8px; right: 8px; top: auto; bottom: 64px; width: auto; max-width: none; }
+.menu.estreito .janela { left: 0; right: 0; width: auto; min-width: 0; max-height: none; border-radius: 14px 14px 0 0; border-bottom: 0; }
+.menu.estreito .janela.oculta { display: none; }
+.menu.estreito .titulo { cursor: ns-resize; }
+.menu.estreito .alca { position: absolute; top: 4px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: #5a6671; pointer-events: none; }
+.menu.estreito .titulo { padding-top: 12px; }
+.menu.estreito .corpo { padding-bottom: 24px; }
