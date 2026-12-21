@@ -8,7 +8,8 @@ import chicote from '../data/chicote.json'
 import { energizado, type Fio } from './circuitos'
 import { PRESSAO_MAXIMA, estadoDosFreios } from './freios'
 import { ESTADO_PARADO, TERMOSTATO, linhas, passoTemperatura, type EstadoFluxo, type Linha, type SistemaLinha } from './linhas'
-import { pecas } from './data'
+import { pecas, type Peca } from './data'
+import { visivelPeloSistema } from './carroceria'
 import { VOLANTE_MAX } from './chassi'
 import { useAuxiliares, estadoAux } from './useAuxiliares'
 import { useChassi } from './useChassi'
@@ -55,7 +56,7 @@ export const useLinhas = create<Estado>((set) => ({
 /** Simulação que anda a cada quadro: fica fora do zustand para não acordar o painel 60 vezes por segundo. */
 export const simulacao = { temperatura: TERMOSTATO.ambiente }
 
-const sistemaDaPeca = new Map(pecas.map((p) => [p.id, p.sistema]))
+const pecaPorId = new Map(pecas.map((p) => [p.id, p]))
 
 /** Linhas à vista: camada ligada, sem a vista explodida, o quiz e a montagem, e dentro do foco e dos sistemas ligados. */
 export function linhasAVista(): Linha[] {
@@ -66,8 +67,8 @@ export function linhasAVista(): Linha[] {
     if (so && l.sistema !== so) return false
     if (isolado && ![l.id, l.origem.peca, l.destino.peca, l.substitui].some((id) => id && isolado.includes(id))) return false
     // a linha segue o sistema das peças que liga; ponta que não é peça (componente de linha) não decide
-    const sistemas = [l.origem.peca, l.destino.peca].map((id) => sistemaDaPeca.get(id)).filter((s): s is string => !!s)
-    return !sistemas.length || sistemas.some((s) => visiveis[s])
+    const ligadas = [l.origem.peca, l.destino.peca].map((id) => pecaPorId.get(id)).filter((p): p is Peca => !!p)
+    return !ligadas.length || ligadas.some((p) => visivelPeloSistema(p, visiveis))
   })
 }
 

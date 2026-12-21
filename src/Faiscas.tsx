@@ -7,6 +7,7 @@ import { MM } from './scene'
 import { useStore } from './store'
 import { useMotor } from './useMotor'
 import { useDetalhes } from './etapas'
+import { visivelPeloSistema } from './carroceria'
 import { useCarroceria } from './useCarroceria'
 
 /** Avança o ângulo do virabrequim enquanto o motor gira. */
@@ -34,7 +35,7 @@ export function Faiscas() {
       corteAtivo: s.corteAtivo,
       explodir: s.explodir,
       velasVisiveis: pronto && s.visiveis[velas.sistema],
-      carroceriaVisivel: s.visiveis[monobloco.sistema],
+      carroceriaVisivel: visivelPeloSistema(monobloco, s.visiveis),
     }),
   )
 

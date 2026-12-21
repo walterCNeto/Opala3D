@@ -6,6 +6,9 @@ prisioneiros (12; as porcas, 13, vão na peça carburador). Assenta no apoio do 
 
 Referencial local = o do carro, centrado em geo.pos; fica por cima do coletor_escape, do mesmo lado.
 """
+import json
+from pathlib import Path
+
 from _comum import caixa, cil, esfera, espiga, filete, geo_de, principal
 from _motor import CARB_Z, DUTO_Y, DUTOS_ADM, FACE_COLETORES, PRISIONEIRO, local
 
@@ -15,6 +18,8 @@ X0 = geo_de("cabecote")["pos"][0]
 _C = geo_de("carburador")
 BASE_Y = _C["pos"][1] - _C["dim"][1] / 2  # topo: onde o carburador assenta
 FLANGE_E = 9.0
+_CARB = json.loads((Path(__file__).resolve().parent.parent / "data" / "auxiliares.json").read_text(encoding="utf-8-sig"))["carburador"]
+X_ESTAGIO, RAIO_DUTO = _CARB["x_estagio"], _CARB["raio_duto"]
 RAMAL_R, DUTO_R = 20.0, 13.0
 TUBO_Y, TUBO_Z, TUBO_R = 673.0, -178.0, 20.0
 
@@ -47,6 +52,10 @@ def construir():
     peca += filete(bloco((X0 - 62, X0 + 62), (BASE_Y - 10, BASE_Y), (-255, -176)), raio=3.0)
     # passagem do carburador, furos dos prisioneiros, dutos e flanges
     peca -= cil(18, L(X0, BASE_Y - 34, CARB_Z), L(X0, BASE_Y + 1, CARB_Z))
+    # os dois dutos do carburador (x_estagio, raio_duto) continuam pelo coletor: a borboleta gira dentro deles e,
+    # aberta, desce até a chapa da base (a flange do carburador entra 8,75 mm nela), então a passagem tem de cobrir o duto inteiro
+    for dx in X_ESTAGIO:
+        peca -= cil(RAIO_DUTO + 0.5, L(X0 + dx, BASE_Y - 34, CARB_Z), L(X0 + dx, BASE_Y + 1, CARB_Z))
     for dx in (-PRISIONEIRO, PRISIONEIRO):
         peca -= cil(4, L(X0 + dx, BASE_Y - 9, CARB_Z), L(X0 + dx, BASE_Y + 1, CARB_Z))
     for x in xs:

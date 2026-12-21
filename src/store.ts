@@ -1,7 +1,7 @@
 import type { Box3 } from 'three'
 import { create } from 'zustand'
 import { aberturas } from './aberturas'
-import type { Carroceria } from './carroceria'
+import { mostrarPeca, type Carroceria } from './carroceria'
 import { gravarCenario, lerCenario, type Cenario } from './cenario'
 import { ajustarCorte, type EixoCorte } from './corte'
 import { pecas, sistemas } from './data'
@@ -123,7 +123,7 @@ export const useStore = create<State>((set) => ({
     set((s) => {
       if (!ids.length) return s
       const visiveis = { ...s.visiveis }
-      for (const p of pecas) if (ids.includes(p.id)) visiveis[p.sistema] = true
+      for (const p of pecas) if (ids.includes(p.id)) mostrarPeca(visiveis, p)
       return {
         selecionada: ids[0],
         abertura: null,

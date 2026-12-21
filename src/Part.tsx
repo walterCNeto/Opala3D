@@ -12,7 +12,7 @@ import { useFoco } from './useFoco'
 import { usePulso } from './usePulso'
 import { useAcender } from './useBrilho'
 import { existeModelo } from './modelos'
-import { comCarroceria, escondidaPorCarroceria } from './carroceria'
+import { comCarroceria, escondidaPorCarroceria, visivelPeloSistema } from './carroceria'
 import { useCarroceria, urlModelo } from './useCarroceria'
 import { precompilarTransparentes } from './precompilar'
 import { poupadaPeloCorte } from './motor'
@@ -340,7 +340,7 @@ const pecaPorId = new Map(pecas.map((x) => [x.id, x]))
 export function Part({ p: peca }: { p: Peca }) {
   const carroceria = useCarroceria().atual
   const p = useMemo(() => comCarroceria(peca, carroceria), [peca, carroceria])
-  const sistemaVisivel = useStore((s) => s.visiveis[p.sistema])
+  const sistemaVisivel = useStore((s) => visivelPeloSistema(p, s.visiveis))
   // na bancada só aparecem o sistema que se monta e as peças de referência
   const bancada = useMontagem((s) => (naBancada(s.fase) ? aVista(s.sistema, p.id) : null))
   const visivel = bancada ?? sistemaVisivel

@@ -17,6 +17,7 @@ import {
   type Marca,
   type Pergunta,
 } from './quiz'
+import { mostrarPeca } from './carroceria'
 import { useStore } from './store'
 import { carregados, useDetalhes } from './etapas'
 
@@ -75,7 +76,15 @@ export const useQuiz = create<Estado>((set, get) => {
     const alvo = alvoPorChave.get(chave)!
     limparCena()
     // o sistema da peça pode ter sido escondido durante a rodada
-    useStore.setState((s) => ({ visiveis: { ...s.visiveis, [alvo.sistema]: true } }))
+    useStore.setState((s) => {
+      const visiveis = { ...s.visiveis }
+      visiveis[alvo.sistema] = true
+      for (const id of alvo.ids) {
+        const peca = pecas.find((x) => x.id === id)
+        if (peca) mostrarPeca(visiveis, peca)
+      }
+      return { visiveis }
+    })
     set({ fase: 'pergunta', atual, resposta: null, opcoes: tipo === 'identificar' ? opcoesDe(alvo, todosAlvos) : [] })
     if (tipo === 'identificar') destacar(chave)
   }

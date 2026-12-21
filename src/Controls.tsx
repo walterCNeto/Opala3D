@@ -41,6 +41,7 @@ export function Controls() {
           <input type="checkbox" checked={s.visiveis[sis.id]} onChange={() => s.toggleSistema(sis.id)} />
           <span className="chip" style={{ background: corDe(sis.id) }} />
           {sis.nome}
+          {sis.id === 'carroceria' && ' (e a escaneada, o acabamento e os vidros)'}
         </label>
       ))}
 

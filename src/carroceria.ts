@@ -1,4 +1,4 @@
-import type { Peca } from './data'
+import { pecas, type Peca } from './data'
 
 /** "escaneada": carroceria.glb, só na versão local. "propria": lataria.glb, gerada por script. */
 export type Carroceria = 'escaneada' | 'propria'
@@ -29,4 +29,40 @@ export function comCarroceria(p: Peca, atual: Carroceria | undefined): Peca {
   if (p.forma && p.glb && atual !== 'propria') return { ...p, forma: undefined }
   if (!p.glb_proprio || atual === 'escaneada') return p
   return { ...p, glb: atual && p.glb_proprio }
+}
+
+/** Sistemas cujas peças são, todas, carroceria: a lataria em painéis e o acabamento externo (vidros, borrachas, frisos, grade, para-choques, emblemas). */
+const SISTEMAS_DE_CARROCERIA = new Set(['carroceria', 'acabamento'])
+
+/**
+ * Peças de carroceria, de qualquer sistema: o monobloco (escaneado ou próprio), os sistemas de carroceria e
+ * toda peça presa a uma delas (faróis e lanternas, que são do sistema elétrico). O interior fica de fora:
+ * as forrações são presas a painéis, mas aparecem com a carroceria escondida.
+ */
+export const PECAS_DE_CARROCERIA: ReadonlySet<string> = (() => {
+  const ids = new Set(pecas.filter((p) => p.id === 'monobloco' || SISTEMAS_DE_CARROCERIA.has(p.sistema)).map((p) => p.id))
+  for (let mudou = true; mudou; ) {
+    mudou = false
+    for (const p of pecas)
+      if (!ids.has(p.id) && p.sistema !== 'interior' && p.hospedeiro && ids.has(p.hospedeiro)) {
+        ids.add(p.id)
+        mudou = true
+      }
+  }
+  return ids
+})()
+
+export const ehCarroceria = (p: Pick<Peca, 'id'>): boolean => PECAS_DE_CARROCERIA.has(p.id)
+
+/**
+ * A peça está à vista pelos filtros de sistema? A carroceria (e o que se prende a ela) só aparece com o
+ * filtro "carroceria" ligado, nos dois modos; o monobloco depende só dele, o resto também do próprio sistema.
+ */
+export const visivelPeloSistema = (p: Pick<Peca, 'id' | 'sistema'>, visiveis: Record<string, boolean>): boolean =>
+  ehCarroceria(p) ? !!visiveis.carroceria && (p.id === 'monobloco' || !!visiveis[p.sistema]) : !!visiveis[p.sistema]
+
+/** Liga os filtros que a peça precisa para aparecer (o sistema dela e, se for carroceria, a carroceria). */
+export function mostrarPeca(visiveis: Record<string, boolean>, p: Pick<Peca, 'id' | 'sistema'>): void {
+  visiveis[p.sistema] = true
+  if (ehCarroceria(p)) visiveis.carroceria = true
 }
