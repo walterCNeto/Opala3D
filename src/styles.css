@@ -12,7 +12,7 @@ h2 { font-size: 15px; margin: 0 24px 6px 0; }
 h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #9fb0bd; margin: 12px 0 4px; }
 .peca h3 { text-transform: none; letter-spacing: 0; color: #e8ecef; font-size: 13px; }
 .linha { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
-.chip { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px; }
+.chip { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px; flex-shrink: 0; }
 input[type=range] { width: 100%; }
 button { margin-top: 12px; width: 100%; padding: 6px; cursor: pointer; }
 .foco { margin: 4px 0 6px; }

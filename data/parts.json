@@ -15524,7 +15524,7 @@
   },
   {
    "id": "carroceria",
-   "nome": "Carroceria em painéis",
+   "nome": "Painéis da carroceria",
    "pecas": [
     {
      "id": "teto",
@@ -18982,7 +18982,7 @@
       "pos": [
        -2591.0,
        865.0,
-       -511.43
+       -511.47
       ]
      },
      "espelhar": false,
@@ -18993,7 +18993,7 @@
     },
     {
      "id": "emblema_diplomata_se",
-     "nome": "Emblema \"Diplomata SE\" da porta dianteira E (texto em relevo)",
+     "nome": "Emblema \"Diplomata SE\" da porta dianteira esquerda (texto em relevo)",
      "funcao": "Texto pequeno em relevo na parte baixa da porta dianteira esquerda (foto do carro); sem logotipo de marca.",
      "abertura": "porta_diant_e",
      "geo": {
@@ -19001,12 +19001,12 @@
       "dim": [
        116,
        14,
-       1.5
+       2.5
       ],
       "pos": [
        552.0,
        432.0,
-       -873.75
+       -883.25
       ]
      },
      "espelhar": false,
@@ -19062,6 +19062,30 @@
      "hospedeiro": "paralama_diant_d",
      "estimado": true,
      "secao_gm": "Sistema de som"
+    },
+    {
+     "id": "emblema_diplomata_se_dir",
+     "nome": "Emblema \"Diplomata SE\" da porta dianteira direita (texto em relevo)",
+     "funcao": "Texto pequeno em relevo na parte baixa da porta dianteira direita, escrito para ser lido de fora (não é o espelho do esquerdo); sem logotipo de marca.",
+     "abertura": "porta_diant_d",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       116,
+       14,
+       2.5
+      ],
+      "pos": [
+       552.0,
+       432.0,
+       883.25
+      ]
+     },
+     "espelhar": false,
+     "forma": "emblema_diplomata_se_dir",
+     "hospedeiro": "porta_diant_externo_d",
+     "estimado": true,
+     "secao_gm": "Emblemas"
     }
    ]
   },

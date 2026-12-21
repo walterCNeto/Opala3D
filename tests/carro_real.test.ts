@@ -231,7 +231,7 @@ describe('A/C sem filtro secador', () => {
 describe('exterior (fotos): emblemas, molduras laterais, para-choques e lanternas', () => {
   const textos = (id: string) => (porId.get(id) ? (ler<{ formas: Record<string, Forma> }>('data/acabamento.json').formas[id]?.prims ?? []).filter((p) => p.p === 'texto').map((p) => p.texto) : [])
 
-  it('"4.1/S" à esquerda e "CHEVROLET" à direita da tampa (vista por trás: +z à esquerda); "Diplomata SE" na porta dianteira', () => {
+  it('"4.1/S" à esquerda e "CHEVROLET" à direita da tampa (a posição em z não mudou; a leitura é testada em texto_relevo.test.ts); "Diplomata SE" na porta dianteira', () => {
     expect(textos('emblema_41s_tampa')).toEqual(['4.1/S'])
     expect(textos('emblema_chevrolet_tampa')).toEqual(['CHEVROLET'])
     expect(textos('emblema_diplomata_se')).toEqual(['DIPLOMATA SE'])
@@ -244,7 +244,7 @@ describe('exterior (fotos): emblemas, molduras laterais, para-choques e lanterna
 
   it('só texto genérico em relevo: nada de logotipo de marca', () => {
     const acab = ler<{ formas: Record<string, Forma> }>('data/acabamento.json').formas
-    for (const id of ['emblema_41s_tampa', 'emblema_chevrolet_tampa', 'emblema_diplomata_se']) expect(acab[id].prims.every((p) => p.p === 'texto'), id).toBe(true)
+    for (const id of ['emblema_41s_tampa', 'emblema_chevrolet_tampa', 'emblema_diplomata_se', 'emblema_diplomata_se_dir']) expect(acab[id].prims.every((p) => p.p === 'texto'), id).toBe(true)
   })
 
   it('molduras laterais largas (paralama, duas portas e quarto), friso nos para-choques e faixa central das lanternas', () => {

@@ -639,16 +639,38 @@ peca("retrovisor_externo_e", "Espelho retrovisor externo E", "Espelho retrovisor
      funcao="Forma genérica: o catálogo lista só os parafusos e a moldura do espelho (sem número do conjunto).")
 # emblemas: só texto em relevo
 rel = -2.0
-# Fotos do carro: "4.1/S" à esquerda e "CHEVROLET" à direita da tampa (de quem olha por trás; o carro tem o lado D à esquerda da foto), na altura da fechadura;
+# Largura (mm) do texto de bloco: as mesmas regras de src/acabamento_geom.ts (letra de 4 pontos, salvo as de LARG_LETRA; 1 ponto de vão; espaço de 3 pontos).
+LARG_LETRA = {"I": 3, "1": 3, "M": 5, "T": 5, ".": 1}
+
+
+def largura_texto(t, alt):
+    pontos, ponto = 0, alt / 7.0
+    for ch in t.upper():
+        pontos += 3 if ch == " " else LARG_LETRA.get(ch, 4) + 1
+    return (pontos - 1) * ponto
+
+
+# O texto é gerado já na orientação certa de cada lado: texto não se espelha (o D não é o espelho do E). `c` é o canto em que a primeira letra começa;
+# `sentido` é o sentido em que a leitura corre, para quem olha de fora: o observador que olha para +x (por trás) tem +z à direita; o que olha para +z (lateral E)
+# tem -x à direita; o que olha para -z (lateral D) tem +x à direita.
+# Fotos do carro: "4.1/S" à esquerda e "CHEVROLET" à direita da tampa (de quem olha por trás), na altura da fechadura;
 # "Diplomata SE" na parte baixa da porta dianteira. Só texto genérico em relevo, sem logotipo de marca (o catálogo traz o emblema do painel traseiro como peça única).
-# Por trás, ler da esquerda para a direita é correr para -z (sentido -1); na lateral E, com a frente à esquerda, é correr para -x.
-peca("emblema_41s_tampa", "Emblema \"4.1/S\" da tampa do porta-malas (texto em relevo)", "Emblemas", [texto("4.1/S", [-2590.0, 844.0, 623.0], 42.0, rel, "cromo", sentido=-1)], espelhar=False,
+# Os blocos ocupam o mesmo trecho de antes: o `c` do que corre para +z (ou +x) é o início do trecho, calculado a partir da ponta final.
+alt_41, alt_chev, alt_dip = 42.0, 30.0, 14.0
+peca("emblema_41s_tampa", "Emblema \"4.1/S\" da tampa do porta-malas (texto em relevo)", "Emblemas",
+     [texto("4.1/S", [-2590.0, 844.0, round(623.0 - largura_texto("4.1/S", alt_41), 1)], alt_41, rel, "cromo", sentido=1)], espelhar=False,
      itens=[item_ref("Emblemas", r"EMBLEMA do painel traseiro", 9)], funcao="Letras em relevo simples, à esquerda da fechadura (vista por trás); não reproduz logotipos de marca.")
-peca("emblema_chevrolet_tampa", "Emblema \"CHEVROLET\" da tampa do porta-malas (texto em relevo)", "Emblemas", [texto("CHEVROLET", [-2590.0, 850.0, -415.0], 30.0, rel, "cromo", sentido=-1)], espelhar=False,
+peca("emblema_chevrolet_tampa", "Emblema \"CHEVROLET\" da tampa do porta-malas (texto em relevo)", "Emblemas",
+     [texto("CHEVROLET", [-2590.0, 850.0, round(-415.0 - largura_texto("CHEVROLET", alt_chev), 1)], alt_chev, rel, "cromo", sentido=1)], espelhar=False,
      funcao="Letras em relevo simples, à direita da fechadura (vista por trás); só o nome em texto genérico, sem o logotipo da marca.")
-peca("emblema_diplomata_se", "Emblema \"Diplomata SE\" da porta dianteira E (texto em relevo)", "Emblemas",
-     [texto("DIPLOMATA SE", [610.0, 425.0, -873.0], 14.0, -1.5, "cromo", sentido=-1, plano="xy")], abertura="porta_diant_e", espelhar=False,
+peca("emblema_diplomata_se", "Emblema \"Diplomata SE\" da porta dianteira esquerda (texto em relevo)", "Emblemas",
+     [texto("DIPLOMATA SE", [610.0, 425.0, -882.0], alt_dip, -2.5, "cromo", sentido=-1, plano="xy")], abertura="porta_diant_e", espelhar=False,
      funcao="Texto pequeno em relevo na parte baixa da porta dianteira esquerda (foto do carro); sem logotipo de marca.")
+# lado D: peça própria (o texto não se espelha). Lê-se da esquerda para a direita de quem olha de fora: no lado E isso é da frente para trás (-x), no D, de trás para a frente (+x)
+peca("emblema_diplomata_se_dir", "Emblema \"Diplomata SE\" da porta dianteira direita (texto em relevo)", "Emblemas",
+     [texto("DIPLOMATA SE", [round(610.0 - largura_texto("DIPLOMATA SE", alt_dip), 1), 425.0, 882.0], alt_dip, 2.5, "cromo", sentido=1, plano="xy")],
+     abertura="porta_diant_d", espelhar=False,
+     funcao="Texto pequeno em relevo na parte baixa da porta dianteira direita, escrito para ser lido de fora (não é o espelho do esquerdo); sem logotipo de marca.")
 # fechadura externa da tampa do porta-malas
 peca("fechadura_externa_tampa", "Fechadura externa da tampa do porta-malas", "Tampa do porta-malas",
      [cil([-2589.0, 851.0, 0.0], [-2600.0, 851.0, 0.0], 14.0, "cromo", seg=20), cil([-2600.0, 851.0, 0.0], [-2601.5, 851.0, 0.0], 8.0, "metal", seg=16)],
@@ -682,7 +704,7 @@ HOSPEDEIRO = {
     "raspador_vidro_porta_tras_e": "porta_tras_externo_e", "macaneta_externa_tras_e": "porta_tras_externo_e",
     "calha_teto_diant_e": "teto", "calha_teto_tras_e": "teto",
     "moldura_painel_traseiro_sup": "painel_traseiro", "moldura_painel_traseiro_inf": "painel_traseiro",
-    "emblema_41s_tampa": "tampa_externo", "emblema_chevrolet_tampa": "tampa_externo", "emblema_diplomata_se": "porta_diant_externo_e",
+    "emblema_41s_tampa": "tampa_externo", "emblema_chevrolet_tampa": "tampa_externo", "emblema_diplomata_se": "porta_diant_externo_e", "emblema_diplomata_se_dir": "porta_diant_externo_d",
     "grade_radiador": "avental_diant", "farol_e": "avental_diant", "farolete_e": "avental_diant",
     "lanterna_tras_e": "painel_traseiro", "lanterna_tras_faixa": "painel_traseiro", "farol_re_e": "painel_traseiro", "luz_placa": "painel_traseiro",
     "para_choque_diant": "avental_diant", "moldura_para_choque_diant": "avental_diant", "tira_protetora_diant_e": "avental_diant", "terminal_diant_e": "avental_diant",

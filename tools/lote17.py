@@ -30,7 +30,7 @@ POL = 25.4
 ARQUIVO = "lataria_paineis.glb"
 # ids que este gerador pode tirar do parts.json sem erro; nenhum
 REMOCOES_ESPERADAS = set()
-SISTEMA = {"id": "carroceria", "nome": "Carroceria em painéis"}
+SISTEMA = {"id": "carroceria", "nome": "Painéis da carroceria"}
 
 MEDIDA_DO_PN = {}
 for f in EXTRACAO:

@@ -455,6 +455,23 @@ const LETRAS: Record<string, string[]> = {
   '.': ['0', '0', '0', '0', '0', '0', '1'],
 }
 
+type Texto = Extract<Prim, { p: 'texto' }>
+
+/** O sentido em que o texto corre (da primeira para a última letra), no referencial do carro. */
+export function vetorLeitura(p: Pick<Texto, 'plano' | 'sentido'>): V3 {
+  const s = p.sentido ?? 1
+  return p.plano === 'yz' ? [0, 0, s] : [s, 0, 0]
+}
+
+/**
+ * Para onde o texto tem de correr para ler certo visto de fora. A face com o relevo olha para o lado do sinal de `relevo` (-x ou +x no plano yz; -z ou +z no xy);
+ * quem olha de fora olha no sentido contrário e a direita dele é (olhar x cima): plano yz, -n em z; plano xy, +n em x.
+ */
+export function leituraCerta(p: Pick<Texto, 'plano' | 'relevo'>): V3 {
+  const n = Math.sign(p.relevo)
+  return p.plano === 'yz' ? [0, 0, -n] : [n, 0, 0]
+}
+
 /** Letras de bloco (pontos de 1/7 da altura), lendo da esquerda para a direita de quem olha de fora. Plano yz: a chapa olha para ±x (traseira) e o texto corre em z;
  * plano xy: a chapa olha para ±z (lateral) e o texto corre em x; `relevo` é a espessura, com o sinal do lado de fora (a face da chapa é c). */
 function texto(acc: Acumulador, p: Extract<Prim, { p: 'texto' }>) {

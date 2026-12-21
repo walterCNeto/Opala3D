@@ -13,6 +13,16 @@ import { DICA_SEM_ABERTURAS, aberturas } from './aberturas'
 import { useFixadores } from './useFixadores'
 import { totalFixadores } from './fixadores'
 
+/** O controle geral: o sistema "carroceria" (painéis) responde por ele, então não ganha linha própria. */
+export const NOME_CARROCERIA = 'Carroceria (monobloco, painéis, acabamento, vidros, faróis e lanternas; some também a estrutura)'
+/** Nomes do painel Ajustes que dizem o que cada filtro esconde (os do catálogo, na lista de peças e no quiz, não mudam). */
+export const NOMES_AJUSTES: Record<string, string> = {
+  estrutura: 'Estrutura (longarinas, travessas, assoalho, colunas e reforços)',
+  acabamento: 'Acabamento externo (vidros, frisos, para-choques, emblemas)',
+  eletrica: 'Parte elétrica (inclui faróis e lanternas)',
+  combustivel: 'Combustível (inclui o tanque)',
+}
+
 /** Conteúdo do painel Ajustes: sistemas, cenário, carroceria, explodir, corte, elevador, chassi e motor. */
 export function Controls() {
   const s = useStore()
@@ -36,14 +46,20 @@ export function Controls() {
   return (
     <div className="controles">
       <h3>Sistemas</h3>
-      {sistemas.map((sis) => (
-        <label key={sis.id} className="linha">
-          <input type="checkbox" checked={s.visiveis[sis.id]} onChange={() => s.toggleSistema(sis.id)} />
-          <span className="chip" style={{ background: corDe(sis.id) }} />
-          {sis.nome}
-          {sis.id === 'carroceria' && ' (e a escaneada, o acabamento e os vidros)'}
-        </label>
-      ))}
+      <label className="linha">
+        <input type="checkbox" checked={s.visiveis.carroceria} onChange={() => s.toggleSistema('carroceria')} />
+        <span className="chip" style={{ background: corDe('carroceria') }} />
+        {NOME_CARROCERIA}
+      </label>
+      {sistemas
+        .filter((sis) => sis.id !== 'carroceria')
+        .map((sis) => (
+          <label key={sis.id} className="linha">
+            <input type="checkbox" checked={s.visiveis[sis.id]} onChange={() => s.toggleSistema(sis.id)} />
+            <span className="chip" style={{ background: corDe(sis.id) }} />
+            {NOMES_AJUSTES[sis.id] ?? sis.nome}
+          </label>
+        ))}
 
       <label className="linha">
         <input type="checkbox" checked={escondeFixadores} onChange={(e) => useFixadores.getState().setEsconder(e.target.checked)} />

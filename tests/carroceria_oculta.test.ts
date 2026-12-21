@@ -26,11 +26,17 @@ describe('esconder a carroceria', () => {
         for (const p of pecas.filter((x) => x.sistema === 'carroceria' || x.sistema === 'acabamento')) expect(ehCarroceria(p), p.id).toBe(true)
       })
 
+      it('a estrutura (longarinas, travessas, assoalho) some junto com a carroceria', () => {
+        const estrutura = pecas.filter((p) => p.sistema === 'estrutura' && p.id !== 'tanque')
+        expect(estrutura.map((p) => p.id)).toEqual(expect.arrayContaining(['longarina_e', 'travessa_diant', 'assoalho', 'assoalho_tras', 'monobloco']))
+        for (const p of estrutura) expect(aVista(p, v, modo), p.id).toBe(false)
+        expect(visiveis.filter((p) => p.sistema === 'estrutura').map((p) => p.id)).toEqual(['tanque'])
+      })
+
       it('mecânica, chassi e linhas continuam à vista', () => {
         for (const sis of ['motor', 'susp_diant', 'freios', 'transmissao', 'escapamento', 'rodas', 'direcao'])
           expect(visiveis.some((p) => p.sistema === sis), sis).toBe(true)
-        expect(visiveis.find((p) => p.id === 'tanque')).toBeDefined()
-        expect(visiveis.find((p) => p.id === 'travessa_diant')).toBeDefined()
+        expect(visiveis.find((p) => p.id === 'tanque')).toBeDefined() // o tanque é do combustível, não da estrutura
         expect(visiveis.filter((p) => p.sistema === 'chicote').length).toBeGreaterThan(0)
       })
 
@@ -61,6 +67,17 @@ describe('esconder a carroceria', () => {
     expect(aVista(pecas.find((p) => p.id === 'farol_e')!, { ...v, acabamento: true, eletrica: false }, 'propria')).toBe(false)
   })
 
+  it('"Estrutura" cuida só da estrutura: desligada, a carroceria e o tanque continuam', () => {
+    const v = { ...todosLigados(), estrutura: false }
+    for (const modo of ['propria', 'escaneada'] as const) {
+      for (const id of ['longarina_e', 'travessa_diant', 'assoalho', 'assoalho_tras']) expect(aVista(pecas.find((p) => p.id === id)!, v, modo), id).toBe(false)
+      for (const id of ['monobloco', 'vidro_parabrisa', 'farol_e', 'tanque']) {
+        const p = pecas.find((x) => x.id === id)!
+        expect(visivelPeloSistema(p, v), id).toBe(true)
+      }
+    }
+  })
+
   it('mostrar uma peça de carroceria (ver no 3D, quiz) religa a carroceria; uma de mecânica não', () => {
     const v = semCarroceria()
     mostrarPeca(v, pecas.find((p) => p.id === 'farol_e')!)
@@ -68,5 +85,9 @@ describe('esconder a carroceria', () => {
     const w = semCarroceria()
     mostrarPeca(w, pecas.find((p) => p.id === 'cabecote')!)
     expect(w.carroceria).toBe(false)
+    mostrarPeca(w, pecas.find((p) => p.id === 'tanque')!)
+    expect(w.carroceria).toBe(false)
+    mostrarPeca(w, pecas.find((p) => p.id === 'longarina_e')!) // a estrutura depende da carroceria
+    expect(w.carroceria).toBe(true)
   })
 })
