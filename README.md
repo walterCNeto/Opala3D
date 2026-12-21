@@ -68,7 +68,7 @@ npm test
 npm run build
 ```
 
-Os scripts `tools/lote4.py`, `lote5.py`, `lote6.py` e `lote7.py` só são necessários quando uma peça paramétrica
+Os scripts `tools/legado/lote4.py`, `lote5.py`, `lote6.py` e `lote7.py` só são necessários quando uma peça paramétrica
 muda de tamanho: rode o do lote antes e depois do `gerar_todas.py`.
 
 ### Como regenerar os dados
@@ -141,7 +141,7 @@ encerrado se passar de 120 s (`--tempo`) ou se a memória livre cair abaixo de 1
 refeito: ao mudar um script, uma biblioteca `_*.py` ou um `data/*.json` lido por eles, use `--pecas`.
 
 - Freios por dentro: cotas e traçados em `data/freios.json`, lidos por `pecas_cad/_freios.py`,
-  `tools/lote15b.py` e `src/freios.ts` (as pressões são estimativa didática).
+  `tools/legado/lote15b.py` e `src/freios.ts` (as pressões são estimativa didática).
 
 - Um script por malha (os arquivos sem `_` de `pecas_cad/`), com os parâmetros no topo e a figura e
   os itens do catálogo na docstring; utilitários em `pecas_cad/_comum.py` e cotas do motor (cilindros,
@@ -157,12 +157,12 @@ refeito: ao mudar um script, uma biblioteca `_*.py` ou um `data/*.json` lido por
   dela, como a carcaça do eixo ou a caixa de direção. Se um lado da malha diferir mais de 5% do envelope, o `gerar_pecas.py`
   escala aquele eixo.
 - Frente do motor e suspensões (carburador, distribuidor, cabos de vela, radiador, mangueiras,
-  cilindro-mestre, servo-freio, bandejas, ponta de eixo e braços traseiros): `python tools/lote5.py`
+  cilindro-mestre, servo-freio, bandejas, ponta de eixo e braços traseiros): `python tools/legado/lote5.py`
   antes e depois do `gerar_todas.py`.
 - Fechamento (tanque, bateria e cabos, barra estabilizadora dianteira, escapamento depois do coletor e
-  suportes): `python tools/lote6.py` antes e depois do `gerar_todas.py`. O traçado do escapamento está
+  suportes): `python tools/legado/lote6.py` antes e depois do `gerar_todas.py`. O traçado do escapamento está
   em `pecas_cad/_escape.py`; ele corre todo pelo lado esquerdo.
-- Longarinas e assoalho traseiro: `python tools/lote7.py` antes e depois do `gerar_todas.py`. O traçado
+- Longarinas e assoalho traseiro: `python tools/legado/lote7.py` antes e depois do `gerar_todas.py`. O traçado
   está em `pecas_cad/_estrutura.py`, que o `gerar_pecas.py` também lê (suporte do braço intermediário).
 - A estrutura (longarinas, travessa dianteira, assoalhos) e as chapas de suporte presas às longarinas
   saem em `fundo_grafite`. Nas malhas CAD da barra estabilizadora e dos suportes do escapamento, as
@@ -184,7 +184,7 @@ fica de fora). Desligue se a taxa de quadros cair em vídeo integrado.
 
 O manual não dá o comprimento da biela, o diagrama de válvulas, o levante nem a posição do comando:
 os valores em `veiculo.motor` do `parts.json` são estimativas para o modelo. As peças do lote são
-criadas por `python tools/lote4.py` (rodar antes e depois do `gerar_todas.py`, que acerta os
+criadas por `python tools/legado/lote4.py` (rodar antes e depois do `gerar_todas.py`, que acerta os
 envelopes pelas malhas).
 
 ## Carrocerias

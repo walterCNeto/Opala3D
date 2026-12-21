@@ -34,6 +34,7 @@ que são os bocais de mangueira, tubo e fio) sem estar nas remoções esperadas 
 
 | Passo | Lê | Escreve |
 |---|---|---|
+| `ligar_pn_gm.py` | `parts`, `catalogo_gm.json` (filtrado), `catalogo_pecas.json` | `parts`: `pn_gm` das peças (mantém o número que já existe quando não há par seguro); aditivo e idempotente. Roda antes de todos os lotes que leem `pn_gm` |
 | `lote14.py` | `circuitos.json`; `parts` (volante, distribuidor, `glb` das peças elétricas) | `chicote.json`; `parts`: sistema `chicote` (12 chicotes, reescritos sem perder campos dos outros lotes) e, em `eletrica`, só as peças que ainda faltam; `ref_fig` do distribuidor na primeira vez |
 | `lote16b.py` | `parts`, `catalogo_gm.json`, `fixadores_gm.json`, `configuracao*.json` | `parts`: `pontos_fixacao` das 26 peças dos conjuntos antigos (`estrutura`, `susp_*`, `direcao`, `eixo_traseiro`, `freios`, `motor`, `transmissao`, `escapamento`, `rodas`). Não toca nos pontos das peças dos lotes 17 a 21 |
 | `lote17.py` | `paineis.json`, `paineis_medido.json`, `catalogo_gm.json`, `fixadores_gm.json` | `parts`: sistema `carroceria`; `aberturas.json` (pivôs) |
@@ -50,6 +51,7 @@ que são os bocais de mangueira, tubo e fio) sem estar nas remoções esperadas 
 | `lote16c_malhas.mjs` | `parts`, `public/models/*.glb` | `linhas_malhas.json` |
 | `lote16c.py` | `freios.json`, `chicote.json`, `parts`, `catalogo_gm.json`, `linhas_ajustes.json` | `linhas.json` inteiro (é o dono do arquivo; o `lote20` e o `lote21` reaplicam os ajustes deles por cima) |
 | `lote22b.py` | `parts`, `auxiliares.json`, `chicote.json` | `parts`: y das 9 peças do alternador; `auxiliares.json`; pontos de fio do alternador em `chicote.json` |
+| `gerar_bocais.py` | `pecas_cad/*.py` (a lista `BOCAIS` de cada peça CAD), `pecas_cad/out/manifesto.json`, `mecanica20.json` (primitivas das peças que não são CAD), `parts`, `linhas.json` | `parts`: `bocais` (id, `pos` mm no referencial do STL, `dir` unitária, `d`, `tipo`) logo depois de `geo` e a caixa `geo.envelope` das peças CAD que ganharam espigas; `linhas.json`: `bocais` dos componentes de linha, `origem`/`destino` como `{peca, bocal}`, pontos (guia reta de `guia_mm` na direção do bocal em cada ponta, miolo em `miolo`) e `isenta`. **Fica no fim da cadeia**: `lote16c` refaz `linhas.json` do zero e `lote20`/`lote21` o ajustam, e o `gerar_bocais` religa tudo aos bocais por último |
 
 ### Dependências entre eles (o que obriga a ordem)
 
@@ -67,6 +69,9 @@ que são os bocais de mangueira, tubo e fio) sem estar nas remoções esperadas 
 - `lote20` e `lote21` guardam um do outro o que é do outro: o `acumulador_ac` (peça em `ar_condicionado` e forma/limite em
   `mecanica20.json`/`eletrica21.json`) e as notas de `gerado_por` em `linhas.json`.
 - `lote16c` refaz o `linhas.json` do zero; depois dele, `lote20` e `lote21` reaplicam os ajustes (todos idempotentes).
+- `ligar_pn_gm` vem primeiro: os lotes 18 a 21 leem o `pn_gm` das peças. `gerar_bocais` vem por último, depois de `lote22b`.
+- Os bocais de peça CAD ficam no `BOCAIS` do script de `pecas_cad/` (a espiga é desenhada no mesmo arquivo); depois de mudar um deles,
+  rode `pecas_cad/gerar_todas.py` (STL e manifesto) e então o `gerar_tudo`. `tools/conferir_bocais_malha.py` confere que a boca está na malha.
 
 ## O que cada um apagava antes
 
@@ -90,10 +95,10 @@ espaço e a cadeia antiga já nem rodava (o `lote14` parava em `ValueError`).
 Não rodam no `gerar_tudo` porque dependem de STL/glb/Blender, são de uma vez só ou não reproduzem mais o `data/` do repositório:
 
 - `pecas_cad/gerar_todas.py` (STL), `blender/*.py` (glb) e `npm run otimizar-glb`: rodam **depois** do `gerar_tudo`.
-- `lote4.py`, `lote5.py`, `lote6.py`, `lote7.py`, `lote15.py`, `lote15b.py`, `lote15c.py`: criam as peças paramétricas em `parts` a
-  partir de `pecas_cad/out/manifesto.json`. Editam o texto do `parts.json` e já não reproduzem o estado do repositório (várias
-  peças foram mexidas depois); só rodar com revisão do `git diff`.
-- `ligar_pn_gm.py`, `classificar_itens.py`, `importar_catalogo_gm.py`, `lote1.py`, `lote2.py`, `eletrica.py`: catálogo e transcrição.
+- `tools/legado/lote4.py`, `lote5.py`, `lote6.py`, `lote7.py`, `lote15.py`, `lote15b.py`, `lote15c.py`: criam as peças paramétricas em
+  `parts` a partir de `pecas_cad/out/manifesto.json`. Editam o texto do `parts.json` e já não reproduzem o estado do repositório
+  (várias peças foram mexidas depois). Recusam rodar sem `--forcar-legado`; só rodar com revisão do `git diff`.
+- `classificar_itens.py`, `importar_catalogo_gm.py`, `lote1.py`, `lote2.py`, `eletrica.py`: catálogo e transcrição.
 - `lote18_furos.mjs` (precisa de `blender/_check/poses_chassi.json`, de `poses_chassi.mjs`), `lote16c_ajustar.mjs` (afasta os
   troncos do chicote dos obstáculos; é ajuste manual que grava `linhas_ajustes.json`) e `lote17_flex.mjs` (só imprime): os
   resultados já estão em `data/` e entram como entrada dos lotes 18 e 16c.

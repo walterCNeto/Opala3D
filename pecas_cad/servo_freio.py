@@ -15,6 +15,13 @@ RAIO = 115.0
 PAINEL, FRENTE = -75.0, 75.0  # x local da flange no corta-fogo e da face do cilindro-mestre
 
 
+# Bocais de conexão (mm, no referencial local da peça = o do STL): `pos` é a boca, `dir` a saída (unitária), `d` o diâmetro externo.
+# tools/gerar_bocais.py copia esta lista para data/parts.json; tools/conferir_bocais_malha.py confere que a boca está na malha.
+BOCAIS = [
+    {"id": "vacuo", "pos": [66.0, 60.0, 60.0], "dir": [1, 0, 0], "d": 10.0, "tipo": "espiga"},
+]
+
+
 def construir():
     peca = filete(caixa((PAINEL, PAINEL + 8), (-72, 72), (-72, 72)).solids()[0], raio=2.5)
     peca += cil(42, (PAINEL + 6, 0, 0), (PAINEL + 22, 0, 0))
@@ -32,7 +39,7 @@ def construir():
     for z in (-37, 37):
         peca += cil(10, (53, 0, z), (FRENTE, 0, z))
     # tomada de vácuo na concha da frente
-    peca += cil(12, (26, 60, 60), (56, 60, 60)) + cil(7, (54, 60, 60), (66, 60, 60)) + cil(8.5, (60, 60, 60), (63, 60, 60))
+    peca += cil(12, (26, 60, 60), (56, 60, 60)) + cil(5, (54, 60, 60), (66, 60, 60)) + cil(6.5, (60, 60, 60), (63, 60, 60))
     return servo_furo(peca)  # entrada da haste do pedal
 
 

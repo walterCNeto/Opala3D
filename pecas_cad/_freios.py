@@ -349,7 +349,7 @@ def flexivel(pid):
     for i, j in ((0, 1), (-1, -2)):
         d = (Vector(*pontos[j]) - Vector(*pontos[i])).normalized()
         q = Vector(*pontos[i])
-        p += cil(6.5, tuple(q - d * 2), tuple(q + d * 10)) + sextavado(tuple(q + d * 3), tuple(d), 13, 6)
+        p += cil(5.5, tuple(q - d * 2), tuple(q + d * 10)) + sextavado(tuple(q + d * 3), tuple(d), 13, 6)
     return p
 
 

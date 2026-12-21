@@ -25,7 +25,8 @@ from collections import Counter
 R = pathlib.Path(__file__).resolve().parents[1]
 MAX_VOLTAS = 3
 RAIZ = R  # onde os geradores rodam: o repositório, ou a cópia do --verificar
-COPIA = R / "blender" / "_check" / "verificar_tudo"  # (blender/_check/ não vai para o git; está acima do node_modules do repositório)
+COPIA = R / "blender" / "_check" / f"verificar_tudo_{os.getpid()}"  # (um por processo: dois --verificar ao mesmo tempo não se pisam)
+# (blender/_check/ não vai para o git; está acima do node_modules do repositório)
 
 PY, NODE = "py", "node"
 
@@ -42,6 +43,8 @@ def node(nome, *args):
 # já há, o node mede os limites, o python de novo grava o geo com eles. O último a gravar cada arquivo é o que o arquivo tem
 # no repositório (acabamento, interior e eletrica21: python; mecanica20: node, por isso o lote20_exportar fecha os lotes 20, 21 e 22b).
 CADEIA = [
+    # os números GM das peças (a partir do catálogo filtrado pela configuração do carro): antes dos lotes que leem pn_gm
+    ("pn_gm", [py("ligar_pn_gm")]),
     ("14", [py("lote14")]),
     ("16b", [py("lote16b")]),
     ("17", [py("lote17")]),
@@ -52,6 +55,8 @@ CADEIA = [
     # as linhas: o 16c refaz o linhas.json (precisa do acumulador_ac, que o 21 cria) e o 20 e o 21 reaplicam os ajustes deles
     ("16c", [node("lote16c_malhas"), py("lote16c"), py("lote20"), py("lote21"), node("lote20_exportar")]),
     ("22b", [py("lote22b"), node("lote20_exportar")]),
+    # os bocais de conexão e as linhas de fluido presas a eles: por último, porque o 16c refaz o linhas.json e o 20 e o 21 o ajustam
+    ("bocais", [py("gerar_bocais")]),
 ]
 LOTES = [l for l, _ in CADEIA]
 
@@ -92,11 +97,14 @@ def copiar_para_verificar():
     ignorar = shutil.ignore_patterns("__pycache__", "*.pyc")
     for pasta in ("tools", "src", "data"):
         shutil.copytree(R / pasta, COPIA / pasta, ignore=ignorar)
+    (COPIA / "pecas_cad").mkdir(parents=True)
+    for arq in (R / "pecas_cad").glob("*.py"):  # os BOCAIS de cada peça CAD (o gerar_bocais lê o texto, sem build123d)
+        shutil.copy2(arq, COPIA / "pecas_cad" / arq.name)
     (COPIA / "public" / "models").mkdir(parents=True)
     for g in (R / "public" / "models").glob("*.glb"):
         shutil.copy2(g, COPIA / "public" / "models" / g.name)
     saida = COPIA / "pecas_cad" / "out"
-    saida.mkdir(parents=True)
+    saida.mkdir(parents=True, exist_ok=True)
     for nome in ("manifesto.json",):
         if (R / "pecas_cad" / "out" / nome).exists():
             shutil.copy2(R / "pecas_cad" / "out" / nome, saida / nome)
@@ -170,14 +178,17 @@ def inventario(foto):
                     inv["pn_gm"].add((p["id"], pn))
             for q in p.get("pontos_fixacao") or []:
                 inv["ponto"][(p["id"], q.get("tipo"), q.get("rosca"), q.get("comprimento"))] += 1
-            for c in p.get("conectores") or []:
-                inv["bocal"].add((p["id"], json.dumps(c, sort_keys=True)))
+            for b in p.get("bocais") or []:
+                inv["bocal"].add((p["id"], "bocal:" + b["id"]))
     if "linhas.json" in foto:
         lin = carregar("linhas.json", foto)
         for l in lin["linhas"]:
             inv["linha"].add(l["id"])
-            inv["bocal"].add((l["id"], "origem", l["origem"]))
-            inv["bocal"].add((l["id"], "destino", l["destino"]))
+            for lado in ("origem", "destino"):
+                ponta = l[lado]
+                inv["bocal"].add((l["id"], lado, ponta["peca"] if isinstance(ponta, dict) else ponta))
+                if isinstance(ponta, dict) and ponta.get("bocal"):
+                    inv["bocal"].add((l["id"], lado + ":bocal", ponta["bocal"]))
             for pn in l.get("pn_gm") or []:
                 inv["pn_gm"].add((l["id"], pn))
         for c in lin.get("componentes", {}):

@@ -19,6 +19,14 @@ RESERVATORIOS = (-24.0, 44.0)  # x de cada um
 ABA = [(-48, -10), (-48, 10), (-24, 28), (0, 33), (24, 28), (48, 10), (48, -10), (24, -28), (0, -33), (-24, -28)]  # (z, y)
 
 
+# Bocais de conexão (mm, no referencial local da peça = o do STL): `pos` é a boca, `dir` a saída (unitária), `d` o diâmetro externo.
+# tools/gerar_bocais.py copia esta lista para data/parts.json; tools/conferir_bocais_malha.py confere que a boca está na malha.
+BOCAIS = [
+    {"id": "saida_dianteiro", "pos": [-16.0, -4.0, -40.0], "dir": [0, 0, -1], "d": 9.5, "tipo": "rosca"},
+    {"id": "saida_traseiro", "pos": [52.0, -4.0, -40.0], "dir": [0, 0, -1], "d": 9.5, "tipo": "rosca"},
+]
+
+
 def construir():
     # no plano da flange u = -z e v = y
     peca = prisma(ABA, 11, Plane(origin=(FACE, 0, 0), x_dir=(0, 0, -1), z_dir=(1, 0, 0)))

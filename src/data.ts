@@ -40,6 +40,8 @@ export type PecaRaw = {
   estimado?: boolean
   /** Fixadores da peça; a "_d" herda os da "_e", espelhados. */
   pontos_fixacao?: PontoFixacao[]
+  /** Bocais de conexão de fluido (mangueiras e tubos); a "_d" herda os da "_e", espelhados. */
+  bocais?: Bocal[]
   /** Painel da carroceria (lote 17): espessura estimada da chapa, em mm. */
   espessura_mm?: number
   /** Como o painel se prende: "soldado" não sai sem cortar o ponto de solda. */
@@ -90,6 +92,19 @@ export type PontoFixacao = {
   acabamento?: 'zincado' | 'fosfatizado'
 }
 
+/**
+ * Bocal de conexão de fluido (tools/gerar_bocais.py): a boca de uma espiga, rosca ou flange. pos: mm, no referencial local da
+ * peça (o do STL: origem em geo.pos, antes de geo.rot); dir: unitária, para fora da peça; d: diâmetro externo. A "_d" é o
+ * espelho em z da "_e".
+ */
+export type Bocal = {
+  id: string
+  pos: [number, number, number]
+  dir: [number, number, number]
+  d: number
+  tipo: 'espiga' | 'rosca' | 'flange'
+}
+
 export type Instancia = { pos: [number, number, number]; cil: number; valvula: 'adm' | 'esc' | 'vela' }
 
 export type Peca = PecaRaw & { sistema: string; sistemaNome: string }
@@ -112,6 +127,8 @@ export type Sistema = { id: string; nome: string }
 
 type PartsFile = { sistemas: { id: string; nome: string; pecas: PecaRaw[] }[] }
 type CatalogoFile = { figuras: Figura[] }
+
+const espelharBocal = (b: Bocal): Bocal => ({ ...b, pos: [b.pos[0], b.pos[1], -b.pos[2]], dir: [b.dir[0], b.dir[1], -b.dir[2]] })
 
 const espelharPonto = (q: PontoFixacao): PontoFixacao => ({
   ...q,
@@ -138,6 +155,7 @@ export function expandirEspelhos(pecas: Peca[]): Peca[] {
         ...(p.hospedeiro?.endsWith('_e') && { hospedeiro: `${p.hospedeiro.slice(0, -2)}_d` }),
         ...(p.pn_gm_d && { pn_gm: p.pn_gm_d }),
         ...(p.pontos_fixacao && { pontos_fixacao: p.pontos_fixacao.map(espelharPonto) }),
+        ...(p.bocais && { bocais: p.bocais.map(espelharBocal) }),
         geo: { ...p.geo, pos: [pos[0], pos[1], -pos[2]], ...(rot && { rot: [-rot[0], -rot[1], rot[2]] }) },
         ...(p.glb_transform === 'node' && { glb: `${p.glb!.split('#')[0]}#${id}` }),
         ...(p.glb_proprio && { glb_proprio: `${p.glb_proprio.split('#')[0]}#${id}` }),

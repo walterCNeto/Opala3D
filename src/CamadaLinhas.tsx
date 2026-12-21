@@ -164,7 +164,7 @@ function Componentes({ planos }: { planos: ReturnType<typeof useClipping> }) {
         const g = c.geo
         const r = g.rot ?? [0, 0, 0]
         // só aparece com alguma linha dele à vista
-        const usado = linhas.some((l) => visiveis.has(l.id) && (l.origem === id || l.destino === id))
+        const usado = linhas.some((l) => visiveis.has(l.id) && (l.origem.peca === id || l.destino.peca === id))
         return (
           <mesh
             key={id}

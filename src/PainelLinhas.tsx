@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from './store'
-import { SISTEMAS_LINHA, TERMOSTATO, aberturaTermostato, avisosDeRaio, curvaDe, linhaPorId, linhas, nomeDoSistema, pnsDasLinhas, resumoPorSistema } from './linhas'
+import { SISTEMAS_LINHA, TERMOSTATO, aberturaTermostato, avisosDeRaio, curvaDe, linhaPorId, linhas, nomeDoSistema, pnsDasLinhas, resumoPorSistema, rotuloDaPonta } from './linhas'
 import { simulacao, useLinhas } from './useLinhas'
 import { useMotor } from './useMotor'
 import { circuitoDoArrefecimento } from './mecanica20'
@@ -72,7 +72,7 @@ export function PainelLinhas() {
                 {linha.material ?? '—'} · raio mínimo {linha.raio_min_mm} mm
               </p>
               <p>
-                {linha.origem} → {linha.destino}
+                {rotuloDaPonta(linha.origem)} → {rotuloDaPonta(linha.destino)}
                 {linha.estimado && ' · traçado estimado'}
               </p>
               {linha.pn_gm.length > 0 && <p>PN GM: {linha.pn_gm.join(', ')}</p>}

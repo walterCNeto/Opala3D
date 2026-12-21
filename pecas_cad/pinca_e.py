@@ -6,6 +6,12 @@ from _freios import na_pinca_pos, pinca
 
 VARIOS_SOLIDOS = True
 
+# Bocais de conexão (mm, no referencial local da peça = o do STL): `pos` é a boca, `dir` a saída (unitária), `d` o diâmetro externo.
+# tools/gerar_bocais.py copia esta lista para data/parts.json; tools/conferir_bocais_malha.py confere que a boca está na malha.
+BOCAIS = [
+    {"id": "entrada", "pos": [-0.676, -27.872, 56.0], "dir": [0, 0, 1], "d": 16.0, "tipo": "rosca"},
+]
+
 
 def construir():
     return na_pinca_pos(pinca())

@@ -1,16 +1,25 @@
 """Lote 15b: freios por dentro (disco dianteiro, tambor traseiro e comando hidráulico).
 
-Uso:  python tools/lote15b.py       (só a biblioteca padrão; idempotente; depois de pecas_cad/gerar_todas.py)
+Uso:  python tools/legado/lote15b.py       (só a biblioteca padrão; idempotente; depois de pecas_cad/gerar_todas.py)
 
 Grava no data/parts.json as peças novas dos freios e troca as formas provisórias das que já existiam pelas
 caixas das malhas paramétricas (pecas_cad/out/manifesto.json, a partir das cotas de data/freios.json).
 itens_ref só onde a correspondência com o catálogo é inequívoca pela descrição.
 Referencial do carro: mm, x frente, y cima, +z direita.
 """
+
+import sys as _sys
+
+if "--forcar-legado" not in _sys.argv:
+    raise SystemExit(
+        "Este gerador e LEGADO: edita o parts.json por texto e ja nao reproduz o estado do repositorio (as pecas foram mexidas depois).\n"
+        "Nao esta na cadeia do gerar_tudo. So rode com revisao do git diff, passando --forcar-legado."
+    )
+_sys.argv.remove("--forcar-legado")
 import json
 import pathlib
 
-R = pathlib.Path(__file__).resolve().parents[1]
+R = pathlib.Path(__file__).resolve().parents[2]
 PARTS = R / "data" / "parts.json"
 MANIFESTO = R / "pecas_cad" / "out" / "manifesto.json"
 CFG = json.loads((R / "data" / "freios.json").read_text(encoding="utf-8"))

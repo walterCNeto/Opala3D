@@ -9,13 +9,21 @@ Desenhada já no referencial do carro, centrada em geo.pos.
 from _comum import caixa, cil, principal, tubo
 
 
+# Bocais de conexão (mm, no referencial local da peça = o do STL): `pos` é a boca, `dir` a saída (unitária), `d` o diâmetro externo.
+# tools/gerar_bocais.py copia esta lista para data/parts.json; tools/conferir_bocais_malha.py confere que a boca está na malha.
+BOCAIS = [
+    {"id": "descarga", "pos": [-9.0, 60.0, 70.0], "dir": [0, 0, 1], "d": 18.0, "tipo": "espiga"},
+    {"id": "succao", "pos": [-14.0, -20.0, 73.0], "dir": [0, 0, 1], "d": 22.0, "tipo": "espiga"},
+]
+
+
 def construir():
     p = cil(52, (-36, 0, 0), (-10, 0, 0))  # carcaça dos cilindros
     p += cil(50, (-10, 0, 0), (0, 0, 0))  # cabeçote
     for x in (-32, -24, -16):  # aletas de fundição
         p += cil(54, (x - 1.5, 0, 0), (x + 1.5, 0, 0))
     p += caixa((-34, 2), (-34, 72), (40, 62))  # coletor das bocas, no lado +z
-    p += cil(9, (-4, 60, 55), (-4, 60, 70))  # boca de descarga (alta)
+    p += cil(9, (-9, 60, 55), (-9, 60, 70))  # boca de descarga (alta)
     p += cil(11, (-14, -20, 55), (-14, -20, 72))  # boca de sucção (baixa)
     p += cil(13, (-14, -20, 70), (-14, -20, 73))  # cordão da mangueira
     for y in (-42, 42):  # orelhas de fixação (lado do motor, -z)

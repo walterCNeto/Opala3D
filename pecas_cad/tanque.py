@@ -29,6 +29,14 @@ def concha(y0, y1, de_baixo):
     return c.fillet(BORDA, face.edges())
 
 
+# Bocais de conexão (mm, no referencial local da peça = o do STL): `pos` é a boca, `dir` a saída (unitária), `d` o diâmetro externo.
+# tools/gerar_bocais.py copia esta lista para data/parts.json; tools/conferir_bocais_malha.py confere que a boca está na malha.
+BOCAIS = [
+    {"id": "saida", "pos": [270.0, -45.0, -90.0], "dir": [0.669, -0.743, 0.0], "d": 13.0, "tipo": "rosca"},
+    {"id": "retorno", "pos": [130.0, 108.0, -250.0], "dir": [0, 1, 0], "d": 9.5, "tipo": "rosca"},
+]
+
+
 def construir():
     peca = concha(FUNDO, 1, True) + concha(-1, TOPO, False)
     # aba das duas conchas e o cordão da costura
@@ -48,6 +56,8 @@ def construir():
              (MEIO_X + 48, -45, -90)]
     peca += dobrado(saida, 9, 6.5)
     peca += cil(9.5, (MEIO_X + 34, -31, -90), (MEIO_X + 43, -40, -90))
+    # retorno do carburador: bico roscado em cima, do lado esquerdo
+    peca += cil(4.75, (130, TOPO - 4, -250), (130, TOPO + 14, -250)) + sextavado((130, TOPO + 4, -250), (0, 1, 0), 11, 6)
     # bocal de abastecimento, o pescoço e a tampa
     peca += dobrado(BOCAL, 20, BOCAL_R)
     x, y, z = BOCAL[-1]

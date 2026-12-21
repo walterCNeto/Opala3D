@@ -1,11 +1,15 @@
 """Grava pn_gm[] (e pn_gm_d[], quando o lado direito tem numero proprio) em data/parts.json.
 So entram correspondencias inequivocas entre a peca 3D e secao + descricao do catalogo; variantes
 de fabricante (BRASEIXOS/DANA, Varga/Teves, tanque 65/84 l) ficam de fora. Os numeros vem so dos
-itens que 'aplicam' ao carro de data/configuracao.json (e configuracao_privada.json, se houver). Uso: python tools/ligar_pn_gm.py"""
+itens que 'aplicam' ao carro de data/configuracao.json (e configuracao_privada.json, se houver).
+Aditivo (tools/_dados.py): le o parts.json como JSON, troca so o pn_gm/pn_gm_d das pecas de LIGACOES (no lugar em que ja estao) e
+nao mexe no resto; idempotente. E o primeiro passo da cadeia (gerar_tudo), antes dos lotes que leem pn_gm.
+Uso: python tools/ligar_pn_gm.py"""
 import json
 import pathlib
 import re
 
+import _dados
 from catalogo_regras import carregar_config, situacao
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
@@ -137,39 +141,52 @@ def numeros(itens, regras, lado):
     return list(dict.fromkeys(achados))
 
 
+# ids que o gerador deixa de ligar e que o gerar_tudo aceita sumir (nenhum: ele só troca o número, nunca tira a peça)
+REMOCOES_ESPERADAS = ()
+
+
 def main():
     cfg = carregar_config(RAIZ / "data")
     cat = json.loads((RAIZ / "data" / "catalogo_gm.json").read_text(encoding="utf-8"))
     itens = [i for i in cat["itens"] if situacao(i, cfg) == "aplica"]
-    caminho = RAIZ / "data" / "parts.json"
-    texto = caminho.read_bytes().decode("utf-8")
-    fim = "\r\n" if "\r\n" in texto else "\n"
-    # edita linha a linha para nao reformatar o arquivo
-    # só limpa os números das peças que este script liga: os das outras são dos geradores de cada lote
-    for pid in LIGACOES:
-        marca = re.search(rf'\n[ \t]*"id": "{pid}",\r?\n', texto)
-        if marca:
-            cauda = re.sub(r'\A(?:[ \t]*"pn_gm(?:_d)?": \[[^\]]*\],\r?\n)+', "", texto[marca.end():])
-            texto = texto[: marca.end()] + cauda
+    d = _dados.ler_parts()
+    por_id = _dados.todas(d)
     vazias, total = [], 0
     for pid, regras in LIGACOES.items():
+        peca = por_id.get(pid)
         e = numeros(itens, regras, "LE")
-        d = numeros(itens, regras, "LD")
-        marca = re.search(rf'\n([ \t]*)"id": "{pid}",\r?\n', texto)
-        if not e or not marca:
-            vazias.append(pid)
+        dd = numeros(itens, regras, "LD")
+        if peca is None or not e:
+            vazias.append(pid)  # fica com o número que já tem (aditivo): só a seção/descrição certa troca um número
             continue
-        recuo = marca.group(1)
-        novo = f'{recuo}"pn_gm": {json.dumps(e)},{fim}'
-        if d != e:
-            novo += f'{recuo}"pn_gm_d": {json.dumps(d)},{fim}'
-        texto = texto[: marca.end()] + novo + texto[marca.end():]
+        # o número vai no lugar em que já está; a peça sem número recebe-o logo depois do id
+        novos = {"pn_gm": e}
+        if dd != e:
+            novos["pn_gm_d"] = dd
+        else:
+            peca.pop("pn_gm_d", None)
+        if "pn_gm" in peca:
+            peca["pn_gm"] = e
+            if "pn_gm_d" in novos:
+                if "pn_gm_d" in peca:
+                    peca["pn_gm_d"] = dd
+                else:
+                    ordem = list(peca)
+                    resto = {k: peca.pop(k) for k in ordem[ordem.index("pn_gm") + 1:]}
+                    peca["pn_gm_d"] = dd
+                    peca.update(resto)
+        else:
+            ordem = list(peca)
+            resto = {k: peca.pop(k) for k in ordem[1:]}
+            peca.update(novos)
+            peca.update(resto)
         total += 1
-    caminho.write_bytes(texto.encode("utf-8"))
-    print(f"{total} pecas ligadas")
+    mudou = _dados.gravar_parts(d)
+    print(f"{total} pecas ligadas" + ("" if mudou else " (parts.json sem mudança)"))
     if vazias:
         # o numero depende do numero do motor do carro (situacao "verificar")
-        print(f"sem numero seguro: {vazias}")
+        print(f"sem numero seguro (ficam como estao): {vazias}")
+    _dados.relatar_removidos(REMOCOES_ESPERADAS)
 
 
 if __name__ == "__main__":

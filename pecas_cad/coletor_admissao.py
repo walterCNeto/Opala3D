@@ -6,7 +6,7 @@ prisioneiros (12; as porcas, 13, vão na peça carburador). Assenta no apoio do 
 
 Referencial local = o do carro, centrado em geo.pos; fica por cima do coletor_escape, do mesmo lado.
 """
-from _comum import caixa, cil, esfera, filete, geo_de, principal
+from _comum import caixa, cil, esfera, espiga, filete, geo_de, principal
 from _motor import CARB_Z, DUTO_Y, DUTOS_ADM, FACE_COLETORES, PRISIONEIRO, local
 
 # ---------------------------------------------------------------- parâmetros (mm)
@@ -22,6 +22,14 @@ TUBO_Y, TUBO_Z, TUBO_R = 673.0, -178.0, 20.0
 def bloco(x, y, z):
     a, b = L(x[0], y[0], z[0]), L(x[1], y[1], z[1])
     return caixa((a[0], b[0]), (a[1], b[1]), (a[2], b[2]))
+
+
+# Bocais de conexão (mm, no referencial local da peça = o do STL): `pos` é a boca, `dir` a saída (unitária), `d` o diâmetro externo.
+# tools/gerar_bocais.py copia esta lista para data/parts.json; tools/conferir_bocais_malha.py confere que a boca está na malha.
+BOCAIS = [
+    {"id": "vacuo_servo", "pos": [25.0, -6.4, -65.0], "dir": [0, 0, -1], "d": 10.0, "tipo": "espiga"},
+    {"id": "vacuo_marcha_lenta", "pos": [-25.0, -6.4, -65.0], "dir": [0, 0, -1], "d": 5.0, "tipo": "espiga"},
+]
 
 
 def construir():
@@ -47,7 +55,8 @@ def construir():
         for dx in (-36, 36):
             peca -= cil(4.5, L(x + dx, DUTO_Y, FACE_COLETORES + 1), L(x + dx, DUTO_Y, FACE_COLETORES - FLANGE_E - 1))
     # bocas laterais: tomada de vácuo na caixa
-    peca += cil(9, L(X0 + 25, 668, -244), L(X0 + 25, 668, -255)) - cil(4, L(X0 + 25, 668, -240), L(X0 + 25, 668, -256))
+    peca += cil(5, L(X0 + 25, 668, -244), L(X0 + 25, 668, -255)) - cil(3, L(X0 + 25, 668, -240), L(X0 + 25, 668, -256))  # servo (10 mm)
+    peca += espiga(L(X0 - 25, 668, -255), (0, 0, -1), 5.0, comp=22.0, cordao=False)  # válvula da marcha lenta (5 mm)
     return peca
 
 

@@ -61,12 +61,12 @@ describe('dados das linhas', () => {
 
   it('toda linha começa e termina em peça que existe, com a ponta perto dela', () => {
     for (const l of linhas) {
-      expect(idsDePeca.has(l.origem), `${l.id}: origem ${l.origem}`).toBe(true)
-      expect(idsDePeca.has(l.destino), `${l.id}: destino ${l.destino}`).toBe(true)
+      expect(idsDePeca.has(l.origem.peca), `${l.id}: origem ${l.origem.peca}`).toBe(true)
+      expect(idsDePeca.has(l.destino.peca), `${l.id}: destino ${l.destino.peca}`).toBe(true)
       const a = new Vector3(...l.pontos[0])
       const b = new Vector3(...l.pontos[l.pontos.length - 1])
-      expect(distanciaAo(formaDaPeca(l.origem)!, a), `${l.id} começa longe de ${l.origem}`).toBeLessThan(60)
-      expect(distanciaAo(formaDaPeca(l.destino)!, b), `${l.id} termina longe de ${l.destino}`).toBeLessThan(60)
+      expect(distanciaAo(formaDaPeca(l.origem.peca)!, a), `${l.id} começa longe de ${l.origem.peca}`).toBeLessThan(60)
+      expect(distanciaAo(formaDaPeca(l.destino.peca)!, b), `${l.id} termina longe de ${l.destino.peca}`).toBeLessThan(60)
     }
   })
 
@@ -74,7 +74,7 @@ describe('dados das linhas', () => {
     const doParts = new Set(pecas.map((p) => p.id))
     for (const id of Object.keys(componentes)) {
       expect(doParts.has(id), id).toBe(false)
-      expect(linhas.some((l) => l.origem === id || l.destino === id), id).toBe(true)
+      expect(linhas.some((l) => l.origem.peca === id || l.destino.peca === id), id).toBe(true)
     }
   })
 
@@ -92,9 +92,9 @@ describe('dados das linhas', () => {
 })
 
 describe('curva, raio mínimo e geometria', () => {
-  it('só as linhas justificadas ficam abaixo do raio mínimo, e nunca abaixo de um quarto dele', () => {
+  it('nenhuma linha fica abaixo do raio mínimo (e, se alguma ficar, nunca abaixo de um quinto dele)', () => {
     const avisos = avisosDeRaio()
-    expect(avisos.map((a) => a.linha).sort()).toEqual(['chicote_G', 'chicote_H'])
+    expect(avisos.map((a) => a.linha).sort()).toEqual([])
     for (const a of avisos) expect(a.raioMm, a.linha).toBeGreaterThan(0.2 * a.minimoMm)
   })
 
@@ -176,7 +176,7 @@ describe('folga e interferência (sem Blender)', () => {
     for (let i = 0; i < fora.length; i++)
       for (let j = i + 1; j < fora.length; j++) {
         // duas linhas que saem da mesma peça (ou chegam nela) se encontram ali: é a junção
-        const junta = [fora[i].origem, fora[i].destino].some((x) => x === fora[j].origem || x === fora[j].destino)
+        const junta = [fora[i].origem.peca, fora[i].destino.peca].some((x) => x === fora[j].origem.peca || x === fora[j].destino.peca)
         if (junta) continue
         const f = folgaEntreLinhas(fora[i], fora[j])
         if (f < 0) batidas.push(`${fora[i].id} x ${fora[j].id}: ${f.toFixed(1)} mm`)

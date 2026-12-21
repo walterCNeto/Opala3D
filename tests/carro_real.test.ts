@@ -67,13 +67,13 @@ describe('cofre: compressor do A/C na cota do cabeçote, alternador mais baixo',
     expect(Math.abs(cam.min[0] - cab.max[0])).toBeLessThan(5) // na frente do cabeçote
     expect(centro(cam)[1]).toBeGreaterThan(cab.min[1])
     const sup = linhaPorId.get('arref_superior')!
-    expect(sup.origem).toBe('corpo_camara_termostato')
-    expect(sup.destino).toBe('radiador')
+    expect(sup.origem.peca).toBe('corpo_camara_termostato')
+    expect(sup.destino.peca).toBe('radiador')
     const rad = caixaGeo('radiador')
     const fim = sup.pontos[sup.pontos.length - 1]
     expect(fim[0]).toBeGreaterThan(rad.min[0] - 5) // a mangueira termina no radiador
     expect(centro(caixaGeo('reservatorio_expansao'))[2]).toBeLessThan(-300) // ao lado do radiador, no lado do motorista (foto)
-    expect(linhaPorId.get('arref_reservatorio')!.destino).toBe('reservatorio_expansao')
+    expect(linhaPorId.get('arref_reservatorio')!.destino.peca).toBe('reservatorio_expansao')
   })
 })
 
@@ -223,7 +223,7 @@ describe('A/C sem filtro secador', () => {
   it('nenhuma peça nem linha filtro_secador (o carro tem acumulador na sucção)', () => {
     expect(pecas.some((p) => /filtro_secador/.test(p.id))).toBe(false)
     expect(linhaPorId.has('ac_liquido_secador')).toBe(false)
-    expect([...linhaPorId.values()].some((l) => [l.origem, l.destino].includes('filtro_secador'))).toBe(false)
+    expect([...linhaPorId.values()].some((l) => [l.origem.peca, l.destino.peca].includes('filtro_secador'))).toBe(false)
     expect(Object.keys(mec.formas)).not.toContain('filtro_secador')
   })
 })

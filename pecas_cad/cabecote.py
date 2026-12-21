@@ -9,7 +9,7 @@ Referencial local = o do carro, centrado em geo.pos (x frente, y cima, +z direit
 """
 from build123d import Vector
 
-from _comum import caixa, cil, cone, filete, geo_de, principal, sextavado
+from _comum import caixa, cil, cone, espiga, filete, geo_de, principal, sextavado
 from _motor import (ADMISSAO_X, CAMARA, CILINDROS, COMANDO_Y, COMANDO_Z, DIAMETRO, DUTO_Y, DUTOS_ADM, EIXO_TUCHO,
                     EIXO_Y, ESCAPE_X, FACE_COLETORES, MANCAIS, MOLA_BASE, PIVO_Z, TOPO_VALVULA, VELA_FORA_P,
                     VELA_PONTA_P)
@@ -68,6 +68,13 @@ def furos(peca):
     return peca
 
 
+# Bocais de conexão (mm, no referencial local da peça = o do STL): `pos` é a boca, `dir` a saída (unitária), `d` o diâmetro externo.
+# tools/gerar_bocais.py copia esta lista para data/parts.json; tools/conferir_bocais_malha.py confere que a boca está na malha.
+BOCAIS = [
+    {"id": "saida_aquecedor", "pos": [-362.0, 6.0, 75.0], "dir": [-1, 0, 0], "d": 16.0, "tipo": "espiga"},
+]
+
+
 def construir():
     peca = corpo()
     peca -= caixa((-POCO_X, POCO_X), (POCO_Y, TOPO + 1), POCO_Z)
@@ -84,6 +91,7 @@ def construir():
         vao = caixa((x - larg / 2, x + larg / 2), (PORTA_Y - DUTO_ALT / 2, PORTA_Y + DUTO_ALT / 2),
                     (FACE_E - 1, FACE_E + 36))
         peca -= filete(vao, [e for e in vao.edges() if abs(e.tangent_at().Z) > 0.9], 8.0)
+    peca += espiga((-362.0, 6.0, 75.0), (-1, 0, 0), 16.0, comp=28.0)  # saída da água para o aquecedor, na traseira
     return furos(peca)
 
 

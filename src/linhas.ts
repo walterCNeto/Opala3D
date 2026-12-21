@@ -18,7 +18,7 @@ import {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import dados from '../data/linhas.json'
 import malhas from '../data/linhas_malhas.json'
-import { pecas, type Peca } from './data'
+import { pecas, type Bocal, type Peca } from './data'
 import { argolaDaPresilha } from './fixadores'
 
 const MM = 1 / 1000
@@ -51,6 +51,9 @@ export type PresilhaLinha = {
   estimado?: boolean
 }
 
+/** Uma ponta da linha: a peça (ou componente de linha) e o bocal dela em que a linha começa ou termina; `bocal: null` nos cabos, fios e respiros. */
+export type PontaLinha = { peca: string; bocal: string | null }
+
 export type Fluxo = { tipo: string; circuito?: string; ramo?: string; sentido?: number }
 
 export type Linha = {
@@ -64,9 +67,13 @@ export type Linha = {
   /** "curva": a curva passa pelos pontos; "canto": os pontos são os cantos de um tubo dobrado com o raio mínimo */
   modo: 'curva' | 'canto'
   raio_min_mm: number
-  origem: string
-  destino: string
+  origem: PontaLinha
+  destino: PontaLinha
   pontos: Ponto3[]
+  /** comprimento (mm) das guias retas das pontas, na direção do bocal: a ponta anda com a peça até aqui e depois solta (tools/gerar_bocais.py) */
+  guia_mm?: number
+  /** cantos do traçado entre as guias (a rota que o gerar_bocais.py usou) */
+  miolo?: Ponto3[]
   fluxo: Fluxo
   presilhas: PresilhaLinha[]
   pn_gm: string[]
@@ -91,6 +98,8 @@ export type Componente = {
   nome: string
   sistema: SistemaLinha
   cor: string
+  /** bocais (em mm, nos eixos do carro, relativos a geo.pos; o componente é só uma caixa ou cilindro) */
+  bocais?: Bocal[]
   geo: { tipo: 'box' | 'cyl'; dim?: Ponto3; r?: number; h?: number; pos: Ponto3; rot?: Ponto3 }
 }
 
@@ -124,8 +133,65 @@ export const ehComponente = (id: string) => id in componentes
 
 const V = (p: readonly number[]) => new Vector3(p[0], p[1], p[2])
 
-/** Pontos de passagem (mm), já na pose `pose` (a matriz da peça que a linha acompanha), se houver. */
-export function pontosDe(l: Linha, pose?: Matrix4): Vector3[] {
+const pecaPorId = new Map(pecas.map((p) => [p.id, p]))
+
+export type BocalNoMundo = { pos: Vector3; dir: Vector3; bocal: Bocal }
+
+/**
+ * O bocal `bocal` da peça (ou componente de linha) `peca`, no referencial do carro (mm). Com `poses` (matrizes em mm, no
+ * referencial do carro: a peça que a pose leva), na pose da peça. A "_d" já vem espelhada de data.ts.
+ */
+export function bocalNoMundo(peca: string, bocal: string, poses?: Map<string, Matrix4>): BocalNoMundo {
+  const comp = componentes[peca]
+  const dono = comp ?? pecaPorId.get(peca)
+  const b = dono?.bocais?.find((x) => x.id === bocal)
+  if (!dono || !b) throw new Error(`bocal ${peca}.${bocal} não existe`)
+  const r = comp ? [0, 0, 0] : (dono.geo.rot ?? [0, 0, 0])
+  const q = new Quaternion().setFromEuler(new Euler(r[0] * RAD, r[1] * RAD, r[2] * RAD))
+  const pos = V(dono.geo.pos).add(V(b.pos).applyQuaternion(q))
+  const dir = V(b.dir).applyQuaternion(q).normalize()
+  const m = poses?.get(peca)
+  if (m) {
+    pos.applyMatrix4(m)
+    dir.transformDirection(m)
+  }
+  return { pos, dir, bocal: b }
+}
+
+/** "peça.bocal" (ou só a peça), para os painéis. */
+export const rotuloDaPonta = (p: PontaLinha) => (p.bocal ? `${p.peca}.${p.bocal}` : p.peca)
+
+/**
+ * A ponta da linha anda com a peça que a pose leva: os pontos das guias (a `guia_mm` de cada extremo) vão por inteiro com a
+ * pose da peça e o resto da linha acompanha cada vez menos (a linha estica entre a peça que se moveu e a que ficou).
+ */
+function ancorar(l: Linha, pts: Vector3[], poses: Map<string, Matrix4>): Vector3[] {
+  const guia = l.guia_mm ?? 60
+  let saida = pts
+  for (const lado of ['origem', 'destino'] as const) {
+    const ponta = l[lado]
+    const m = poses.get(ponta.peca)
+    if (!m || !ponta.bocal) continue
+    if (saida === pts) saida = pts.map((p) => p.clone())
+    const ordem = lado === 'origem' ? saida.map((_, i) => i) : saida.map((_, i) => saida.length - 1 - i)
+    let s = 0
+    for (let k = 0; k < ordem.length; k++) {
+      const i = ordem[k]
+      if (k > 0) s += saida[i].distanceTo(saida[ordem[k - 1]])
+      const w = Math.min(1, Math.max(0, 1 - Math.max(0, s - guia) / (2 * guia)))
+      if (w > 0) saida[i] = saida[i].clone().lerp(saida[i].clone().applyMatrix4(m), w)
+    }
+  }
+  return saida
+}
+
+/** Pontos de passagem (mm), já na pose `pose` (a matriz da peça que a linha acompanha), se houver; `poses`: outras peças fora do repouso. */
+export function pontosDe(l: Linha, pose?: Matrix4, poses?: Map<string, Matrix4>): Vector3[] {
+  const pts = pontosSeguindo(l, pose)
+  return poses && poses.size ? ancorar(l, pts, poses) : pts
+}
+
+function pontosSeguindo(l: Linha, pose?: Matrix4): Vector3[] {
   // a mangueira que acompanha a roda fica presa na carroceria numa ponta e na roda na outra: a pose entra aos poucos
   // ao longo dela (peso 0 no primeiro ponto, 1 no último), e ela curva em vez de girar como uma vara
   const n = l.pontos.length - 1
@@ -169,21 +235,28 @@ export function arredondarCantos(pts: Vector3[], raio: number): Vector3[] {
     const w2 = t2.clone().sub(centro)
     const eixo = w1.clone().cross(w2).normalize()
     const varredura = Math.PI - theta
-    const passos = Math.max(3, Math.ceil(varredura / (20 * RAD)))
+    const passos = Math.max(3, Math.ceil(varredura / (8 * RAD)))
     for (let k = 0; k <= passos; k++) {
       const q = new Quaternion().setFromAxisAngle(eixo, (varredura * k) / passos)
       out.push(centro.clone().add(w1.clone().applyQuaternion(q)))
     }
   }
   out.push(pts[pts.length - 1])
-  return out
+  // os trechos retos em passos parecidos com os do arco: a Catmull-Rom centrípeta não estoura o raio entre um reto longo e um arco
+  const passo = Math.max(6, raio * 8 * RAD)
+  const fino: Vector3[] = [out[0]]
+  for (let i = 1; i < out.length; i++) {
+    const n = Math.max(1, Math.ceil(out[i].distanceTo(out[i - 1]) / (2.5 * passo)))
+    for (let k = 1; k <= n; k++) fino.push(out[i - 1].clone().lerp(out[i], k / n))
+  }
+  return fino
 }
 
 /** A curva (mm) da linha: Catmull-Rom centrípeta pelos pontos (ou pelos cantos arredondados). */
-export function curvaDe(l: Linha, pose?: Matrix4): CatmullRomCurve3 {
-  let pts = pontosDe(l, pose)
+export function curvaDe(l: Linha, pose?: Matrix4, poses?: Map<string, Matrix4>): CatmullRomCurve3 {
+  let pts = pontosDe(l, pose, poses)
   // a spline pelos pontos do arco fecha um pouco o raio: o arco leva 15 % de folga
-  if (l.modo === 'canto') pts = arredondarCantos(pts, l.raio_min_mm * 1.15)
+  if (l.modo === 'canto') pts = arredondarCantos(pts, l.raio_min_mm * 1.3)
   return new CatmullRomCurve3(pts, false, 'centripetal')
 }
 
@@ -227,8 +300,8 @@ export const lados = (d: number) => (d >= 14 ? 10 : d >= 7 ? 8 : 6)
 const Y = new Vector3(0, 1, 0)
 
 /** Tubo da linha, em metros; o `comprimento` (mm) escala as UVs do fluxo. */
-export function geometriaDoTubo(l: Linha, pose?: Matrix4, segmentos?: number): { geometria: TubeGeometry; comprimento: number } {
-  const mm = curvaDe(l, pose)
+export function geometriaDoTubo(l: Linha, pose?: Matrix4, segmentos?: number, poses?: Map<string, Matrix4>): { geometria: TubeGeometry; comprimento: number } {
+  const mm = curvaDe(l, pose, poses)
   const comprimento = mm.getLength()
   const m = new CatmullRomCurve3(mm.points.map((p) => p.clone().multiplyScalar(MM)), false, 'centripetal')
   const geometria = new TubeGeometry(m, segmentos ?? segmentosDe(comprimento), (l.diametro_mm / 2) * MM, lados(l.diametro_mm), false)
@@ -426,9 +499,9 @@ export type AmostraFolga = { ponto: Vector3; peca: string; folgaMm: number; s: n
 
 /** A folga mais apertada em cada amostra da curva (uma entrada por amostra com algum obstáculo em conta). */
 export function* amostrasDeFolga(l: Linha, obstaculos: Obstaculo[], poses?: Map<string, Matrix4>): Generator<AmostraFolga> {
-  const { comprimento, amostras } = analisar(curvaDe(l, l.segue ? poses?.get(l.segue) : undefined))
+  const { comprimento, amostras } = analisar(curvaDe(l, l.segue ? poses?.get(l.segue) : undefined, poses))
   const raio = l.diametro_mm / 2
-  const isentas = new Set([l.origem, l.destino, l.substitui, ...(l.pontas_em ?? [])])
+  const isentas = new Set([l.origem.peca, l.destino.peca, l.substitui, ...(l.pontas_em ?? [])])
   const presas = l.presilhas.map((p) => ({ ...p, mm: p.s * comprimento }))
   const lista = poses ? obstaculos.map((o) => (poses.has(o.id) ? moverObstaculo(o, poses.get(o.id)!) : o)) : obstaculos
   const fora = new Set(l.isenta ?? [])
@@ -554,8 +627,8 @@ export function fluxoDaLinha(l: Linha, e: EstadoFluxo): FluxoAgora {
       if (f.ramo === 'bypass') return { intensidade: bomba * (1 - 0.85 * aberto), velocidade: V_MAX * bomba * (1 - 0.85 * aberto) }
       if (f.ramo === 'reservatorio') return { intensidade: bomba * aberto * 0.5, velocidade: 0.3 * V_MAX * bomba * aberto }
       const i = bomba * aberto
-      // a mangueira superior leva o líquido quente ao radiador e a inferior o devolve à bomba
-      return { intensidade: i, velocidade: V_MAX * i * (f.ramo === 'superior' ? 1 : -1) }
+      // as duas mangueiras vão da origem ao destino no sentido do líquido: a superior (termostato -> radiador) e a inferior (radiador -> bomba)
+      return { intensidade: i, velocidade: V_MAX * i }
     }
     case 'aquec': {
       // a válvula do aquecedor fica aberta: o líquido do bloco circula pela bomba, quente com o motor aquecido
@@ -567,7 +640,8 @@ export function fluxoDaLinha(l: Linha, e: EstadoFluxo): FluxoAgora {
       const esforco = Math.abs(e.volante)
       const base = e.girando ? 0.2 + 0.8 * rot : 0
       if (f.ramo === 'pressao') return { intensidade: base * (0.25 + 0.75 * esforco), velocidade: V_MAX * base * (0.3 + 0.7 * esforco) }
-      return { intensidade: base * (0.3 + 0.7 * esforco), velocidade: -V_MAX * base * (0.3 + 0.7 * esforco) }
+      // retorno (caixa -> reservatório) e sucção (reservatório -> bomba) também correm da origem ao destino
+      return { intensidade: base * (0.3 + 0.7 * esforco), velocidade: V_MAX * base * (0.3 + 0.7 * esforco) }
     }
     case 'ac': {
       // só com o compressor ligado (e o motor girando a correia): descarga e líquido saem dele, a sucção volta

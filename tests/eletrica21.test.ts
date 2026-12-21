@@ -358,17 +358,17 @@ describe('lote 21: acumulador do A/C (correção do lote 20)', () => {
   it('a sucção vai do evaporador ao acumulador e dele ao compressor; o líquido vai do condensador ao evaporador pelo tubo de orifício', () => {
     const ac = linhaPorId.get('ac_succao_evaporador')!
     const comp = linhaPorId.get('ac_succao')!
-    expect([ac.origem, ac.destino]).toEqual(['evaporador', 'acumulador_ac'])
-    expect([comp.origem, comp.destino]).toEqual(['acumulador_ac', 'compressor_ar'])
+    expect([ac.origem.peca, ac.destino.peca]).toEqual(['evaporador', 'acumulador_ac'])
+    expect([comp.origem.peca, comp.destino.peca]).toEqual(['acumulador_ac', 'compressor_ar'])
     const liq = linhaPorId.get('ac_liquido_evaporador')!
-    expect([liq.origem, liq.destino]).toEqual(['condensador', 'evaporador'])
+    expect([liq.origem.peca, liq.destino.peca]).toEqual(['condensador', 'tubo_expansao']) // o tubo de orifício entra direto na boca do evaporador
     expect(liq.isenta).toContain('tubo_expansao')
     expect(linhaPorId.has('ac_liquido_secador')).toBe(false)
     // nenhuma linha de líquido toca o acumulador e nenhuma de sucção toca o condensador
     for (const l of linhas.filter((x) => x.sistema === 'ar_condicionado')) {
       const liquido = /liquido/.test(l.id)
-      if (liquido) expect([l.origem, l.destino]).not.toContain('acumulador_ac')
-      if (/succao/.test(l.id)) expect([l.origem, l.destino]).not.toContain('condensador')
+      if (liquido) expect([l.origem.peca, l.destino.peca]).not.toContain('acumulador_ac')
+      if (/succao/.test(l.id)) expect([l.origem.peca, l.destino.peca]).not.toContain('condensador')
     }
     // as pontas das linhas chegam às bocas do acumulador (±40 mm do centro da peça)
     const pos = porId.get('acumulador_ac')!.geo.pos

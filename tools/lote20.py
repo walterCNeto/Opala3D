@@ -243,7 +243,7 @@ peca("placa_traseira_basculante", "Placa de licença traseira basculante", SC, R
      funcao="A placa de licença não é fixa: gira para baixo em duas dobradiças na borda de baixo e deixa à mostra a tampa do bocal de combustível, que fica logo atrás dela. A forma é estimada (a placa lisa, sem caracteres).")
 peca("filtro_combustivel", "Filtro de combustível", SC, "Linha do combustível",
      [cil([880, 560, 262], [880, 560, 318], 16, "translucido"), cil([880, 560, 258], [880, 560, 264], 17, "latao"), cil([880, 560, 316], [880, 560, 322], 17, "latao"),
-      cil([862, 560, 290], [880, 560, 290], 5, "latao"), cil([880, 560, 290], [902, 560, 290], 5, "latao")],
+      cil([862, 560, 290], [880, 560, 290], 4.5, "latao"), cil([880, 560, 290], [902, 560, 290], 4.5, "latao")],
      espelhar=False, funcao="Retém a sujeira e a água antes do carburador; o corpo é transparente para ver o estado do elemento. Não consta nas figuras do catálogo consultadas, então a forma e a posição são estimadas.")
 
 # ======================================================================= 4. Arrefecimento (figs. 22, 25, 27)
@@ -342,7 +342,7 @@ peca("correia_compressor_ar", "Correia do compressor do ar-condicionado", SAC, A
 CX = 1771.0
 peca("condensador", "Condensador do ar-condicionado", SAC, EV,
      [caixa([CX, 590, 0], [26, 380, 540], "aluminio"), cil([CX, 400, 288], [CX, 780, 288], 17, "aluminio"), cil([CX, 400, -288], [CX, 780, -288], 17, "aluminio"),
-      cil([CX, 432, 288], [CX, 432, 305], 8, "aluminio"), cil([CX, 700, 288], [CX, 700, 300], 7, "aluminio")] +
+      cil([CX, 432, 288], [CX, 432, 305], 8, "aluminio"), cil([CX, 700, 288], [CX, 700, 300], 5, "aluminio")] +
      [caixa([CX, 590 + dy, 0], [28, 3, 536], "cinza") for dy in range(-170, 180, 34)],
      espelhar=False, pn=pn_unico(EV, r"CONDENSADOR do ar condicionado", item=12), hospedeiro="radiador",
      funcao="Radiador do gás: o ar da frente do carro tira o calor do refrigerante comprimido e o faz condensar. O gás quente entra pelo tubo de baixo e sai líquido por cima, rumo ao tubo de orifício e ao evaporador.")
@@ -357,7 +357,7 @@ peca("defletor_condensador_e", "Defletor de ar do condensador E (borracha)", SAC
 # unidade do evaporador (no cofre, junto ao painel corta-fogo): serpentina, caixas e ventilador
 EVX = (585.0, 668.0)
 peca("evaporador", "Evaporador do ar-condicionado", SAC, EV,
-     [caixa([626.5, 560, 360], [83, 140, 160], "aluminio"), cil([668, 520, 385], [692, 520, 385], 8, "aluminio"), cil([668, 500, 335], [692, 500, 335], 11, "aluminio")] +
+     [caixa([626.5, 560, 360], [83, 140, 160], "aluminio"), cil([668, 520, 385], [692, 520, 385], 6, "aluminio"), cil([668, 500, 335], [692, 500, 335], 11, "aluminio")] +
      [caixa([626.5, 560 + dy, 360], [85, 2, 164], "cinza") for dy in range(-60, 70, 20)],
      espelhar=False, pn=pn_unico(EV, r"^EVAPORADOR", item=1), hospedeiro="painel_corta_fogo",
      funcao="Serpentina onde o refrigerante líquido evapora e rouba calor do ar da cabine; o ventilador a atravessa e o ar sai frio. O gás sai por baixo, a caminho do compressor.")
@@ -379,7 +379,7 @@ peca("motor_ventilador_evaporador", "Motor e ventilador do evaporador", SAC, EV,
      anim={"rotor": {"transf": [rot("fase_evaporador", [pa_vent[0], pa_vent[1], 480.0], [0, 0, 1], 0.0, 360.0)]}},
      funcao="Ventilador centrífugo que sopra o ar pelo evaporador; só recebe corrente com o A/C ligado.")
 peca("tubo_expansao", "Tubo de expansão (orifício calibrado)", SAC, EV,
-     [cil([692, 520, 385], [724, 520, 385], 10, "latao"), cil([706, 520, 385], [710, 520, 385], 12, "borracha")],
+     [cil([692, 520, 385], [724, 520, 385], 6, "latao"), cil([706, 520, 385], [710, 520, 385], 8, "borracha")],
      espelhar=False, pn=pn_unico(EV, r"TUBO de expans", item=5), hospedeiro="evaporador",
      funcao="Um orifício calibrado no fim da linha de líquido: o refrigerante passa dele ao evaporador e despressuriza, esfriando de uma vez.")
 
@@ -397,7 +397,9 @@ peca("suporte_bomba_direcao", "Suporte da bomba da direção hidráulica", SD, B
      funcao="Chapa que prende a bomba à frente do bloco; o braço de ajuste dá a tensão da correia.")
 peca("reservatorio_direcao", "Reservatório do óleo da direção hidráulica", SD, BD,
      [cil([BOMBA[0], 608, BOMBA[2]], [BOMBA[0], 688, BOMBA[2]], 35, "plastico"), cil([BOMBA[0], 688, BOMBA[2]], [BOMBA[0], 700, BOMBA[2]], 38, "metal"),
-      cil([BOMBA[0], 700, BOMBA[2]], [BOMBA[0], 718, BOMBA[2]], 3, "metal")],
+      cil([BOMBA[0], 700, BOMBA[2]], [BOMBA[0], 718, BOMBA[2]], 3, "metal"),
+      cil([BOMBA[0] - 22, 625, BOMBA[2]], [BOMBA[0] - 53, 625, BOMBA[2]], 9, "plastico"),  # saída para a sucção da bomba (mangueira de 18 mm)
+      cil([BOMBA[0] + 18, 670, BOMBA[2]], [BOMBA[0] + 49, 670, BOMBA[2]], 7, "plastico")],  # retorno da caixa (mangueira de 14 mm)
      espelhar=False, hospedeiro="bomba_direcao_hidraulica",
      funcao="Guarda o óleo da direção sobre a bomba; a vareta da tampa mostra o nível. Não consta nas figuras do catálogo consultadas, então a forma é estimada.")
 peca("correia_bomba_direcao", "Correia da bomba da direção hidráulica", SD, BD, correia(X_CORREIA, CRANK, 80.0, (BOMBA[1], BOMBA[2]), 48.0, desvio=((450.0, -240.0), 43.0)), espelhar=False,

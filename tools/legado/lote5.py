@@ -1,14 +1,23 @@
 ﻿"""Lote 5: frente do motor e suspensões no data/parts.json (peças novas, geo e envelopes).
 
-Uso:  python tools/lote5.py                       cria/atualiza as peças
+Uso:  python tools/legado/lote5.py                       cria/atualiza as peças
       python pecas_cad/gerar_todas.py
-      python tools/lote5.py                       ajusta os envelopes pelas malhas (manifesto.json)
+      python tools/legado/lote5.py                       ajusta os envelopes pelas malhas (manifesto.json)
 Pode rodar quantas vezes for preciso.
 """
+
+import sys as _sys
+
+if "--forcar-legado" not in _sys.argv:
+    raise SystemExit(
+        "Este gerador e LEGADO: edita o parts.json por texto e ja nao reproduz o estado do repositorio (as pecas foram mexidas depois).\n"
+        "Nao esta na cadeia do gerar_tudo. So rode com revisao do git diff, passando --forcar-legado."
+    )
+_sys.argv.remove("--forcar-legado")
 import json
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]
 PARTS = RAIZ / "data" / "parts.json"
 MANIFESTO = RAIZ / "pecas_cad" / "out" / "manifesto.json"
 

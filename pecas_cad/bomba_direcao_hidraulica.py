@@ -7,6 +7,14 @@ sucção atrás. A polia é peça à parte (polia_bomba_direcao). Desenhada no r
 from _comum import caixa, cil, principal
 
 
+# Bocais de conexão (mm, no referencial local da peça = o do STL): `pos` é a boca, `dir` a saída (unitária), `d` o diâmetro externo.
+# tools/gerar_bocais.py copia esta lista para data/parts.json; tools/conferir_bocais_malha.py confere que a boca está na malha.
+BOCAIS = [
+    {"id": "pressao", "pos": [22.0, -38.0, -66.0], "dir": [0, 0, -1], "d": 14.0, "tipo": "espiga"},
+    {"id": "succao", "pos": [-62.0, 0.0, 10.0], "dir": [-1, 0, 0], "d": 18.0, "tipo": "espiga"},
+]
+
+
 def construir():
     p = cil(44, (-45, 0, 0), (8, 0, 0))  # carcaça
     p += cil(34, (8, 0, 0), (22, 0, 0))  # tampa da frente, com o mancal
@@ -14,9 +22,9 @@ def construir():
     p += cil(26, (0, 36, 0), (0, 50, 0))  # assento do reservatório
     p += caixa((8, 22), (-40, -20), (-36, -14))  # ligação para a boca de pressão
     p += caixa((12, 30), (-46, -28), (-52, -32))  # bloco da boca de pressão
-    p += cil(11, (22, -38, -43), (22, -38, -66))  # boca de pressão
-    p += cil(13, (22, -38, -62), (22, -38, -65))  # cordão
-    p += cil(12, (-52, 0, 10), (-62, 0, 10))  # bocal de sucção
+    p += cil(7, (22, -38, -43), (22, -38, -66))  # boca de pressão (mangueira de 14 mm)
+    p += cil(8.5, (22, -38, -62), (22, -38, -65))  # cordão
+    p += cil(9, (-52, 0, 10), (-62, 0, 10))  # bocal de sucção (mangueira de 18 mm)
     p += cil(6, (20, 0, 0), (46, 0, 0))  # ponta do eixo, onde entra a polia
     p += caixa((-40, -5), (14, 44), (30, 58))  # pé de fixação, no flanco de cima (o suporte passa por cima do alternador)
     return p

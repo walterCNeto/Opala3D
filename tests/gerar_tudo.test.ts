@@ -13,6 +13,10 @@ describe('gerar_tudo', () => {
   it('o mapa de dependências cita cada lote da cadeia e cada gerador node', () => {
     const md = readFileSync('tools/gerar_tudo.md', 'utf-8')
     const py = readFileSync('tools/gerar_tudo.py', 'utf-8')
+    for (const passo of ['ligar_pn_gm', 'gerar_bocais']) {
+      expect(py, `${passo} fora da cadeia`).toContain(`py("${passo}")`)
+      expect(md, `${passo} sem mapa`).toContain(`${passo}.py`)
+    }
     for (const l of LOTES) {
       expect(py, `lote ${l} fora da cadeia`).toContain(`("${l}", [`)
       expect(md, `lote ${l} sem mapa`).toContain(`lote${l}.py`)
@@ -24,6 +28,7 @@ describe('gerar_tudo', () => {
   })
 
   it('cada gerador declara as remoções que espera', () => {
+    expect(readFileSync('tools/ligar_pn_gm.py', 'utf-8')).toContain('REMOCOES_ESPERADAS')
     for (const l of LOTES.filter((x) => x !== '16c' && x !== '22b')) {
       expect(readFileSync(`tools/lote${l}.py`, 'utf-8'), `lote${l}.py`).toContain('REMOCOES_ESPERADAS')
     }

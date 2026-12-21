@@ -7,6 +7,7 @@ mangueiras na face voltada para o motor.
 Referencial local = o do carro, centrado em geo.pos.
 """
 from _comum import caixa, cil, filete, perfil, principal, sextavado
+from _comum import espiga
 from _radiador import BOCAL_INF, BOCAL_SUP, BOCAL_X
 
 # ---------------------------------------------------------------- parâmetros (mm)
@@ -15,6 +16,15 @@ CAIXA_Y = (172.0, 214.0)  # caixa superior; a inferior é simétrica
 COLMEIA_X, COLMEIA_Z = 17.0, 300.0
 ALETA_PASSO, ALETA_SULCO, ALETA_FUNDO = 9.0, 3.4, 7.0
 TAMPA_Z = -150.0
+
+
+# Bocais de conexão (mm, no referencial local da peça = o do STL): `pos` é a boca, `dir` a saída (unitária), `d` o diâmetro externo.
+# tools/gerar_bocais.py copia esta lista para data/parts.json; tools/conferir_bocais_malha.py confere que a boca está na malha.
+BOCAIS = [
+    {"id": "superior", "pos": [-50.0, 192.0, -210.0], "dir": [-1, 0, 0], "d": 34.0, "tipo": "espiga"},
+    {"id": "inferior", "pos": [-50.0, -192.0, 220.0], "dir": [-1, 0, 0], "d": 40.0, "tipo": "espiga"},
+    {"id": "extravasor", "pos": [0.0, 218.0, -190.0], "dir": [0, 0, -1], "d": 9.0, "tipo": "espiga"},
+]
 
 
 def construir():
@@ -49,6 +59,8 @@ def construir():
     for y, z, r in (BOCAL_SUP, BOCAL_INF):
         peca += cil(r, (-20, y, z), (BOCAL_X, y, z)) + cil(r + 2, (BOCAL_X + 3, y, z), (BOCAL_X + 7, y, z))
         peca -= cil(r - 4, (BOCAL_X - 1, y, z), (-10, y, z))
+    # extravasor: a espiga da mangueira do reservatório de expansão, no gargalo, para o lado esquerdo
+    peca += espiga((0.0, 218.0, -190.0), (0, 0, -1), 9.0, comp=30.0)
     # bujão de dreno
     peca += sextavado((0, -CAIXA_Y[1] + 1, 260), (0, -1, 0), 14, 12)
     return peca

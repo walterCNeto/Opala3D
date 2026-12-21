@@ -1,6 +1,6 @@
 """Lote 15c: carburador, distribuidor, alternador e motor de partida por dentro.
 
-Uso:  python tools/lote15c.py       (só a biblioteca padrão; idempotente; depois de pecas_cad/gerar_todas.py)
+Uso:  python tools/legado/lote15c.py       (só a biblioteca padrão; idempotente; depois de pecas_cad/gerar_todas.py)
 
 Grava no data/parts.json as peças internas novas e atualiza as quatro que já existiam (agora só a casca
 de cada conjunto) com as caixas das malhas paramétricas (pecas_cad/out/manifesto.json).
@@ -9,10 +9,19 @@ itens_ref só onde a correspondência com o catálogo é inequívoca pela descri
 não confirmam o modelo duplo progressivo (a 329 mostra um DFV de corpo simples).
 Referencial do carro: mm, x frente, y cima, +z direita.
 """
+
+import sys as _sys
+
+if "--forcar-legado" not in _sys.argv:
+    raise SystemExit(
+        "Este gerador e LEGADO: edita o parts.json por texto e ja nao reproduz o estado do repositorio (as pecas foram mexidas depois).\n"
+        "Nao esta na cadeia do gerar_tudo. So rode com revisao do git diff, passando --forcar-legado."
+    )
+_sys.argv.remove("--forcar-legado")
 import json
 import pathlib
 
-R = pathlib.Path(__file__).resolve().parents[1]
+R = pathlib.Path(__file__).resolve().parents[2]
 PARTS = R / "data" / "parts.json"
 MANIFESTO = R / "pecas_cad" / "out" / "manifesto.json"
 CFG = json.loads((R / "data" / "auxiliares.json").read_text(encoding="utf-8"))

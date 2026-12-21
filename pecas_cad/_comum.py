@@ -243,3 +243,15 @@ def principal(pid, construir, varios=False):
     r = exportar_stl(construir(), pid, varios)
     print(f"[ok] {pid}: {r['triangulos']} triângulos, bbox {r['dim']} mm")
     return r
+
+
+# ---------------------------------------------------------------- bocais de conexão (mangueira, tubo)
+def espiga(pos, direcao, d, comp=20.0, cordao=True):
+    """Espiga (bocal para mangueira) que TERMINA em `pos` e sai na `direcao` (unitária): cilindro de diâmetro `d` e `comp` mm,
+    com o cordão que segura a abraçadeira perto da ponta. É o mesmo ponto e a mesma direção do bocal em BOCAIS do script da peça
+    (tools/gerar_bocais.py lê a lista; tools/conferir_bocais_malha.py confere que a ponta está na malha)."""
+    p, n = Vector(*pos), Vector(*direcao).normalized()
+    peca = cil(d / 2, tuple(p - n * comp), tuple(p))
+    if cordao:
+        peca += cil(d / 2 + 1.5, tuple(p - n * 7), tuple(p - n * 4.5))
+    return peca

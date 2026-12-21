@@ -136,7 +136,7 @@ describe('lote 20: arrefecimento', () => {
 
   it('o fluxo do by-pass e do radiador existe nas linhas', () => {
     expect(linhaPorId.get('arref_bypass')).toBeTruthy()
-    expect(linhaPorId.get('arref_superior')!.origem).toBe('corpo_camara_termostato')
+    expect(linhaPorId.get('arref_superior')!.origem.peca).toBe('corpo_camara_termostato')
   })
 })
 

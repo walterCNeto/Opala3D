@@ -15,7 +15,7 @@ import math
 
 from build123d import Plane, Vector
 
-from _comum import (aba, caixa, cil, cone, filete, furar_aba, geo_de, prisma, principal, retangulo_chanfrado,
+from _comum import (aba, caixa, cil, cone, espiga, filete, furar_aba, geo_de, prisma, principal, retangulo_chanfrado,
                     sextavado, tubo, unir)
 
 # ---------------------------------------------------------------- parâmetros (mm)
@@ -135,8 +135,18 @@ def setor():
     return peca
 
 
+# Bocais de conexão (mm, no referencial local da peça = o do STL): `pos` é a boca, `dir` a saída (unitária), `d` o diâmetro externo.
+# tools/gerar_bocais.py copia esta lista para data/parts.json; tools/conferir_bocais_malha.py confere que a boca está na malha.
+BOCAIS = [
+    {"id": "pressao", "pos": [68.0, 58.0, 44.0], "dir": [1, 0, 0], "d": 14.0, "tipo": "espiga"},
+    {"id": "retorno", "pos": [68.0, 24.0, 44.0], "dir": [1, 0, 0], "d": 14.0, "tipo": "espiga"},
+]
+
+
 def construir():
     peca = setor() + sem_fim()
+    # as duas bocas da válvula rotativa (pressão em cima, retorno embaixo), na face da frente da câmara
+    peca += espiga((68.0, 58.0, 44.0), (1, 0, 0), 14.0, comp=24.0) + espiga((68.0, 24.0, 44.0), (1, 0, 0), 14.0, comp=24.0)
     plano = Plane(origin=(0, 0, ABA_Z), x_dir=(1, 0, 0), z_dir=(0, 0, 1))
     peca += aba(ABA_CONTORNO, ABA_E, plano)
     peca += prisma([(24, -5), (24, -40), (0, -40), (-8, -31), (-8, -18), (2, -6)], SETOR_Z - 10 - (ABA_Z + ABA_E - 1),

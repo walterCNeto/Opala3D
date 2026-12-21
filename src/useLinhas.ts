@@ -64,9 +64,9 @@ export function linhasAVista(): Linha[] {
   if (!ligado || explodir > 0.02 || useQuiz.getState().fase !== 'fechado' || useMontagem.getState().fase !== 'fechado') return []
   return linhas.filter((l) => {
     if (so && l.sistema !== so) return false
-    if (isolado && ![l.id, l.origem, l.destino, l.substitui].some((id) => id && isolado.includes(id))) return false
+    if (isolado && ![l.id, l.origem.peca, l.destino.peca, l.substitui].some((id) => id && isolado.includes(id))) return false
     // a linha segue o sistema das peças que liga; ponta que não é peça (componente de linha) não decide
-    const sistemas = [l.origem, l.destino].map((id) => sistemaDaPeca.get(id)).filter((s): s is string => !!s)
+    const sistemas = [l.origem.peca, l.destino.peca].map((id) => sistemaDaPeca.get(id)).filter((s): s is string => !!s)
     return !sistemas.length || sistemas.some((s) => visiveis[s])
   })
 }

@@ -330,8 +330,9 @@ def conector(circuito, k, comp, ponto_fim, dir_fora):
 
 for circ, tr in sorted(TRONCOS.items()):
     p = tr["pontos"]
-    conector(circ, 1, tr["origem"], p[0], sub(p[0], p[1]))
-    conector(circ, 2, tr["destino"], p[-1], sub(p[-1], p[-2]))
+    # origem/destino são {peca, bocal} depois do gerar_bocais (os chicotes têm bocal nulo)
+    conector(circ, 1, tr["origem"]["peca"] if isinstance(tr["origem"], dict) else tr["origem"], p[0], sub(p[0], p[1]))
+    conector(circ, 2, tr["destino"]["peca"] if isinstance(tr["destino"], dict) else tr["destino"], p[-1], sub(p[-1], p[-2]))
 
 # passa-fios: onde o tronco cruza uma chapa (corta-fogo, avental dianteiro, painel traseiro)
 PLANOS = {"corta_fogo": (641.5, "painel_corta_fogo"), "avental": (2083.0, "avental_diant"), "traseiro": (-2555.0, "painel_traseiro")}
@@ -609,8 +610,8 @@ SUCCAO_COMP = [[1572.6, 735, 282.2], [1559.3, 735, 272.6], [1546, 735, 263]]  # 
 perfil = [[0, 0], [20, 2], [34, 7], [37.5, 15], [37.5, HA - 15], [34, HA - 7], [20, HA - 2], [14, HA], [0, HA]]
 acum = [
     rev([AX, AY0, AZ], [0, 1, 0], perfil, "aluminio", seg=28),
-    cil([AX - 36, AY0 + 95, AZ], [AX - 56, AY0 + 95, AZ], 8.0, "aluminio", seg=12),  # entrada (do evaporador, para o lado do painel corta-fogo)
-    cil([AX - 29.2, AY0 + 95, AZ - 21.1], [AX - 45.4, AY0 + 95, AZ - 32.8], 8.0, "aluminio", seg=12),  # saída (a 36° da direção -x, apontando para a boca do compressor)
+    cil([AX - 36, AY0 + 95, AZ], [AX - 56, AY0 + 95, AZ], 11.0, "aluminio", seg=12),  # entrada (do evaporador, para o lado do painel corta-fogo)
+    cil([AX - 29.2, AY0 + 95, AZ - 21.1], [AX - 45.4, AY0 + 95, AZ - 32.8], 11.0, "aluminio", seg=12),  # saída (a 36° da direção -x, apontando para a boca do compressor)
     cil([AX, AY0 + 45, AZ], [AX, AY0 + 55, AZ], 39.5, "ferro", ri=37.5, seg=28),  # cinta
     caixa([AX - 42, AY0 + 50, AZ], [8, 12, 30], "ferro"),  # orelha da cinta
 ]

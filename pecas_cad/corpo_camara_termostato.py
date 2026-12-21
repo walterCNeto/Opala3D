@@ -6,6 +6,13 @@ para cima e para a esquerda, de onde sai a mangueira superior do radiador (16c).
 from _comum import cil, principal, tubo
 
 
+# Bocais de conexão (mm, no referencial local da peça = o do STL): `pos` é a boca, `dir` a saída (unitária), `d` o diâmetro externo.
+# tools/gerar_bocais.py copia esta lista para data/parts.json; tools/conferir_bocais_malha.py confere que a boca está na malha.
+BOCAIS = [
+    {"id": "saida_radiador", "pos": [54.0, 21.0, -40.0], "dir": [0.2161, 0.4539, -0.8645], "d": 42.0, "tipo": "espiga"},
+]
+
+
 def construir():
     p = tubo(22, 17, (34, 0, 0), (50, 0, 0))  # anel da tampa
     p += cil(22, (50, 0, 0), (54, 0, 0))  # fundo

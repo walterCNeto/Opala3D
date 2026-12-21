@@ -114,10 +114,10 @@ describe('acumulador do A/C junto do compressor', () => {
   it('a sucção passa pelo acumulador: evaporador -> acumulador -> compressor; o tubo de orifício fica na linha de líquido', () => {
     const entra = linhaPorId.get('ac_succao_evaporador')!
     const sai = linhaPorId.get('ac_succao')!
-    expect([entra.origem, entra.destino]).toEqual(['evaporador', 'acumulador_ac'])
-    expect([sai.origem, sai.destino]).toEqual(['acumulador_ac', 'compressor_ar'])
+    expect([entra.origem.peca, entra.destino.peca]).toEqual(['evaporador', 'acumulador_ac'])
+    expect([sai.origem.peca, sai.destino.peca]).toEqual(['acumulador_ac', 'compressor_ar'])
     const liq = linhaPorId.get('ac_liquido_evaporador')!
-    expect([liq.origem, liq.destino]).toEqual(['condensador', 'evaporador'])
+    expect([liq.origem.peca, liq.destino.peca]).toEqual(['condensador', 'tubo_expansao']) // o tubo de orifício entra direto na boca do evaporador
     expect(liq.isenta).toContain('tubo_expansao')
     expect(linhaPorId.has('ac_liquido_secador')).toBe(false)
     // as bocas: a entrada (x - 56) recebe a linha do evaporador, a saída (a 36° da direção -x) leva ao compressor, que está atrás e ao lado

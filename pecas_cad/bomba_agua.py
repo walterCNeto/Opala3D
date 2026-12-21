@@ -11,7 +11,7 @@ import math
 
 from build123d import Axis, Plane, Vector
 
-from _comum import cil, cone, esfera, geo_de, nervura, prisma, principal, sextavado
+from _comum import cil, cone, esfera, espiga, geo_de, nervura, prisma, principal, sextavado
 from _motor import CANAL_LARGURA, PLANO_CORREIA, POLIAS, aro_em_v
 
 # ---------------------------------------------------------------- parâmetros (mm)
@@ -26,6 +26,15 @@ BOCAL_R, BOCAL_RI = 21.0, 15.0
 POLIA_R = POLIAS["bomba_agua"][2]
 POLIA = PLANO_CORREIA - geo_de("bomba_agua")["pos"][0]  # x do canal
 CUBO_R, CUBO_X, CUBO_PCD = 21.0, (POLIA + CANAL_LARGURA / 2, 47.0), 14.0
+
+
+# Bocais de conexão (mm, no referencial local da peça = o do STL): `pos` é a boca, `dir` a saída (unitária), `d` o diâmetro externo.
+# tools/gerar_bocais.py copia esta lista para data/parts.json; tools/conferir_bocais_malha.py confere que a boca está na malha.
+BOCAIS = [
+    {"id": "entrada_radiador", "pos": [-107.556, 14.0, 103.556], "dir": [-0.7071, 0.0, 0.7071], "d": 42.0, "tipo": "espiga"},
+    {"id": "bypass", "pos": [36.0, 8.0, 20.0], "dir": [1, 0, 0], "d": 19.0, "tipo": "espiga"},
+    {"id": "retorno_aquecedor", "pos": [24.0, 5.0, 66.0], "dir": [0, 0, 1], "d": 16.0, "tipo": "espiga"},
+]
 
 
 def plano_x(x):
@@ -78,6 +87,9 @@ def construir():
     peca += cil(BOCAL_R, BOCAL[-1], tuple(boca))
     peca += cil(BOCAL_R + 3, tuple(boca - d * 9), tuple(boca - d * 3))
     peca -= cil(BOCAL_RI, tuple(boca - d * 34), tuple(boca + d))
+
+    # entrada do circuito curto (por cima) e retorno do aquecedor (pelo lado direito), no desenho antes da rotação final
+    peca += espiga((-8.0, 36.0, 20.0), (0, 1, 0), 19.0, comp=20.0) + espiga((-5.0, 24.0, 66.0), (0, 0, 1), 16.0, comp=26.0)
 
     # eixo, polia estampada (canal em V) e cubo com 4 furos e parafusos
     peca += cil(14, (FOCINHO[-1][0] - 2, 0, 0), (CUBO_X[0] + 1, 0, 0))
