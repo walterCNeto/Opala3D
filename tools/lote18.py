@@ -658,10 +658,10 @@ def largura_texto(t, alt):
 # Os blocos ocupam o mesmo trecho de antes: o `c` do que corre para +z (ou +x) é o início do trecho, calculado a partir da ponta final.
 alt_41, alt_chev, alt_dip = 42.0, 30.0, 14.0
 peca("emblema_41s_tampa", "Emblema \"4.1/S\" da tampa do porta-malas (texto em relevo)", "Emblemas",
-     [texto("4.1/S", [-2590.0, 844.0, round(623.0 - largura_texto("4.1/S", alt_41), 1)], alt_41, rel, "cromo", sentido=1)], espelhar=False,
+     [texto("4.1/S", [-2590.0, 844.0, -623.0], alt_41, rel, "cromo", sentido=1)], espelhar=False,
      itens=[item_ref("Emblemas", r"EMBLEMA do painel traseiro", 9)], funcao="Letras em relevo simples, à esquerda da fechadura (vista por trás); não reproduz logotipos de marca.")
 peca("emblema_chevrolet_tampa", "Emblema \"CHEVROLET\" da tampa do porta-malas (texto em relevo)", "Emblemas",
-     [texto("CHEVROLET", [-2590.0, 850.0, round(-415.0 - largura_texto("CHEVROLET", alt_chev), 1)], alt_chev, rel, "cromo", sentido=1)], espelhar=False,
+     [texto("CHEVROLET", [-2590.0, 850.0, 415.0], alt_chev, rel, "cromo", sentido=1)], espelhar=False,
      funcao="Letras em relevo simples, à direita da fechadura (vista por trás); só o nome em texto genérico, sem o logotipo da marca.")
 peca("emblema_diplomata_se", "Emblema \"Diplomata SE\" da porta dianteira esquerda (texto em relevo)", "Emblemas",
      [texto("DIPLOMATA SE", [610.0, 425.0, -882.0], alt_dip, -2.5, "cromo", sentido=-1, plano="xy")], abertura="porta_diant_e", espelhar=False,

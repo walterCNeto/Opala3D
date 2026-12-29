@@ -26,12 +26,20 @@ describe('texto em relevo: lê certo visto de fora', () => {
     expect(erros).toEqual([])
   })
 
-  it('traseira: "4.1/S" e "CHEVROLET" correm para +z, a esquerda de quem olha de trás (face para -x)', () => {
+  it('traseira: "4.1/S" e "CHEVROLET" correm para +z, a direita de quem olha de trás (face para -x)', () => {
     for (const id of ['emblema_41s_tampa', 'emblema_chevrolet_tampa']) {
       const p = formasDe('acabamento')[id].prims[0] as Texto
       expect(p.relevo, id).toBeLessThan(0)
       expect(vetorLeitura(p), id).toEqual([0, 0, 1])
     }
+  })
+
+  it('traseira (foto externo_traseira.jpg): olhando por trás, "4.1/S" à esquerda da fechadura (z < 0) e "CHEVROLET" à direita (z > 0)', () => {
+    // quem olha para +x tem +z à direita
+    const c = (id: string) => (formasDe('acabamento')[id].prims[0] as Texto).c[2]
+    const fechadura = (pecas.find((p) => p.id === 'fechadura_externa_tampa')!.geo as { pos: number[] }).pos[2]
+    expect(c('emblema_41s_tampa')).toBeLessThan(fechadura)
+    expect(c('emblema_chevrolet_tampa')).toBeGreaterThan(fechadura)
   })
 
   it('"Diplomata SE": no lado E lê-se para -x e no D para +x, cada lado com o próprio texto (não é o espelho)', () => {

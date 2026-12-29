@@ -231,13 +231,13 @@ describe('A/C sem filtro secador', () => {
 describe('exterior (fotos): emblemas, molduras laterais, para-choques e lanternas', () => {
   const textos = (id: string) => (porId.get(id) ? (ler<{ formas: Record<string, Forma> }>('data/acabamento.json').formas[id]?.prims ?? []).filter((p) => p.p === 'texto').map((p) => p.texto) : [])
 
-  it('"4.1/S" à esquerda e "CHEVROLET" à direita da tampa (a posição em z não mudou; a leitura é testada em texto_relevo.test.ts); "Diplomata SE" na porta dianteira', () => {
+  it('"4.1/S" à esquerda e "CHEVROLET" à direita da tampa (z < 0 é a esquerda de quem olha por trás; a leitura é testada em texto_relevo.test.ts); "Diplomata SE" na porta dianteira', () => {
     expect(textos('emblema_41s_tampa')).toEqual(['4.1/S'])
     expect(textos('emblema_chevrolet_tampa')).toEqual(['CHEVROLET'])
     expect(textos('emblema_diplomata_se')).toEqual(['DIPLOMATA SE'])
     const z = (id: string) => (porId.get(id)!.geo as { pos: number[] }).pos[2]
-    expect(z('emblema_41s_tampa')).toBeGreaterThan(0)
-    expect(z('emblema_chevrolet_tampa')).toBeLessThan(0)
+    expect(z('emblema_41s_tampa')).toBeLessThan(0)
+    expect(z('emblema_chevrolet_tampa')).toBeGreaterThan(0)
     expect((porId.get('emblema_diplomata_se')!.geo as { pos: number[] }).pos[0]).toBeGreaterThan(0) // a frente: na porta dianteira
     expect(porId.has('emblema_diplomata')).toBe(false) // o emblema antigo do painel traseiro saiu
   })

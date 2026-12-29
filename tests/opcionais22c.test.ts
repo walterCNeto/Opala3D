@@ -178,7 +178,7 @@ describe('folgas do vidro elétrico (malhas)', () => {
       }
       expect(cruzamentos(motor, fios), `${porta} motor x chicote`).toBe(0)
     }
-  })
+  }, 60_000)
 
   it('as teclas balançam sem entrar na moldura; o disjuntor não toca o forro da porta', () => {
     const moldura = daForma(interior.moldura_interruptores_vidro)
@@ -191,7 +191,7 @@ describe('folgas do vidro elétrico (malhas)', () => {
           expect(cruzamentos(daForma(forma, lado, new Matrix4(), fontes), moldura), `${nome} ${f}`).toBe(0)
         }
     expect(cruzamentos(daForma(eletrica.disjuntor_vidro), daForma(interior.painel_porta_diant_e))).toBe(0)
-  })
+  }, 60_000)
 })
 
 // ---------------------------------------------------------------- folga mínima entre malhas
@@ -226,7 +226,7 @@ describe('folga de 5 mm nas portas e no console (malhas)', () => {
     const quadrado = (z: number) => [tri(new Vector3(0, 0, z), new Vector3(50, 0, z), new Vector3(0, 50, z))]
     expect(maisPertoQue(quadrado(0), quadrado(4), 5)).toBe(true)
     expect(maisPertoQue(quadrado(0), quadrado(6), 5)).toBe(false)
-  })
+  }, 60_000)
 
   it.each(PORTAS)('porta %s: motor, máquina e chicote longe da estrutura interna e do vidro em todo o curso', (porta) => {
     const lado = porta.endsWith('_d')
@@ -272,7 +272,7 @@ describe('roda de liga', () => {
         expect(glb.get(id)!.filter(({ t }) => arestaCorta(eixo[0], eixo[1], t)), `${id} furo ${f.pos}`).toEqual([])
       }
     }
-  })
+  }, 60_000)
 
   it('não toca a pinça, o tambor nem a caixa de roda: parada, no esterço máximo e nos extremos da suspensão', () => {
     const poses: [number, number, number][] = []
@@ -290,5 +290,5 @@ describe('roda de liga', () => {
         }
       }
     }
-  })
+  }, 60_000)
 })

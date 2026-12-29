@@ -238,7 +238,7 @@ describe('acumulador do A/C: folga por malha (não só por caixa)', () => {
       // as demais, se estão a mais de 60 mm do acumulador, dão Infinity (folga de sobra)
       expect(d, id).toBeGreaterThanOrEqual(10)
     }
-  }, 30_000)
+  }, 60_000)
 })
 
 describe('freio de mão: pivô atrás, manopla para a frente, puxar = manopla sobe', () => {

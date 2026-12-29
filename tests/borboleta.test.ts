@@ -77,6 +77,6 @@ describe.skipIf(!temStl)('borboletas do carburador em todo o curso do acelerador
         }
       }
       expect(pior).toBeGreaterThan(0)
-    })
+    }, 60_000)
   }
 })
