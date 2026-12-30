@@ -344,6 +344,20 @@
    "pn_gm": [],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "porca_conexao",
+     "d": 9.5,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 9.5,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1034,
@@ -586,6 +600,20 @@
    "pn_gm": [],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "porca_conexao",
+     "d": 9.5,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 9.5,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1102,
@@ -891,6 +919,20 @@
    "estimado": true,
    "conectores": true,
    "substitui": "tubo_freio_diant",
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "porca_conexao",
+     "d": 9.5,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 11,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1215,
@@ -1351,6 +1393,20 @@
    "estimado": true,
    "conectores": true,
    "substitui": "tubo_freio_diant",
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "porca_conexao",
+     "d": 9.5,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 11,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1213,
@@ -2186,6 +2242,20 @@
    "estimado": true,
    "conectores": true,
    "substitui": "tubo_freio_tras",
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "porca_conexao",
+     "d": 9.5,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 11,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      -1174,
@@ -2274,6 +2344,20 @@
    "estimado": true,
    "conectores": true,
    "substitui": "tubo_freio_tras",
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "porca_conexao",
+     "d": 9.5,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 9.5,
+     "estimado": true
+    }
+   ],
    "miolo": [],
    "guia_mm": 36.4
   },
@@ -2429,6 +2513,20 @@
    "conectores": true,
    "segue": "flexivel_diant_e",
    "substitui": "flexivel_diant_e",
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 11,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 16,
+     "estimado": true
+    }
+   ],
    "miolo": [],
    "guia_mm": 52,
    "passagens": [
@@ -2634,6 +2732,20 @@
    "conectores": true,
    "segue": "flexivel_tras_e",
    "substitui": "flexivel_tras_e",
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 11,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 9.5,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      -1244.7,
@@ -2845,6 +2957,20 @@
    "conectores": true,
    "segue": "flexivel_diant_d",
    "substitui": "flexivel_diant_d",
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 11,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 16,
+     "estimado": true
+    }
+   ],
    "miolo": [],
    "guia_mm": 52,
    "passagens": [
@@ -3138,6 +3264,20 @@
    "conectores": true,
    "segue": "flexivel_tras_d",
    "substitui": "flexivel_tras_d",
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 11,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 9.5,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      -1244.7,
@@ -3910,6 +4050,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "porca_conexao",
+     "d": 13,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 8,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      -1827.8,
@@ -4387,6 +4541,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 8,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 9,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1160,
@@ -4960,6 +5128,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "porca_conexao",
+     "d": 9,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 8,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1240.4,
@@ -5886,6 +6068,20 @@
    "pn_gm": [],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "porca_conexao",
+     "d": 6,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 9.5,
+     "estimado": true
+    }
+   ],
    "miolo": [],
    "guia_mm": 91,
    "passagens": [
@@ -6162,6 +6358,26 @@
    "estimado": true,
    "conectores": true,
    "substitui": "mangueiras",
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 42,
+     "estimado": true,
+     "pns": [
+      "11088881"
+     ]
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 38,
+     "estimado": true,
+     "pns": [
+      "11088881"
+     ]
+    }
+   ],
    "miolo": [
     [
      1590.1,
@@ -6293,6 +6509,26 @@
    "estimado": true,
    "conectores": true,
    "substitui": "mangueiras",
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 40,
+     "estimado": true,
+     "pns": [
+      "11083901"
+     ]
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 42,
+     "estimado": true,
+     "pns": [
+      "11083901"
+     ]
+    }
+   ],
    "miolo": [
     [
      1517.1,
@@ -6389,6 +6625,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 19,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 19,
+     "estimado": true
+    }
+   ],
    "miolo": [],
    "guia_mm": 25.3,
    "passagens": [
@@ -6647,6 +6897,20 @@
    "pn_gm": [],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 10,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 10,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1720,
@@ -6733,6 +6997,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 16,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 16,
+     "estimado": true
+    }
+   ],
    "miolo": [],
    "guia_mm": 41.2
   },
@@ -7144,6 +7422,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 16,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 16,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      944.8,
@@ -7399,6 +7691,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 14,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 14,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1636,
@@ -7655,6 +7961,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 14,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 14,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1616.5,
@@ -7897,6 +8217,20 @@
    "pn_gm": [],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 18,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 18,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1394,
@@ -8399,6 +8733,20 @@
    "pn_gm": [],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 18,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 16,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1551,
@@ -9248,6 +9596,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 10,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 12,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1675,
@@ -9772,6 +10134,20 @@
    "pn_gm": [],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 22,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 22,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1304,
@@ -10062,6 +10438,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 22,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 22,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1435,
@@ -10271,6 +10661,26 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "abracadeira",
+     "d": 10,
+     "estimado": true,
+     "pns": [
+      "11087712"
+     ]
+    },
+    {
+     "ponta": "destino",
+     "tipo": "abracadeira",
+     "d": 10,
+     "estimado": true,
+     "pns": [
+      "11087712"
+     ]
+    }
+   ],
    "miolo": [
     [
      1185.2,
@@ -10553,6 +10963,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "porca_conexao",
+     "d": 6,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 6.8,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      942,
@@ -10682,6 +11106,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "porca_conexao",
+     "d": 5,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 5,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1244,
@@ -10856,6 +11294,20 @@
    ],
    "estimado": true,
    "conectores": true,
+   "terminais": [
+    {
+     "ponta": "origem",
+     "tipo": "porca_conexao",
+     "d": 5,
+     "estimado": true
+    },
+    {
+     "ponta": "destino",
+     "tipo": "porca_conexao",
+     "d": 5,
+     "estimado": true
+    }
+   ],
    "miolo": [
     [
      1197,

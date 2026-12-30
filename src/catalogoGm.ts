@@ -150,9 +150,11 @@ export function cobertura(
   pecas: { pn_gm?: string[]; pontos_fixacao?: { pns?: string[] }[] }[],
   cfg: Configuracao = configuracao,
   /** tubos, mangueiras, cabos e chicote (data/linhas.json): o número da linha e o das presilhas instanciadas nela contam */
-  linhas: { pn_gm?: string[]; presilhas?: { pns?: string[] }[] }[] = [],
+  linhas: { pn_gm?: string[]; presilhas?: { pns?: string[] }[]; terminais?: { pns?: string[] }[] }[] = [],
 ): Cobertura {
-  const ligados = new Set([...pecas.flatMap((p) => p.pn_gm ?? []), ...linhas.flatMap((l) => l.pn_gm ?? [])])
+  // as abraçadeiras das pontas são peças no catálogo (não começam por PARAFUSO/PORCA)
+  const nasPontas = linhas.flatMap((l) => l.terminais?.flatMap((t) => t.pns ?? []) ?? [])
+  const ligados = new Set([...pecas.flatMap((p) => p.pn_gm ?? []), ...linhas.flatMap((l) => l.pn_gm ?? []), ...nasPontas])
   // um fixador está coberto quando o item do catálogo tem ao menos um ponto instanciado (pontos_fixacao ou presilha de linha)
   const instanciados = new Set([
     ...pecas.flatMap((p) => p.pontos_fixacao?.flatMap((q) => q.pns ?? []) ?? []),

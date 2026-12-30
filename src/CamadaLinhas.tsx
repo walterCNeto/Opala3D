@@ -22,14 +22,17 @@ import {
 } from 'three'
 import { corDoFluido } from './freios'
 import { geometriaFixador } from './fixadores'
+import { geometriaDoTerminal } from './terminais'
 import {
   SISTEMAS_LINHA,
   componentes,
   fluxoDaLinha,
   geometriaDosConectores,
+  geometriaDasBocas,
   geometriaDoTubo,
   linhas,
   presilhasDe,
+  terminaisDe,
   type Linha,
 } from './linhas'
 import { MM, useClipping } from './scene'
@@ -76,6 +79,7 @@ type Registro = {
   grupo: Group
   tubo: Mesh
   conectores: Mesh | null
+  bocas: Mesh | null
   material: MeshStandardMaterial
   textura: Texture
   comprimento: number
@@ -88,10 +92,11 @@ function LinhaMesh({ l, planos }: { l: Linha; planos: ReturnType<typeof useClipp
   const grupo = useRef<Group>(null)
   const tubo = useRef<Mesh>(null)
   const conectores = useRef<Mesh>(null)
+  const bocas = useRef<Mesh>(null)
   const faixas = useMemo(() => criarFaixas(), [])
   const inicial = useMemo(() => {
     const { geometria, comprimento } = geometriaDoTubo(l)
-    return { geometria, comprimento, conectores: geometriaDosConectores(l) }
+    return { geometria, comprimento, conectores: geometriaDosConectores(l), bocas: geometriaDasBocas(l) }
   }, [l])
   const rigida = l.tipo === 'tubo_rigido'
   const material = useMemo(() => {
@@ -131,6 +136,7 @@ function LinhaMesh({ l, planos }: { l: Linha; planos: ReturnType<typeof useClipp
       grupo: grupo.current,
       tubo: tubo.current,
       conectores: conectores.current,
+      bocas: bocas.current,
       material,
       textura: material.emissiveMap!,
       comprimento: inicial.comprimento,
@@ -151,6 +157,7 @@ function LinhaMesh({ l, planos }: { l: Linha; planos: ReturnType<typeof useClipp
     <group ref={grupo} visible={false}>
       <mesh ref={tubo} geometry={inicial.geometria} material={material} onClick={clique} />
       {inicial.conectores && <mesh ref={conectores} geometry={inicial.conectores} material={metal} onClick={clique} />}
+      {inicial.bocas && <mesh ref={bocas} geometry={inicial.bocas} material={material} onClick={clique} />}
     </group>
   )
 }
@@ -227,6 +234,62 @@ function Presilhas({ planos }: { planos: ReturnType<typeof useClipping> }) {
   )
 }
 
+/** Abraçadeiras e porcas das pontas: um InstancedMesh por tipo e diâmetro, como os fixadores do 16b. */
+function Terminais({ planos }: { planos: ReturnType<typeof useClipping> }) {
+  const grupos = useMemo(() => {
+    const por = new Map<string, { tipo: 'abracadeira' | 'porca_conexao'; d: number; entradas: { l: Linha; k: number }[] }>()
+    for (const l of linhas)
+      (l.terminais ?? []).forEach((t, k) => {
+        const chave = `${t.tipo}|${t.d}`
+        const g = por.get(chave) ?? { tipo: t.tipo, d: t.d, entradas: [] }
+        g.entradas.push({ l, k })
+        por.set(chave, g)
+      })
+    return [...por.values()]
+  }, [])
+  const malhas = useRef<(InstancedMesh | null)[]>([])
+  const material = useMemo(() => new MeshStandardMaterial({ color: '#c4cbd0', metalness: 0.85, roughness: 0.35 }), [])
+  const anterior = useRef<unknown>(undefined)
+  const chaveAntes = useRef('')
+  useLayoutEffect(() => {
+    material.clippingPlanes = planos
+    material.needsUpdate = true
+  }, [material, planos])
+  useFrame(() => {
+    const { visiveis } = useLinhas.getState()
+    const { poses, chave } = quadroDoChassi()
+    // só refaz quando muda o que está à vista ou a suspensão
+    const agora = `${chave}|${poses.size}`
+    if (anterior.current === visiveis && chaveAntes.current === agora) return
+    anterior.current = visiveis
+    chaveAntes.current = agora
+    const nada = new Matrix4().makeScale(0, 0, 0)
+    grupos.forEach((g, i) => {
+      const m = malhas.current[i]
+      if (!m) return
+      g.entradas.forEach(({ l, k }, j) => {
+        const pose = l.segue ? poses.get(l.segue) : undefined
+        m.setMatrixAt(j, visiveis.has(l.id) ? terminaisDe(l, pose && MM_PARA_METRO(pose))[k].matriz : nada)
+      })
+      m.instanceMatrix.needsUpdate = true
+      m.boundingSphere = null
+    })
+  })
+  return (
+    <>
+      {grupos.map((g, i) => (
+        <instancedMesh
+          key={`${g.tipo}|${g.d}`}
+          ref={(m) => void (malhas.current[i] = m)}
+          args={[geometriaDoTerminal(g.tipo, g.d), material, g.entradas.length]}
+          frustumCulled={false}
+          name={`terminais-linhas:${g.tipo}:${g.d}`}
+        />
+      ))}
+    </>
+  )
+}
+
 const corTemp = new Color()
 
 /** O laço do quadro: visibilidade, pose dos flexíveis, fluxo (cor, brilho e deslocamento das faixas). */
@@ -261,6 +324,10 @@ function Animacao() {
             r.conectores.geometry.dispose()
             r.conectores.geometry = geometriaDosConectores(l, mm) ?? r.conectores.geometry
           }
+          if (r.bocas) {
+            r.bocas.geometry.dispose()
+            r.bocas.geometry = geometriaDasBocas(l, mm) ?? r.bocas.geometry
+          }
         }
       }
       const f = fluxoDaLinha(l, estado)
@@ -289,6 +356,7 @@ export function Linhas() {
       ))}
       <Componentes planos={planos} />
       <Presilhas planos={planos} />
+      <Terminais planos={planos} />
     </group>
   )
 }

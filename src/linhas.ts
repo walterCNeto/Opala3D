@@ -56,6 +56,9 @@ export type PontaLinha = { peca: string; bocal: string | null }
 
 export type Fluxo = { tipo: string; circuito?: string; ramo?: string; sentido?: number }
 
+/** O que prende uma ponta da linha no bocal (tools/gerar_bocais.py): d é o diâmetro abraçado, mm. */
+export type TerminalLinha = { ponta: 'origem' | 'destino'; tipo: 'abracadeira' | 'porca_conexao'; d: number; pns?: string[]; estimado?: boolean }
+
 export type Linha = {
   id: string
   nome: string
@@ -79,6 +82,7 @@ export type Linha = {
   pn_gm: string[]
   estimado: boolean
   conectores: boolean
+  terminais?: TerminalLinha[]
   /** peça do chassi cuja pose (flexível do freio) leva a linha inteira */
   segue?: string
   /** a primeira ponta é que está na peça que se mexe (o respiro do diferencial): a pose entra do primeiro ponto ao último, ao contrário */
@@ -325,6 +329,7 @@ export function geometriaDosConectores(l: Linha, pose?: Matrix4): BufferGeometry
   const largura = (l.tipo === 'mangueira' ? 1.22 : 1.7) * d
   const lados6 = l.tipo === 'mangueira' ? 14 : 6
   for (const [u, sentido] of [[0, 1], [1, -1]] as const) {
+    if (l.terminais?.some((t) => t.ponta === (u ? 'destino' : 'origem'))) continue
     const g = new CylinderGeometry(largura / 2, largura / 2, comp, lados6, 1)
     g.translate(0, (sentido * comp) / 2, 0)
     nas(u, g)
@@ -335,9 +340,61 @@ export function geometriaDosConectores(l: Linha, pose?: Matrix4): BufferGeometry
       nas(u, anel)
     }
   }
+  if (!partes.length) return null
   for (const g of partes) g.scale(MM, MM, MM)
   // as matrizes já levaram as partes (em mm) ao lugar: a escala em metros vem depois, só dos vértices
   return mergeGeometries(partes.map((g) => g.toNonIndexed()))
+}
+
+/** As bocas das mangueiras: a borracha esticada sobre a espiga, no diâmetro do bocal (em metros, na cor da linha). */
+export function geometriaDasBocas(l: Linha, pose?: Matrix4): BufferGeometry | null {
+  const partes = terminaisDe(l, pose)
+    .filter((t) => t.terminal.tipo === 'abracadeira')
+    .map((t) => {
+      const g = new CylinderGeometry((t.terminal.d / 2 + 0.2) * MM, (t.terminal.d / 2 + 0.2) * MM, t.comprimentoDaBoca * MM, 18, 1, true)
+      g.applyMatrix4(new Matrix4().compose(t.meio.clone().multiplyScalar(MM), new Quaternion().setFromUnitVectors(Y, t.tangente), new Vector3(1, 1, 1)))
+      return g
+    })
+  return partes.length ? mergeGeometries(partes) : null
+}
+
+// ---------------------------------------------------------------- abraçadeiras e porcas das pontas
+
+export type TerminalPosto = {
+  linha: string
+  terminal: TerminalLinha
+  /** centro da abraçadeira ou da porca (mm) e a direção da linha ali */
+  ponto: Vector3
+  tangente: Vector3
+  /** centro e comprimento (mm) da boca da mangueira que cobre a espiga */
+  meio: Vector3
+  comprimentoDaBoca: number
+  /** matriz em metros: y ao longo da linha, z para cima (o parafuso da abraçadeira fica por cima) */
+  matriz: Matrix4
+}
+
+export const larguraDaAbracadeira = (d: number) => Math.min(14, Math.max(7, 0.32 * d))
+export const comprimentoDaPorca = (d: number) => d + 3
+
+export function terminaisDe(l: Linha, pose?: Matrix4): TerminalPosto[] {
+  if (!l.terminais?.length) return []
+  const curva = curvaDe(l, pose)
+  const total = curva.getLength()
+  return l.terminais.map((terminal) => {
+    const fim = terminal.ponta === 'destino'
+    const boca = Math.min(total / 3, 1.2 * terminal.d + 6)
+    const s =
+      terminal.tipo === 'abracadeira'
+        ? Math.min(boca * 0.6, boca - larguraDaAbracadeira(terminal.d) / 2)
+        : Math.min(total / 4, comprimentoDaPorca(terminal.d) / 2)
+    const u = (x: number) => (fim ? 1 - x / total : x / total)
+    const ponto = curva.getPointAt(u(s))
+    const tangente = curva.getTangentAt(u(s)).normalize()
+    const cima = Math.abs(tangente.y) < 0.95 ? new Vector3(0, 1, 0) : new Vector3(1, 0, 0)
+    const z = cima.addScaledVector(tangente, -cima.dot(tangente)).normalize()
+    const matriz = new Matrix4().makeBasis(tangente.clone().cross(z), tangente, z).setPosition(ponto.clone().multiplyScalar(MM))
+    return { linha: l.id, terminal, ponto, tangente, meio: curva.getPointAt(u(boca / 2)), comprimentoDaBoca: boca, matriz }
+  })
 }
 
 // ---------------------------------------------------------------- presilhas

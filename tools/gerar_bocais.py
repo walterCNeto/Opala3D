@@ -106,6 +106,20 @@ SISTEMAS_COM_BOCAL = {"freio", "combustivel", "arrefecimento", "aquecimento", "d
 FATOR_ARCO = 1.3  # o arco dos cantos é 30 % maior que o raio mínimo (a spline que passa pelo arco o aperta um pouco); o mesmo em src/linhas.ts
 
 
+# abraçadeiras com número no catálogo (só o que não deixa dúvida sobre a linha e a ponta)
+PNS_ABRACADEIRA = {"arref_superior": ["11088881"], "arref_inferior": ["11083901"], "vacuo_servo": ["11087712"]}
+
+
+def terminal(l, ponta, bocal):
+    """O que prende a ponta: abraçadeira na mangueira sobre espiga; porca de conexão no tubo rígido e na ponta roscada."""
+    if l["tipo"] == "mangueira" and bocal["tipo"] == "espiga":
+        t = {"ponta": ponta, "tipo": "abracadeira", "d": round(max(bocal["d"], l["diametro_mm"]), 2), "estimado": True}
+        if l["id"] in PNS_ABRACADEIRA:
+            t["pns"] = PNS_ABRACADEIRA[l["id"]]
+        return t
+    return {"ponta": ponta, "tipo": "porca_conexao", "d": bocal["d"], "estimado": True}
+
+
 def compativel(tipo, d_bocal, d_linha):
     if tipo == "rosca":
         return d_linha - 1e-6 <= d_bocal <= 2.6 * d_linha + 1e-6
@@ -477,6 +491,7 @@ def main():
                 l["isenta"].append(x)
         l["origem"] = {"peca": po, "bocal": bo}
         l["destino"] = {"peca": pd, "bocal": bd}
+        l["terminais"] = [terminal(l, "origem", a[2]), terminal(l, "destino", b[2])]
         pontos = baixar(l, cantos)
         l["pontos"] = [[round(float(x), 2) for x in p] for p in pontos]
         l["miolo"] = [[round(float(x), 1) for x in p] for p in miolo]
