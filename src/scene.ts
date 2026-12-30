@@ -37,6 +37,7 @@ export const corDe = (sistema: string) => COR_SISTEMA[sistema] ?? '#888888'
 export const centroSistema: Record<string, Vector3> = (() => {
   const soma: Record<string, { v: Vector3; n: number }> = {}
   for (const p of pecas) {
+    if (p.sistema === 'motor' && p.forma) continue // o motor por dentro (lote 23) não desloca a vista explodida do resto
     const s = (soma[p.sistema] ??= { v: new Vector3(), n: 0 })
     s.v.add(new Vector3(...p.geo.pos).multiplyScalar(MM))
     s.n++

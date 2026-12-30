@@ -73,6 +73,7 @@ export function contextoAtual(tempo = performance.now() / 1000): Contexto {
   const e = c.aberto ? c.estado : undefined
   return {
     ...CONTEXTO_PARADO,
+    angulo: m.angulo,
     rpm: rpmEquivalente(m.rpm, m.girando),
     girando: m.girando,
     marcha: marchaAtual(),

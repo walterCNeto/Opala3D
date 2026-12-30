@@ -1,4 +1,5 @@
-import { CICLO, CILINDROS, ORDEM_IGNICAO, faiscando, tempoCilindro } from './motor'
+import { rpmEquivalente } from './auxiliares'
+import { CICLO, CILINDROS, ORDEM_IGNICAO, faiscando, pressaoOleo, tempoCilindro } from './motor'
 import { RPM_MAX, RPM_MIN, useMotor } from './useMotor'
 
 const CLASSE = { explosão: 'explosao', escape: 'escape', admissão: 'admissao', compressão: 'compressao' }
@@ -28,6 +29,7 @@ export function PainelMotor() {
         ))}
       </ul>
       <div>Ignição: {ORDEM_IGNICAO.join('-')}</div>
+      <div>Pressão do óleo: {pressaoOleo(rpmEquivalente(rpm, girando)).toFixed(3)} kgf/cm² (estimativa didática)</div>
     </section>
   )
 }

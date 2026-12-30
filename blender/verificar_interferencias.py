@@ -67,6 +67,24 @@ CARTER_Y_MIN = TRAVESSA_PERFIL[-1][2] - 20.0
 # (regex da peça A, regex da peça B, motivo): contato ou encaixe de propósito entre sistemas diferentes
 _L = r"(_[ed])?$"
 ACOPLADAS = [
+    # motor por dentro (lote 23): contatos de montagem, par a par
+    (r"^bomba_oleo$", r"^(bloco|pescador_oleo|galerias_oleo)$", "bomba de óleo parafusada no bloco, com o pescador e a galeria de saída"),
+    (r"^conexao_filtro_oleo$", r"^(bloco|filtro_oleo|galerias_oleo)$", "base do filtro no bloco"),
+    (r"^tubo_vareta_oleo$", r"^(bloco|carter|vareta_oleo)$", "tubo da vareta encaixado no bloco, com a vareta dentro"),
+    (r"^vareta_oleo$", r"^(bloco|carter)$", "vareta mergulhada no cárter"),
+    (r"^pescador_oleo$", r"^carter$", "pescador mergulhado no cárter"),
+    (r"^galerias_oleo$", r"^(bloco|cabecote|arvore_comando|filtro_oleo|carter|junta_carter)$", "canais de óleo por dentro do motor"),
+    (r"^junta_cabecote$", r"^(bloco|cabecote)$", "junta apertada entre o bloco e o cabeçote"),
+    (r"^junta_tampa_valvulas$", r"^(cabecote|tampa_valvulas)$", "junta sob a tampa de válvulas"),
+    (r"^junta_carter$", r"^(bloco|carter)$", "junta apertada entre o bloco e o cárter"),
+    (r"^junta_coletores$", r"^(cabecote|coletor_admissao|coletor_escape)$", "junta entre o cabeçote e os coletores"),
+    (r"^retentor_dianteiro$", r"^(polia_virabrequim|virabrequim|bloco)$", "retentor abraçando o cubo do virabrequim"),
+    (r"^retentor_traseiro$", r"^(virabrequim|bloco|carter)$", "retentor abraçando o virabrequim"),
+    (r"^guias_valvulas$", r"^(cabecote|valvulas_adm|valvulas_esc)$", "guia prensada no cabeçote, com a haste dentro"),
+    (r"^(pratos_mola_valvula|travas_valvula)$", r"^(molas_valvulas|valvulas_adm|valvulas_esc|tampa_valvulas|pratos_mola_valvula)$", "prato e trava no topo da válvula e da mola"),
+    (r"^(prisioneiros_balancim|porcas_balancim)$", r"^(cabecote|tampa_valvulas|balancins|porcas_balancim|prisioneiros_balancim)$", "prisioneiro, esfera e porca do balancim sob a tampa"),
+    (r"^valvula_pcv$", r"^(mangueira_pcv|tampa_valvulas)$", "válvula encaixada na tampa, com a mangueira"),
+    (r"^mangueira_pcv$", r"^coletor_admissao$", "mangueira no niple do coletor"),
     (r"^coletor_escape$", r"^tubo_escape_diant$", "flange do escapamento no coletor"),
     (r"^suportes_escape$", r"^longarina_[ed]$", "chapas dos suportes parafusadas na longarina"),
     (r"^barra_estab_diant$", r"^longarina_[ed]$", "suportes da barra estabilizadora parafusados nas longarinas"),
@@ -894,7 +912,7 @@ def verificar_interior(solidos_painel, paineis, solidos, linha):
 
 # mecânica (lote 20): as peças procedurais (blender/_check/mecanica20_ext.glb, nós "id@pose") contra tudo
 MECANICA_GLB = SAIDA / "mecanica20_ext.glb"
-SISTEMAS_MECANICA = ("susp_tras_borrachas", "arrefecimento", "escapamento_fixacao", "combustivel", "ar_condicionado", "direcao_hidraulica")
+SISTEMAS_MECANICA = ("motor", "susp_tras_borrachas", "arrefecimento", "escapamento_fixacao", "combustivel", "ar_condicionado", "direcao_hidraulica")
 
 
 ELETRICA_GLB = SAIDA / "eletrica21_ext.glb"
@@ -1000,7 +1018,9 @@ def verificar_mecanica20(solidos_painel, paineis, solidos, linha, poses, glb=Non
             if q == nome or q not in mec:
                 continue
             if cruzam(movidas[nome], m) and not cruzam(mec[nome], mec[q]):
-                if acoplado(nome, q) is None:
+                # o que vai dentro da peça que o leva não cria cruzamento: é o da própria hospedeira
+                h = meta[nome].get("hospedeiro")
+                if acoplado(nome, q) is None and not (h in movidas and h != q and cruzam(movidas[h], m)):
                     acha(nome, q, "conflito", "explodida: as peças passam a se cruzar")
                     novos += 1
     print(f"[{rotulo}] explodida: {novos} cruzamentos novos")

@@ -4,6 +4,7 @@
  * As formas das peças (data/interior.json) só dizem QUAL fonte move cada grupo; o valor (0 a 1) sai daqui.
  */
 import { DESLIGADO, circuitoPorId, energizado, type Estado } from './circuitos'
+import { faseCilindro, levanteValvula, LEVANTE_VALVULA } from './motor'
 import { MARCHAS, RELACAO_DIF, relacaoMarcha, type Marcha } from './transmissao'
 import { fonteEletricaValida, valorEletrica } from './eletrica21'
 import { FASES_ZERO, FONTES_MECANICA, anguloDaBoia, compressorAcoplado, leituraDoMedidor, valorMecanica, type Fases, type FonteMecanica } from './mecanica20'
@@ -21,6 +22,8 @@ export type Contexto = {
   /** rotação equivalente do motor (rpm reais; 0 com o motor parado) */
   rpm: number
   girando: boolean
+  /** ângulo do virabrequim (graus, 0–720): move pratos, travas e a bomba de óleo */
+  angulo?: number
   marcha: Marcha
   /** curso do pedal da embreagem, 0 a 1 */
   embreagem: number
@@ -137,6 +140,10 @@ const lendo = (circuito: 'C' | 'D', c: Contexto) =>
 
 /** Nomes que as formas usam em `fonte`; "vidro:porta_diant_e" e "luz_<id>" têm parâmetro. */
 export function valorFonte(nome: string, c: Contexto): number {
+  const valvula = /^valv_(\d)_(adm|esc)$/.exec(nome)
+  if (valvula) return levanteValvula(faseCilindro(c.angulo ?? 0, +valvula[1]), valvula[2] as 'adm' | 'esc') / LEVANTE_VALVULA
+  // a bomba de óleo gira pelo distribuidor: metade da rotação do virabrequim
+  if (nome === 'bomba_oleo') return ((c.angulo ?? 0) / 2 % 360) / 360
   switch (nome) {
     case 'rpm':
       return c.girando ? lim(c.rpm / FUNDO.rpm) : 0
@@ -184,7 +191,7 @@ export const FONTES_FIXAS = [
   'cambio_lateral', 'cambio_frente',
 ]
 export const fonteValida = (nome: string) =>
-  FONTES_FIXAS.includes(nome) || (FONTES_MECANICA as readonly string[]).includes(nome) || fonteEletricaValida(nome) || /^(comando_)?vidro:porta_(diant|tras)_[ed]$/.test(nome) || LUZES_ESPIA.some((l) => nome === `luz_${l.id}`)
+  FONTES_FIXAS.includes(nome) || (FONTES_MECANICA as readonly string[]).includes(nome) || fonteEletricaValida(nome) || nome === 'bomba_oleo' || /^valv_[1-6]_(adm|esc)$/.test(nome) || /^(comando_)?vidro:porta_(diant|tras)_[ed]$/.test(nome) || LUZES_ESPIA.some((l) => nome === `luz_${l.id}`)
 
 /** O ponteiro do mostrador (graus de giro, no sentido horário visto de quem dirige) para `valor` de 0 a 1 do fundo de escala. */
 export const anguloDoPonteiro = (valor: number, varredura: number) => lim(valor) * varredura

@@ -9838,6 +9838,545 @@
      "itens_ref": [
       "360:14"
      ]
+    },
+    {
+     "id": "bomba_oleo",
+     "nome": "Bomba de óleo (engrenagens)",
+     "itens_gm": [
+      "31:1"
+     ],
+     "funcao": "Duas engrenagens dentro da carcaça levam o óleo do pescador até o filtro, pelo lado de fora dos dentes. Gira na metade da rotação do virabrequim, pelo eixo do distribuidor.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       44,
+       45,
+       71.0
+      ],
+      "pos": [
+       1050.0,
+       329.5,
+       66.0
+      ]
+     },
+     "espelhar": false,
+     "forma": "bomba_oleo",
+     "estimado": true,
+     "secao_gm": "Bomba - filtro e vareta de óleo do motor",
+     "pontos_fixacao": [
+      {
+       "pos": [
+        -17.0,
+        -22.5,
+        0.0
+       ],
+       "normal": [
+        0,
+        -1,
+        0
+       ],
+       "tipo": "parafuso_sextavado",
+       "rosca": "5/16",
+       "comprimento": 25.4,
+       "pns": [
+        "00122007"
+       ],
+       "estimado": true
+      },
+      {
+       "pos": [
+        17.0,
+        -22.5,
+        0.0
+       ],
+       "normal": [
+        0,
+        -1,
+        0
+       ],
+       "tipo": "parafuso_sextavado",
+       "rosca": "5/16",
+       "comprimento": 25.4,
+       "pns": [
+        "00122007"
+       ],
+       "estimado": true
+      }
+     ],
+     "hospedeiro": "carter"
+    },
+    {
+     "id": "pescador_oleo",
+     "nome": "Pescador de óleo com tela",
+     "pn_gm": [
+      "07321819"
+     ],
+     "itens_gm": [
+      "31:9"
+     ],
+     "funcao": "Fica no fundo do cárter e só deixa passar óleo sem partículas grandes para a bomba.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       113.34,
+       73.13,
+       63.38
+      ],
+      "pos": [
+       1123.33,
+       286.565,
+       41.69
+      ]
+     },
+     "espelhar": false,
+     "forma": "pescador_oleo",
+     "estimado": true,
+     "secao_gm": "Bomba - filtro e vareta de óleo do motor",
+     "hospedeiro": "carter"
+    },
+    {
+     "id": "valvula_alivio_oleo",
+     "nome": "Válvula reguladora da pressão de óleo",
+     "itens_gm": [
+      "31:2"
+     ],
+     "funcao": "Um pistão com mola abre um desvio quando a pressão passa do limite, devolvendo o excesso ao cárter.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       37,
+       13.86,
+       16.0
+      ],
+      "pos": [
+       1007.5,
+       322.0,
+       80.5
+      ]
+     },
+     "espelhar": false,
+     "forma": "valvula_alivio_oleo",
+     "estimado": true,
+     "secao_gm": "Bomba - filtro e vareta de óleo do motor"
+    },
+    {
+     "id": "conexao_filtro_oleo",
+     "nome": "Base e conexão do filtro de óleo",
+     "pn_gm": [
+      "03853870"
+     ],
+     "itens_gm": [
+      "31:13"
+     ],
+     "funcao": "Rosqueada no bloco, é onde o filtro atarraxa: o óleo entra pelos furos de fora e volta limpo pelo centro.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       60,
+       56.1,
+       41.98
+      ],
+      "pos": [
+       1010.0,
+       471.0,
+       142.18
+      ]
+     },
+     "espelhar": false,
+     "forma": "conexao_filtro_oleo",
+     "estimado": true,
+     "secao_gm": "Bomba - filtro e vareta de óleo do motor"
+    },
+    {
+     "id": "tubo_vareta_oleo",
+     "nome": "Tubo da vareta de óleo",
+     "itens_gm": [
+      "31:16"
+     ],
+     "funcao": "Guia a vareta do lado do motor até o óleo dentro do cárter.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       17.74,
+       369.61,
+       83.57
+      ],
+      "pos": [
+       1236.5,
+       567.895,
+       167.665
+      ]
+     },
+     "espelhar": false,
+     "forma": "tubo_vareta_oleo",
+     "estimado": true,
+     "secao_gm": "Bomba - filtro e vareta de óleo do motor"
+    },
+    {
+     "id": "vareta_oleo",
+     "nome": "Vareta de nível do óleo",
+     "itens_gm": [
+      "31:15"
+     ],
+     "funcao": "Mostra o nível do óleo entre as marcas de mínimo e máximo, com o motor parado e frio.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       17.1,
+       497.48,
+       144.15
+      ],
+      "pos": [
+       1233.65,
+       548.26,
+       153.925
+      ]
+     },
+     "espelhar": false,
+     "forma": "vareta_oleo",
+     "estimado": true,
+     "secao_gm": "Bomba - filtro e vareta de óleo do motor",
+     "hospedeiro": "tubo_vareta_oleo"
+    },
+    {
+     "id": "galerias_oleo",
+     "nome": "Galerias de óleo do bloco",
+     "funcao": "Canais furados no ferro: do filtro o óleo segue pela galeria principal aos sete mancais, ao comando, aos tuchos e sobe aos balancins.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       695,
+       311.14,
+       105.47
+      ],
+      "pos": [
+       1147.5,
+       479.28,
+       85.725
+      ]
+     },
+     "espelhar": false,
+     "forma": "galerias_oleo",
+     "estimado": true,
+     "secao_gm": "Bloco do motor e árvore comando das válvulas",
+     "hospedeiro": "bloco"
+    },
+    {
+     "id": "junta_cabecote",
+     "nome": "Junta do cabeçote",
+     "itens_gm": [
+      "11:2"
+     ],
+     "funcao": "Sela a compressão de cada cilindro e separa as passagens de água e óleo entre o bloco e o cabeçote. Queimada, mistura água com óleo ou perde compressão.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       690,
+       1.4,
+       195
+      ],
+      "pos": [
+       1150.0,
+       639.4,
+       -7.5
+      ]
+     },
+     "espelhar": false,
+     "forma": "junta_cabecote",
+     "estimado": true,
+     "secao_gm": "Cabeçote do motor"
+    },
+    {
+     "id": "junta_tampa_valvulas",
+     "nome": "Junta da tampa de válvulas",
+     "pn_gm": [
+      "52253612"
+     ],
+     "itens_gm": [
+      "11:4"
+     ],
+     "funcao": "Veda o óleo que os balancins espalham. Ressecada, é o vazamento mais comum no topo do 250.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       661,
+       3.0,
+       198
+      ],
+      "pos": [
+       1150.5,
+       729.4,
+       0.0
+      ]
+     },
+     "espelhar": false,
+     "forma": "junta_tampa_valvulas",
+     "estimado": true,
+     "secao_gm": "Cabeçote do motor"
+    },
+    {
+     "id": "junta_carter",
+     "nome": "Junta do cárter",
+     "pn_gm": [
+      "94659037"
+     ],
+     "itens_gm": [
+      "29:2"
+     ],
+     "funcao": "Fica entre o cárter e o bloco, presa pelos parafusos em toda a volta.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       670,
+       3.0,
+       244
+      ],
+      "pos": [
+       1147.0,
+       373.4,
+       0.0
+      ]
+     },
+     "espelhar": false,
+     "forma": "junta_carter",
+     "estimado": true,
+     "secao_gm": "Carter de óleo do motor",
+     "hospedeiro": "carter"
+    },
+    {
+     "id": "junta_coletores",
+     "nome": "Junta dos coletores",
+     "itens_gm": [
+      "98:12"
+     ],
+     "funcao": "Uma só junta entre o cabeçote e os coletores de admissão e escape. Vazando, entra ar falso e a marcha lenta oscila.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       458,
+       54,
+       1.6
+      ],
+      "pos": [
+       1150.0,
+       668.0,
+       -126.8
+      ]
+     },
+     "espelhar": false,
+     "forma": "junta_coletores",
+     "estimado": true,
+     "secao_gm": "Coletor de admissão e escape"
+    },
+    {
+     "id": "retentor_dianteiro",
+     "nome": "Retentor dianteiro do virabrequim",
+     "funcao": "Anel de lábio na tampa da distribuição: deixa o virabrequim sair para a polia sem o óleo acompanhar.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       6,
+       84.0,
+       84
+      ],
+      "pos": [
+       1511.0,
+       403.4,
+       0.0
+      ]
+     },
+     "espelhar": false,
+     "forma": "retentor_dianteiro",
+     "estimado": true,
+     "secao_gm": "Bloco do motor e árvore comando das válvulas"
+    },
+    {
+     "id": "retentor_traseiro",
+     "nome": "Retentor traseiro do virabrequim",
+     "funcao": "Veda a saída do virabrequim no lado do volante. Se vaza, o óleo chega à embreagem.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       9,
+       124.0,
+       124
+      ],
+      "pos": [
+       786.5,
+       403.4,
+       0.0
+      ]
+     },
+     "espelhar": false,
+     "forma": "retentor_traseiro",
+     "estimado": true,
+     "secao_gm": "Bloco do motor e árvore comando das válvulas"
+    },
+    {
+     "id": "guias_valvulas",
+     "nome": "Guias de válvula (jogo de 12)",
+     "funcao": "Buchas prensadas no cabeçote que mantêm cada válvula alinhada com a sede.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       621.8,
+       49.4,
+       15.0
+      ],
+      "pos": [
+       1150.0,
+       686.7,
+       0.0
+      ]
+     },
+     "espelhar": false,
+     "forma": "guias_valvulas",
+     "estimado": true,
+     "secao_gm": "Cabeçote do motor"
+    },
+    {
+     "id": "pratos_mola_valvula",
+     "nome": "Pratos das molas (jogo de 12)",
+     "itens_gm": [
+      "11:17"
+     ],
+     "funcao": "Cada prato segura o topo da mola e desce junto com a válvula.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       637.32,
+       3.2,
+       31.0
+      ],
+      "pos": [
+       1150.0,
+       743.6,
+       0.0
+      ]
+     },
+     "espelhar": false,
+     "forma": "pratos_mola_valvula",
+     "estimado": true,
+     "secao_gm": "Cabeçote do motor"
+    },
+    {
+     "id": "travas_valvula",
+     "nome": "Travas das válvulas (jogo de 12)",
+     "funcao": "Duas meias-luas cônicas encaixadas num rebaixo da haste; a força da mola as aperta contra o prato.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       620.8,
+       6.0,
+       14
+      ],
+      "pos": [
+       1150.0,
+       745.4,
+       0.0
+      ]
+     },
+     "espelhar": false,
+     "forma": "travas_valvula",
+     "estimado": true,
+     "secao_gm": "Cabeçote do motor"
+    },
+    {
+     "id": "prisioneiros_balancim",
+     "nome": "Prisioneiros dos balancins (jogo de 12)",
+     "funcao": "Prendem os balancins ao cabeçote; são o eixo em torno do qual cada um oscila.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       615.36,
+       47,
+       9.0
+      ],
+      "pos": [
+       1150.0,
+       745.5,
+       24.0
+      ]
+     },
+     "espelhar": false,
+     "forma": "prisioneiros_balancim",
+     "estimado": true,
+     "secao_gm": "Cabeçote do motor"
+    },
+    {
+     "id": "porcas_balancim",
+     "nome": "Porcas e esferas dos balancins (jogo de 12)",
+     "funcao": "A altura da porca regula a folga de cada válvula; a esfera sob ela é o apoio do balancim.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       621.8,
+       13.75,
+       17.0
+      ],
+      "pos": [
+       1150.0,
+       761.125,
+       24.0
+      ]
+     },
+     "espelhar": false,
+     "forma": "porcas_balancim",
+     "estimado": true,
+     "secao_gm": "Cabeçote do motor"
+    },
+    {
+     "id": "valvula_pcv",
+     "nome": "Válvula de ventilação do cárter (PCV)",
+     "pn_gm": [
+      "52257694"
+     ],
+     "itens_gm": [
+      "34:3"
+     ],
+     "funcao": "Deixa o vácuo do coletor puxar os vapores do cárter, em quantidade pequena na marcha lenta, para queimá-los.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       22,
+       41,
+       22
+      ],
+      "pos": [
+       960.0,
+       809.5,
+       45.0
+      ]
+     },
+     "espelhar": false,
+     "forma": "valvula_pcv",
+     "estimado": true,
+     "secao_gm": "Ventilação do carter do óleo do motor"
+    },
+    {
+     "id": "mangueira_pcv",
+     "nome": "Mangueira de ventilação do cárter",
+     "itens_gm": [
+      "34:4"
+     ],
+     "funcao": "Leva os vapores da válvula PCV ao coletor de admissão.",
+     "geo": {
+      "tipo": "box",
+      "dim": [
+       99.24,
+       141.26,
+       242.96
+      ],
+      "pos": [
+       996.62,
+       770.37,
+       -74.76
+      ]
+     },
+     "espelhar": false,
+     "forma": "mangueira_pcv",
+     "estimado": true,
+     "secao_gm": "Ventilação do carter do óleo do motor"
     }
    ]
   },

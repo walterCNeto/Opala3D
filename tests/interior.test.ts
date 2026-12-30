@@ -256,6 +256,7 @@ describe('explodido e desmontar do acabamento e do interior: as peças acompanha
       expect(h, `${p.id} -> ${p.hospedeiro}`).toBeDefined()
       expect(p.etapa, p.id).toBe(h!.etapa)
       if (['painel_porta'].some((q) => p.id.startsWith(q))) expect(p.explode, p.id).toBeDefined() // explode próprio
+      else if (!h!.explode) expect(p.explode, p.id).toBeUndefined() // hospedeiro mecânico (lote 23): sai com o deslocamento do slider dele
       else expect(p.explode!.map(Math.abs), p.id).toEqual(h!.explode!.map(Math.abs))
       const dp = deslocamentoExplodir(h!.geo.pos, h!.sistema, 0.7)
       expect(Number.isFinite(dp.length()), p.id).toBe(true)

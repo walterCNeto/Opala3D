@@ -46,7 +46,10 @@ SISTEMAS = {
 }
 # o lote 21 põe o acumulador do A/C no sistema do ar-condicionado e a forma dele neste mecanica20.json (o app lê as formas da mecânica
 # de um arquivo só): o lote 20 deixa as duas coisas como estão
-IDS_DE_OUTROS_LOTES = ("acumulador_ac",)
+IDS_DE_OUTROS_LOTES = ("acumulador_ac", "bomba_oleo", "pescador_oleo", "valvula_alivio_oleo", "conexao_filtro_oleo", "tubo_vareta_oleo",
+                       "vareta_oleo", "galerias_oleo", "junta_cabecote", "junta_tampa_valvulas", "junta_carter", "junta_coletores",
+                       "retentor_dianteiro", "retentor_traseiro", "guias_valvulas", "pratos_mola_valvula", "travas_valvula",
+                       "prisioneiros_balancim", "porcas_balancim", "valvula_pcv", "mangueira_pcv")  # os do lote 23
 # ids que este gerador pode tirar do parts.json sem erro; nenhum
 REMOCOES_ESPERADAS = set()
 PECAS = []  # procedurais

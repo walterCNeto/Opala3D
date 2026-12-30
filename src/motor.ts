@@ -93,6 +93,12 @@ export function levanteValvula(alfa: number, tipo: 'adm' | 'esc'): number {
   return Math.abs(x) < 1 ? LEVANTE_VALVULA * Math.cos((Math.PI * x) / 2) ** 2 : 0
 }
 
+/** Teto da válvula reguladora da bomba de óleo (kgf/cm²). */
+export const PRESSAO_REGULADA = 2.8
+
+/** Pressão do óleo (kgf/cm², motor quente) estimada pelo RPM: estimativa didática, não é dado de fábrica. */
+export const pressaoOleo = (rpm: number) => (rpm <= 0 ? 0 : Math.min(PRESSAO_REGULADA, +(0.6 + rpm * 0.0007).toFixed(3)))
+
 /** Movimento rígido no referencial do carro: p' = Rx(rotX)·p + t (t em mm). */
 export type Pose = { t: [number, number, number]; rotX: number }
 
@@ -167,4 +173,5 @@ export const ehMovelInterna = (p: Pick<Peca, 'id'>) =>
   MOVEIS.has(p.id) || SOLIDARIAS_AO_COMANDO.has(p.id) || /^(virabrequim|engrenagem_virabrequim|(pistao|biela)_[1-6])$/.test(p.id)
 
 /** Móveis internas do motor e da transmissão: o corte pode poupá-las para mostrá-las inteiras. */
-export const poupadaPeloCorte = (p: Pick<Peca, 'id'>) => ehMovelInterna(p) || INTERNAS_TRANSMISSAO.test(p.id)
+export const poupadaPeloCorte = (p: Pick<Peca, 'id'>) =>
+  ehMovelInterna(p) || /^(bomba_oleo|pratos_mola_valvula|travas_valvula)$/.test(p.id) || INTERNAS_TRANSMISSAO.test(p.id)

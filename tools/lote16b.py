@@ -546,7 +546,7 @@ def escrever(saida):
         for i, p in enumerate(s["pecas"] if s else []):
             if p["id"] in saida:
                 s["pecas"][i] = D.mesclar(p, {**p, "pontos_fixacao": saida[p["id"]]})
-            elif "pontos_fixacao" in p:  # o lote não gera mais pontos para esta peça
+            elif "pontos_fixacao" in p and p["id"] != "bomba_oleo":  # a bomba de óleo leva os pontos do lote 23; o lote não gera mais pontos para esta peça
                 del p["pontos_fixacao"]
                 D.REMOVIDOS.append((sid, f"{p['id']}/pontos_fixacao", False))
     D.gravar_parts(parts)

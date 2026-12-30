@@ -55,6 +55,8 @@ CADEIA = [
     # as linhas: o 16c refaz o linhas.json (precisa do acumulador_ac, que o 21 cria) e o 20 e o 21 reaplicam os ajustes deles
     ("16c", [node("lote16c_malhas"), py("lote16c"), py("lote20"), py("lote21"), node("lote20_exportar")]),
     ("22b", [py("lote22b"), node("lote20_exportar")]),
+    # o motor por dentro (lubrificação, vedação, cabeçote, ventilação): formas no mecanica20.json
+    ("23", [py("lote23"), node("lote20_exportar"), py("lote23"), node("lote20_exportar")]),
     # os bocais de conexão e as linhas de fluido presas a eles: por último, porque o 16c refaz o linhas.json e o 20 e o 21 o ajustam
     ("bocais", [py("gerar_bocais")]),
     # o traçado: refaz os trechos que atravessam peça ou outra linha (malha e raio externo); depois dos bocais
