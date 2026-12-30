@@ -74,13 +74,13 @@ LIGACOES = {
     # combustível: tanque -> bomba -> filtro -> carburador (e o retorno do carburador ao tanque)
     "comb_tanque_bomba": ("tanque", "saida", "bomba_combustivel", "entrada", "auto", {"rota": [[-1827.8, 157.0, -90.0], [1012.2, 157.0, -90.0], [1012.2, 157.0, 190.0]], "lg": 78.0, "isenta": ["bloco", "filtro_oleo"]}),
     "comb_bomba_filtro": ("bomba_combustivel", "saida", "filtro_combustivel", "entrada", "auto", {"rota": [[1160.0, 508.4, 288.0], [1160.0, 628.4, 288.0], [968.0, 628.4, 288.0]], "lg": 65.0, "isenta": ["bloco"]}),
-    "comb_filtro_carburador": ("filtro_combustivel", "saida", "carburador", "entrada_combustivel", "auto", {"rota": [[643.6, 440.0, 290.0], [1243.6, 440.0, 290.0], [1243.6, 440.0, -130.0]], "lg": 218.4, "isenta": ["bloco", "coletor_admissao", "coletor_escape", "evaporador"]}),
-    "comb_retorno": ("carburador", "retorno", "tanque", "retorno", "auto", {"rota": [[327.0, 739.9, -357.0], [327.0, 589.9, -357.0], [-2013.0, 589.9, -357.0]], "lg": 91.0, "isenta": ["tanque"]}),
+    "comb_filtro_carburador": ("filtro_combustivel", "saida", "carburador", "entrada_combustivel", "auto", {"rota": [[800.0, 440.0, 290.0], [1243.6, 440.0, 290.0], [1243.6, 440.0, -130.0]], "lg": 62.0}),
+    "comb_retorno": ("carburador", "retorno", "tanque", "retorno", "auto", {"rota": [[990.0, 739.9, -266.0], [990.0, 157.0, -266.0], [990.0, 157.0, -125.0], [-1780.0, 157.0, -125.0], [-1780.0, 579.0, -125.0], [-1780.0, 579.0, -250.0], [-2020.0, 579.0, -250.0]], "lg": 91.0}),
     # arrefecimento e aquecimento
     "arref_superior": ("corpo_camara_termostato", "saida_radiador", "radiador", "superior", "auto", {"rota": [[1590.1, 780.0, -322.4], [1410.1, 780.0, -322.4], [1410.1, 780.0, -202.4]], "lg": 130.0, "isenta": ["ventilador"]}),
     "arref_inferior": ("radiador", "inferior", "bomba_agua", "entrada_radiador", "auto", {"rota": [[1517.1, 511.0, 220.0], [1389.1, 511.0, 220.0], [1389.1, 511.0, 348.0], [1533.1, 511.0, 348.0], [1533.1, 367.0, 348.0]], "lg": 152.9, "isenta": ["bloco", "bomba_agua", "polia_virabrequim"]}),
     "arref_bypass": ("camara_termostato", "bypass", "bomba_agua", "bypass", "auto", {"reta": True}),
-    "arref_reservatorio": ("radiador", "extravasor", "reservatorio_expansao", "extravasor", "auto", {"rota": [[1720.0, 873.0, -255.0], [1720.0, 873.0, -455.0], [1800.0, 873.0, -455.0]], "lg": 65.0, "isenta": ["radiador"]}),
+    "arref_reservatorio": ("radiador", "extravasor", "reservatorio_expansao", "extravasor", "auto", {"rota": [[1720.0, 793.0, -330.0], [1787.0, 775.0, -370.0]], "lg": 65.0}),
     "aq_entrada": ("cabecote", "saida_aquecedor", "aquecedor", "entrada", "auto", {"rota": [], "lg": 41.2}),
     "aq_saida": ("aquecedor", "saida", "bomba_agua", "retorno_aquecedor", "auto", {"rota": [[944.8, 509.0, 105.0], [1536.8, 509.0, 105.0], [1536.8, 509.0, 313.0]], "lg": 254.8, "isenta": ["bloco", "bomba_agua"]}),
     # direção hidráulica: bomba -> caixa -> reservatório -> bomba
@@ -88,10 +88,10 @@ LIGACOES = {
     "dh_retorno": ("caixa_direcao", "retorno", "reservatorio_direcao", "retorno", "auto", {"rota": [[1616.5, 404.0, -486.0], [1728.5, 404.0, -486.0], [1728.5, 404.0, -358.0], [1728.5, 676.0, -358.0]], "lg": 65.0}),
     "dh_succao": ("reservatorio_direcao", "saida", "bomba_direcao_hidraulica", "succao", "auto", {"rota": [[1394.0, 625.0, -355.0], [1394.0, 559.0, -355.0]], "lg": 29.0}),
     # ar-condicionado: compressor -> condensador -> tubo de orifício -> evaporador -> acumulador -> compressor
-    "ac_descarga": ("compressor_ar", "descarga", "condensador", "entrada", "auto", {"rota": [[1551.0, 750.0, 532.9], [1551.0, 430.0, 532.9], [1751.0, 430.0, 532.9]], "lg": 152.9, "isenta": ["acumulador_ac"]}),
+    "ac_descarga": ("compressor_ar", "descarga", "condensador", "entrada", "auto", {"rota": [[1551.0, 800.0, 345.0], [1551.0, 795.0, 480.0], [1551.0, 750.0, 532.9], [1551.0, 430.0, 532.9], [1751.0, 430.0, 532.9]], "lg": 24.0}),
     "ac_liquido_evaporador": ("condensador", "saida", "tubo_expansao", "entrada", "auto", {"rota": [[1675.0, 700.0, 378.0], [1675.0, 700.0, 474.0], [895.0, 700.0, 474.0], [895.0, 520.0, 474.0], [799.0, 520.0, 474.0]], "lg": 78.0}),
     "ac_succao_evaporador": ("evaporador", "saida", "acumulador_ac", "entrada", "auto", {"rota": [[1304.0, 500.0, 335.0], [1304.0, 500.0, 175.0], [1304.0, 740.0, 175.0]], "lg": 260.0}),
-    "ac_succao": ("acumulador_ac", "saida", "compressor_ar", "succao", "auto", {"rota": [[1397.2, 735.0, 224.8], [1397.2, 735.0, 356.8], [1397.2, 579.0, 356.8], [1541.2, 579.0, 356.8]], "lg": 98.0, "isenta": ["acumulador_ac", "compressor_ar"]}),
+    "ac_succao": ("acumulador_ac", "saida", "compressor_ar", "succao", "auto", {"rota": [[1490.0, 735.0, 288.0], [1490.0, 670.0, 340.0], [1546.0, 670.0, 340.0]], "lg": 45.0}),
     # vácuo
     "vacuo_servo": ("servo_freio", "vacuo", "coletor_admissao", "vacuo_servo", "auto", {"rota": [[1185.2, 815.0, -490.0], [1185.2, 661.0, -490.0]], "lg": 109.2}),
     "vacuo_avanco": ("carburador", "vacuo_avanco", "dist_vacuo", "vacuo", "auto", {"rota": [[942.0, 736.9, -214.0], [942.0, 820.9, -214.0], [942.0, 820.9, 122.0], [942.0, 616.9, 122.0]], "lg": 78.0, "isenta": ["bloco"]}),

@@ -8,7 +8,6 @@ import { circuitos, pecasDoCircuito } from '../src/circuitos'
 import { pecas } from '../src/data'
 import {
   ESTADO_PARADO,
-  FOLGA_MM,
   SISTEMAS_LINHA,
   TERMOSTATO,
   aberturaTermostato,
@@ -18,15 +17,11 @@ import {
   curvaDe,
   distanciaAo,
   fluxoDaLinha,
-  folgaDaLinha,
-  folgaEntreLinhas,
   formaDaPeca,
   geometriaDoTubo,
   idsDePeca,
   linhaPorId,
   linhas,
-  obstaculosDoCarro,
-  obstaculosDosComponentes,
   passoTemperatura,
   pnsDasLinhas,
   presilhasDe,
@@ -41,7 +36,6 @@ const raiz = fileURLToPath(new URL('..', import.meta.url))
 // a transcrição do catálogo fica fora do git: sem ela (CI e build público), os testes que a leem pulam
 const catalogo = existsSync(`${raiz}data/catalogo_gm.json`) ? (JSON.parse(readFileSync(`${raiz}data/catalogo_gm.json`, 'utf-8')) as CatalogoGm) : undefined
 const itens = catalogo?.itens ?? []
-const obstaculos = [...obstaculosDoCarro(), ...obstaculosDosComponentes()]
 const por = (id: string) => linhaPorId.get(id)!
 const base = ESTADO_PARADO
 
@@ -138,28 +132,8 @@ function posesExtremas(): { nome: string; poses: Map<string, Matrix4> }[] {
   return casos
 }
 
-describe('folga e interferência (sem Blender)', () => {
-  it(`nenhuma linha chega a menos de ${FOLGA_MM} mm de uma peça, exceto nas pontas e onde está presa`, () => {
-    const ruins = linhas.flatMap((l) => folgaDaLinha(l, obstaculos).violacoes)
-    expect(ruins.map((v) => `${v.linha} x ${v.peca}: ${v.folgaMm.toFixed(1)} mm em ${v.ponto}`)).toEqual([])
-  })
-
-  it('o teste enxerga uma invasão: uma linha enfiada no bloco é pega', () => {
-    const l = { ...por('vacuo_servo'), id: 'teste', presilhas: [], pontos: [[900, 500, -100], [1000, 500, 0], [1100, 500, 100]] } as typeof linhas[number]
-    expect(folgaDaLinha(l, obstaculos).violacoes.some((v) => v.folgaMm < 0)).toBe(true)
-  })
-
-  it('nas poses extremas de volante e de curso, as linhas que acompanham a suspensão e a direção não encostam em nada', () => {
-    const ruins: string[] = []
-    const seguem = linhas.filter((l) => l.segue)
-    expect(seguem.length).toBe(7) // 4 flexíveis, os dois cabos do freio de mão e o respiro do diferencial (lote 20)
-    for (const { nome, poses } of posesExtremas())
-      for (const l of seguem)
-        for (const v of folgaDaLinha(l, obstaculos, poses, nome).violacoes)
-          ruins.push(`${nome}: ${l.id} x ${v.peca} ${v.folgaMm.toFixed(1)} mm @${v.ponto}`)
-    expect(ruins).toEqual([])
-  })
-
+// a folga (por malha e raio, parada e nas poses) está em linhas_cruzamento.test.ts
+describe('flexíveis', () => {
   it('os flexíveis acompanham a roda sem esticar nem encolher demais', () => {
     for (const { poses } of posesExtremas())
       for (const l of linhas.filter((l) => l.segue)) {
@@ -168,20 +142,6 @@ describe('folga e interferência (sem Blender)', () => {
         expect(razao, l.id).toBeLessThan(1.5)
         expect(razao, l.id).toBeGreaterThan(0.6)
       }
-  })
-
-  it('duas linhas (fora o chicote) não se atravessam', () => {
-    const fora = linhas.filter((l) => l.sistema !== 'chicote')
-    const batidas: string[] = []
-    for (let i = 0; i < fora.length; i++)
-      for (let j = i + 1; j < fora.length; j++) {
-        // duas linhas que saem da mesma peça (ou chegam nela) se encontram ali: é a junção
-        const junta = [fora[i].origem.peca, fora[i].destino.peca].some((x) => x === fora[j].origem.peca || x === fora[j].destino.peca)
-        if (junta) continue
-        const f = folgaEntreLinhas(fora[i], fora[j])
-        if (f < 0) batidas.push(`${fora[i].id} x ${fora[j].id}: ${f.toFixed(1)} mm`)
-      }
-    expect(batidas).toEqual([])
   })
 })
 

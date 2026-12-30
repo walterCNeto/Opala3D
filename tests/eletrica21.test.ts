@@ -362,7 +362,7 @@ describe('lote 21: acumulador do A/C (correção do lote 20)', () => {
     expect([comp.origem.peca, comp.destino.peca]).toEqual(['acumulador_ac', 'compressor_ar'])
     const liq = linhaPorId.get('ac_liquido_evaporador')!
     expect([liq.origem.peca, liq.destino.peca]).toEqual(['condensador', 'tubo_expansao']) // o tubo de orifício entra direto na boca do evaporador
-    expect(liq.isenta).toContain('tubo_expansao')
+    expect(liq.isenta).toBeUndefined() // a folga é medida por malha: não há mais isenção por caixa
     expect(linhaPorId.has('ac_liquido_secador')).toBe(false)
     // nenhuma linha de líquido toca o acumulador e nenhuma de sucção toca o condensador
     for (const l of linhas.filter((x) => x.sistema === 'ar_condicionado')) {

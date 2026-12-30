@@ -281,7 +281,8 @@ peca("pino_interruptor_porta_e", "Pino do interruptor de porta E", SF, FUS,
 # ======================================================================= 3. Chicote: conectores, passa-fios e presilhas (fig. 371)
 SC = SISTEMA
 LINHAS_J = json.loads(LINHAS.read_text(encoding="utf-8-sig"))
-TRONCOS = {l["id"].split("_")[1]: l for l in LINHAS_J["linhas"] if l["sistema"] == "chicote"}
+# os conectores e passa-fios ficam no traçado de origem (pontos_base), não no que o planejar_linhas.mjs desviou: senão a cadeia não fecha
+TRONCOS = {l["id"].split("_")[1]: {**l, "pontos": l.get("pontos_base", l["pontos"])} for l in LINHAS_J["linhas"] if l["sistema"] == "chicote"}
 LEGENDA = CHICOTE["legenda"]
 # o código do fio é de fato um fio (e não "bloco", "carcaça"…)
 CODIGO = re.compile(r"^[A-Z]{2}(/[A-Z]{2})*$")
@@ -606,12 +607,12 @@ SAC = "ar_condicionado"
 AX, AZ, AY0 = 1618.0, 315.0, 640.0  # a lata, de pé, entre o compressor (x 1522 a 1565, z 114 a 263) e a bateria (z 465 a 635), na altura do compressor (y 640 a 760); folga de ~15 mm do compressor e do radiador e de ~25 mm dos cabos da bateria (foto do cofre); as bocas saem pelos lados
 HA = 120.0  # altura da lata
 SUCCAO_EVAP = [[682, 495, 425], [722, 510, 420], [800, 540, 400], [880, 600, 380], [960, 660, 365], [1050, 700, 350], [1160, 730, 345], [1300, 740, 335], [1440, 740, 325], [1562, 735, 315]]  # evaporador -> boca de entrada (AX - 56), por cima dos cabos da bateria
-SUCCAO_COMP = [[1572.6, 735, 282.2], [1559.3, 735, 272.6], [1546, 735, 263]]  # boca de saída (AX - 45, AZ - 33) -> boca de sucção do compressor (face z = 263)
+SUCCAO_COMP = [[1570, 720, 288], [1546, 720, 288], [1546, 735, 263]]  # boca de saída (AX - 48, AZ - 25) -> boca de sucção do compressor (face z = 263)
 perfil = [[0, 0], [20, 2], [34, 7], [37.5, 15], [37.5, HA - 15], [34, HA - 7], [20, HA - 2], [14, HA], [0, HA]]
 acum = [
     rev([AX, AY0, AZ], [0, 1, 0], perfil, "aluminio", seg=28),
     cil([AX - 36, AY0 + 95, AZ], [AX - 56, AY0 + 95, AZ], 11.0, "aluminio", seg=12),  # entrada (do evaporador, para o lado do painel corta-fogo)
-    cil([AX - 29.2, AY0 + 95, AZ - 21.1], [AX - 45.4, AY0 + 95, AZ - 32.8], 11.0, "aluminio", seg=12),  # saída (a 36° da direção -x, apontando para a boca do compressor)
+    cil([AX - 28, AY0 + 80, AZ - 27], [AX - 48, AY0 + 80, AZ - 27], 11.0, "aluminio", seg=12),  # saída (para -x, passando ao largo da face do compressor)
     cil([AX, AY0 + 45, AZ], [AX, AY0 + 55, AZ], 39.5, "ferro", ri=37.5, seg=28),  # cinta
     caixa([AX - 42, AY0 + 50, AZ], [8, 12, 30], "ferro"),  # orelha da cinta
 ]

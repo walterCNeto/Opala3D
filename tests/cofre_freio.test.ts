@@ -118,7 +118,7 @@ describe('acumulador do A/C junto do compressor', () => {
     expect([sai.origem.peca, sai.destino.peca]).toEqual(['acumulador_ac', 'compressor_ar'])
     const liq = linhaPorId.get('ac_liquido_evaporador')!
     expect([liq.origem.peca, liq.destino.peca]).toEqual(['condensador', 'tubo_expansao']) // o tubo de orifício entra direto na boca do evaporador
-    expect(liq.isenta).toContain('tubo_expansao')
+    expect(liq.isenta).toBeUndefined() // a folga é medida por malha: não há mais isenção por caixa
     expect(linhaPorId.has('ac_liquido_secador')).toBe(false)
     // as bocas: a entrada (x - 56) recebe a linha do evaporador, a saída (a 36° da direção -x) leva ao compressor, que está atrás e ao lado
     const fim = entra.pontos[entra.pontos.length - 1]

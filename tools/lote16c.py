@@ -209,7 +209,7 @@ L += [
     linha("ac_succao_evaporador", "Ar-condicionado: sucção (evaporador ao acumulador)", "ar_condicionado", "mangueira", 22, "evaporador", "acumulador_ac",
           [[682, 495, 425], [722, 510, 420], [800, 540, 400], [880, 600, 380], [960, 660, 365], [1050, 700, 350], [1160, 730, 345], [1300, 740, 335], [1440, 740, 325], [1562, 735, 315]], 50, dict(tipo="ac", ramo="baixa"), material="borracha barreira", isenta=["bloco"]),  # a caixa do bloco engole o fim da rota (a lata está no vão ao lado do bloco): a folga foi medida na malha, >= 20 mm
     linha("ac_succao", "Ar-condicionado: sucção (acumulador ao compressor)", "ar_condicionado", "mangueira", 22, "acumulador_ac", "compressor_ar",
-          [[1572.6, 735, 282.2], [1559.3, 735, 272.6], [1546, 735, 263]], 35,
+          [[1570, 720, 288], [1546, 720, 288], [1546, 735, 263]], 35,
           dict(tipo="ac", ramo="baixa"), material="borracha barreira", pn=["94654208", "03035192"], pontas_em=["cabecote"]),  # trecho curto com a ponta pré-moldada: o gancho em volta da face do compressor fecha em ~35 mm (a caixa do bloco engole a lata, por isso pontas_em)
 ]
 
