@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { Matrix4, Vector3 } from 'three'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { AUX_REPOUSO, CFG, posesAuxiliares } from '../src/auxiliares'
 import { pecas } from '../src/data'
 import { MM } from '../src/scene'
 
 const stl = (id: string) => fileURLToPath(new URL(`../pecas_cad/out/${id}.stl`, import.meta.url))
-const temStl = existsSync(stl('carb_borboleta_1')) && existsSync(stl('coletor_admissao'))
+const temStl = ['carb_borboleta_1', 'carb_borboleta_2', 'coletor_admissao'].every((id) => existsSync(stl(id)))
 
 /** Vértices (mm, locais) e triângulos de um STL binário. */
 function ler(id: string) {
@@ -47,7 +47,11 @@ const CARB = CFG.carburador
 const PASSOS = 40
 
 describe.skipIf(!temStl)('borboletas do carburador em todo o curso do acelerador', () => {
-  const coletor = ler('coletor_admissao')
+  // o corpo do describe roda mesmo com a suíte pulada: a leitura fica no beforeAll
+  let coletor: ReturnType<typeof ler>
+  beforeAll(() => {
+    coletor = ler('coletor_admissao')
+  })
   const [cx, cy, cz] = pos('coletor_admissao')
   const [bx, by, bz] = pos('carb_borboleta_1')
   const BASE = -37.5 // face de baixo do corpo do carburador (local), onde o duto começa
